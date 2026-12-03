@@ -1,0 +1,33 @@
+# Banco de ideas PedalMap (marcar ✅ al usar; cada dato con 2 fuentes fiables)
+
+## Historias del ciclismo (lunes)
+- El primer Tour de Francia (1903) nació para vender un periódico (L'Auto). Por qué el maillot es amarillo.
+- La primera Vuelta a España (1935) y su contexto.
+- Bahamontes, «el Águila de Toledo», primer español en ganar el Tour (1959).
+- El invento del cambio de marchas: por qué en el Tour estuvo prohibido durante décadas.
+- La «draisiana» (1817): la bici sin pedales que nació tras un año sin verano.
+- Las mujeres y la bici: el «vestido racional» y el sufragismo a pedales.
+- El récord de la hora: de Desgrange a hoy.
+
+## Curiosidades y ciencia (miércoles)
+- ¿Por qué los ciclistas se depilan las piernas?
+- Cuánto ahorra ir a rueda (rebufo) dentro de un pelotón.
+- ¿Por qué las bicis de pista no tienen frenos?
+- ¿Por qué se cae una bici parada y no una en marcha? (no es solo el giroscopio)
+- ¿Por qué el viento en contra cansa tanto? (la resistencia crece con el cuadrado de la velocidad)
+- ¿Por qué el pelotón come en marcha y cuánto gasta un ciclista en una etapa de montaña?
+- La bici es la máquina de transporte más eficiente: comparación con andar.
+
+## Puertos y rutas con historia (domingo) — cerrar con «Planifícala en pedalmap.es»
+- Angliru: el puerto que hizo llorar a los profesionales (1999).
+- Lagos de Covadonga.
+- Puerto de Navacerrada y la Bola del Mundo (Madrid).
+- Tourmalet: el puerto que estrenó la alta montaña en el Tour (1910).
+- Alpe d'Huez y sus 21 curvas con nombre de ganador.
+- Mortirolo.
+
+## Qué funciona
+### TikTok
+### Instagram
+### YouTube
+### En las 3

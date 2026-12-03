@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0d3b2b"/>
+<g transform="skewX(-12) translate(60 0)">
+<path d="M170 430 V150" stroke="#f3fbf6" stroke-width="50" stroke-linecap="round"/>
+<circle cx="282" cy="232" r="92" fill="none" stroke="#f3fbf6" stroke-width="50"/>
+</g><circle cx="291" cy="232" r="30" fill="#d4ff4a"/></svg>

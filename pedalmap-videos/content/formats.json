@@ -1,0 +1,10 @@
+{
+ "formatos": {
+  "historia": {"dia": "lunes", "duracion": "60-120 s", "voz": ["Puck","Charon","Fenrir","Orus"], "estilo": "editorial oscuro: verde #0d3b2b, lima #d6ff4b, blanco; tipografía Syne + DM Sans; ilustraciones geométricas y mapas, nunca caras de personas reales", "titulo_yt": "La historia de {tema} | Historias del ciclismo", "hashtags_ig": "#ciclismo #historiadelciclismo #tourdefrancia #lavuelta #ciclismoespaña #bicicleta #ciclistas #curiosidades", "hashtags_tt": "#ciclismo #historia #tourdefrancia #curiosidades"},
+  "curiosidad": {"dia": "miercoles", "duracion": "30-75 s", "voz": ["Kore","Aoede","Leda","Zephyr"], "estilo": "claro y luminoso con diagramas (perfil de desnivel, flechas de viento, pelotón visto desde arriba); final en bucle", "titulo_yt": "¿Por qué {pregunta}? | Curiosidades del ciclismo", "hashtags_ig": "#ciclismo #curiosidades #ciclismoderuta #gravel #mtb #sabiasque #bicicleta #ciclistas", "hashtags_tt": "#ciclismo #sabiasque #curiosidades #bici"},
+  "puerto": {"dia": "domingo", "duracion": "60-120 s", "voz": ["Orus","Charon","Kore","Zephyr"], "estilo": "ruta dibujándose sobre mapa oscuro + perfil de desnivel animado con km, % medio y máximo; cierre con la ruta en pedalmap.es", "titulo_yt": "{puerto}: el puerto que {gancho} | Puertos míticos", "hashtags_ig": "#ciclismo #puertos #ciclismoderuta #ciclismoespaña #desnivel #rutasenbici #ciclistas #montaña", "hashtags_tt": "#ciclismo #puertos #ciclismoespaña #rutasenbici"},
+  "carrusel": {"dia": "viernes", "estilo": "plantilla templates/carousel.html (7 slides 1080x1350)", "temas": ["5 rutas para este finde", "errores", "mitos", "test: ¿qué ciclista eres?"]}
+ },
+ "parrilla_semanal": {"lunes": "historia", "miercoles": "curiosidad", "viernes": "carrusel", "domingo": "puerto"},
+ "horas": {"video": "20:00", "carrusel": "19:30"}
+}
