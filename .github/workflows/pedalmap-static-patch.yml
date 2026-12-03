@@ -1,0 +1,38 @@
+name: PedalMap · publicar archivos estáticos (sin recompilar)
+on:
+  push:
+    branches: [master]
+    paths: ["pedalmap/public/**"]
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Rutas dentro de pedalmap/public separadas por espacio (vacío = todo lo de brand, iconos, OG y social)"
+        required: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install google-auth requests
+      - name: Elegir archivos
+        id: f
+        run: |
+          cd pedalmap/public
+          if [ "${{ github.event_name }}" = "push" ]; then
+            FILES=$(git diff --name-only --diff-filter=AM ${{ github.event.before }} ${{ github.sha }} -- . | sed 's#^pedalmap/public/##')
+          elif [ -n "${{ inputs.files }}" ]; then
+            FILES="${{ inputs.files }}"
+          else
+            FILES=$(ls favicon* apple-touch-icon.png icon-*.png logo.png og-*.jpg; find brand social -type f)
+          fi
+          echo "list<<EOF" >> $GITHUB_OUTPUT; echo "$FILES" >> $GITHUB_OUTPUT; echo "EOF" >> $GITHUB_OUTPUT
+      - name: Parchear producción
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          LIST: ${{ steps.f.outputs.list }}
+        run: |
+          cd pedalmap/public
+          echo "$LIST" | xargs python ../scripts/hosting_patch.py .
