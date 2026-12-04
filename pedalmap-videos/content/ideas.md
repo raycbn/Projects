@@ -22,7 +22,7 @@
 - Angliru: el puerto que hizo llorar a los profesionales (1999).
 - Lagos de Covadonga.
 - Puerto de Navacerrada y la Bola del Mundo (Madrid).
-- Tourmalet: el puerto que estrenó la alta montaña en el Tour (1910).
+- Tourmalet: el puerto que estrenó la alta montaña en el Tour (1910). ✅ guion 2026-12-06 (fuentes en content/borradores/2026-12-06_tourmalet-1910.md: Wikipedia 1910 TdF, bikeraceinfo, Cyclingnews; datos del puerto: cols-cyclisme.com y climbfinder.com)
 - Alpe d'Huez y sus 21 curvas con nombre de ganador.
 - Mortirolo.
 

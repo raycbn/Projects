@@ -1,1 +1,25 @@
-{"publicadas": [], "pendientes": [], "variacion": {"ultima_voz": null, "ultima_apertura": null, "ultima_duracion": null}}
+{
+ "publicadas": [],
+ "pendientes": [
+  {
+   "fecha": "2026-12-06",
+   "hora": "20:00",
+   "formato": "puerto",
+   "slug": "tourmalet-1910",
+   "titulo": "Tourmalet 1910: el puerto que estrenó la alta montaña",
+   "estado": "guion_listo_sin_voz",
+   "borrador": "content/borradores/2026-12-06_tourmalet-1910.md",
+   "motivo": "tts.py --check: HTTP 403, falta o no vale GEMINI_API_KEY",
+   "variacion": {
+    "voz": "Orus",
+    "apertura": "en frío",
+    "duracion": "~85 s"
+   }
+  }
+ ],
+ "variacion": {
+  "ultima_voz": null,
+  "ultima_apertura": null,
+  "ultima_duracion": null
+ }
+}
