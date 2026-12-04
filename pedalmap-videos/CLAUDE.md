@@ -31,6 +31,21 @@ Reglas:
   movimiento (cambio de plano cada 2–4 s). Apuntar lo usado en `content/queue.json` → `variacion`.
 - Etiqueta de contenido IA activada en los vídeos con voz.
 
+
+## Reparto entre dos tareas programadas (importante)
+
+La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool solo en la otra tarea, así que el trabajo se reparte:
+
+- **Producción (03:23, entorno Default, con voz, SIN Metricool).** Decide qué toca con la parrilla y `content/queue.json`
+  (en `queue.json` → `programadas` están las fechas ya ocupadas en Metricool; no hace falta consultarlo).
+  Si el próximo día de vídeo (lunes, miércoles, domingo) a partir de mañana está libre y a ≤ 2 días, produce el vídeo
+  (pasos 2–4), lo sube a pedalmap.es y lo apunta en `queue.json` → `pendientes` con estado `listo_para_programar`,
+  fecha, hora, rutas públicas (mp4 y portada), textos de Instagram y TikTok, título y si lleva IA. No programa nada.
+  Los viernes de carrusel no los produce esta tarea.
+- **Publicación (04:13, con Metricool, sin voz).** Lee `queue.json` → `pendientes`: programa en Metricool (paso 5) cada
+  pieza `listo_para_programar` cuya URL responda 200, la pasa a `programadas` y avisa. Además produce y programa el
+  carrusel del viernes si está a ≤ 2 días y libre (no necesita voz). Nunca genera voz.
+
 ## Rutina (la ejecuta la tarea programada; una producción por ejecución)
 
 1. **Estado.** Leer `content/queue.json`. En Metricool (`getScheduledPosts`, brand `8550910`, zona `Europe/Madrid`)

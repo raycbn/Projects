@@ -21,5 +21,25 @@
   "ultima_voz": null,
   "ultima_apertura": null,
   "ultima_duracion": null
- }
+ },
+ "programadas": [
+  {
+   "fecha": "2026-12-05",
+   "hora": "19:30",
+   "tipo": "carrusel",
+   "slug": "c01-errores"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "19:00",
+   "tipo": "reel",
+   "slug": "r01-desnivel"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "19:30",
+   "tipo": "post",
+   "slug": "p01-viento"
+  }
+ ]
 }
