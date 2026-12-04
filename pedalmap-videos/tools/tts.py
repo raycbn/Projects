@@ -79,8 +79,16 @@ def check():
         urllib.request.urlopen(req, timeout=20).read()
         print("TTS OK: red y clave correctas"); sys.exit(0)
     except urllib.error.HTTPError as e:
-        sys.exit(f"TTS: la red llega a Google pero falta o no vale la clave (HTTP {e.code}). Poner GEMINI_API_KEY "
-                 "(clave gratuita de aistudio.google.com/apikey) en las variables de entorno del entorno de la nube.")
+        k = os.environ.get("GEMINI_API_KEY", "")
+        limpia = k.strip().strip('"').strip("'")
+        extra = ", con espacios o comillas de sobra" if k and k != limpia else ""
+        estado = (f"la variable GEMINI_API_KEY SI llega ({len(k)} caracteres, empieza por {k[:4]}{extra})"
+                  if k else "la variable GEMINI_API_KEY NO llega a esta sesion")
+        try:
+            detalle = e.read().decode()[:300].replace("\n", " ")
+        except Exception:
+            detalle = ""
+        sys.exit(f"TTS: HTTP {e.code}; {estado}. Respuesta de Google: {detalle}")
     except urllib.error.URLError as e:
         sys.exit(f"TTS: la red no llega a Google ({e.reason}). Añadir generativelanguage.googleapis.com en "
                  "claude.ai > Ajustes > Capacidades (dominios permitidos).")
