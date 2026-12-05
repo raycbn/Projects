@@ -1,0 +1,49 @@
+name: PedalMap · humo de producción
+
+# Playwright contra https://pedalmap.es sin cuenta (solo lectura): tras cada
+# despliegue de «PedalMap · tests y despliegue», a diario y en los PR que tocan el humo.
+on:
+  workflow_run:
+    workflows: ["PedalMap · tests y despliegue"]
+    types: [completed]
+    branches: [master]
+  pull_request:
+    paths: ["pedalmap/e2e/prod/**", ".github/workflows/pedalmap-prod-smoke.yml"]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pedalmap-prod-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pedalmap/package-lock.json
+      - name: Instalar
+        working-directory: pedalmap
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Esperar a que el CDN sirva la versión nueva
+        if: github.event_name == 'workflow_run'
+        run: sleep 60
+      - name: Humo contra pedalmap.es
+        working-directory: pedalmap
+        run: npx playwright test -c e2e/prod/playwright.config.ts
+      - name: Informe
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: humo-produccion
+          path: |
+            pedalmap/e2e/prod/playwright-report
+            pedalmap/e2e/prod/test-results
+          retention-days: 7

@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  // e2e/prod es el humo contra pedalmap.es (config propia en e2e/prod/playwright.config.ts).
+  testIgnore: '**/prod/**',
   fullyParallel: true,
   retries: 0,
   use: {
