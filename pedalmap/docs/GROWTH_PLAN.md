@@ -49,7 +49,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 ### Bloque 0 · Base común
 - [x] **S01** (sáb 5 dic) Reconciliar PedalMap: PR de `sync/prd-2026-11-22` a `master`. Conservar `pedalmap/public/social/**`, `pedalmap-videos/**` y `.github/**` de master. Submódulo `pedalmap/fuel` con `submodules: true` en el CI (quitar el checkout `PedalMapFuel`). Quitar `pedalmap/scripts/__pycache__/` y añadirlo a `.gitignore`. Web, Worker y reglas en verde. **No** activar deploy.
   - ✅ 5/12 · PR #74 · `pedalmap/` = árbol de PRD del 22/11 (submódulo Fuel en `f564275`); conservados social, vídeos, `.github`, `hosting_patch.py` (lo usa el workflow de estáticos) y los iconos/logo/OG del rebrand del 3/12 (más nuevos que PRD). Web 455 tests y Worker 312 en verde. Deploy sigue bloqueado.
-- [ ] **S02** (lun 7) Reconciliar Fuel: PR `sync/fuel-local-2026-12-05` (= `work/mandatory-auth-20261120` + 3 cambios locales) → `main` de SportFuel (comprobar deploy preview de Netlify), merge y actualizar el submódulo en Projects.
+- [x] **S02** (lun 7) Reconciliar Fuel: PR `sync/fuel-local-2026-12-05` (= `work/mandatory-auth-20261120` + 3 cambios locales) → `main` de SportFuel (comprobar deploy preview de Netlify), merge y actualizar el submódulo en Projects. — Hecha el 5/12: SportFuel#7 mergeado en `main` y submódulo `pedalmap/fuel` en `97d458a` siguiendo `main`. PR #75.
 - [ ] **S03** (mié 9) Humo de producción tras el primer deploy automático: Playwright contra pedalmap.es (portada, login, blog, POI, roadbook, deshacer/rehacer, editor híbrido) y corregir lo que falle.
 
 ### Bloque 1 · Que la gente pueda entrar
@@ -101,3 +101,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-05 · S00 · CI en PRs, deploy automático (bloqueado hasta S03) y tracker. PR #73.
 - 2026-12-05 · v2 del plan tras revisar el PC (producción = árbol local), Stripe live y el backlog del 22/11.
 - 2026-12-05 · S01 · Reconciliación GitHub ↔ PRD desde `sync/prd-2026-11-22`; CI usa el submódulo `pedalmap/fuel`. PR #74.
+- 2026-12-05 · S02 · Fuel reconciliado: `sync/fuel-local-2026-12-05` → SportFuel `main` (#7, deploy preview OK); submódulo actualizado. PR #75.
