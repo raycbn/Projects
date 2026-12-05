@@ -10,7 +10,7 @@ Plan de crecimiento y monetización» (Claude Docs).
   (`E:\Projects\Projects`, rama `work/mandatory-auth-20261120`, base `a57f85c` + ~220 ficheros sin commit,
   desplegado el 22/11). `master` está en el código del 13/10 + vídeos + CI. Fuel local (`f564275`, 6 commits
   por delante de `main`) va como submódulo `pedalmap/fuel`.
-- **Deploy automático activo desde el 5/12** (tras S01): cada merge a `master` publica la web por GitHub Actions (canal preview → smoke → live). El Worker también sale solo desde GitHub (secret `CLOUDFLARE_API_TOKEN` desde el 5/12). Las Firestore Rules se intentan desde GitHub con la service account; si no tiene permiso, respaldo desde PCRAY con `pedalmap/scripts/deploy-from-pc.ps1 -Target rules`.
+- **Deploy automático activo desde el 5/12** (tras S01): cada merge a `master` publica la web por GitHub Actions (canal preview → smoke → live). El Worker también sale solo desde GitHub (secret `CLOUDFLARE_API_TOKEN` desde el 5/12). Las Firestore Rules e índices también salen solos desde GitHub (permisos de la service account completados el 5/12); el respaldo desde PCRAY queda solo para emergencias.
 - **Registro obligatorio en todo** (planner, rutas compartidas, explorar, premium, perfiles, Fuel).
 - **Stripe live:** 6 clientes, 3 suscripciones activas (2 mensuales con promo, 1 anual), 2 canceladas
   (1 «unused», 1 pago fallido). Ninguna compra nueva desde finales de septiembre.
@@ -42,7 +42,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
 - [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
-- [ ] Reglas de Firestore de S04 sin publicar (5/12): la service account del CI da 403 (`serviceusage.services.get` en firestore.googleapis.com) y PCRAY estaba apagado. Encender PCRAY con Desktop Commander (la próxima sesión lo reintenta) o dar a la service account el rol «Service Usage Consumer». Hasta entonces, sin cuenta, `/route/…` y `/ciclista/…` vuelven a pedir login y Explorar sale vacío.
+- [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
 
 ## Sesiones
