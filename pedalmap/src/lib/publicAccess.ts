@@ -25,3 +25,12 @@ export function fuelPathAccess(pathname: string): FuelPublicDecision {
   if (path === '/fuel/login') return 'login'
   return 'auth'
 }
+
+/** True when Firestore denied a read (e.g. visitor without account while public-read rules are not live yet). */
+export function isPermissionDenied(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const code = (error as { code?: unknown }).code
+  if (code === 'permission-denied') return true
+  const message = (error as { message?: unknown }).message
+  return typeof message === 'string' && /permission|insufficient permissions/i.test(message)
+}

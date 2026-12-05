@@ -42,6 +42,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
 - [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
+- [ ] Reglas de Firestore de S04 sin publicar (5/12): la service account del CI da 403 (`serviceusage.services.get` en firestore.googleapis.com) y PCRAY estaba apagado. Encender PCRAY con Desktop Commander (la próxima sesión lo reintenta) o dar a la service account el rol «Service Usage Consumer». Hasta entonces, sin cuenta, `/route/…` y `/ciclista/…` vuelven a pedir login y Explorar sale vacío.
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
 
 ## Sesiones

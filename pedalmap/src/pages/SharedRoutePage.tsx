@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { RouteSummary } from '@/components/route/RouteSummary'
 import { ElevationChart } from '@/components/route/ElevationChart'
 import { Button } from '@/components/ui/Button'
@@ -12,7 +12,7 @@ import { usePlanner } from '@/app/PlannerContext'
 import { stashReadyRoute } from '@/lib/readyRouteHandoff'
 import { useAuth } from '@/app/AuthContext'
 import { SignupCta } from '@/components/auth/SignupCta'
-import { authHref } from '@/lib/publicAccess'
+import { authHref, isPermissionDenied } from '@/lib/publicAccess'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -46,6 +46,7 @@ export function SharedRoutePage() {
     navigate(signedIn ? path : authHref('register', path))
   const [route, setRoute] = useState<SavedRoute | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [needsAccount, setNeedsAccount] = useState(false)
 
   usePageMeta({
     title: route ? `${route.title} | PedalMap` : 'Ruta compartida | PedalMap',
@@ -63,14 +64,24 @@ export function SharedRoutePage() {
     void routeRepository
       .getByShareSlug(shareSlug)
       .then((r) => {
-        if (!r) setError('No encontramos esta ruta pública.')
+        // Sin cuenta, un «no encontrada» puede ser la regla antigua denegando la lectura.
+        if (!r && !signedIn) setNeedsAccount(true)
+        else if (!r) setError('No encontramos esta ruta pública.')
         else setRoute(r)
       })
       .catch((err) => {
         console.error(err)
+        if (!signedIn && isPermissionDenied(err)) {
+          setNeedsAccount(true)
+          return
+        }
         setError('No se pudo cargar la ruta.')
       })
-  }, [shareSlug])
+  }, [shareSlug, signedIn])
+
+  if (needsAccount) {
+    return <Navigate to={authHref('login', `/route/${shareSlug}`)} replace />
+  }
 
   if (error) {
     return (
