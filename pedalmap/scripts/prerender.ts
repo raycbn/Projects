@@ -135,6 +135,13 @@ function writePage(template: string, page: PageSpec) {
   html = upsertMeta(html, 'name', 'twitter:title', page.title)
   html = upsertMeta(html, 'name', 'twitter:description', page.description)
   html = upsertMeta(html, 'name', 'twitter:image', DEFAULT_OG_IMAGE)
+  const privateAppPaths = new Set(['/route-planner', '/explorar', '/premium', '/sorteo'])
+  html = upsertMeta(
+    html,
+    'name',
+    'robots',
+    privateAppPaths.has(page.path) ? 'noindex,nofollow' : 'index,follow',
+  )
   html = upsertCanonical(html, url)
   html = injectJsonLd(html, page.jsonLd)
   html = setRoot(html, prerenderBody(page))

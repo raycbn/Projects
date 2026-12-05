@@ -2,6 +2,7 @@
  * Pass a planned route into the GPS recorder / navigation without stuffing
  * geometry in the URL.
  */
+import type { RouteManeuver } from '@/domain/types'
 import type { ValhallaEdgeAttr } from '@/lib/valhallaSurfaces'
 
 const GPS_ROUTE_KEY = 'pedalmap_gps_route'
@@ -15,6 +16,7 @@ export type GpsRoutePacket = {
     coordinates: [number, number][]
   }
   instructions?: string[]
+  maneuvers?: RouteManeuver[]
   /** Cumulative meters along the route where each instruction becomes active. */
   instructionAtMeters?: number[]
   surfaceEdges?: ValhallaEdgeAttr[]
@@ -22,9 +24,16 @@ export type GpsRoutePacket = {
 
 export function stashGpsRoute(packet: GpsRoutePacket): void {
   try {
-    sessionStorage.setItem(GPS_ROUTE_KEY, JSON.stringify(packet))
-    if (packet.instructions?.length) {
-      sessionStorage.setItem(NAV_INSTRUCTIONS_KEY, JSON.stringify(packet.instructions))
+    const instructions = packet.maneuvers?.length
+      ? packet.maneuvers.map((maneuver) => maneuver.instruction)
+      : packet.instructions
+    const instructionAtMeters = packet.maneuvers?.length
+      ? packet.maneuvers.map((maneuver) => maneuver.distanceMeters)
+      : packet.instructionAtMeters
+    const normalizedPacket = { ...packet, instructions, instructionAtMeters }
+    sessionStorage.setItem(GPS_ROUTE_KEY, JSON.stringify(normalizedPacket))
+    if (instructions?.length) {
+      sessionStorage.setItem(NAV_INSTRUCTIONS_KEY, JSON.stringify(instructions))
     } else {
       sessionStorage.removeItem(NAV_INSTRUCTIONS_KEY)
     }

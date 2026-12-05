@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 /**
  * Happy-path UI flow without depending on live Valhalla/ORS (those are in ors-route.spec).

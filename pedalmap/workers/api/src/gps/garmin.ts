@@ -93,7 +93,7 @@ export async function handleGarminOAuthCallback(request: Request, env: Env): Pro
     expires_in?: number
   }
   if (!tokenRes.ok || !tokenJson.access_token || !tokenJson.refresh_token) {
-    console.error('[garmin] token', tokenJson)
+    console.error('[garmin] token exchange failed', { status: tokenRes.status })
     return appRedirect(env, false, 'garmin', 'token')
   }
 

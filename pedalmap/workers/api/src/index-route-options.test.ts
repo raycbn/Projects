@@ -115,9 +115,11 @@ describe('server-enforced ORS route option entitlement', () => {
     expect(forwarded.alternative_routes.target_count).toBe(3)
   })
 
-  it('fails closed and does not call ORS when entitlement lookup fails', async () => {
-    vi.spyOn(firestore, 'readUserEntitlements').mockRejectedValue(new Error('Firestore unavailable'))
+  it('fails closed and does not log entitlement-provider details', async () => {
+    const sensitiveDetail = 'Firestore read failed: token=do-not-disclose'
+    vi.spyOn(firestore, 'readUserEntitlements').mockRejectedValue(new Error(sensitiveDetail))
     const fetchMock = installOrsFetchMock()
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { handleOrsProxyWithEntitlements } = await import('./index')
 
     const response = await handleOrsProxyWithEntitlements(
@@ -130,6 +132,11 @@ describe('server-enforced ORS route option entitlement', () => {
     expect(response.status).toBe(503)
     expect(await response.json()).toMatchObject({ code: 'quota_unavailable' })
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(consoleError).toHaveBeenCalledWith(
+      '[route-options] entitlement lookup failed',
+      { errorName: 'Error' },
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain(sensitiveDetail)
   })
 
   it('blocks a Free circular ORS request when the monthly trial was already consumed', async () => {
@@ -221,6 +228,23 @@ describe('server-enforced ORS route option entitlement', () => {
     await expect(response.json()).resolves.toMatchObject({ code: 'no_route' })
     expect(consumeSpy).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('retires the public Overpass water endpoint after moving the frontend to static OSM POI catalogues', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const { default: worker } = await import('./index')
+    const response = await worker.fetch(
+      new Request('https://api.test/osm/water-sources?bbox=40.3,-3.8,40.5,-3.6'),
+      env,
+      {} as ExecutionContext,
+    )
+
+    expect(response.status).toBe(404)
+    await expect(response.json()).resolves.toMatchObject({
+      error: 'Not found',
+      path: '/osm/water-sources',
+    })
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('does not consume the Free circular trial for Premium', async () => {

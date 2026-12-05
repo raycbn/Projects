@@ -50,6 +50,92 @@ describe('resolveEffectivePlan fallback', () => {
     expect(result.plan).toBe('premium')
   })
 
+  it('reconciles cached Premium to Free when Stripe confirms the stored subscription is canceled', async () => {
+    vi.spyOn(firestore, 'readSubscriptionRecord').mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      product: 'solo',
+      stripeSubscriptionId: 'sub_stale_123',
+      stripeCustomerId: 'cus_123',
+      soloSubscriptionId: 'sub_stale_123',
+      soloStatus: 'active',
+    })
+    vi.spyOn(firestore, 'readSubscriptionCustomerId').mockResolvedValue('cus_123')
+    vi.spyOn(stripe, 'listCustomerSubscriptions').mockResolvedValue([
+      { status: 'canceled', product: 'solo', id: 'sub_stale_123', hasTrialed: false },
+    ])
+    vi.spyOn(premiumAllowlist, 'isAllowlistedPremiumEmail').mockReturnValue(false)
+    vi.spyOn(grupetaPack, 'grantPremiumFromGrupetaSeat').mockResolvedValue(false)
+    vi.spyOn(firestore, 'readSeatIndex').mockResolvedValue(null)
+
+    const result = await resolveEffectivePlan(mockEnv(), {
+      uid: 'uid_stale_premium',
+      email: 'free-user@example.test',
+      emailVerified: true,
+      isAnonymous: false,
+    })
+
+    expect(result).toMatchObject({ plan: 'free', allowlisted: false, grupetaSeat: false })
+    expect(firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        uid: 'uid_stale_premium',
+        plan: 'free',
+        status: 'canceled',
+        stripeCustomerId: 'cus_123',
+        stripeSubscriptionId: 'sub_stale_123',
+        soloStatus: 'canceled',
+      }),
+    )
+    expect(firestore.writeUserPlan).toHaveBeenCalledWith(expect.any(Object), 'uid_stale_premium', 'free')
+  })
+  it('reconciles stale cached Premium to Free when Stripe definitively reports a missing customer', async () => {
+    vi.spyOn(firestore, 'readSubscriptionRecord').mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      product: 'solo',
+      stripeSubscriptionId: 'sub_stale_missing_customer',
+      stripeCustomerId: 'cus_missing_in_live_mode',
+      soloSubscriptionId: 'sub_stale_missing_customer',
+      soloStatus: 'active',
+    })
+    vi.spyOn(firestore, 'readSubscriptionCustomerId').mockResolvedValue('cus_missing_in_live_mode')
+    vi.spyOn(stripe, 'listCustomerSubscriptions').mockRejectedValue(
+      new Error('Stripe subscription lookup failed: 400:resource_missing'),
+    )
+    vi.spyOn(premiumAllowlist, 'isAllowlistedPremiumEmail').mockReturnValue(false)
+    vi.spyOn(grupetaPack, 'grantPremiumFromGrupetaSeat').mockResolvedValue(false)
+    vi.spyOn(firestore, 'readSeatIndex').mockResolvedValue(null)
+
+    const result = await resolveEffectivePlan(mockEnv(), {
+      uid: 'uid_missing_stripe_customer',
+      email: 'free-user@example.test',
+      emailVerified: true,
+      isAnonymous: false,
+    })
+
+    expect(result).toMatchObject({
+      plan: 'free',
+      allowlisted: false,
+      grupetaSeat: false,
+      stripeLookupSucceeded: false,
+      stripeLookupError: 'http_400_resource_missing',
+      cachedStatus: 'active',
+      cachedPlan: 'premium',
+    })
+    expect(firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        uid: 'uid_missing_stripe_customer',
+        plan: 'free',
+        status: 'canceled',
+        stripeCustomerId: 'cus_missing_in_live_mode',
+        clearStripeCustomerId: true,
+        soloStatus: 'canceled',
+      }),
+    )
+    expect(firestore.writeUserPlan).toHaveBeenCalledWith(expect.any(Object), 'uid_missing_stripe_customer', 'free')
+  })
   it('firestore vacio + stripe activo via fallback -> premium', async () => {
     vi.spyOn(firestore, 'readSubscriptionRecord').mockResolvedValue(null)
     vi.spyOn(firestore, 'readSubscriptionCustomerId').mockResolvedValue(undefined)
@@ -74,6 +160,29 @@ describe('resolveEffectivePlan fallback', () => {
 
     const result = await resolveEffectivePlan(mockEnv(), { uid: 'uid_123', emailVerified: true, isAnonymous: false })
     expect(result.plan).toBe('free')
+  })
+
+  it('does not log the uid when a Grupeta seat awaits email verification', async () => {
+    vi.spyOn(firestore, 'readSubscriptionRecord').mockResolvedValue(null)
+    vi.spyOn(firestore, 'readSubscriptionCustomerId').mockResolvedValue(undefined)
+    vi.spyOn(stripe, 'findCustomerByFirebaseUid').mockResolvedValue(undefined)
+    vi.spyOn(stripe, 'listCustomerSubscriptions').mockResolvedValue([])
+    vi.spyOn(premiumAllowlist, 'isAllowlistedPremiumEmail').mockReturnValue(false)
+    vi.spyOn(grupetaPack, 'grantPremiumFromGrupetaSeat').mockResolvedValue(false)
+    vi.spyOn(firestore, 'readSeatIndex').mockResolvedValue({ status: 'active' } as any)
+    const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const privateUid = 'private-user-id-fixture'
+
+    await resolveEffectivePlan(mockEnv(), {
+      uid: privateUid,
+      email: 'private-recipient@example.test',
+      emailVerified: false,
+      isAnonymous: false,
+    })
+
+    expect(consoleInfo).toHaveBeenCalledWith('[plan] seat pending email verification')
+    expect(JSON.stringify(consoleInfo.mock.calls)).not.toContain(privateUid)
+    expect(JSON.stringify(consoleInfo.mock.calls)).not.toContain('private-recipient@example.test')
   })
 
   it('stripe cancelado -> free', async () => {

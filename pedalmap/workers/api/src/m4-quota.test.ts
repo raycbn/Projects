@@ -262,7 +262,6 @@ describe('M4: Server-side quota enforcement', () => {
                       freeCircularUsedThisMonth: { integerValue: '0' },
                       monthKey: { stringValue: firestore.utcMonthKey() },
                       routesCreatedThisMonth: { integerValue: '0' },
-                      monthKey: { stringValue: firestore.utcMonthKey() },
                     }
                   }
                 }

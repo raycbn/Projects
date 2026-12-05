@@ -7,6 +7,7 @@ export type RouteOptionCandidate = {
   elevationProfile: ElevationPoint[]
   stats: RouteStats
   instructions?: string[]
+  maneuvers?: RouteAlternative['maneuvers']
   surfaceEdges?: SurfaceEdges
   objectiveMatch?: 'within_tolerance' | 'closest'
   objectiveDistanceError?: number
@@ -85,6 +86,7 @@ export function rankRouteOptions(candidates: RouteOptionCandidate[]): RankedRout
     elevationProfile: c.elevationProfile,
     stats: c.stats,
     instructions: c.instructions?.filter(Boolean).slice(0, 40),
+    maneuvers: c.maneuvers?.slice(0, 120),
     surfaceEdges: c.surfaceEdges,
     objectiveMatch: c.objectiveMatch,
     objectiveDistanceError: c.objectiveDistanceError,
@@ -99,6 +101,7 @@ export function rankRouteOptions(candidates: RouteOptionCandidate[]): RankedRout
       elevationProfile: selected.elevationProfile,
       stats: selected.stats,
       instructions: selected.instructions,
+      maneuvers: selected.maneuvers,
       surfaceEdges: selected.surfaceEdges,
     },
     routeOptions,
@@ -113,6 +116,7 @@ export function applySelectedOption<
     elevationProfile: ElevationPoint[]
     stats: RouteStats
     instructions?: string[]
+    maneuvers?: RouteAlternative['maneuvers']
     surfaceEdges?: SurfaceEdges
     routeOptions?: RouteAlternative[]
     selectedOptionId?: string
@@ -134,6 +138,7 @@ export function applySelectedOption<
     elevationProfile: selected.elevationProfile,
     stats: selected.stats,
     instructions: selected.instructions ?? draft.instructions,
+    maneuvers: selected.maneuvers ?? draft.maneuvers,
     surfaceEdges: selected.surfaceEdges ?? draft.surfaceEdges,
     objectiveMatch: selected.objectiveMatch,
     objectiveDistanceError: selected.objectiveDistanceError,
@@ -154,6 +159,7 @@ export function ensureRouteOptions<
     elevationProfile: ElevationPoint[]
     stats: RouteStats
     instructions?: string[]
+    maneuvers?: RouteAlternative['maneuvers']
     surfaceEdges?: SurfaceEdges
     routeOptions?: RouteAlternative[]
     selectedOptionId?: string
@@ -171,6 +177,7 @@ export function ensureRouteOptions<
       elevationProfile: draft.elevationProfile,
       stats: draft.stats,
       instructions: draft.instructions,
+      maneuvers: draft.maneuvers,
       surfaceEdges: draft.surfaceEdges,
     },
     ...legacy.map((alt) => ({
@@ -178,6 +185,7 @@ export function ensureRouteOptions<
       elevationProfile: alt.elevationProfile,
       stats: alt.stats,
       instructions: alt.instructions,
+      maneuvers: alt.maneuvers,
       surfaceEdges: alt.surfaceEdges,
     })),
   ])

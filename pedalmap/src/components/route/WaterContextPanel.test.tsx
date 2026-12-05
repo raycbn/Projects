@@ -36,6 +36,10 @@ describe('WaterContextPanel', () => {
     expect(screen.getByText('Fuente A')).toBeTruthy()
     expect(screen.getByText('Fuente B')).toBeTruthy()
     expect(screen.getAllByText(/3,2 km del inicio/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('link', { name: /openstreetmap contributors/i })).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/copyright/es',
+    )
   })
 
   it('opens Ver todas and shows pagination', () => {
@@ -64,7 +68,8 @@ describe('WaterContextPanel', () => {
     expect(screen.getByRole('heading', { name: /fuente a/i })).toBeTruthy()
     expect(screen.getByText(/Calle Mayor/)).toBeTruthy()
     expect(screen.getByText(/Acceso: public/)).toBeTruthy()
-    expect(screen.getByText(/Agua potable: yes/)).toBeTruthy()
+    expect(screen.getByText(/Etiqueta OSM de agua potable: yes/)).toBeTruthy()
+    expect(screen.getByText(/no sustituye una comprobación local de potabilidad/i)).toBeTruthy()
     expect(screen.getByText(/Fuente histórica/)).toBeTruthy()
     expect(screen.getByText(/https:\/\/example\.com/)).toBeTruthy()
     expect(screen.getByText(/\+34 900 000 000/)).toBeTruthy()

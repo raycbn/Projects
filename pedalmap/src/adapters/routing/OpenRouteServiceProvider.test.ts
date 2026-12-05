@@ -168,4 +168,38 @@ describe('OpenRouteServiceProvider', () => {
       globalThis.fetch = originalFetch
     }
   })
+
+  it('does not write raw upstream error bodies to the browser console', async () => {
+    const originalFetch = globalThis.fetch
+    const sensitiveDetail = 'ORS internal diagnostic token=do-not-disclose'
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      error: sensitiveDetail,
+      apiKey: 'do-not-disclose',
+    }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    }))
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const provider = new OpenRouteServiceProvider('test-key', 'https://ors.test')
+      await expect(provider.calculateRoute({
+        waypoints: [
+          { lat: 40.4, lng: -3.7 },
+          { lat: 40.5, lng: -3.8 },
+        ],
+        bikeType: 'road',
+        preferences: [],
+        routeType: 'a_to_b',
+      })).rejects.toMatchObject({ code: 'provider_error' })
+
+      expect(fetchMock).toHaveBeenCalled()
+      expect(JSON.stringify(consoleError.mock.calls)).not.toContain(sensitiveDetail)
+      expect(JSON.stringify(consoleError.mock.calls)).not.toContain('do-not-disclose')
+    } finally {
+      globalThis.fetch = originalFetch
+      consoleError.mockRestore()
+    }
+  })
 })

@@ -277,10 +277,81 @@ function mergeLegShapes(legs: Array<{ shape?: string }>): [number, number][] {
   return all
 }
 
+/**
+ * Preserve Valhalla's real maneuver positions. begin_shape_index is local to
+ * each leg, while the response geometry is merged with one shared join point.
+ * Missing/out-of-range indexes are dropped rather than inventing a position.
+ */
+export function routeManeuversFromLegs(
+  legs: NonNullable<ValhallaTrip['legs']>,
+  coordinates: [number, number][],
+) {
+  const cumulativeMeters = [0]
+  for (let i = 1; i < coordinates.length; i += 1) {
+    cumulativeMeters.push(cumulativeMeters[i - 1] + haversine(coordinates[i - 1], coordinates[i]))
+  }
+
+  const maneuvers: Array<{
+    instruction: string
+    position: { lat: number; lng: number }
+    distanceMeters: number
+    type?: number
+    streetNames?: string[]
+    roundaboutExitCount?: number
+    timeSeconds?: number
+  }> = []
+
+  let coordinateOffset = 0
+  for (const leg of legs) {
+    const legCoordinates = leg.shape ? decodePolyline(leg.shape) : []
+    if (!legCoordinates.length) continue
+
+    for (const maneuver of leg.maneuvers ?? []) {
+      const instruction = maneuver.instruction?.trim()
+      const localIndex = maneuver.begin_shape_index
+      if (!instruction || !Number.isInteger(localIndex)) continue
+      if ((localIndex as number) < 0 || (localIndex as number) >= legCoordinates.length) continue
+
+      const globalIndex = coordinateOffset + (localIndex as number)
+      const coordinate = coordinates[globalIndex]
+      const distanceMeters = cumulativeMeters[globalIndex]
+      if (!coordinate || !Number.isFinite(distanceMeters)) continue
+
+      maneuvers.push({
+        instruction,
+        position: { lat: coordinate[1], lng: coordinate[0] },
+        distanceMeters: Math.round(distanceMeters),
+        ...(Number.isInteger(maneuver.type) ? { type: maneuver.type } : {}),
+        ...(maneuver.street_names?.length
+          ? { streetNames: maneuver.street_names.filter((name) => typeof name === 'string').slice(0, 4) }
+          : {}),
+        ...(Number.isInteger(maneuver.roundabout_exit_count)
+          ? { roundaboutExitCount: maneuver.roundabout_exit_count }
+          : {}),
+        ...(Number.isFinite(maneuver.time) ? { timeSeconds: maneuver.time } : {}),
+      })
+    }
+
+    // Adjacent Valhalla legs share their connecting coordinate in the merged line.
+    coordinateOffset += Math.max(0, legCoordinates.length - 1)
+  }
+
+  return maneuvers.sort((a, b) => a.distanceMeters - b.distanceMeters)
+}
+
 type ElevPoint = {
   distanceMeters: number
   elevationMeters: number
   position: { lng: number; lat: number }
+}
+
+type ValhallaManeuver = {
+  instruction?: string
+  begin_shape_index?: number
+  type?: number
+  street_names?: string[]
+  roundabout_exit_count?: number
+  time?: number
 }
 
 type ValhallaTrip = {
@@ -289,7 +360,7 @@ type ValhallaTrip = {
     summary?: { length?: number; time?: number }
     elevation?: Array<number | null>
     elevation_interval?: number
-    maneuvers?: Array<{ instruction?: string }>
+    maneuvers?: ValhallaManeuver[]
   }>
   summary?: { length?: number; time?: number }
 }
@@ -405,6 +476,7 @@ async function enrichTrip(
   const durationSeconds = Math.round(trip.summary?.time ?? 0)
   const instructions =
     legs.flatMap((l) => l.maneuvers?.map((m) => m.instruction ?? '').filter(Boolean) ?? []) ?? []
+  const maneuvers = routeManeuversFromLegs(legs, coordinates)
 
   // Prefer elevation baked into the route (uniform interval, bridge/tunnel aware).
   let elevationProfile = profileFromRouteLegs(legs, coordinates)
@@ -454,6 +526,7 @@ async function enrichTrip(
     distanceMeters,
     durationSeconds,
     instructions,
+    maneuvers,
   }
 }
 
@@ -493,7 +566,7 @@ async function routeLocations(
   } catch (err) {
     // Some FOSS mirrors reject `alternates` — retry primary-only so costing top-ups still run.
     if (options?.alternates && options.alternates > 0) {
-      console.warn('[bike-route] alternates request failed; retrying without', err)
+      console.warn('[bike-route] alternates request failed; retrying without')
       routeJson = (await valhallaPost(env, 'route', buildBody(undefined))) as TripJson
     } else {
       throw err
@@ -518,8 +591,8 @@ async function routeLocations(
     await Promise.all(
       alternateTrips.map((trip) =>
         trip?.legs?.length
-          ? enrichTrip(env, trip, costing).catch((err) => {
-              console.warn('[bike-route] alternate enrich failed', err)
+          ? enrichTrip(env, trip, costing).catch(() => {
+              console.warn('[bike-route] alternate enrich failed')
               return null
             })
           : Promise.resolve(null),
@@ -654,8 +727,8 @@ async function topUpWithCostingVariants(
     try {
       const extra = await routeLocationsImpl(env, locations, costingVariant(costing, variant), language)
       unique = mergeUniqueRoutes([...unique, extra], 3)
-    } catch (err) {
-      console.warn('[bike-route] costing top-up failed', variant, err)
+    } catch {
+      console.warn('[bike-route] costing top-up failed', variant)
     }
   }
   return unique
@@ -709,8 +782,8 @@ async function topUpWithDetours(
         elevationIntervalM: 50,
       })
       unique = mergeUniqueRoutes([...unique, extra], 3)
-    } catch (err) {
-      console.warn('[bike-route] detour top-up failed', err)
+    } catch {
+      console.warn('[bike-route] detour top-up failed')
     }
   }
   return unique
@@ -928,8 +1001,8 @@ export async function handleBikeRoute(
             (!wantElev || elevErr <= ELEVATION_TOLERANCE)
           const score = distErr + elevErr
           return { candidate, score, withinTolerance, distErr, elevErr, elevationGainMeters }
-        } catch (err) {
-          console.warn('[bike-route] circular attempt failed', bearing, legFactor, err)
+        } catch {
+          console.warn('[bike-route] circular attempt failed', { bearing, legFactor })
           return null
         }
       }
@@ -1098,11 +1171,14 @@ export async function handleBikeRoute(
     })
   } catch (error) {
     if (error instanceof QuotaUnavailableError) {
-      console.error('[bike-route] quota unavailable', error.message)
+      console.error('[bike-route] quota unavailable')
       return json({ error: 'Quota check unavailable', code: 'quota_unavailable' }, 503)
     }
-    const message = error instanceof Error ? error.message : 'Valhalla bike-route failed'
-    console.error('[bike-route]', message)
-    return json({ error: message }, 502)
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+    console.error('[bike-route] handler failed', { errorName })
+    return json(
+      { error: 'No se pudo calcular la ruta en este momento.', code: 'provider_error' },
+      502,
+    )
   }
 }

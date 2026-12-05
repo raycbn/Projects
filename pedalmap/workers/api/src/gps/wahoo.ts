@@ -46,8 +46,10 @@ export async function handleWahooOAuthCallback(request: Request, env: Env): Prom
   const s = secrets(env)
   if (!s) return appRedirect(env, false, 'wahoo', 'not_configured')
   const url = new URL(request.url)
-  if (url.searchParams.get('error')) {
-    return appRedirect(env, false, 'wahoo', url.searchParams.get('error') || 'denied')
+  const oauthError = url.searchParams.get('error')
+  if (oauthError) {
+    const reason = oauthError === 'access_denied' ? 'access_denied' : 'oauth_error'
+    return appRedirect(env, false, 'wahoo', reason)
   }
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state')
@@ -70,7 +72,7 @@ export async function handleWahooOAuthCallback(request: Request, env: Env): Prom
     error?: string
   }
   if (!tokenRes.ok || !tokenJson.access_token || !tokenJson.refresh_token) {
-    console.error('[wahoo] token', tokenJson)
+    console.error('[wahoo] token exchange failed', { status: tokenRes.status })
     return appRedirect(env, false, 'wahoo', 'token')
   }
 
@@ -211,7 +213,10 @@ export async function syncWahooRecent(env: Env, identity: FirebaseIdentity): Pro
   })
   const listJson = (await listRes.json()) as { workouts?: WahooWorkout[]; message?: string }
   if (!listRes.ok) {
-    return json({ error: listJson.message || 'Wahoo list failed' }, 502)
+    return json(
+      { error: 'No se pudieron consultar las actividades de Wahoo.', code: 'gps_provider_error' },
+      502,
+    )
   }
 
   let imported = 0

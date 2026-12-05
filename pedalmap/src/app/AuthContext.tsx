@@ -37,7 +37,6 @@ interface AuthContextValue {
   signInGoogle: () => Promise<void>
   signInEmail: (email: string, password: string) => Promise<void>
   registerEmail: (email: string, password: string, name?: string) => Promise<void>
-  signInGuest: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
   logout: () => Promise<void>
   updateBikePreferences: (bikePreferences: UserProfile['bikePreferences']) => Promise<void>
@@ -47,6 +46,10 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+
+// Avoid starting the Google redirect flow while a URL-delivered custom-token
+// handoff is still completing across StrictMode effect re-mounts.
+let customTokenCompletion: Promise<unknown> | null = null
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -90,29 +93,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     let cancelled = false
+    let authRevision = 0
     let unsubProfile: (() => void) | undefined
 
     // Listen first so persistence / GIS / redirect all update UI the same way.
     const unsubAuth = authService.watch(async (next) => {
       if (cancelled) return
+      const revision = ++authRevision
       unsubProfile?.()
       unsubProfile = undefined
       setUser(next)
+      setProfile(null)
+      if (next?.isAnonymous) {
+        // Preserve legacy guest sessions for explicit account linking, but do not create a profile or grant route access.
+        setLoading(false)
+        return
+      }
       if (next) {
         try {
           await authService.ensureProfile(next)
-          if (cancelled) return
+          if (cancelled || revision !== authRevision) return
           if (!next.isAnonymous) {
             await syncServerPlan()
+            if (cancelled || revision !== authRevision) return
           }
           const p = await authService.ensureProfile(next)
-          if (cancelled) return
+          if (cancelled || revision !== authRevision) return
           setProfile({
             ...p,
             email: p.email ?? next.email,
           })
           unsubProfile = authService.watchProfile(next.uid, (live) => {
-            if (live) {
+            if (live && !cancelled && revision === authRevision) {
               setProfile({
                 ...live,
                 email: live.email ?? next.email,
@@ -121,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })
         } catch (error) {
           console.error('[auth] profile', error)
-          if (!cancelled) setProfile(null)
+          if (!cancelled && revision === authRevision) setProfile(null)
         }
       } else {
         setProfile(null)
@@ -133,7 +145,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const customToken = consumeCustomTokenFromUrl()
         if (customToken) {
-          await authService.completeCustomToken(customToken)
+          const completion = authService.completeCustomToken(customToken)
+          customTokenCompletion = completion
+          try {
+            await completion
+          } finally {
+            if (customTokenCompletion === completion) customTokenCompletion = null
+          }
+          return
+        }
+        // A StrictMode re-mount may see the URL after the token fragment has
+        // already been removed. Wait for the existing custom-token session
+        // instead of starting a competing Google redirect completion.
+        if (customTokenCompletion) {
+          await customTokenCompletion
           return
         }
         // On native Android/iOS, avoid calling getRedirectResult() which can
@@ -144,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await authService.completeGoogleRedirect()
         }
       } catch (error) {
-        console.error('[auth] google session', error)
+        console.error('[auth] Google session completion failed')
         if (!cancelled) {
           setAuthError(authErrorMessage(error, 'No se pudo iniciar sesión con Google.'))
         }
@@ -178,10 +203,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async registerEmail(email, password, name) {
       setAuthError(null)
       await authService.registerEmail(email, password, name)
-    },
-    async signInGuest() {
-      setAuthError(null)
-      await authService.signInGuest()
     },
     async resetPassword(email) {
       setAuthError(null)

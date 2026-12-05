@@ -1,13 +1,18 @@
-import { signInAnonymously, type User } from 'firebase/auth'
-import { withAuthLock } from '@/lib/authLock'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 
+export class RegisteredAccountRequiredError extends Error {
+  readonly code = 'registration_required'
+
+  constructor() {
+    super('Crea una cuenta gratis o inicia sesión para utilizar PedalMap.')
+    this.name = 'RegisteredAccountRequiredError'
+  }
+}
+
 /**
- * Routing calls to the Cloudflare Worker must carry a Firebase ID token
- * (anonymous guests included) so the Worker can rate-limit and bill by uid.
- *
- * Anonymous sign-in is locked and skipped when a real user is already present
- * so it cannot wipe email/Google sessions.
+ * Feature API calls require an existing, registered Firebase identity.
+ * Never create anonymous sessions implicitly: unauthenticated users are sent
+ * through the login/register flow by RequireAuth and rejected by the Worker.
  */
 export async function routingAuthHeaders(
   extra: HeadersInit = {},
@@ -18,30 +23,14 @@ export async function routingAuthHeaders(
   }
   Object.assign(headers, normalizeHeaders(extra))
 
+  // The isolated routing E2E harness intentionally runs without Firebase Auth.
   if (!isFirebaseConfigured()) return headers
 
-  const auth = getFirebaseAuth()
-  let user: User | null = auth.currentUser
-  if (!user) {
-    try {
-      user = await withAuthLock(async (): Promise<User> => {
-        const existing = getFirebaseAuth().currentUser
-        if (existing) return existing
-        const result = await signInAnonymously(getFirebaseAuth())
-        const after = getFirebaseAuth().currentUser as User | null
-        if (after && !after.isAnonymous) return after
-        return result.user
-      })
-    } catch (error) {
-      console.warn('[routingAuth] anonymous sign-in failed', error)
-      return headers
-    }
-  }
-  user = getFirebaseAuth().currentUser ?? user
-  if (!user) return headers
-  const token = await user.getIdToken(/* forceRefresh */ true)
+  const user = getFirebaseAuth().currentUser
+  if (!user || user.isAnonymous) throw new RegisteredAccountRequiredError()
+
+  const token = await user.getIdToken(true)
   headers.Authorization = `Bearer ${token}`
-  console.log('[routingAuth] token uid=' + user.uid + ' isAnonymous=' + user.isAnonymous + ' tokenLen=' + token.length)
   return headers
 }
 

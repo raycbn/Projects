@@ -384,7 +384,7 @@ export class OpenRouteServiceProvider implements RoutingProvider {
                   body: JSON.stringify(tryBodies[bi]),
                 })
               } catch (fetchErr) {
-                console.error('[ORS] fetch failed', profile, fetchErr)
+                console.error('[ORS] fetch failed', profile)
                 // Soft: try next profile/body before declaring hard network failure
                 if (bi < tryBodies.length - 1) continue
                 if (i < profiles.length - 1) continue profileLoop
@@ -401,7 +401,7 @@ export class OpenRouteServiceProvider implements RoutingProvider {
 
               if (!response.ok) {
                 const text = await response.text()
-                console.error('[ORS]', profile, response.status, text.slice(0, 500))
+                console.error('[ORS] provider request failed', profile, response.status)
                 if (
                   response.status === 403 &&
                   (text.includes('create_limit') || text.includes('"code":"create_limit"'))
@@ -474,8 +474,8 @@ export class OpenRouteServiceProvider implements RoutingProvider {
               let data: OrsGeoJsonResponse
               try {
                 data = (await response.json()) as OrsGeoJsonResponse
-              } catch (parseErr) {
-                console.error('[ORS] bad JSON', profile, parseErr)
+              } catch {
+                console.error('[ORS] invalid JSON response', profile)
                 if (bi < tryBodies.length - 1) continue
                 continue profileLoop
               }
@@ -590,7 +590,7 @@ export class OpenRouteServiceProvider implements RoutingProvider {
       )
     } catch (error) {
       if (error instanceof RoutingError) throw error
-      console.error('[ORS] network', error)
+      console.error('[ORS] network request failed')
       throw new RoutingError('Network error talking to routing provider', 'network', error)
     }
   }

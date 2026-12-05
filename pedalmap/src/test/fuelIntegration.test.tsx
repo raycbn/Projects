@@ -45,24 +45,45 @@ describe('Fuel embedded in PedalMap', () => {
     expect(typeof ReactDOMClient.createRoot).toBe('function')
   })
 
-  it('mounts FuelApp at host route /fuel/* with lazy loading', async () => {
+  it('requires shared Firebase login when the host route opens /fuel/planner', async () => {
     const HostApp = lazy(() =>
       import('@fuel/fuel-app').then((m) => ({ default: m.FuelApp })),
     )
+    const guestAuth = {
+      user: { uid: 'guest-1', email: null, isAnonymous: true },
+      localUser: null,
+      provider: 'local' as const,
+      loading: false,
+      firebaseReady: true,
+      plan: null,
+      entitlementLoading: false,
+      entitlementError: false,
+      entitlementAllowlisted: null,
+      entitlementGrupetaSeat: null,
+      canSaveRoute: null,
+      maxRoutesSaved: null,
+      routesSaved: 0,
+      loginLocal: vi.fn(),
+      registerLocal: vi.fn(),
+      logout: vi.fn(),
+      handoffLogin: vi.fn(),
+    }
     render(
-      <MemoryRouter initialEntries={['/fuel/planner']}>
+      <MemoryRouter initialEntries={['/fuel/planner?source=ready']}>
         <Suspense fallback={<div data-testid="fuel-loading">Cargando…</div>}>
           <Routes>
-            <Route path="fuel/*" element={<HostApp />} />
+            <Route path="fuel/*" element={<HostApp auth={guestAuth} base="/fuel" />} />
           </Routes>
         </Suspense>
       </MemoryRouter>,
     )
-    // Fuel lazy chunk loads, then PlannerPage renders under /fuel/planner.
-    expect(
-      await screen.findByRole('heading', { name: /Preparar mi salida/i }, { timeout: 8000 }),
-    ).toBeTruthy()
-  })
+    expect(await screen.findByRole('heading', { name: /Conectar cuenta de PedalMap/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Email/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /¿Has olvidado tu contraseña\?/i })).toHaveAttribute(
+      'href',
+      '/fuel/forgot-password?next=%2Fplanner%3Fsource%3Dready',
+    )
+  }, 15000)
 
   it('host premium auth reaches Fuel and links stay under /fuel/* (2C)', async () => {
     const { FuelApp } = await import('@fuel/fuel-app')

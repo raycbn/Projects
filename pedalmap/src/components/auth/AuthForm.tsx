@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/app/AuthContext'
 import { authErrorMessage } from '@/services/AuthService'
 import { postLoginPath } from '@/lib/pendingAuthAction'
+import { safeAuthReturnPath } from '@/lib/authReturnPath'
 import { markSorteoSignup } from '@/lib/sorteoSignup'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -26,6 +27,9 @@ export function AuthForm({ mode }: AuthFormProps) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const fromSorteo = mode === 'register' && params.get('from') === 'sorteo'
+  const returnPath = safeAuthReturnPath(params.get('return'))
+  const afterAuthPath = returnPath ?? postLoginPath()
+  const returnQuery = returnPath ? `?return=${encodeURIComponent(returnPath)}` : ''
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -52,10 +56,10 @@ export function AuthForm({ mode }: AuthFormProps) {
     try {
       if (mode === 'login') {
         await signInEmail(email, password)
-        navigate(postLoginPath(), { replace: true })
+        navigate(afterAuthPath, { replace: true })
       } else if (mode === 'register') {
         await registerEmail(email, password, name)
-        navigate(postLoginPath(), { replace: true })
+        navigate(afterAuthPath, { replace: true })
       } else {
         await resetPassword(email)
         setMessage('Te hemos enviado un enlace para restablecer la contraseña.')
@@ -150,10 +154,10 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === 'login' && (
           <>
             <p>
-              ¿No tienes cuenta? <Link className="text-[var(--color-trail)] underline" to="/register">Regístrate</Link>
+              ¿No tienes cuenta? <Link className="text-[var(--color-trail)] underline" to={`/register${returnQuery}`}>Regístrate</Link>
             </p>
             <p>
-              <Link className="text-[var(--color-trail)] underline" to="/forgot-password">
+              <Link className="text-[var(--color-trail)] underline" to={`/forgot-password${returnQuery}`}>
                 ¿Olvidaste tu contraseña?
               </Link>
             </p>
@@ -162,7 +166,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === 'register' && (
           <p>
             ¿Ya tienes cuenta?{' '}
-            <Link className="text-[var(--color-trail)] underline" to="/login">
+            <Link className="text-[var(--color-trail)] underline" to={`/login${returnQuery}`}>
               Entrar
             </Link>
             {fromSorteo ? ' · Esta promo es solo para cuentas nuevas.' : null}

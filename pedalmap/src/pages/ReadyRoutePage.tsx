@@ -5,10 +5,13 @@ import { usePlanner } from '@/app/PlannerContext'
 import { Button } from '@/components/ui/Button'
 import { RouteSummary } from '@/components/route/RouteSummary'
 import { ElevationChart } from '@/components/route/ElevationChart'
+import { ClimbAnalysisPanel } from '@/components/route/ClimbAnalysisPanel'
 import { RouteWeatherPanel } from '@/components/route/RouteWeatherPanel'
-import { WaterContextPanel } from '@/components/route/WaterContextPanel'
+import { RoutePoiPanel } from '@/components/route/RoutePoiPanel'
+import { RouteRoadbook } from '@/components/route/RouteRoadbook'
 import { WeatherContextPanel } from '@/components/route/WeatherContextPanel'
 import { BestDeparturePanel } from '@/components/route/BestDeparturePanel'
+import { CircularWindDirectionPanel } from '@/components/route/CircularWindDirectionPanel'
 import { GpsExportPanel } from '@/components/gpx/GpsExportPanel'
 import { RideChooserSheet } from '@/components/route/RideChooserSheet'
 import { RouteOptionsPicker } from '@/components/route/RouteOptionsPicker'
@@ -54,17 +57,18 @@ import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
 import { bearingLabel, windRelativePhrase } from '@/lib/wind'
 import { track } from '@/lib/analytics'
 import { applySelectedOption, ensureRouteOptions } from '@/lib/routeOptions'
-import { buildFuelUrl, canShowFuelCta, isFuelEmbeddedApp } from '@/lib/fuel'
+import { openFuelStandaloneWindow, canShowFuelCta, isFuelEmbeddedApp } from '@/lib/fuel'
 import { mintCustomTokenFromIdToken } from '@/lib/authBridge'
 import { isRouteOptionPremiumLocked } from '@/lib/routeOptionAccess'
 import { routeService } from '@/services/RouteService'
-import { waterSourceService } from '@/services/WaterSourceService'
+import { routePoiService } from '@/services/RoutePoiService'
+import { buildRoutePoiOverlay } from '@/lib/routePoiOverlay'
+import type { RoutePoi } from '@/domain/routePoiCatalog'
 import { weatherService } from '@/services/WeatherService'
 import { buildWeatherTimeline, getWeatherTimelineReference } from '@/domain/routeWeatherTimeline'
 import { evaluateDepartureWindows } from '@/domain/routeBestDeparture'
 import type { RouteDraft } from '@/domain/types'
 import type { HourlyWeatherPoint, RideWindowAdvice } from '@/services/WeatherService'
-import type { WaterPoint } from '@/domain/routeEnricher'
 import type { BestDepartureResult } from '@/domain/routeBestDeparture'
 import type { RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 
@@ -134,11 +138,13 @@ export function ReadyRoutePage() {
   const [showWindArrows, setShowWindArrows] = useState(true)
   const [windLoading, setWindLoading] = useState(false)
 
-  const [recommendedWaterPoints, setRecommendedWaterPoints] = useState<WaterPoint[]>([])
-  const [allWaterPoints, setAllWaterPoints] = useState<WaterPoint[]>([])
-  const [waterLoading, setWaterLoading] = useState(false)
-  const [waterDegraded, setWaterDegraded] = useState(false)
-  const [waterReason, setWaterReason] = useState<string | undefined>(undefined)
+  const [routePois, setRoutePois] = useState<RoutePoi[]>([])
+  const [poiLoading, setPoiLoading] = useState(false)
+  const [poiDegraded, setPoiDegraded] = useState(false)
+  const [poiCoverageAvailable, setPoiCoverageAvailable] = useState(false)
+  const [poiCoverageLabels, setPoiCoverageLabels] = useState<string[]>([])
+  const [poiSnapshotAt, setPoiSnapshotAt] = useState<string | undefined>(undefined)
+  const poiOverlay = useMemo(() => buildRoutePoiOverlay(routePois), [routePois])
 
   const [weatherTimeline, setWeatherTimeline] = useState<RouteWeatherTimeline | undefined>(undefined)
   const [weatherLoading, setWeatherLoading] = useState(false)
@@ -155,16 +161,14 @@ export function ReadyRoutePage() {
   const optionsRef = useRef<HTMLDivElement | null>(null)
   const handoffEpochRef = useRef(readyRouteEpoch())
 
-  const handleFocusWaterSource = (source: WaterPoint) => {
-    if (!source.position) return
-    const url = `https://www.google.com/maps?q=${source.position.lat},${source.position.lng}`
+  const handleFocusRoutePoi = (poi: RoutePoi) => {
+    const url = `https://www.google.com/maps?q=${poi.position.lat},${poi.position.lng}`
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  const handleNavigateToWaterSource = (source: WaterPoint) => {
-    if (!source.position) return
-    const lat = source.position.lat
-    const lng = source.position.lng
+  const handleNavigateToRoutePoi = (poi: RoutePoi) => {
+    const lat = poi.position.lat
+    const lng = poi.position.lng
     const googleUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=bicycling`
     const appleUrl = `maps://maps.apple.com/?daddr=${lat},${lng}&dirflg=b`
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -350,35 +354,37 @@ export function ReadyRoutePage() {
 
   useEffect(() => {
     if (!draft?.geometry) {
-      setRecommendedWaterPoints([])
-      setAllWaterPoints([])
-      setWaterDegraded(false)
-      setWaterReason(undefined)
+      setRoutePois([])
+      setPoiLoading(false)
+      setPoiDegraded(false)
+      setPoiCoverageAvailable(false)
+      setPoiCoverageLabels([])
+      setPoiSnapshotAt(undefined)
       return
     }
 
     let cancelled = false
-    setWaterLoading(true)
-    setWaterDegraded(false)
-    setWaterReason(undefined)
-
-    waterSourceService
+    setPoiLoading(true)
+    setPoiDegraded(false)
+    routePoiService
       .fetchForRoute(draft.geometry)
       .then((result) => {
         if (cancelled) return
-        setRecommendedWaterPoints(result.recommendedWaterPoints)
-        setAllWaterPoints(result.allWaterPoints)
-        setWaterDegraded(result.degraded)
-        setWaterReason(result.reason)
-        setWaterLoading(false)
+        setRoutePois(result.pois)
+        setPoiCoverageAvailable(result.coverageAvailable)
+        setPoiCoverageLabels(result.coverageLabels)
+        setPoiSnapshotAt(result.snapshotAt)
+        setPoiDegraded(result.degraded)
+        setPoiLoading(false)
       })
       .catch(() => {
         if (cancelled) return
-        setRecommendedWaterPoints([])
-        setAllWaterPoints([])
-        setWaterDegraded(true)
-        setWaterReason('network_error')
-        setWaterLoading(false)
+        setRoutePois([])
+        setPoiCoverageAvailable(false)
+        setPoiCoverageLabels([])
+        setPoiSnapshotAt(undefined)
+        setPoiDegraded(true)
+        setPoiLoading(false)
       })
 
     return () => {
@@ -401,7 +407,7 @@ export function ReadyRoutePage() {
 
     const reference = getWeatherTimelineReference({
       manualTime: weatherManualTime,
-      departureResult,
+      departureStartTime: departureResult?.recommended?.startTime,
     })
 
     weatherService
@@ -460,7 +466,7 @@ export function ReadyRoutePage() {
           routeBearingLabel: null,
           hours: weatherTimeline.hours,
           windows: [],
-          attribution: 'Open-Meteo',
+          attribution: 'Datos: Open-Meteo (CC BY 4.0)',
         },
         draft.stats,
         {},
@@ -491,6 +497,7 @@ export function ReadyRoutePage() {
       bikeType: draft.bikeType,
       geometry: draft.geometry,
       instructions: draft.instructions,
+      maneuvers: draft.maneuvers,
       instructionAtMeters: buildInstructionAtMeters(
         draft.instructions,
         draft.stats.distanceMeters,
@@ -890,6 +897,8 @@ export function ReadyRoutePage() {
             windCaption={windCaption}
             showWindArrows={showWindArrows}
             surfaceOverlay={surfaceOverlay}
+            showWaterSources={poiOverlay.features.length > 0}
+            waterOverlay={poiOverlay}
             fitKey={fitKey}
             interactive={false}
           />
@@ -921,6 +930,16 @@ export function ReadyRoutePage() {
             {formatDistance(draft.stats.distanceMeters)} ·{' '}
             {formatElevation(draft.stats.elevationGainMeters)} · {bikeLabel(draft.bikeType)}
           </p>
+          {(draft.routeSegments?.filter((segment) => segment.mode === 'manual').length ?? 0) > 0 && (
+            <div className="mt-3 rounded-2xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-3 text-sm leading-relaxed text-[#9a3412]" role="note">
+              <strong>
+                Ruta híbrida · {draft.routeSegments!.filter((segment) => segment.mode === 'manual').length}{' '}
+                {draft.routeSegments!.filter((segment) => segment.mode === 'manual').length === 1 ? 'tramo manual.' : 'tramos manuales.'}
+              </strong>
+              {' '}El trazado dibujado no ha sido validado por el motor de rutas. En esos tramos no hay altitud,
+              firme ni maniobras verificadas; el desnivel es parcial y la duración no incorpora su pendiente real.
+            </div>
+          )}
           {bestLine && (
             <button
               type="button"
@@ -993,10 +1012,7 @@ export function ReadyRoutePage() {
             }
 
               const handleClick = () => {
-                console.log('[fuel] ReadyRoutePage handleClick source=ReadyRoutePage')
-                console.log('[fuel] ReadyRoute fuelContext created sport=' + fuelContext.sport + ' distance=' + fuelContext.distanceKm + ' duration=' + fuelContext.durationMinutes + ' elevation=' + fuelContext.elevationGainM + ' temperature=' + fuelContext.temperatureC)
                 if (isFuelEmbeddedApp()) {
-                  console.log('[fuel] navigate(/fuel/planner) embedded=true state=' + JSON.stringify(fuelContext))
                   navigate('/fuel/planner', { state: fuelContext })
                   return
                 }
@@ -1004,25 +1020,18 @@ export function ReadyRoutePage() {
               }
 
             async function openFuelWeb() {
-              const fuelWindow = window.open('about:blank', '_blank')
-              if (!fuelWindow) {
-                console.warn('[fuel-handoff] popup blocked')
-                return
-              }
-              fuelWindow.opener = null
-              try {
-                let fuelUrl = buildFuelUrl(fuelContext)
-                if (user && !user.isAnonymous) {
+              let getCustomToken: (() => Promise<string>) | undefined
+              if (user && !user.isAnonymous) {
+                getCustomToken = async () => {
                   const idToken = await user.getIdToken()
-                  const customToken = await mintCustomTokenFromIdToken(idToken)
-                  fuelUrl = buildFuelUrl(fuelContext, customToken)
+                  return mintCustomTokenFromIdToken(idToken)
                 }
-                fuelWindow.location.href = fuelUrl
-              } catch (error) {
-                console.error('[fuel-handoff]', error)
-                const fuelUrl = buildFuelUrl(fuelContext)
-                fuelWindow.location.href = fuelUrl
               }
+              await openFuelStandaloneWindow(
+                fuelContext,
+                () => window.open('about:blank', '_blank'),
+                getCustomToken,
+              )
             }
 
             return (
@@ -1143,6 +1152,7 @@ export function ReadyRoutePage() {
 
         <RouteSummary stats={draft.stats} />
         <ElevationChart profile={draft.elevationProfile} />
+        <ClimbAnalysisPanel profile={draft.elevationProfile} />
 
         <BestDeparturePanel
           result={departureResult}
@@ -1155,14 +1165,33 @@ export function ReadyRoutePage() {
           }}
         />
 
-        <WaterContextPanel
-          recommendedPoints={recommendedWaterPoints}
-          allPoints={allWaterPoints}
-          loading={waterLoading}
-          degraded={waterDegraded}
-          degradedReason={waterReason}
-          onFocusMap={handleFocusWaterSource}
-          onNavigate={handleNavigateToWaterSource}
+        {draft.type === 'circular' ? (
+          <CircularWindDirectionPanel
+            geometry={draft.geometry}
+            stats={draft.stats}
+            timeline={weatherTimeline}
+            loading={weatherLoading}
+          />
+        ) : null}
+
+        <RoutePoiPanel
+          pois={routePois}
+          loading={poiLoading}
+          degraded={poiDegraded}
+          coverageAvailable={poiCoverageAvailable}
+          coverageLabels={poiCoverageLabels}
+          snapshotAt={poiSnapshotAt}
+          onFocusMap={handleFocusRoutePoi}
+          onNavigate={handleNavigateToRoutePoi}
+        />
+
+        <RouteRoadbook
+          route={draft}
+          pois={routePois}
+          loadingPois={poiLoading}
+          coverageAvailable={poiCoverageAvailable}
+          coverageLabels={poiCoverageLabels}
+          snapshotAt={poiSnapshotAt}
         />
 
         <WeatherContextPanel

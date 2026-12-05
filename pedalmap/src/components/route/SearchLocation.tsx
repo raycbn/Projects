@@ -53,8 +53,8 @@ export function SearchLocation({
           const items = await geocoder.search(query, { proximity, limit: 5 })
           setResults(items)
           setOpen(true)
-        } catch (error) {
-          console.error('[geocode]', error)
+        } catch {
+          console.error('[geocode] search failed')
           setResults([])
         } finally {
           setLoading(false)

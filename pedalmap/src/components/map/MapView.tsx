@@ -44,6 +44,10 @@ const WIND_COLOR_EXPR: maplibregl.ExpressionSpecification = [
 interface MapViewProps {
   waypoints: Waypoint[]
   geometry?: RouteGeometry | null
+  /** Completed manual legs, overlaid in orange to distinguish them from routed legs. */
+  manualRouteGeometries?: RouteGeometry[] | null
+  /** In-progress manual leg, shown separately from router-validated geometry. */
+  manualDrawingGeometry?: RouteGeometry | null
   /** Faded alternate route geometries (non-selected opciones). */
   alternateGeometries?: RouteGeometry[] | null
   hoverPoint?: LatLng | null
@@ -63,7 +67,7 @@ interface MapViewProps {
   terrain3d?: boolean
   /** Free OSM signed cycle-network overlay (EuroVelo, Vías Verdes…) — opt-in, off by default. */
   showCycleNetwork?: boolean
-  /** Water sources overlay (discrete markers along the route). */
+  /** Route POI overlay (water, food, bike services, viewpoints, rail stops). */
   showWaterSources?: boolean
   waterOverlay?: FeatureCollection | null
   interactive?: boolean
@@ -115,6 +119,48 @@ function ensureRouteLayers(map: Map) {
         'line-color': '#d6ff4b',
         'line-width': 6,
         'line-opacity': 1,
+      },
+    })
+  }
+
+  if (!map.getSource('route-manual-segments')) {
+    map.addSource('route-manual-segments', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    })
+  }
+  if (!map.getLayer('route-manual-segments-line')) {
+    map.addLayer({
+      id: 'route-manual-segments-line',
+      type: 'line',
+      source: 'route-manual-segments',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': '#ea580c',
+        'line-width': 7,
+        'line-opacity': 0.96,
+        'line-dasharray': [2.4, 1.3],
+      },
+    })
+  }
+
+  if (!map.getSource('route-manual-drawing')) {
+    map.addSource('route-manual-drawing', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    })
+  }
+  if (!map.getLayer('route-manual-drawing-line')) {
+    map.addLayer({
+      id: 'route-manual-drawing-line',
+      type: 'line',
+      source: 'route-manual-drawing',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': '#f97316',
+        'line-width': 5,
+        'line-opacity': 0.95,
+        'line-dasharray': [1.2, 1.2],
       },
     })
   }
@@ -180,6 +226,7 @@ function setCycleNetworkVisible(map: Map, visible: boolean) {
   map.setLayoutProperty('cycle-network-layer', 'visibility', visible ? 'visible' : 'none')
 }
 
+/** Shared marker layers for the route's static OSM POIs. */
 function ensureWaterLayers(map: Map) {
   if (!map.getSource('water-sources')) {
     map.addSource('water-sources', {
@@ -203,7 +250,16 @@ function ensureWaterLayers(map: Map) {
           14,
           8,
         ],
-        'circle-color': '#3b82f6',
+        'circle-color': [
+          'match',
+          ['get', 'category'],
+          'water', '#2563eb',
+          'food', '#d97706',
+          'bike_service', '#059669',
+          'viewpoint', '#8b5cf6',
+          'rail_station', '#475569',
+          '#3b82f6',
+        ],
         'circle-stroke-width': 2,
         'circle-stroke-color': '#ffffff',
         'circle-opacity': 0.9,
@@ -378,6 +434,8 @@ function raiseRouteOverlayLayers(map: Map) {
     'route-alts-line',
     'route-line-casing',
     'route-line',
+    'route-manual-segments-line',
+    'route-manual-drawing-line',
     'route-surface-line',
     'route-wind-segments',
     'route-wind-barbs',
@@ -664,6 +722,49 @@ function applyAlternateGeometries(map: Map, alts: RouteGeometry[] | null | undef
   return true
 }
 
+function applyManualRouteGeometries(
+  map: Map,
+  geometries: RouteGeometry[] | null | undefined,
+) {
+  if (!canPaintOverlays(map)) return false
+  ensureRouteLayers(map)
+  const source = map.getSource('route-manual-segments') as
+    | maplibregl.GeoJSONSource
+    | undefined
+  if (!source) return false
+  const features = (geometries ?? [])
+    .filter((geometry) => geometry.coordinates.length >= 2)
+    .map((geometry, index) => ({
+      type: 'Feature' as const,
+      properties: { segmentIndex: index },
+      geometry,
+    }))
+  source.setData({ type: 'FeatureCollection', features })
+  return true
+}
+
+function applyManualDrawingGeometry(
+  map: Map,
+  geometry: RouteGeometry | null | undefined,
+) {
+  if (!canPaintOverlays(map)) return false
+  ensureRouteLayers(map)
+  const source = map.getSource('route-manual-drawing') as
+    | maplibregl.GeoJSONSource
+    | undefined
+  if (!source) return false
+  if (!geometry || geometry.coordinates.length < 2) {
+    source.setData({ type: 'FeatureCollection', features: [] })
+    return true
+  }
+  source.setData({
+    type: 'Feature',
+    properties: {},
+    geometry,
+  })
+  return true
+}
+
 function applyGeometry(
   map: Map,
   geo: RouteGeometry | null | undefined,
@@ -849,6 +950,8 @@ function rebuildWindLayers(map: Map) {
 export function MapView({
   waypoints,
   geometry,
+  manualRouteGeometries,
+  manualDrawingGeometry,
   alternateGeometries = null,
   hoverPoint,
   windOverlay,
@@ -875,6 +978,8 @@ export function MapView({
   const userMarkerRef = useRef<Marker | null>(null)
   const followUserRef = useRef(followUser)
   const geometryRef = useRef<RouteGeometry | null | undefined>(geometry)
+  const manualRouteGeometriesRef = useRef<RouteGeometry[] | null | undefined>(manualRouteGeometries)
+  const manualDrawingRef = useRef<RouteGeometry | null | undefined>(manualDrawingGeometry)
   const altsRef = useRef<RouteGeometry[] | null | undefined>(alternateGeometries)
   const windRef = useRef<FeatureCollection | null | undefined>(windOverlay)
   const surfaceRef = useRef<FeatureCollection | null | undefined>(surfaceOverlay)
@@ -891,6 +996,8 @@ export function MapView({
   const hasWindOverlay = Boolean(windOverlay?.features?.length)
   followUserRef.current = followUser
   geometryRef.current = geometry
+  manualRouteGeometriesRef.current = manualRouteGeometries
+  manualDrawingRef.current = manualDrawingGeometry
   altsRef.current = alternateGeometries
   windRef.current = windOverlay
   surfaceRef.current = surfaceOverlay
@@ -1102,6 +1209,8 @@ export function MapView({
     const shouldFit = Boolean(fitKey) && lastFittedKeyRef.current !== fitKey
     const ok = applyGeometry(map, geometry, shouldFit, terrain3dRef.current)
     applyAlternateGeometries(map, alternateGeometries)
+    applyManualRouteGeometries(map, manualRouteGeometries)
+    applyManualDrawingGeometry(map, manualDrawingGeometry)
     if (shouldFit && ok && fitKey) {
       lastFittedKeyRef.current = fitKey
     } else if (!ok) {
@@ -1117,6 +1226,8 @@ export function MapView({
           terrain3dRef.current,
         )
         applyAlternateGeometries(m, altsRef.current)
+        applyManualRouteGeometries(m, manualRouteGeometriesRef.current)
+        applyManualDrawingGeometry(m, manualDrawingRef.current)
         if (painted && key) lastFittedKeyRef.current = key
         applySurfaceOverlay(m, surfaceRef.current)
         applyWindOverlay(m, windRef.current)
@@ -1126,12 +1237,14 @@ export function MapView({
     } else if (!shouldFit) {
       applyGeometry(map, geometry, false, terrain3dRef.current)
       applyAlternateGeometries(map, alternateGeometries)
+      applyManualRouteGeometries(map, manualRouteGeometries)
+      applyManualDrawingGeometry(map, manualDrawingGeometry)
     }
     applySurfaceOverlay(map, surfaceRef.current)
     applyWindOverlay(map, windRef.current)
     setWindArrowLayersVisible(map, showWindArrowsRef.current)
     raiseRouteOverlayLayers(map)
-  }, [geometry, alternateGeometries, fitKey])
+  }, [geometry, manualRouteGeometries, manualDrawingGeometry, alternateGeometries, fitKey])
 
   useEffect(() => {
     const map = mapRef.current

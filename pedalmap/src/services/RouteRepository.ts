@@ -12,7 +12,7 @@ import {
   where,
   type Timestamp,
 } from 'firebase/firestore'
-import type { RouteAlternative, RouteDraft, SavedRoute } from '@/domain/types'
+import type { RouteAlternative, RouteDraft, RouteDraftSegment, SavedRoute } from '@/domain/types'
 import { FREE_LIMITS } from '@/domain/types'
 import { getDb, isFirebaseConfigured } from '@/lib/firebase'
 import { createShareSlug } from '@/lib/share'
@@ -124,6 +124,33 @@ export function geometryFromStored(raw: unknown): SavedRoute['geometry'] {
   }
 }
 
+export function hydrateRouteSegments(raw: unknown): RouteDraftSegment[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const segments = raw.flatMap((value): RouteDraftSegment[] => {
+    if (!value || typeof value !== 'object') return []
+    const segment = value as Record<string, unknown>
+    const id = typeof segment.id === 'string' ? segment.id.slice(0, 120) : ''
+    const fromWaypointId =
+      typeof segment.fromWaypointId === 'string' ? segment.fromWaypointId.slice(0, 120) : ''
+    const toWaypointId =
+      typeof segment.toWaypointId === 'string' ? segment.toWaypointId.slice(0, 120) : ''
+    const mode = segment.mode
+    if (!id || !fromWaypointId || !toWaypointId || (mode !== 'automatic' && mode !== 'manual')) {
+      return []
+    }
+    const geometry = geometryFromStored(segment.geometry)
+    if (geometry.coordinates.length < 2) return []
+    return [{
+      id,
+      fromWaypointId,
+      toWaypointId,
+      mode,
+      geometry,
+    }]
+  })
+  return segments.length ? segments.slice(0, 8) : undefined
+}
+
 /**
  * Persist only what the shared/saved route page needs.
  * Keep slim routeOptions (2–3) so Abrir from Mis rutas still offers variantes.
@@ -139,6 +166,24 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
       use: e.use,
       cycle_lane: e.cycle_lane,
     }))
+  const routeSegments = (draft.routeSegments ?? [])
+    .slice(0, 8)
+    .map((segment) =>
+      stripUndefinedDeep({
+        id: segment.id.slice(0, 120),
+        fromWaypointId: segment.fromWaypointId.slice(0, 120),
+        toWaypointId: segment.toWaypointId.slice(0, 120),
+        mode: segment.mode,
+        geometry: geometryToStored(segment.geometry, 1000),
+        elevationProfile: segment.elevationProfile
+          ? downsampleElevation(segment.elevationProfile, 200)
+          : undefined,
+        stats: segment.stats,
+        instructions: segment.instructions?.slice(0, 30),
+        maneuvers: segment.maneuvers?.slice(0, 40),
+        surfaceEdges: segment.surfaceEdges?.slice(0, 100),
+      }),
+    )
   const slimOptions = (draft.routeOptions ?? [])
     .slice(0, 3)
     .map((opt) =>
@@ -150,6 +195,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
         geometry: geometryToStored(opt.geometry, 700),
         elevationProfile: downsampleElevation(opt.elevationProfile ?? [], 200),
         instructions: (opt.instructions ?? []).slice(0, 20),
+        maneuvers: opt.maneuvers?.slice(0, 80),
       }),
     )
   const slimAlts =
@@ -164,6 +210,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
             geometry: geometryToStored(opt.geometry, 700),
             elevationProfile: downsampleElevation(opt.elevationProfile ?? [], 200),
             instructions: (opt.instructions ?? []).slice(0, 20),
+            maneuvers: opt.maneuvers?.slice(0, 80),
           }),
         )
   return stripUndefinedDeep({
@@ -181,8 +228,10 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
     circularSeed: draft.circularSeed,
     // Keep turn-by-turn for navigation after Abrir (cap size).
     instructions: (draft.instructions ?? []).slice(0, 120),
+    maneuvers: draft.maneuvers?.slice(0, 120),
     // Lean surface attrs so Abrir guardada keeps the paint overlay.
     surfaceEdges: surfaceEdges.length ? surfaceEdges : undefined,
+    routeSegments: routeSegments.length ? routeSegments : undefined,
     selectedOptionId: draft.selectedOptionId,
     routeOptions: slimOptions.length > 1 ? slimOptions : undefined,
     alternatives: slimAlts?.length ? slimAlts : undefined,
@@ -546,6 +595,10 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
       elevationProfile: route.elevationProfile,
       stats: route.stats,
       circularDistanceMeters: route.circularDistanceMeters,
+      instructions: route.instructions,
+      maneuvers: route.maneuvers,
+      surfaceEdges: route.surfaceEdges,
+      routeSegments: route.routeSegments,
     }
     return this.save(userId, draft)
   }
@@ -685,6 +738,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
         elevationProfile: opt.elevationProfile ?? [],
         stats: opt.stats,
         instructions: opt.instructions,
+        maneuvers: opt.maneuvers,
         surfaceEdges: opt.surfaceEdges,
       }
     }
@@ -694,6 +748,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     const alternatives = Array.isArray(data.alternatives)
       ? data.alternatives.map(hydrateOpt).filter((o): o is RouteAlternative => Boolean(o))
       : undefined
+    const routeSegments = hydrateRouteSegments(data.routeSegments)
     return {
       id,
       userId: String(data.userId),
@@ -709,7 +764,9 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
       circularDistanceMeters: data.circularDistanceMeters as number | undefined,
       targetElevationGainMeters: data.targetElevationGainMeters as number | undefined,
       instructions: data.instructions as SavedRoute['instructions'] | undefined,
+      maneuvers: data.maneuvers as SavedRoute['maneuvers'] | undefined,
       surfaceEdges: data.surfaceEdges as SavedRoute['surfaceEdges'] | undefined,
+      routeSegments,
       routeOptions: routeOptions && routeOptions.length > 1 ? routeOptions : undefined,
       alternatives: alternatives?.length ? alternatives : undefined,
       selectedOptionId: data.selectedOptionId ? String(data.selectedOptionId) : undefined,

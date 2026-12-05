@@ -28,25 +28,48 @@ const stats: RouteStats = {
   surfaceStats: { pavedPercent: 100, unpavedPercent: 0 },
 }
 
-function makeForecast(startHour = '2026-08-20T10:00:00Z'): RouteWeatherForecast {
+function localStamp(date: Date, timeZone: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, part.value]),
+  ) as Record<string, string>
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+}
+
+function makeForecast(
+  startHour = '2026-08-20T10:00:00Z',
+  timezone = 'UTC',
+): RouteWeatherForecast {
   const base = new Date(startHour)
   const hours = Array.from({ length: 24 }, (_, i) => ({
-    time: new Date(base.getTime() + i * 3600_000).toISOString(),
+    time: localStamp(new Date(base.getTime() + i * 3600_000), timezone),
     temperatureC: 18 + (i % 6),
     precipitationMm: i % 5 === 0 ? 1.5 : 0,
     windSpeedKmh: 10 + i,
     windDirectionDeg: 90,
     windGustsKmh: 15 + i,
+    precipitationAvailable: true,
+    intervalHours: 1,
   }))
   return {
     latitude: 40.4,
     longitude: -3.7,
-    timezone: 'UTC',
+    timezone,
     routeBearingDeg: 45,
     routeBearingLabel: 'NE',
     hours,
     windows: [],
-    attribution: 'Open-Meteo',
+    attribution: 'Datos: Open-Meteo (CC BY 4.0)',
   }
 }
 
@@ -102,11 +125,26 @@ describe('buildWeatherTimeline', () => {
     expect(first.timestamp).toContain('2026-08-20T08:')
   })
 
-  it('produces increasing timestamps along the route', () => {
+  it('produces increasing route-local timestamps along the route', () => {
     const result = buildWeatherTimeline(geometry, makeForecast(), stats, { sampleIntervalMeters: 5000 })
-    const times = result.points.map((p) => new Date(p.timestamp).getTime())
+    const times = result.points.map((p) => p.timestamp)
     for (let i = 1; i < times.length; i += 1) {
-      expect(times[i]).toBeGreaterThan(times[i - 1])
+      expect(times[i] > times[i - 1]).toBe(true)
     }
+  })
+
+  it('matches and displays forecast samples in the route timezone, not the device timezone', () => {
+    const start = '2026-08-20T10:00:00Z'
+    const forecast = makeForecast(start, 'Europe/Madrid')
+    const result = buildWeatherTimeline(
+      geometry,
+      forecast,
+      stats,
+      { startTime: new Date(start), sampleIntervalMeters: 5000 },
+    )
+
+    expect(result.points[0].timestamp).toMatch(/^2026-08-20T12:/)
+    expect(result.points[0].temperatureC).toBe(18)
+    expect(result.provider).toMatch(/Open-Meteo/)
   })
 })

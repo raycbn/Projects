@@ -135,7 +135,7 @@ export function ExplorePage() {
     return () => {
       cancelled = true
     }
-  }, [ready, user, profile?.displayName, profile?.photoURL])
+  }, [ready, user, profile?.displayName, profile?.photoURL, profile?.email])
 
   useEffect(() => {
     let cancelled = false

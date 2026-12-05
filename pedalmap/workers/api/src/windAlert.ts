@@ -252,8 +252,8 @@ export async function handleSetWindAlert(
       return json({ error, code: result.code }, status)
     }
     return json({ ok: true, enabled: result.enabled })
-  } catch (error) {
-    console.error('[wind-alert]', error instanceof Error ? error.message : 'unknown error')
+  } catch {
+    console.error('[wind-alert] quota operation failed')
     return json({ error: 'No se pudo verificar o actualizar la cuota de alertas.', code: 'quota_unavailable' }, 503)
   }
 }

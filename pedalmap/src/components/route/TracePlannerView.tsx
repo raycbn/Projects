@@ -14,8 +14,10 @@ import type {
   LatLng,
   PlannerStatus,
   RouteDraft,
+  RouteDraftSegment,
   RouteGeometry,
   RoutePreference,
+  RouteSegmentMode,
   UserProfile,
   Waypoint,
 } from '@/domain/types'
@@ -37,6 +39,8 @@ interface TracePlannerViewProps {
   mapExpanded: boolean
   waypoints: Waypoint[]
   activeDraft: RouteDraft | null
+  displayGeometry?: RouteGeometry | null
+  manualRouteGeometries?: RouteGeometry[] | null
   alternateGeometries: RouteGeometry[] | null
   hoverPoint: LatLng | null
   surfaceOverlay: FeatureCollection | null
@@ -74,6 +78,18 @@ interface TracePlannerViewProps {
   onWindOverlayChange: (v: TraceWindState) => void
   onSaveEdits: () => void
   onCancelEditing: () => void
+  canUndoEdit?: boolean
+  canRedoEdit?: boolean
+  onUndoEdit?: () => void
+  onRedoEdit?: () => void
+  routeSegments: RouteDraftSegment[]
+  manualSegmentId: string | null
+  manualSegmentPreview: RouteGeometry | null
+  onBeginManualSegment: (segmentId: string) => void
+  onUndoManualSegmentPoint: () => void
+  onFinishManualSegment: () => void
+  onCancelManualSegment: () => void
+  onSetRouteSegmentMode: (segmentId: string, mode: RouteSegmentMode) => void
   onGoToReady: () => void
   ctaDisabled: boolean
   ctaLabel: string
@@ -93,6 +109,8 @@ export function TracePlannerView({
   mapExpanded,
   waypoints,
   activeDraft,
+  displayGeometry,
+  manualRouteGeometries,
   alternateGeometries,
   hoverPoint,
   surfaceOverlay,
@@ -130,6 +148,18 @@ export function TracePlannerView({
   onWindOverlayChange,
   onSaveEdits,
   onCancelEditing,
+  canUndoEdit,
+  canRedoEdit,
+  onUndoEdit,
+  onRedoEdit,
+  routeSegments,
+  manualSegmentId,
+  manualSegmentPreview,
+  onBeginManualSegment,
+  onUndoManualSegmentPoint,
+  onFinishManualSegment,
+  onCancelManualSegment,
+  onSetRouteSegmentMode,
   onGoToReady,
   ctaDisabled,
   ctaLabel,
@@ -138,6 +168,7 @@ export function TracePlannerView({
   rideRecommendations,
 }: TracePlannerViewProps) {
   const editing = status === 'editing'
+  const hasManualSegments = routeSegments.some((segment) => segment.mode === 'manual')
 
   return (
     <div
@@ -157,7 +188,9 @@ export function TracePlannerView({
           <MapView
             className="absolute inset-0 h-full w-full"
             waypoints={waypoints}
-            geometry={activeDraft?.geometry}
+            geometry={displayGeometry ?? activeDraft?.geometry}
+            manualRouteGeometries={manualRouteGeometries}
+            manualDrawingGeometry={manualSegmentPreview}
             alternateGeometries={alternateGeometries}
             hoverPoint={hoverPoint}
             surfaceOverlay={surfaceOverlay}
@@ -199,10 +232,10 @@ export function TracePlannerView({
                 : 'bg-white/95 text-[var(--color-forest)]',
             )}
             aria-pressed={showWaterSources}
-            title="Fuentes de agua en la ruta — datos OSM"
+            title="Puntos de interés del catálogo OpenStreetMap"
             onClick={onToggleWaterSources}
           >
-            {showWaterSources ? 'Ocultar fuentes' : '💧 Fuentes agua'}
+            {showWaterSources ? 'Ocultar POI' : 'Puntos de interés'}
           </button>
         </div>
 
@@ -300,7 +333,8 @@ export function TracePlannerView({
                     </span>
                     <button
                       type="button"
-                      className="shrink-0 text-xs font-semibold text-[var(--color-danger)]"
+                      className="shrink-0 text-xs font-semibold text-[var(--color-danger)] disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={Boolean(manualSegmentId)}
                       onClick={() => onRemoveWaypoint(w.id)}
                     >
                       Quitar
@@ -308,6 +342,118 @@ export function TracePlannerView({
                   </li>
                 ))}
             </ul>
+          )}
+
+          {editing && routeSegments.length > 0 && (
+            <section className="space-y-3 rounded-2xl border border-[var(--color-fog)] bg-white p-3">
+              <div>
+                <h2 className="text-sm font-bold text-[var(--color-forest)]">
+                  Edición híbrida por tramos
+                </h2>
+                <p className="mt-1 text-xs text-[var(--color-stone)]">
+                  Cada tramo puede seguir el motor de rutas o conservar una línea dibujada a mano.
+                  La línea naranja discontinua es el trazado manual en curso.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                {routeSegments.map((segment, index) => {
+                  const from = waypoints.find((waypoint) => waypoint.id === segment.fromWaypointId)
+                  const to = waypoints.find((waypoint) => waypoint.id === segment.toWaypointId)
+                  const isDrawing = manualSegmentId === segment.id
+                  const isLoop = segment.fromWaypointId === segment.toWaypointId
+                  const label = isLoop
+                    ? `Circular · ${from?.name ?? 'Inicio'}`
+                    : `${from?.name ?? `Punto ${index + 1}`} → ${to?.name ?? `Punto ${index + 2}`}`
+
+                  return (
+                    <div
+                      key={segment.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--color-mist)] px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[var(--color-forest)]">
+                          Tramo {index + 1} · {label}
+                        </p>
+                        <p className="text-xs text-[var(--color-stone)]">
+                          {isDrawing
+                            ? 'Dibujando · pulsa puntos intermedios en el mapa'
+                            : segment.mode === 'manual'
+                              ? 'Manual · geometría no validada por routing'
+                              : 'Automático · se recalculará con el motor de rutas'}
+                        </p>
+                      </div>
+                      {isDrawing ? (
+                        <span className="rounded-lg bg-[#ffedd5] px-2 py-1 text-xs font-semibold text-[#9a3412]">
+                          En curso
+                        </span>
+                      ) : segment.mode === 'manual' ? (
+                        <button
+                          type="button"
+                          className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[var(--color-forest)] ring-1 ring-[var(--color-fog)]"
+                          disabled={Boolean(manualSegmentId)}
+                          onClick={() => onSetRouteSegmentMode(segment.id, 'automatic')}
+                        >
+                          Volver a automático
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[var(--color-forest)] ring-1 ring-[var(--color-fog)]"
+                          disabled={Boolean(manualSegmentId)}
+                          onClick={() => onBeginManualSegment(segment.id)}
+                        >
+                          Dibujar manual
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
+              {manualSegmentId && (
+                <div className="space-y-2 rounded-xl border border-[#fed7aa] bg-[#fff7ed] p-3">
+                  <p className="text-sm font-semibold text-[#9a3412]">
+                    Puntos intermedios: {Math.max(0, (manualSegmentPreview?.coordinates.length ?? 2) - 2)}
+                  </p>
+                  <p className="text-xs text-[#9a3412]">
+                    El inicio y el final se anclan a los waypoints. Añade al menos un punto intermedio.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#9a3412] ring-1 ring-[#fed7aa] disabled:opacity-40"
+                      disabled={(manualSegmentPreview?.coordinates.length ?? 0) <= 2}
+                      onClick={onUndoManualSegmentPoint}
+                    >
+                      Deshacer punto
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg bg-[#9a3412] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                      disabled={(manualSegmentPreview?.coordinates.length ?? 0) < 3}
+                      onClick={onFinishManualSegment}
+                    >
+                      Terminar tramo
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#9a3412] ring-1 ring-[#fed7aa]"
+                      onClick={onCancelManualSegment}
+                    >
+                      Cancelar dibujo
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {routeSegments.some((segment) => segment.mode === 'manual') && (
+                <p className="text-xs leading-relaxed text-[var(--color-stone)]">
+                  Los tramos manuales no tienen altitud, superficie, legalidad ni maniobras verificadas.
+                  El desnivel de la ruta resultante será parcial y se indicará como tal.
+                </p>
+              )}
+            </section>
           )}
 
           <BikeSelector value={bikeType} onChange={onBikeTypeChange} />
@@ -319,15 +465,17 @@ export function TracePlannerView({
             onLimitReached={onLimitReached}
           />
 
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-[var(--color-trail)]"
-              checked={wantAlternatives}
-              onChange={(e) => onWantAlternativesChange(e.target.checked)}
-            />
-            Pedir varias opciones (hasta 3 · la 3.�� es Premium)
-          </label>
+          {!hasManualSegments && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-[var(--color-trail)]"
+                checked={wantAlternatives}
+                onChange={(e) => onWantAlternativesChange(e.target.checked)}
+              />
+              Pedir varias opciones (hasta 3 · la 3.�� es Premium)
+            </label>
+          )}
 
           {panelError && (
             <div className="rounded-2xl bg-[#fff4f4] px-3 py-3 text-sm text-[var(--color-danger)]" role="alert">
@@ -337,7 +485,7 @@ export function TracePlannerView({
 
           {activeDraft && (
             <div className="space-y-2">
-              {(activeDraft.routeOptions?.length ?? 0) > 1 && (
+              {!hasManualSegments && (activeDraft.routeOptions?.length ?? 0) > 1 && (
                 <RouteOptionsPicker
                   options={activeDraft.routeOptions!}
                   selectedOptionId={activeDraft.selectedOptionId}
@@ -347,7 +495,7 @@ export function TracePlannerView({
                   heading={`Mejores opciones para ${bikeModalityLabel}`}
                 />
               )}
-              {activeDraft.stats.surfaceStats?.suitability && (
+              {!hasManualSegments && activeDraft.stats.surfaceStats?.suitability && (
                 <p className="rounded-2xl bg-[color-mix(in_oklab,var(--color-signal)_22%,white)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] ring-1 ring-[var(--color-trail)]/25">
                   Aptitud {bikeModalityLabel}:{' '}
                   {activeDraft.stats.surfaceStats.suitability.label.replaceAll('_', ' ')} ·{' '}
@@ -358,11 +506,17 @@ export function TracePlannerView({
                 </p>
               )}
               <RouteSummary stats={activeDraft.stats} />
-              {surfaceAlert && (
+              {hasManualSegments && editing && (
+                <p className="rounded-xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-xs leading-relaxed text-[#9a3412]">
+                  Las métricas mostradas corresponden al trazado anterior hasta pulsar Recalcular.
+                  Después, la altitud y el desnivel seguirán siendo parciales en los tramos manuales.
+                </p>
+              )}
+              {!hasManualSegments && surfaceAlert && (
                 <p className="rounded-2xl bg-[#fff8f0] px-3 py-2 text-xs text-[#9a4b00]">{surfaceAlert}</p>
               )}
 
-              {rideRecommendations && onSelectRide && (
+              {!hasManualSegments && rideRecommendations && onSelectRide && (
                 <RideComparisonPanel
                   ranked={rideRecommendations}
                   activeOptionId={activeDraft.selectedOptionId}
@@ -379,14 +533,43 @@ export function TracePlannerView({
               ) : null}
 
               {editing ? (
-                <div className="flex flex-wrap gap-2">
+                <>
+                  <div className="flex flex-wrap items-center gap-2" aria-label="Historial de edición">
+                    <button
+                      type="button"
+                      className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Deshacer última edición"
+                      aria-keyshortcuts="Control+Z Meta+Z"
+                      title="Deshacer · Ctrl/Cmd + Z"
+                      disabled={!canUndoEdit}
+                      onClick={onUndoEdit}
+                    >
+                      Deshacer
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Rehacer edición"
+                      aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+                      title="Rehacer · Ctrl/Cmd + Shift + Z"
+                      disabled={!canRedoEdit}
+                      onClick={onRedoEdit}
+                    >
+                      Rehacer
+                    </button>
+                    <span className="text-xs text-[var(--color-stone)]">
+                      Ctrl/Cmd + Z · Ctrl/Cmd + Shift + Z
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                   <Button className="flex-1" onClick={onSaveEdits}>
                     Recalcular
                   </Button>
                   <Button variant="ghost" className="flex-1" onClick={onCancelEditing}>
                     Cancelar
                   </Button>
-                </div>
+                  </div>
+                </>
               ) : (
                 <>
                   <Button

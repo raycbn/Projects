@@ -2,7 +2,7 @@
 
 ## Modelo
 
-**Freemium + suscripción** (Stripe **Live** prices wired; confirm `sk_live` + live webhook before charging).
+**Freemium + suscripción** (Stripe **Live** confirmado como modo intencionado; mantenerlo activo. Revisar configuración de `sk_live` y webhook Live con validaciones seguras antes de dar por cerrado el release, sin transacciones reales).
 
 ### Free
 - Límites de creación/guardado
@@ -36,8 +36,9 @@ Legacy test prices (retirados del Worker):
 
 ## Seguridad
 
-- `sk_test_*`, `ORS_API_KEY`, service account → solo Worker secrets
-- `pk_test_*` → Vite (`VITE_STRIPE_PUBLISHABLE_KEY`)
+- `sk_live_*`, `ORS_API_KEY`, service account → solo secretos del Worker; nunca exponer valores privados en Vite, repositorio o logs
+- `pk_live_*` → únicamente la configuración pública de cliente que el flujo realmente requiera (`VITE_STRIPE_PUBLISHABLE_KEY`); no es un secreto privado
+- Stripe Live se mantiene intencionadamente activo. Auditar checkout/webhook/entitlements mediante tests o mocks seguros; no probar con tarjetas Live ni provocar operaciones financieras en producción
 - Clientes **no** pueden autoasignarse `plan: premium` (Firestore rules)
 - Webhook Worker escribe `subscriptions/{uid}` + `users.plan` con service account
 

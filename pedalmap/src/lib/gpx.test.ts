@@ -37,6 +37,56 @@ describe('gpx', () => {
     expect(xml).toContain('lat="40.4168"')
   })
 
+  it('exports real maneuver positions as route points without duplicating the track on import', () => {
+    const coordinates: [number, number][] = [
+      [-3.7038, 40.4168],
+      [-3.7028, 40.4178],
+      [-3.7018, 40.4188],
+    ]
+    const xml = exportRouteToGpx({
+      title: 'Ruta de prueba',
+      geometry: { type: 'LineString', coordinates },
+      elevationProfile: [
+        { distanceMeters: 0, elevationMeters: 650 },
+        { distanceMeters: 200, elevationMeters: 660 },
+      ],
+      maneuvers: [
+        {
+          instruction: 'Gira a la derecha en Calle <Mayor>',
+          position: { lat: 40.4178, lng: -3.7028 },
+          distanceMeters: 140,
+          type: 9,
+        },
+        {
+          instruction: 'Precaución: cruce',
+          position: { lat: 40.4178, lng: -3.7028 },
+          distanceMeters: 145,
+          type: 9,
+        },
+        {
+          instruction: 'Continúa recto',
+          position: { lat: 40.4188, lng: -3.7018 },
+          distanceMeters: 280,
+          type: 8,
+        },
+      ],
+    })
+
+    expect(xml.match(/<rtept /g)).toHaveLength(3)
+    expect(xml.indexOf('<rte>')).toBeLessThan(xml.indexOf('<trk>'))
+    const sharedTurnPoint = xml
+      .split('<rtept lat="40.4178" lon="-3.7028">')[1]
+      ?.split('</rtept>')[0] ?? ''
+    expect(sharedTurnPoint.match(/<name>/g)).toHaveLength(1)
+    expect(sharedTurnPoint).toContain('Precaución: cruce')
+    expect(xml).toContain('Gira a la derecha en Calle &lt;Mayor&gt;')
+    expect(xml).toContain('lat="40.4178" lon="-3.7028"')
+
+    const imported = parseGpx(xml)
+    expect(imported.points).toHaveLength(3)
+    expect(imported.geometry.coordinates).toEqual(coordinates)
+  })
+
   it('rejects invalid GPX', () => {
     expect(() => parseGpx('<not-gpx>')).toThrow()
   })

@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { formatDistance } from '@/lib/stats'
+import { formatWeatherHour } from '@/lib/weatherFormat'
 import { Button } from '@/components/ui/Button'
 import type { RouteWeatherPoint, RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 
@@ -89,7 +90,7 @@ export function WeatherContextPanel({
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[var(--color-forest)]">
-                  {new Date(pt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {formatWeatherHour(pt.timestamp)}
                   <span className="ml-2 text-[var(--color-stone)]">
                     · {formatDistance(pt.distanceAlongRouteMeters)}
                   </span>
