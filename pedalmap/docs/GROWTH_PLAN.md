@@ -38,8 +38,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 
 ## Pendiente del usuario
 
-- [ ] **Subir el árbol local a GitHub** (comandos en el doc del plan): rama `work/mandatory-auth-20261120`
-      de SportFuel y rama `sync/prd-2026-11-22` de Projects.
+- [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
 - [ ] Tras S03: variables `VITE_FIREBASE_*` (7), secret `CLOUDFLARE_API_TOKEN`, roles de la service account
       (Hosting Admin + Rules Admin) y por último `PEDALMAP_DEPLOY_ENABLED=true`.
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
@@ -49,7 +48,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 ## Sesiones
 
 ### Bloque 0 · Base común
-- [ ] **S01** (sáb 5 dic) Reconciliar PedalMap: PR de `sync/prd-2026-11-22` a `master`. Conservar `pedalmap/public/social/**`, `pedalmap-videos/**` y `.github/**` de master. Submódulo `pedalmap/fuel` con `submodules: true` en el CI (quitar el checkout `PedalMapFuel`). Web, Worker y reglas en verde. **No** activar deploy.
+- [ ] **S01** (sáb 5 dic) Reconciliar PedalMap: PR de `sync/prd-2026-11-22` a `master`. Conservar `pedalmap/public/social/**`, `pedalmap-videos/**` y `.github/**` de master. Submódulo `pedalmap/fuel` con `submodules: true` en el CI (quitar el checkout `PedalMapFuel`). Quitar `pedalmap/scripts/__pycache__/` y añadirlo a `.gitignore`. Web, Worker y reglas en verde. **No** activar deploy.
 - [ ] **S02** (lun 7) Reconciliar Fuel: PR `work/mandatory-auth-20261120` → `main` de SportFuel (comprobar deploy preview de Netlify), merge y actualizar el submódulo en Projects.
 - [ ] **S03** (mié 9) Release seguro: Playwright de humo sobre lo que saldrá en el primer deploy (roadbook, deshacer/rehacer, editor híbrido, POI), lista de comprobación y aviso al usuario para activar el deploy.
 
