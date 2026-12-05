@@ -1,99 +1,103 @@
-# Plan de crecimiento — ejecución por sesiones
+# Plan de crecimiento — ejecución por sesiones (v2, 5/12/2026)
 
-**Fuente de verdad del avance.** Cada sesión programada (lunes, miércoles y viernes, ~10:00 Madrid)
-toma la **primera sesión sin marcar** de la lista, la implementa y la marca aquí.
-Documento estratégico: «PedalMap + Fuel — Plan de crecimiento y monetización» (Claude Docs).
+**Fuente de verdad del avance.** La tarea programada (lunes, miércoles y viernes ~9:48 Madrid) toma la
+**primera sesión sin marcar**, la implementa y la marca aquí. Documento estratégico: «PedalMap + Fuel —
+Plan de crecimiento y monetización» (Claude Docs).
+
+## Punto de partida verificado (5/12/2026)
+
+- **Producción ≠ GitHub.** Hosting, Firestore Rules y Worker de PRD salen del árbol local del PC
+  (`E:\Projects\Projects`, rama `work/mandatory-auth-20261120`, base `a57f85c` + ~220 ficheros sin commit,
+  desplegado el 22/11). `master` está en el código del 13/10 + vídeos + CI. Fuel local (`f564275`, 6 commits
+  por delante de `main`) va como submódulo `pedalmap/fuel`.
+- **El deploy automático está bloqueado** hasta reconciliar (variable `PEDALMAP_DEPLOY_ENABLED`).
+- **Registro obligatorio en todo** (planner, rutas compartidas, explorar, premium, perfiles, Fuel).
+- **Stripe live:** 6 clientes, 3 suscripciones activas (2 mensuales con promo, 1 anual), 2 canceladas
+  (1 «unused», 1 pago fallido). Ninguna compra nueva desde finales de septiembre.
+- Local y no publicado: análisis de subidas, roadbook, deshacer/rehacer, editor híbrido, GPX enriquecido.
+  Publicado: catálogo nacional de 322.582 POI (ODbL).
+
+## Restricciones (del backlog del 22/11, mandan sobre este plan)
+
+- Coste incremental **0 €**: nada de Blaze, Stadia/VPS, KV/Durable Objects ni APIs de pago.
+- Alcance **web/PWA**. App nativa, offline, Health y Play Store aparcados salvo que el usuario los reabra.
+- Licencias: Open-Meteo gratis no permite uso comercial (P0); OSM/ODbL con atribución; no usar datos de
+  Strava de terceros; no presentar estimaciones como mediciones ni inferencias como «seguro/legal».
 
 ## Reglas de cada sesión
 
-1. Una sesión = un bloque cerrado = **una rama `growth/sNN-<tema>` y un PR** (en `raycbn/Projects` o `raycbn/SportFuel`).
-2. Cambios pequeños y con tests. Correr localmente los tests afectados antes de abrir el PR.
-3. **Merge automático (squash) solo si el CI está en verde.** Si sigue en rojo tras 2 intentos de arreglo,
-   dejar el PR abierto, marcar la sesión como `⚠️ bloqueada` con el motivo y pasar a la siguiente en la próxima ejecución.
-4. Nunca: subir secretos, borrar o archivar precios de Stripe existentes, crear cargos reales,
-   cambiar precios publicados sin que el usuario lo haya pedido, relajar Firestore Rules.
-5. Funciones nuevas con riesgo de negocio van detrás de un flag (`VITE_FLAG_*` o var del Worker) apagado por defecto
-   cuando dependan de algo que el usuario aún no ha configurado.
-6. Al terminar: marcar `[x]`, añadir fecha, enlace al PR y 1 línea de resultado. Si algo requiere al usuario,
-   añadirlo a «Pendiente del usuario».
-7. Si falta acceso o configuración para una sesión, hacer la parte de código detrás de flag y anotar qué falta.
+1. Una sesión = un bloque cerrado = **una rama `growth/sNN-<tema>` y un PR**.
+2. Tests de lo tocado antes del PR. **Merge squash automático solo con CI en verde.** Si sigue rojo tras
+   2 arreglos: PR abierto, sesión «⚠️ bloqueada» con motivo, y la siguiente ejecución sigue con la próxima.
+3. Nunca: secretos en el repo, cargos reales, borrar/archivar precios de Stripe, cambiar precios
+   publicados, relajar Firestore Rules fuera de lo que la sesión describe (y siempre con tests de reglas).
+4. Lo que dependa de algo no configurado va detrás de flag apagado.
+5. Al terminar: `[x]`, fecha, PR y una línea de resultado; lo que necesite el usuario va a «Pendiente del usuario».
+6. **Bloqueo por reconciliación:** mientras S01 no esté hecha, ninguna otra sesión toca `pedalmap/`.
+   Si faltan las ramas `sync/*`, la ejecución avisa al usuario y termina sin hacer nada más.
 
-## Pendiente del usuario (una vez)
+## Pendiente del usuario
 
-- [ ] GitHub `raycbn/Projects` → Settings → Secrets and variables → Actions → **Variables**: copiar de `.env.local`
-      `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`,
-      `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`
-      (y `VITE_PLAUSIBLE_DOMAIN` / `VITE_GA_MEASUREMENT_ID` si se usan). Sin ellas el deploy web se omite.
-- [ ] GitHub → **Secrets**: `CLOUDFLARE_API_TOKEN` (plantilla «Edit Cloudflare Workers»). Sin él el deploy del Worker se omite.
-- [ ] Confirmar que la service account del secret `FIREBASE_SERVICE_ACCOUNT` tiene los roles
-      «Firebase Hosting Admin» y «Firebase Rules Admin» (para desplegar web y reglas).
-- [ ] Cloudflare Worker: `RESEND_API_KEY` y `MAIL_FROM` (emails de regalo, prueba y retención).
-- [ ] Google Play Console: cuenta de desarrollador y subir el primer AAB (sesión S11 deja el build y la ficha listos).
-- [ ] Routing con SLA: decidir Stadia (≈20 $/mes) o VPS propio y poner `STADIA_API_KEY` / `VALHALLA_URL` (S06 lo deja preparado).
-- [ ] Afiliación: alta en Amazon Afiliados / Awin (Decathlon) y pasar los IDs (S10 deja la estructura).
+- [ ] **Subir el árbol local a GitHub** (comandos en el doc del plan): rama `work/mandatory-auth-20261120`
+      de SportFuel y rama `sync/prd-2026-11-22` de Projects.
+- [ ] Tras S03: variables `VITE_FIREBASE_*` (7), secret `CLOUDFLARE_API_TOKEN`, roles de la service account
+      (Hosting Admin + Rules Admin) y por último `PEDALMAP_DEPLOY_ENABLED=true`.
+- [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
+- [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
+- [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
 
 ## Sesiones
 
-### Semana 1 · 7–11 dic — Navidad y medición
-- [ ] **S01** (L 7) Fecha de fin de Premium (`premiumUntil`) en `evaluatePlan` + backend tarjeta regalo: `/gift/checkout` (Stripe Checkout pago único 39,99 €, `price_data` inline), webhook genera código, `/gift/redeem`.
-- [ ] **S02** (X 9) Página `/regalo`, canje de código en `/premium`, email con el código (Resend) y banner de Navidad en portada.
-- [ ] **S03** (V 11) Eventos de negocio en servidor (colección `businessEvents` desde el webhook: checkout, prueba, alta, baja, pago fallido, regalo) + propiedad `reason` en `paywall_shown` + códigos promo en Grupeta.
+### Bloque 0 · Base común
+- [ ] **S01** (sáb 5 dic) Reconciliar PedalMap: PR de `sync/prd-2026-11-22` a `master`. Conservar `pedalmap/public/social/**`, `pedalmap-videos/**` y `.github/**` de master. Submódulo `pedalmap/fuel` con `submodules: true` en el CI (quitar el checkout `PedalMapFuel`). Web, Worker y reglas en verde. **No** activar deploy.
+- [ ] **S02** (lun 7) Reconciliar Fuel: PR `work/mandatory-auth-20261120` → `main` de SportFuel (comprobar deploy preview de Netlify), merge y actualizar el submódulo en Projects.
+- [ ] **S03** (mié 9) Release seguro: Playwright de humo sobre lo que saldrá en el primer deploy (roadbook, deshacer/rehacer, editor híbrido, POI), lista de comprobación y aviso al usuario para activar el deploy.
 
-### Semana 2 · 14–18 dic — Retención y rendimiento
-- [ ] **S04** (L 14) Secuencias de email en `retentionCron`: bienvenida, día 3, fin de prueba mañana, win-back 30 días.
-- [ ] **S05** (X 16) Dividir bundle: `manualChunks` (maplibre, firebase), carga diferida de `MapView` y Fuel. Objetivo <300 KB JS inicial en landing/blog.
-- [ ] **S06** (V 18) Caché de rutas en el Worker (Cache API por hash) + proveedor Valhalla configurable (Stadia/VPS) listo para activar.
+### Bloque 1 · Que la gente pueda entrar
+- [ ] **S04** (vie 11) Puertas abiertas en lectura: `/route/:slug`, `/ciclista/:uid`, `/explorar`, `/premium` y portada de `/fuel` visibles sin cuenta. Calcular, guardar, exportar y navegar siguen pidiendo registro, con CTA contextual. Reglas: lectura pública solo de lo marcado público, con tests.
+- [ ] **S05** (lun 14) Planner de demostración sin cuenta: ruta de ejemplo precalculada (estática, 0 € de routing) y registro al pulsar «Calcular».
+- [ ] **S06** (mié 16) Embudo medible: `businessEvents` desde el webhook de Stripe y el registro, `reason` en `paywall_shown`, y un resumen semanal en `docs/metrics/`.
 
-### Semana 3 · 21–25 dic — Conversión
-- [ ] **S07** (L 21) Prueba inversa de 14 días al registrarse (sobre `premiumUntil`), detrás de flag.
-- [ ] **S08** (X 23) Paywall contextual: mensajes con el valor concreto de la ruta (tierra, viento, GPX) por motivo.
-- [ ] **S09** (V 25) Página de precios: «ahorra 33 %», «Premium incluye Fuel», tabla Free vs Premium revisada.
+### Bloque 2 · Cumplimiento
+- [ ] **S07** (vie 18) Meteorología con licencia: interfaz de proveedor + proveedor con uso comercial gratuito permitido (MET Norway o AEMET OpenData, verificar términos) con atribución. Open-Meteo detrás de flag hasta tener permiso.
 
-### Semana 4 · 28 dic–1 ene — Fuel y Android
-- [ ] **S10** (L 28) Fuel: Premium de PedalMap desbloquea todo Fuel (copy y UI) + estructura de afiliación lista para IDs.
-- [ ] **S11** (X 30) Android: workflow que genera el AAB de release + textos de ficha Play (ASO) en `docs/PLAY_LISTING.md`.
-- [ ] **S12** (V 1) QA general, arreglar lo que haya salido en S01–S11, revisar eventos.
+### Bloque 3 · Ingresos
+- [ ] **S08** (lun 21) Tarjeta regalo (backend): fecha fin de Premium, Checkout pago único 39,99 € con `price_data`, webhook con código, canje.
+- [ ] **S09** (mié 23) Tarjeta regalo (página `/regalo`, canje en `/premium`, email). Pensado para Reyes.
+- [ ] **S10** (vie 25) Emails de ciclo de vida (Resend, nivel gratuito): bienvenida, primera ruta, fin de prueba, win-back de cancelados y aviso de pago fallido.
+- [ ] **S11** (lun 28) Precios y paywall contextual: «ahorra 33 %», «Premium incluye Fuel», mensajes con el valor concreto de la ruta y códigos promo en Grupeta.
+- [ ] **S12** (mié 30) Prueba inversa de 14 días al registrarse, detrás de flag.
 
-### Semana 5 · 4–8 ene — SEO programático I
-- [ ] **S13** (L 4) Rutas públicas indexables (opt-in): página prerenderizada con mapa estático, altimetría, superficie, agua, JSON-LD.
-- [ ] **S14** (X 6) Sitemap con rutas públicas + enlace corto `/r/:id` con UTM.
-- [ ] **S15** (V 8) Páginas provincia × tipo de bici: plantilla + primeras 10 provincias (mínimo 3 rutas reales cada una).
+### Bloque 4 · SEO con lo que ya tenéis (0 €)
+- [ ] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
+- [ ] **S14** (lun 4) Páginas de avituallamiento por provincia desde el catálogo POI (agua, comida, tiendas), con atribución ODbL y sin certificar apertura ni potabilidad.
+- [ ] **S15** (mié 6) Catálogo curado de 30 puertos con nombre y coordenadas verificados, perfil con `climbAnalysis` y enlace a Fuel.
+- [ ] **S16** (vie 8) Provincia × tipo de bici con rutas reales (mínimo 3 por página).
+- [ ] **S17** (lun 11) Dividir bundle (MapView ~1,08 MB) y Core Web Vitals.
+- [ ] **S18** (mié 13) Herramientas GPX: invertir, recortar, TCX y round-trip de tramos híbridos.
 
-### Semana 6 · 11–15 ene — SEO programático II
-- [ ] **S16** (L 11) Resto de provincias con datos suficientes + enlazado interno.
-- [ ] **S17** (X 13) Páginas de puertos (15 primeros): perfil, mejor hora según viento, enlace a Fuel.
-- [ ] **S18** (V 15) Perfiles públicos con opt-in, slug legible e indexables.
+### Bloque 5 · Viralidad
+- [ ] **S19** (vie 15) Share card y GPX con enlace corto y UTM.
+- [ ] **S20** (lun 18) Referidos: backend con límites antiabuso.
+- [ ] **S21** (mié 20) Referidos: UI.
+- [ ] **S22** (vie 22) Salidas de grupo: modelo y reglas con tests.
+- [ ] **S23** (lun 25) Salidas de grupo: UI y «me apunto».
+- [ ] **S24** (mié 27) Salidas de grupo: recordatorio y aviso de viento la víspera.
 
-### Semana 7 · 18–22 ene — Herramientas imán
-- [ ] **S19** (L 18) Herramienta «¿viento en contra mañana en mi ruta?» con landing propia.
-- [ ] **S20** (X 20) Herramienta GPX: convertir GPX↔TCX, invertir y recortar.
-- [ ] **S21** (V 22) Fuel: 10 páginas por evento (marchas y maratones) con plan precargado.
+### Bloque 6 · Producto (backlog 22/11)
+- [ ] **S25** (vie 29) Viento por sentido en rutas circulares (sobre `CircularWindDirectionPanel`), solo con meteorología con licencia.
+- [ ] **S26** (lun 1 feb) Plan Fuel desde la ruta: km, desnivel, temperatura prevista y puntos de agua del catálogo.
+- [ ] **S27** (mié 3) Incidencias comunitarias con caducidad, votos y moderación (límites Spark).
+- [ ] **S28** (vie 5) i18n + inglés: núcleo de la UI.
+- [ ] **S29** (lun 8) Landings en inglés (Mallorca, Girona, Calpe, Gran Canaria) + `hreflang`.
+- [ ] **S30** (mié 10) Revisión de métricas y siguiente trimestre.
 
-### Semana 8 · 25–29 ene — Referidos
-- [ ] **S22** (L 25) Referidos backend: código por usuario, 1 mes Premium para ambos al registrarse el invitado (con límites antiabuso).
-- [ ] **S23** (X 27) Referidos UI en perfil y tras compartir.
-- [ ] **S24** (V 29) Share card y GPX exportado con marca y enlace corto de vuelta.
+## Aparcado (reabrir solo si el usuario lo pide)
 
-### Semana 9 · 1–5 feb — Salidas de grupo
-- [ ] **S25** (L 1) Modelo de salida de grupo + Firestore Rules + tests de reglas.
-- [ ] **S26** (X 3) UI crear salida (ruta + hora + punto de encuentro) y «me apunto».
-- [ ] **S27** (V 5) Recordatorio y aviso de viento la víspera a los apuntados.
-
-### Semana 10 · 8–12 feb — Fricción de entrada
-- [ ] **S28** (L 8) Importar ruta por enlace (fuentes con GPX público) — backend en Worker.
-- [ ] **S29** (X 10) Importar por enlace — UI y errores.
-- [ ] **S30** (V 12) Plan Fuel generado desde la ruta (temperatura prevista + fuentes de agua).
-
-### Semana 11 · 15–19 feb — Inglés
-- [ ] **S31** (L 15) Infraestructura i18n + UI núcleo en inglés.
-- [ ] **S32** (X 17) Landings en inglés: Mallorca, Girona, Calpe, Gran Canaria.
-- [ ] **S33** (V 19) Planner, Premium y legales en inglés + `hreflang` + sitemap.
-
-### Semana 12 · 22–26 feb — Offline y revisión
-- [ ] **S34** (L 22) Offline: cachear tiles y ruta del área (service worker), Premium.
-- [ ] **S35** (X 24) Offline: UI de descarga, límites y gestión de espacio.
-- [ ] **S36** (V 26) Revisión de métricas de `businessEvents` y Search Console; proponer el siguiente trimestre.
+Routing de pago (Stadia/VPS) · Firebase Blaze · Google Play / App Links · mapas offline nativos ·
+Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · asistente IA de pago.
 
 ## Registro
 
-- 2026-12-05 · S00 · CI en PRs, deploy automático (Hosting, Worker, Rules) y este tracker.
+- 2026-12-05 · S00 · CI en PRs, deploy automático (bloqueado hasta S03) y tracker. PR #73.
+- 2026-12-05 · v2 del plan tras revisar el PC (producción = árbol local), Stripe live y el backlog del 22/11.
