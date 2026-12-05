@@ -24,3 +24,8 @@
 # Stripe Dashboard webhook URL:
 #   https://<worker>.workers.dev/stripe/webhook
 #   events: checkout.session.completed, customer.subscription.*
+
+## Despliegue
+
+Automático desde GitHub Actions (workflow «PedalMap · tests y despliegue») en cada push a `master` que toque
+`pedalmap/workers/api/**`, con el secret `CLOUDFLARE_API_TOKEN`. Respaldo manual: `pedalmap/scripts/deploy-from-pc.ps1 -Target worker`.

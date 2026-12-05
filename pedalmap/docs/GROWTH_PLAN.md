@@ -10,7 +10,7 @@ Plan de crecimiento y monetización» (Claude Docs).
   (`E:\Projects\Projects`, rama `work/mandatory-auth-20261120`, base `a57f85c` + ~220 ficheros sin commit,
   desplegado el 22/11). `master` está en el código del 13/10 + vídeos + CI. Fuel local (`f564275`, 6 commits
   por delante de `main`) va como submódulo `pedalmap/fuel`.
-- **Deploy automático activo desde el 5/12** (tras S01): cada merge a `master` publica la web por GitHub Actions (canal preview → smoke → live). El Worker y las Firestore Rules se despliegan desde PCRAY con `pedalmap/scripts/deploy-from-pc.ps1` (sesión de wrangler/firebase del PC, copia limpia de `origin/master` en `E:\Projects\_deploy`), porque GitHub no tiene token de Cloudflare.
+- **Deploy automático activo desde el 5/12** (tras S01): cada merge a `master` publica la web por GitHub Actions (canal preview → smoke → live). El Worker también sale solo desde GitHub (secret `CLOUDFLARE_API_TOKEN` desde el 5/12). Las Firestore Rules se intentan desde GitHub con la service account; si no tiene permiso, respaldo desde PCRAY con `pedalmap/scripts/deploy-from-pc.ps1 -Target rules`.
 - **Registro obligatorio en todo** (planner, rutas compartidas, explorar, premium, perfiles, Fuel).
 - **Stripe live:** 6 clientes, 3 suscripciones activas (2 mensuales con promo, 1 anual), 2 canceladas
   (1 «unused», 1 pago fallido). Ninguna compra nueva desde finales de septiembre.
@@ -32,7 +32,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 3. Nunca: secretos en el repo, cargos reales, borrar/archivar precios de Stripe, cambiar precios
    publicados, relajar Firestore Rules fuera de lo que la sesión describe (y siempre con tests de reglas).
 4. Lo que dependa de algo no configurado va detrás de flag apagado.
-   Despliegue: la web sale sola al hacer merge. Si la sesión cambió `pedalmap/workers/api/**` o `pedalmap/firebase/firestore.rules`, al final despliega desde PCRAY con Desktop Commander: `powershell -NoProfile -ExecutionPolicy Bypass -File E:\Projects\_deploy\deploy-from-pc.ps1 -Target worker` (o `rules`). Si PCRAY no está en línea, anótalo como pendiente y avisa.
+   Despliegue: la web sale sola al hacer merge. El Worker también sale solo. Solo si el paso «Firestore Rules» del workflow falla, despliega las reglas desde PCRAY con Desktop Commander: `powershell -NoProfile -ExecutionPolicy Bypass -File E:\Projects\_deploy\deploy-from-pc.ps1 -Target rules`.
 5. Al terminar: `[x]`, fecha, PR y una línea de resultado; lo que necesite el usuario va a «Pendiente del usuario».
 6. **Bloqueo por reconciliación:** mientras S01 no esté hecha, ninguna otra sesión toca `pedalmap/`.
    Si faltan las ramas `sync/*`, la ejecución avisa al usuario y termina sin hacer nada más.
