@@ -43,6 +43,8 @@ import {
 } from './socialSchedule'
 import { runRetentionNudges } from './retentionCron'
 import { handleWeatherForecast } from './weatherForecast'
+import { handleSignupEvent } from './businessEvents'
+import { handleWeeklyMetrics } from './businessMetrics'
 import {
   assertFilterLimitAllowed,
   assertRoutingCreateAllowed,
@@ -603,6 +605,20 @@ export default {
         return withCors(env, request, await handleSyncPlan(env, identity))
       }
 
+      if (path === '/me/signup-event' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 5,
+          windowSec: 60,
+          prefix: 'signup-event',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        const body = await request.json().catch(() => ({}))
+        return withCors(env, request, json(await handleSignupEvent(env, identity.uid, body)))
+      }
+
       if (path === '/me/entitlements' && request.method === 'GET') {
         const identity = await requireFirebaseUser(env, request)
         if (identity instanceof Response) return withCors(env, request, identity)
@@ -898,6 +914,12 @@ export default {
       }
       if (path === '/ops/instagram/schedule/run' && request.method === 'POST') {
         return withCors(env, request, await handleInstagramScheduleRun(request, env))
+      }
+
+      if (path === '/ops/metrics/weekly' && request.method === 'GET') {
+        const limited = await enforceRateLimit(request, { limit: 10, windowSec: 60, prefix: 'metrics-weekly' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleWeeklyMetrics(request, env))
       }
 
       if (path === '/ops/reconcile' && request.method === 'POST') {

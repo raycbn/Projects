@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
 import '@/styles/index.css'
 import App from '@/App'
+import { rememberCampaignFromUrl } from '@/lib/businessFunnel'
+
+rememberCampaignFromUrl(window.location.search)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
