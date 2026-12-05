@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la narración con Gemini TTS (voz Puck, estilo narrador TikTok, español de España).
+"""Genera la narración con Gemini TTS (voz fija de PedalMap, estilo alegre y rápido, español de España).
 
 Uso (dentro de work/<slug>/):  python3 ../../tools/tts.py <parte> [<parte> ...]
 Lee el texto de lines.py (T[parte] = lista de frases) y escribe el/<parte>.wav (24 kHz mono).
@@ -12,10 +12,11 @@ import base64, json, os, sys, time, urllib.request, wave, importlib.util
 
 MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-flash-preview-tts")
 VOICE = os.environ.get("TTS_VOICE", "Puck")
-STYLE = ("Lee esto como un narrador joven de historias de ciclismo en TikTok, con acento de España (castellano), "
-         "ritmo ágil y enérgico, tono de suspense y pausas dramáticas cortas")
-STYLE_CURIO = ("Lee esto como un divulgador joven de ciclismo en TikTok, con acento de España (castellano), "
-               "tono cercano, curioso y entusiasta, ritmo ágil")
+STYLE = ("Lee esto rápido y con mucha energía, como un divulgador alegre de curiosidades de ciclismo en TikTok, "
+         "con acento de España (castellano), tono cercano y sonriente, como quien le cuenta algo sorprendente a un amigo, "
+         "sin pausas dramáticas ni tono de misterio")
+STYLE_CURIO = STYLE
+SPEED = float(os.environ.get("TTS_SPEED", "1.15"))  # se aplica con ffmpeg atempo al wav final
 # Variación entre historias (evita parecer plantilla): TTS_STYLE sustituye el estilo entero.
 if os.environ.get("TTS_STYLE"):
     STYLE = STYLE_CURIO = os.environ["TTS_STYLE"]
@@ -45,7 +46,13 @@ def tts(text, out, style):
             pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
             with wave.open(out, "wb") as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-            print(out, round(len(pcm) / 48000, 1), "s")
+            if abs(SPEED - 1.0) > 0.01:
+                import subprocess, shutil
+                tmp = out + ".tmp.wav"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-af", f"atempo={SPEED}", "-ar", "24000",
+                                "-ac", "1", tmp], check=True)
+                shutil.move(tmp, out)
+            print(out, round(len(pcm) / 48000 / SPEED, 1), "s")
             return
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]

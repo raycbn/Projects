@@ -5,30 +5,49 @@ en español de España. Mismo motor que yestopaso (`engine/`, `tools/`, voz Gemi
 y marca PedalMap. El objetivo es atraer ciclistas a **pedalmap.es** (planificador de rutas: desnivel, viento,
 superficie, GPX, modo Objetivo).
 
-## Marca (obligatorio)
-- Colores: verde `#0d3b2b` (fondo), verde profundo `#082a1e`, lima `#d6ff4b` (acento), blanco `#f3fbf6`, gris verde `#7fa892`.
-- Tipografías: **Syne 800** (titulares) y **DM Sans** (texto). Se instalan con `npm i @fontsource/syne @fontsource/dm-sans`.
-- Logo: `templates/brand/final-round.svg` (P-rueda). Arriba a la izquierda en cada plano y en la tarjeta final.
-- Nada de fotos de IA genéricas. Estilo editorial: mapas, perfiles de desnivel, diagramas, tipografía grande.
-- Narrador fijo: **«el Gregario de PedalMap»**, abre o cierra con una frase propia («Esto te lo cuenta el Gregario…»).
+## Estilo «Curiosidades ilustradas» (obligatorio desde el 5-dic-2026, elegido por el usuario)
+El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de «publicidad de PedalMap».
+- Fondos claros y vivos que cambian por plano: crema `#FFF4D6`, azul cielo `#E3F1FF`, rosa `#FFE3EC`, menta `#DDF5EA`;
+  acentos amarillo `#FFD23F`, azul `#2E7CF6`, coral `#FF6B4A`; texto oscuro `#1E1E1E`. NADA del verde/lima de la marca.
+- Ilustración plana tipo cuaderno/cómic: objetos, mapas sencillos, perfiles de desnivel, bicis, siluetas sin cara,
+  pegatinas («¿Sabías que…?», «Spoiler», «Dato»), emojis grandes, subrayados de rotulador, papel ligeramente girado.
+- Tipografía redonda y amable (Baloo 2 / Nunito, `npm i @fontsource/baloo-2 @fontsource/nunito`), titulares grandes.
+- Ritmo rápido: cambio de plano cada 1,5–3 s, rebotes y zooms suaves, humor ligero. Sin plano oscuro ni «noche y nieve».
+- Marca discreta: solo una marca de agua pequeña «pedalmap.es» abajo. Sin logo grande ni tarjeta final corporativa.
+- Narrador: voz FIJA (ver «Voz»), tono de amigo que te cuenta algo sorprendente. Sin «el Gregario».
+
+## Voz (fija)
+- Voz: **VOZ_FIJA = PENDIENTE** (el usuario la elige; cuando la elija se escribe aquí y en `content/formats.json`).
+  Mientras esté PENDIENTE, NO producir vídeos con voz: dejar el guion como `guion_listo_sin_voz` y avisar.
+- Siempre la misma voz en todos los vídeos (ya NO se rota la voz).
+- Estilo TTS por defecto (en `tools/tts.py`): rápido, alegre y cercano. Velocidad extra con `TTS_SPEED` (por defecto 1.15,
+  se aplica con ffmpeg atempo al wav).
+
+## Llevar tráfico a pedalmap.es (sin que parezca un anuncio)
+- El dato de cierre SIEMPRE sale de la web: «Lo he mirado en pedalmap.es: 19 km, 7,4 % de media…» con el perfil de
+  desnivel o el mapa dibujado en el estilo del vídeo (el producto es la fuente, no el protagonista).
+- Reto final al espectador que solo se resuelve en la web: «Busca tu puerto en pedalmap.es y dime en comentarios
+  cuánto desnivel tiene» / «¿Te pilla viento de cara? Míralo en pedalmap.es».
+- Texto de Instagram y TikTok: «Link en la bio» + el reto. Una sola mención hablada a pedalmap.es, al final.
+- Series que enganchan (p. ej. «Puertos con historia nº 1, 2, 3…») para que sigan la cuenta.
 
 ## Formatos (definición completa en `content/formats.json`)
 
 | Día | Formato | Duración |
 |---|---|---|
-| Lunes 20:00 | Historias del ciclismo (hechos reales verificados) | 60–120 s |
-| Miércoles 20:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–75 s |
-| Viernes 19:30 | Carrusel (sin voz, `templates/carousel.html`) | 7 slides |
-| Domingo 20:00 | Puertos y rutas con historia, con datos (km, % medio, máx.) y cierre «Planifícala en pedalmap.es» | 60–120 s |
+| Lunes 20:00 | Historias del ciclismo contadas como curiosidad (hechos reales verificados) | 45–75 s |
+| Miércoles 20:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–60 s |
+| Viernes 19:30 | Carrusel (sin voz, `templates/carousel.html`, mismo estilo claro) | 7 slides |
+| Domingo 20:00 | Puertos con historia: curiosidad + datos (km, % medio, máx.) sacados de pedalmap.es | 45–75 s |
 
 Reglas:
 - **Datos reales, siempre verificados con 2 fuentes fiables** (apuntarlas en `content/ideas.md`). Si no se confirma, se descarta.
+  Los números que salen en pantalla deben coincidir con el guion (revisar fotogramas: % medio, km, desnivel).
   Se pueden nombrar ciclistas y carreras reales, pero sin caras (ni fotos ni dibujos realistas de personas reales):
   usar siluetas, mapas, números y objetos. Nada de tragedias, accidentes, dopaje morboso ni consejos de salud o entrenamiento.
-- Gancho en los primeros 2 s; la palabra clave («ciclismo», el puerto, la carrera…) dicha en las 2 primeras frases.
-- Cierre con pregunta para comentar + mención natural a PedalMap (no anuncio): «¿Te atreves? Planifícala en pedalmap.es».
-- **Romper la plantilla** como en yestopaso: rotar voz (nunca la misma que la pieza anterior), apertura, duración y
-  movimiento (cambio de plano cada 2–4 s). Apuntar lo usado en `content/queue.json` → `variacion`.
+- Gancho en los primeros 2 s con un «¿Sabías que…?» o dato sorprendente; la palabra clave en las 2 primeras frases.
+- Cierre con pregunta o reto para comentar + la mención a pedalmap.es descrita arriba.
+- Variar apertura, duración y movimiento entre piezas (la voz NO cambia). Apuntarlo en `content/queue.json` → `variacion`.
 - Etiqueta de contenido IA activada en los vídeos con voz.
 
 
@@ -57,10 +76,10 @@ La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool
    PushNotification y no programar nada. Si hay un borrador pendiente con fecha libre, producir ese primero.
 3. **Producir.**
    - Vídeos: igual que yestopaso (`tools/new_project.sh <slug>`, `lines.py`, `tts.py`, `split.py`, arte propio con la
-     paleta y tipografías de la marca, `t1.py`, revisar fotogramas, `build.py`, comprimir < 50 MB).
-     Los ejemplos de `examples/curiosidad_*` sirven de estructura; el arte se rehace con la marca PedalMap.
+     paleta y tipografías del estilo «Curiosidades ilustradas», `t1.py`, revisar fotogramas, `build.py`, comprimir < 50 MB).
+     Los ejemplos de `examples/curiosidad_*` sirven de estructura; el arte se rehace con el estilo «Curiosidades ilustradas».
      Para curiosidades: `TTS_KIND=curio`.
-     Para puertos: animar la ruta y el perfil de desnivel como en `templates/reel1.html` (+ `templates/rec.py`).
+     Para puertos: ruta y perfil de desnivel animados en el estilo claro (se puede partir de `templates/reel1.html` + `templates/rec.py`, cambiando colores y tipografías).
    - Carrusel: copiar `templates/carousel.html`, cambiar contenido (7 slides: portada con gancho, 5 de valor, CTA
      «Guárdalo» + pedalmap.es), renderizar con `templates/render.py` y revisar la vista previa.
 4. **Subir.** Copiar los finales a `pedalmap/public/social/YYYY-MM-DD/` de este mismo repo (`raycbn/Projects`), commit
