@@ -26,6 +26,7 @@ const MapView = lazy(() =>
 
 /** How long you must stay beyond the threshold before the red banner appears. */
 const OFF_ROUTE_HOLD_MS = 12_000
+const EMPTY_GPS_COORDINATES: [number, number][] = []
 
 /**
  * Guided ride: follow planned geometry + next instruction + off-route warning.
@@ -65,7 +66,7 @@ export function NavigationPage() {
     }
   }, [])
 
-  const coords = packet?.geometry?.coordinates ?? []
+  const coords = packet?.geometry?.coordinates ?? EMPTY_GPS_COORDINATES
   const position = sample?.position
   const nearest = useMemo(() => {
     if (!position || coords.length < 2) return null

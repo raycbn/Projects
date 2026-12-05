@@ -21,10 +21,7 @@ export async function sendMail(
 ): Promise<{ sent: boolean; id?: string; reason?: string }> {
   const apiKey = env.RESEND_API_KEY?.trim()
   if (!apiKey) {
-    console.info('[mail] stub (no RESEND_API_KEY)', {
-      to: message.to,
-      subject: message.subject,
-    })
+    console.info('[mail] stub: provider not configured')
     return { sent: false, reason: 'resend_not_configured' }
   }
 
@@ -49,8 +46,8 @@ export async function sendMail(
     name?: string
   }
   if (!res.ok) {
-    console.warn('[mail] resend failed', res.status, data)
-    return { sent: false, reason: data.message || data.name || `http_${res.status}` }
+    console.warn('[mail] resend failed', { status: res.status })
+    return { sent: false, reason: `http_${res.status}` }
   }
   return { sent: true, id: data.id }
 }

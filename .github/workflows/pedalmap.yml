@@ -25,21 +25,10 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    outputs:
-      fuel_ok: ${{ steps.fuel.outputs.ok }}
     steps:
+      # Fuel se compila como código fuente desde el submódulo pedalmap/fuel (→ raycbn/SportFuel).
       - uses: actions/checkout@v4
-        with: { path: Projects, fetch-depth: 2 }
-      # vite.config.ts importa Fuel como código fuente desde ../../PedalMapFuel/src
-      - uses: actions/checkout@v4
-        with: { repository: raycbn/SportFuel, ref: main, path: PedalMapFuel }
-      - id: fuel
-        run: |
-          if ls PedalMapFuel/src/fuel-app* >/dev/null 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::SportFuel main no tiene src/fuel-app: se omiten build y tests de Fuel embebido (y el deploy web)."
-          fi
+        with: { path: Projects, fetch-depth: 2, submodules: true }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,17 +47,8 @@ jobs:
         run: npx tsc -b
       - name: Web · tests
         working-directory: Projects/pedalmap
-        run: |
-          if [ "${{ steps.fuel.outputs.ok }}" = "true" ]; then
-            npx vitest run --pool=threads --maxWorkers=2
-          else
-            npx vitest run --pool=threads --maxWorkers=2 \
-              --exclude src/test/fuelIntegration.test.tsx \
-              --exclude src/test/fuelEmbed.routeContext.test.tsx \
-              --exclude 'node_modules/**'
-          fi
+        run: npx vitest run --pool=threads --maxWorkers=2
       - name: Web · build de comprobación
-        if: steps.fuel.outputs.ok == 'true'
         working-directory: Projects/pedalmap
         run: npm run build
 
@@ -93,9 +73,7 @@ jobs:
       VITE_GEOCODER_CONTACT_EMAIL: ${{ vars.VITE_GEOCODER_CONTACT_EMAIL }}
     steps:
       - uses: actions/checkout@v4
-        with: { path: Projects, fetch-depth: 0 }
-      - uses: actions/checkout@v4
-        with: { repository: raycbn/SportFuel, ref: main, path: PedalMapFuel }
+        with: { path: Projects, fetch-depth: 0, submodules: true }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -145,8 +123,8 @@ jobs:
         if: steps.changed.outputs.web == 'true'
         working-directory: Projects/pedalmap
         run: |
-          if ! ls ../../PedalMapFuel/src/fuel-app* >/dev/null 2>&1; then
-            echo "::warning::SportFuel main no tiene src/fuel-app: web no desplegada (evita publicar PedalMap sin Fuel)."; exit 0; fi
+          if ! ls fuel/src/fuel-app* >/dev/null 2>&1; then
+            echo "::warning::El submódulo pedalmap/fuel no tiene src/fuel-app: web no desplegada (evita publicar PedalMap sin Fuel)."; exit 0; fi
           if [ -z "$VITE_FIREBASE_API_KEY" ] || [ -z "$VITE_FIREBASE_APP_ID" ]; then
             echo "::warning::Faltan las variables VITE_FIREBASE_*: web no desplegada."; exit 0; fi
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Falta FIREBASE_SERVICE_ACCOUNT."; exit 0; fi

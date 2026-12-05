@@ -1,5 +1,9 @@
 import { routingAuthHeaders } from '@/lib/routingAuth'
 
+function safeErrorName(error: unknown): string {
+  return error instanceof Error ? error.name : 'UnknownError'
+}
+
 function apiBase(): string | undefined {
   const proxy =
     import.meta.env.VITE_PEDALMAP_API_URL || import.meta.env.VITE_ROUTING_PROXY_URL
@@ -36,7 +40,7 @@ export async function syncServerPlan(): Promise<ServerEntitlements | null> {
     }
     return (await res.json()) as ServerEntitlements
   } catch (error) {
-    console.warn('[planSync] sync-plan failed', error)
+    console.warn('[planSync] sync-plan failed', { errorName: safeErrorName(error) })
     return null
   }
 }
@@ -56,7 +60,7 @@ export async function fetchServerEntitlements(): Promise<ServerEntitlements | nu
     }
     return (await res.json()) as ServerEntitlements
   } catch (error) {
-    console.warn('[planSync] entitlements failed', error)
+    console.warn('[planSync] entitlements failed', { errorName: safeErrorName(error) })
     return null
   }
 }
@@ -75,14 +79,11 @@ export async function claimServerGpxExport(): Promise<{
   if (!base) return { allowed: false, remaining: 0, error: 'quota_unavailable' }
   try {
     const headers = await routingAuthHeaders({ Accept: 'application/json' })
-    console.log('[planSync] claim-gpx: authHeaderPresent=' + Boolean(headers.Authorization))
-    console.log('[planSync] claim-gpx: baseUrl=' + base)
     const res = await fetch(`${base}/me/claim-gpx`, {
       method: 'POST',
       headers: headers,
       body: '{}',
     })
-    console.log('[planSync] claim-gpx: status=' + res.status)
     const data = (await res.json().catch(() => ({}))) as {
       allowed?: boolean
       remaining?: number | null
@@ -90,8 +91,7 @@ export async function claimServerGpxExport(): Promise<{
       code?: string
     }
     if (res.status === 401) {
-      const errMsg = data.error || data.code || '(unreadable)'
-      console.warn('[planSync] claim-gpx 401: ' + errMsg + ' authHeaderPresent=' + Boolean(headers.Authorization))
+      console.warn('[planSync] claim-gpx unauthorized', { status: res.status })
     }
     if (res.status === 403) {
       console.warn('[planSync] claim-gpx 403: quota exceeded or forbidden')
@@ -111,7 +111,7 @@ export async function claimServerGpxExport(): Promise<{
       error: data.error || data.code,
     }
   } catch (error) {
-    console.warn('[planSync] claim-gpx failed', error)
+    console.warn('[planSync] claim-gpx failed', { errorName: safeErrorName(error) })
     return { allowed: false, remaining: 0, error: 'quota_unavailable' }
   }
 }

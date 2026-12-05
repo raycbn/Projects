@@ -25,7 +25,9 @@ export function AuthBridgePage() {
       if (!user || user.isAnonymous) return false
       setStatus('Creando sesión…')
       const idToken = await user.getIdToken()
+      if (cancelled) return false
       const customToken = await mintCustomTokenFromIdToken(idToken)
+      if (cancelled) return false
       const returnTo =
         isAllowedAuthReturnUrl(params.get('return')) || 'https://pedalmap.es/login'
       window.location.replace(attachCustomTokenHash(returnTo, customToken))
@@ -43,8 +45,13 @@ export function AuthBridgePage() {
         await authService.signInGoogleDirect()
         if (cancelled) return
         if (await finishWithUser()) return
+
+        // If the redirect helper returns without navigating or establishing a
+        // session, leave a recoverable error instead of a permanent loading state.
+        setError('No se pudo completar el inicio con Google.')
+        setStatus('Error')
       } catch (err) {
-        console.error('[auth-bridge]', err)
+        console.error('[auth-bridge] Google auth bridge completion failed')
         if (!cancelled) {
           setError(authErrorMessage(err, 'No se pudo completar el inicio con Google.'))
           setStatus('Error')

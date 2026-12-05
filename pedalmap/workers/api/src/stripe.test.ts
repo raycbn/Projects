@@ -80,11 +80,23 @@ describe('effectivePlanFromSides', () => {
       product: 'solo',
     })
   })
+
+  it.each([
+    { status: 'trialing', plan: 'premium' as const },
+    { status: 'unpaid', plan: 'free' as const },
+    { status: 'canceled', plan: 'free' as const },
+  ])('maps subscription status $status to the correct plan', ({ status, plan }) => {
+    expect(effectivePlanFromSides(status, undefined)).toEqual({
+      plan,
+      status,
+      product: 'solo',
+    })
+  })
 })
 
 describe('resolveFirebaseUid', () => {
   const env = {
-    STRIPE_SECRET_KEY: 'sk_test',
+    STRIPE_SECRET_KEY: 'sk_live_unit_test_secret',
     STRIPE_WEBHOOK_SECRET: 'whsec',
   } as any
 
@@ -178,7 +190,7 @@ describe('resolveFirebaseUid', () => {
 
 describe('handleWebhook', () => {
   const baseEnv = {
-    STRIPE_SECRET_KEY: 'sk_test',
+    STRIPE_SECRET_KEY: 'sk_live_unit_test_secret',
     STRIPE_WEBHOOK_SECRET: 'whsec',
     FIREBASE_SERVICE_ACCOUNT: '',
     FIREBASE_PROJECT_ID: 'test',
@@ -280,8 +292,10 @@ describe('handleWebhook', () => {
       ok: true,
       json: () => Promise.resolve(subscription),
     })
+    const sensitiveFailureDetail = 'private-token-fixture-must-not-be-logged'
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     stripeMocks.firestore.upsertSubscriptionAndPlan.mockRejectedValueOnce(
-      new Error('temporary Firestore failure'),
+      new Error(`temporary Firestore failure: ${sensitiveFailureDetail}`),
     )
 
     const payload = JSON.stringify({
@@ -315,6 +329,15 @@ describe('handleWebhook', () => {
       expect.objectContaining({ uid, plan: 'premium' }),
     )
     expect(stripeMocks.firestore.markWebhookEventProcessed).not.toHaveBeenCalled()
+    expect(consoleError).toHaveBeenCalledWith(
+      '[stripe webhook] handler failed',
+      expect.objectContaining({
+        eventId: 'evt_retryable_after_failure',
+        eventType: 'customer.subscription.created',
+        errorName: 'Error',
+      }),
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain(sensitiveFailureDetail)
   })
 
   it('customer.subscription.created activa premium para el caso real', async () => {
@@ -534,6 +557,325 @@ describe('handleWebhook', () => {
     )
   })
 
+  it('conserva Premium durante trialing según el estado autoritativo de Stripe', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_trialing_test'
+    const trialEnd = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_trialing')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'trialing',
+            trial_end: trialEnd,
+            items: { data: [{ price: { recurring: { interval: 'year' } } }] },
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_subscription_trialing',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_trialing',
+          customer: 'cus_trialing_test',
+          status: 'past_due',
+          metadata: { firebaseUid: uid, product: 'solo' },
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'trialing',
+        product: 'solo',
+        soloSubscriptionId: 'sub_trialing',
+        soloStatus: 'trialing',
+        annualTrialUsed: true,
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_subscription_trialing',
+    )
+  })
+
+  it('mantiene Premium cuando el estado autoritativo cambia a past_due', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_past_due_test'
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      soloSubscriptionId: 'sub_past_due',
+      soloStatus: 'active',
+      annualTrialUsed: true,
+    })
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_past_due')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'past_due',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_subscription_past_due',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_past_due',
+          customer: 'cus_past_due_test',
+          status: 'active',
+          metadata: { firebaseUid: uid, product: 'solo' },
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'past_due',
+        product: 'solo',
+        soloSubscriptionId: 'sub_past_due',
+        soloStatus: 'past_due',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_subscription_past_due',
+    )
+  })
+
+  it('recupera Premium cuando Stripe confirma active tras past_due', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_recovered_test'
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      status: 'past_due',
+      plan: 'premium',
+      soloSubscriptionId: 'sub_recovered',
+      soloStatus: 'past_due',
+      annualTrialUsed: true,
+    })
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_recovered')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'active',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_subscription_recovered',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_recovered',
+          customer: 'cus_recovered_test',
+          status: 'past_due',
+          metadata: { firebaseUid: uid, product: 'solo' },
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'active',
+        product: 'solo',
+        soloSubscriptionId: 'sub_recovered',
+        soloStatus: 'active',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_subscription_recovered',
+    )
+  })
+
+  it('mantiene Premium al procesar la renovación recurrente invoice.paid', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_renewal_test'
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      soloSubscriptionId: 'sub_solo_renewal',
+      soloStatus: 'active',
+      annualTrialUsed: true,
+    })
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_solo_renewal')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'active',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_solo_subscription_renewal',
+      type: 'invoice.paid',
+      data: {
+        object: {
+          id: 'in_solo_renewal',
+          customer: 'cus_solo_renewal',
+          status: 'paid',
+          billing_reason: 'subscription_cycle',
+          parent: { subscription_details: { subscription: { id: 'sub_solo_renewal' } } },
+          metadata: {},
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'active',
+        product: 'solo',
+        stripeSubscriptionId: 'sub_solo_renewal',
+        soloSubscriptionId: 'sub_solo_renewal',
+        soloStatus: 'active',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_solo_subscription_renewal',
+    )
+  })
+
+  it('procesa invoice.payment_failed sincronizando el estado actual de Stripe', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_invoice_payment_failed'
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_payment_failed')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'past_due',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_invoice_payment_failed',
+      type: 'invoice.payment_failed',
+      data: {
+        object: {
+          id: 'in_payment_failed',
+          customer: 'cus_payment_failed',
+          status: 'open',
+          billing_reason: 'subscription_cycle',
+          parent: { subscription_details: { subscription: { id: 'sub_payment_failed' } } },
+          metadata: {},
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const response = await handleWebhook(request, baseEnv)
+
+    expect(response.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'past_due',
+        product: 'solo',
+        stripeSubscriptionId: 'sub_payment_failed',
+        soloSubscriptionId: 'sub_payment_failed',
+        soloStatus: 'past_due',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_invoice_payment_failed',
+    )
+  })
+
   it('invoice.payment_succeeded activa premium cuando subscription está activa', async () => {
     const { handleWebhook } = await import('./stripe')
 
@@ -670,6 +1012,71 @@ describe('handleWebhook', () => {
     expect(stripeMocks.grupetaPack.deactivateGrupetaPack).not.toHaveBeenCalled()
   })
 
+  it('revokes Premium when the authoritative subscription state becomes unpaid', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_unpaid_test'
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      soloSubscriptionId: 'sub_unpaid',
+      soloStatus: 'active',
+      annualTrialUsed: true,
+    })
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_unpaid')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'unpaid',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_subscription_unpaid',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_unpaid',
+          customer: 'cus_unpaid_test',
+          status: 'active',
+          metadata: { firebaseUid: uid, product: 'solo' },
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'free',
+        status: 'unpaid',
+        product: 'solo',
+        soloSubscriptionId: 'sub_unpaid',
+        soloStatus: 'unpaid',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_subscription_unpaid',
+    )
+  })
+
   it('ignores a delayed deletion for an older subscription ID', async () => {
     const { handleWebhook } = await import('./stripe')
     const uid = 'uid_newer_subscription'
@@ -724,6 +1131,77 @@ describe('handleWebhook', () => {
       baseEnv,
       'evt_old_subscription_deleted',
     )
+  })
+
+  it('mantiene Premium al cancelar Solo si Grupeta sigue activa', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const uid = 'uid_cancel_solo_keep_group_premium'
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      status: 'active',
+      plan: 'premium',
+      soloSubscriptionId: 'sub_solo_cancel',
+      soloStatus: 'active',
+      grupetaSubscriptionId: 'sub_group_still_active',
+      grupetaStatus: 'active',
+      annualTrialUsed: true,
+    })
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/subscriptions/sub_solo_cancel')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            metadata: { firebaseUid: uid, product: 'solo' },
+            status: 'canceled',
+            items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+            trial_end: null,
+          }),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    }) as typeof globalThis.fetch
+
+    const payload = JSON.stringify({
+      id: 'evt_solo_cancel_group_active',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_solo_cancel',
+          customer: 'cus_cancel_solo_keep_group',
+          status: 'canceled',
+          metadata: { firebaseUid: uid, product: 'solo' },
+        },
+      },
+    })
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    const request = new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+
+    const res = await handleWebhook(request, baseEnv)
+
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      baseEnv,
+      expect.objectContaining({
+        uid,
+        plan: 'premium',
+        status: 'active',
+        product: 'grupeta',
+        stripeSubscriptionId: 'sub_group_still_active',
+        soloSubscriptionId: 'sub_solo_cancel',
+        soloStatus: 'canceled',
+        grupetaSubscriptionId: 'sub_group_still_active',
+        grupetaStatus: 'active',
+      }),
+    )
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(
+      baseEnv,
+      'evt_solo_cancel_group_active',
+    )
+    expect(stripeMocks.grupetaPack.deactivateGrupetaPack).not.toHaveBeenCalled()
   })
 
   it('procesa customer.subscription.deleted y persiste la revocación de Premium', async () => {
@@ -783,6 +1261,7 @@ describe('handleWebhook', () => {
 
   it('devuelve 400 cuando falta firebaseUid', async () => {
     const { handleWebhook } = await import('./stripe')
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     const payload = JSON.stringify({
       id: 'evt_no_uid',
@@ -814,6 +1293,13 @@ describe('handleWebhook', () => {
     expect(res.status).toBe(400)
     expect(body).toEqual({ error: 'missing firebaseUid' })
     expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(baseEnv, 'evt_no_uid')
+    expect(consoleWarn).toHaveBeenCalledWith('[stripe] missing firebaseUid', {
+      eventId: 'evt_no_uid',
+      eventType: 'customer.subscription.created',
+    })
+    expect(JSON.stringify(consoleWarn.mock.calls)).not.toContain('cus_no_uid')
+    expect(JSON.stringify(consoleWarn.mock.calls)).not.toContain('sub_123')
+    expect(JSON.stringify(consoleWarn.mock.calls)).not.toContain('no@test.com')
   })
 })
 
@@ -857,7 +1343,7 @@ describe('findCustomerByFirebaseUid', () => {
 
 describe('Checkout and billing portal lifecycle', () => {
   const checkoutEnv = {
-    STRIPE_SECRET_KEY: 'sk_test',
+    STRIPE_SECRET_KEY: 'sk_live_unit_test_secret',
     FIREBASE_PROJECT_ID: 'test',
     APP_URL: 'https://pedalmap.es',
     STRIPE_PRICE_MONTHLY: 'price_solo_month',
@@ -904,6 +1390,46 @@ describe('Checkout and billing portal lifecycle', () => {
   afterEach(() => {
     globalThis.fetch = originalFetch
   })
+
+  it("rejects anonymous identities for checkout and the billing portal before Stripe calls", async () => {
+    const { handleCheckout, handlePortal } = await import("./stripe");
+    stripeMocks.firebaseAuth.verifyFirebaseIdToken.mockResolvedValue({
+      uid: "guest-user",
+      email: null,
+      isAnonymous: true,
+    });
+    const checkout = await handleCheckout(checkoutRequest({ interval: "month", product: "solo" }), checkoutEnv);
+    const portal = await handlePortal(new Request("https://pedalmap.test/stripe/portal", {
+      method: "POST",
+      headers: { Authorization: "Bearer guest-token" },
+    }), checkoutEnv);
+
+    for (const response of [checkout, portal]) {
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({
+        error: "Se requiere una cuenta autenticada.",
+        code: "registration_required",
+      });
+    }
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(stripeMocks.firestore.readSubscriptionCustomerId).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 for missing or invalid Firebase credentials on checkout and portal", async () => {
+    const { handleCheckout, handlePortal } = await import("./stripe");
+    stripeMocks.firebaseAuth.verifyFirebaseIdToken.mockRejectedValue(new Error("invalid token"));
+    const checkout = await handleCheckout(checkoutRequest({ interval: "month", product: "solo" }), checkoutEnv);
+    const portal = await handlePortal(new Request("https://pedalmap.test/stripe/portal", { method: "POST" }), checkoutEnv);
+
+    for (const response of [checkout, portal]) {
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({
+        error: "Inicia sesión para continuar.",
+        code: "auth_required",
+      });
+    }
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
 
   it('grants the annual trial once and uses stable Stripe idempotency keys', async () => {
     const { handleCheckout } = await import('./stripe')
@@ -1027,6 +1553,71 @@ describe('Checkout and billing portal lifecycle', () => {
     expect(requests.some(({ url, init }) => url.endsWith('/checkout/sessions') && init?.method === 'POST')).toBe(false)
   })
 
+  it.each([
+    'https://attacker.example/collect',
+    'https://checkout.stripe.com.attacker.example/collect',
+    'https://checkout.stripe.com@attacker.example/collect',
+    'https://user@checkout.stripe.com/session_test',
+    'https://checkout.stripe.com:444/session_test',
+    'http://checkout.stripe.com/session_test',
+  ])('rejects a new Checkout Session with unsafe URL: %s', async (unsafeUrl) => {
+    const { handleCheckout } = await import('./stripe')
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_bad_checkout_url')
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.includes('/subscriptions?customer=')) return stripeResponse({ data: [] })
+      if (url.endsWith('/checkout/sessions') && init?.method === 'POST') {
+        return stripeResponse({
+          id: 'cs_bad_url',
+          status: 'open',
+          url: unsafeUrl,
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+        })
+      }
+      return stripeResponse({})
+    }) as typeof globalThis.fetch
+
+    const res = await handleCheckout(checkoutRequest({ interval: 'month', product: 'solo' }), checkoutEnv)
+
+    expect(res.status).toBe(502)
+    expect(await res.json()).toMatchObject({ code: 'checkout_unavailable' })
+    expect(stripeMocks.firestore.finalizeCheckoutLock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'https://attacker.example/collect',
+    'https://checkout.stripe.com.attacker.example/collect',
+    'https://checkout.stripe.com@attacker.example/collect',
+    'https://user@checkout.stripe.com/session_test',
+    'https://checkout.stripe.com:444/session_test',
+    'http://checkout.stripe.com/session_test',
+  ])('rejects an existing Checkout Session with unsafe URL: %s', async (unsafeUrl) => {
+    const { handleCheckout } = await import('./stripe')
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_bad_existing_url')
+    stripeMocks.firestore.claimCheckoutLock.mockResolvedValue({
+      kind: 'existing_session',
+      sessionId: 'cs_existing_bad_url',
+      checkoutUrl: 'https://checkout.stripe.com/cs_existing_bad_url',
+      product: 'solo',
+      interval: 'year',
+      trial: true,
+      updateTime: 'lock-v1',
+    })
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/subscriptions?customer=')) return stripeResponse({ data: [] })
+      if (url.endsWith('/checkout/sessions/cs_existing_bad_url')) {
+        return stripeResponse({ status: 'open', url: unsafeUrl })
+      }
+      return stripeResponse({})
+    }) as typeof globalThis.fetch
+
+    const res = await handleCheckout(checkoutRequest({ interval: 'year', product: 'solo' }), checkoutEnv)
+
+    expect(res.status).toBe(503)
+    expect(await res.json()).toMatchObject({ code: 'checkout_unavailable' })
+  })
+
   it('expires the old open session before switching to another product/interval', async () => {
     const { handleCheckout } = await import('./stripe')
     stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_existing')
@@ -1125,6 +1716,28 @@ describe('Checkout and billing portal lifecycle', () => {
     expect(requests.some(({ url }) => url.endsWith('/checkout/sessions'))).toBe(false)
   })
 
+  it('blocks a second checkout while an existing subscription is past_due', async () => {
+    const { handleCheckout } = await import('./stripe')
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_past_due')
+    const requests: Array<{ url: string; init?: RequestInit }> = []
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      requests.push({ url, init })
+      if (url.includes('/subscriptions?customer=')) {
+        return stripeResponse({
+          data: [{ id: 'sub_past_due', status: 'past_due', metadata: { product: 'solo' } }],
+        })
+      }
+      return stripeResponse({})
+    }) as typeof globalThis.fetch
+
+    const res = await handleCheckout(checkoutRequest({ interval: 'month', product: 'grupeta' }), checkoutEnv)
+
+    expect(res.status).toBe(409)
+    expect(await res.json()).toMatchObject({ code: 'already_subscribed' })
+    expect(stripeMocks.firestore.claimCheckoutLock).not.toHaveBeenCalled()
+    expect(requests.some(({ url, init }) => url.endsWith('/checkout/sessions') && init?.method === 'POST')).toBe(false)
+  })
   it('paginates all Stripe subscriptions before allowing a new checkout', async () => {
     const { handleCheckout } = await import('./stripe')
     stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_paged')
@@ -1178,6 +1791,115 @@ describe('Checkout and billing portal lifecycle', () => {
     expect(requests.some(({ url }) => url.endsWith('/checkout/sessions'))).toBe(false)
   })
 
+  it('does not expose provider details when Stripe customer creation fails', async () => {
+    const { handleCheckout } = await import('./stripe')
+    const sensitiveProviderDetail = 'internal-customer-error-fixture'
+    const requests: Array<{ url: string; init?: RequestInit }> = []
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      requests.push({ url, init })
+      if (url.includes('/customers/search?query=')) return stripeResponse({ data: [] })
+      if (url.endsWith('/customers') && init?.method === 'POST') {
+        return stripeResponse({ error: { message: sensitiveProviderDetail } }, 500)
+      }
+      return stripeResponse({})
+    }) as typeof globalThis.fetch
+
+    const res = await handleCheckout(checkoutRequest({ interval: 'month', product: 'solo' }), checkoutEnv)
+    const body = await res.json()
+
+    expect(res.status).toBe(502)
+    expect(body).toEqual({
+      error: 'No se pudo preparar la cuenta de facturación.',
+      code: 'customer_unavailable',
+    })
+    expect(JSON.stringify(body)).not.toContain(sensitiveProviderDetail)
+    expect(requests.some(({ url }) => url.endsWith('/checkout/sessions'))).toBe(false)
+  })
+
+  it('does not expose provider details when Checkout session creation fails', async () => {
+    const { handleCheckout } = await import('./stripe')
+    const sensitiveProviderDetail = 'internal-checkout-error-fixture'
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_checkout_failure')
+    const requests: Array<{ url: string; init?: RequestInit }> = []
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      requests.push({ url, init })
+      if (url.includes('/subscriptions?customer=')) return stripeResponse({ data: [] })
+      if (url.endsWith('/checkout/sessions') && init?.method === 'POST') {
+        return stripeResponse({ error: { message: sensitiveProviderDetail } }, 500)
+      }
+      return stripeResponse({})
+    }) as typeof globalThis.fetch
+
+    const res = await handleCheckout(checkoutRequest({ interval: 'month', product: 'solo' }), checkoutEnv)
+    const body = await res.json()
+
+    expect(res.status).toBe(502)
+    expect(body).toEqual({
+      error: 'No se pudo iniciar el proceso de pago.',
+      code: 'checkout_unavailable',
+    })
+    expect(JSON.stringify(body)).not.toContain(sensitiveProviderDetail)
+    expect(stripeMocks.firestore.releaseCheckoutLock).toHaveBeenCalledWith(
+      checkoutEnv,
+      identity.uid,
+      { lockToken: 'lock-test-token' },
+    )
+  })
+
+  it('fails closed for Test-mode Stripe credentials before touching Stripe or billing records', async () => {
+    const { handleCheckout, handlePortal } = await import('./stripe')
+    const testModeEnv = { ...checkoutEnv, STRIPE_SECRET_KEY: 'sk_test_unit_test_secret' } as any
+
+    const checkoutResponse = await handleCheckout(
+      checkoutRequest({ interval: 'month', product: 'solo' }),
+      testModeEnv,
+    )
+    const portalResponse = await handlePortal(
+      new Request('https://pedalmap.test/stripe/portal', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer unit-test-firebase-token' },
+      }),
+      testModeEnv,
+    )
+
+    for (const response of [checkoutResponse, portalResponse]) {
+      expect(response.status).toBe(503)
+      expect(await response.json()).toEqual({
+        error: 'La facturación no está disponible temporalmente.',
+        code: 'billing_unavailable',
+      })
+    }
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+    expect(stripeMocks.firestore.readSubscriptionCustomerId).not.toHaveBeenCalled()
+    expect(stripeMocks.firestore.writeSubscriptionCustomerId).not.toHaveBeenCalled()
+    expect(stripeMocks.firestore.claimCheckoutLock).not.toHaveBeenCalled()
+  })
+
+  it('does not expose Stripe configuration details when billing is unavailable', async () => {
+    const { handleCheckout, handlePortal } = await import('./stripe')
+    const envWithoutStripeSecret = { ...checkoutEnv, STRIPE_SECRET_KEY: '' } as any
+
+    const checkoutResponse = await handleCheckout(
+      checkoutRequest({ interval: 'month', product: 'solo' }),
+      envWithoutStripeSecret,
+    )
+    const portalRequest = new Request('https://pedalmap.test/stripe/portal', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer unit-test-firebase-token' },
+    })
+    const portalResponse = await handlePortal(portalRequest, envWithoutStripeSecret)
+
+    for (const response of [checkoutResponse, portalResponse]) {
+      expect(response.status).toBe(503)
+      expect(await response.json()).toEqual({
+        error: 'La facturación no está disponible temporalmente.',
+        code: 'billing_unavailable',
+      })
+    }
+  })
+
   it('recovers a missing Firestore customer pointer when opening the billing portal', async () => {
     const { handlePortal } = await import('./stripe')
     stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue(null)
@@ -1207,5 +1929,57 @@ describe('Checkout and billing portal lifecycle', () => {
       identity.uid,
       'cus_recovered',
     )
+  })
+
+  it.each([
+    'https://attacker.example/capture',
+    'https://billing.stripe.com.attacker.example/capture',
+    'https://billing.stripe.com@attacker.example/capture',
+    'https://user@billing.stripe.com/session_test',
+    'https://billing.stripe.com:444/session_test',
+    'http://billing.stripe.com/session_test',
+  ])('rejects unsafe billing portal URL: %s', async (unsafeUrl) => {
+    const { handlePortal } = await import('./stripe')
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_portal_unsafe_url')
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      stripeResponse({ url: unsafeUrl }),
+    ) as typeof globalThis.fetch
+
+    const req = new Request('https://pedalmap.test/stripe/portal', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer unit-test-firebase-token' },
+    })
+    const res = await handlePortal(req, checkoutEnv)
+    const body = await res.json()
+
+    expect(res.status).toBe(502)
+    expect(body).toEqual({
+      error: 'No se pudo abrir el portal de facturación.',
+      code: 'portal_unavailable',
+    })
+    expect(JSON.stringify(body)).not.toContain(unsafeUrl)
+  })
+
+  it('does not expose Stripe provider errors when portal session creation fails', async () => {
+    const { handlePortal } = await import('./stripe')
+    const sensitiveProviderDetail = 'internal-stripe-provider-detail-fixture'
+    stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_portal_failure')
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      stripeResponse({ error: { message: sensitiveProviderDetail } }, 502),
+    ) as typeof globalThis.fetch
+
+    const req = new Request('https://pedalmap.test/stripe/portal', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer unit-test-firebase-token' },
+    })
+    const res = await handlePortal(req, checkoutEnv)
+    const body = await res.json()
+
+    expect(res.status).toBe(502)
+    expect(body).toEqual({
+      error: 'No se pudo abrir el portal de facturación.',
+      code: 'portal_unavailable',
+    })
+    expect(JSON.stringify(body)).not.toContain(sensitiveProviderDetail)
   })
 })

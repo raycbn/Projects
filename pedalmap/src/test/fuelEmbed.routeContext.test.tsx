@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, it, expect, vi } from 'vitest'
 import { AuthProvider } from '@/app/AuthContext'
@@ -57,6 +57,10 @@ describe('FuelEmbed RouteContext wiring (DEV test harness)', () => {
       durationMinutes: 18,
       elevationGainM: 120,
       temperatureC: 22,
+    })
+    await waitFor(() => {
+      expect(el.getAttribute('data-provider')).toBe('pedalmap')
+      expect(el.getAttribute('data-plan')).toBe('premium')
     })
   })
 })

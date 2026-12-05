@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   coordsFromStored,
   coordsToStored,
+  hydrateRouteSegments,
   stripUndefinedDeep,
   toPersistedDraft,
   toSharePublishPayload,
@@ -27,6 +28,7 @@ describe('toPersistedDraft', () => {
       },
       description: undefined,
       instructions: undefined,
+      maneuvers: [{ instruction: 'Gira a la derecha', position: { lat: 40.41, lng: -3.69 }, distanceMeters: 200 }],
       surfaceEdges: [{ length: 12, surface: 'paved', road_class: 'secondary' }],
       selectedOptionId: 'opt-1',
       routeOptions: [
@@ -67,6 +69,9 @@ describe('toPersistedDraft', () => {
     expect('description' in payload).toBe(false)
     // Instructions are capped (not dropped) so navigate/share stay useful offline.
     expect(payload.instructions).toEqual([])
+    expect(payload.maneuvers).toEqual([
+      { instruction: 'Gira a la derecha', position: { lat: 40.41, lng: -3.69 }, distanceMeters: 200 },
+    ])
     expect(payload.surfaceEdges).toEqual([
       { length: 12, surface: 'paved', road_class: 'secondary' },
     ])
@@ -137,5 +142,71 @@ describe('toPersistedDraft', () => {
       lat: expect.any(Number),
     })
     expect((share.elevationProfile as unknown[]).length).toBeLessThanOrEqual(400)
+  })
+
+  it('persists and hydrates manual segment classification and exact vertices', () => {
+    const draft = {
+      title: 'Hybrid',
+      type: 'map_trace',
+      bikeType: 'gravel',
+      preferences: [],
+      waypoints: [
+        { id: 'start', name: 'Inicio', position: { lat: 40, lng: -3 }, order: 0, kind: 'start' },
+        { id: 'end', name: 'Fin', position: { lat: 40, lng: -2.98 }, order: 1, kind: 'end' },
+      ],
+      geometry: { type: 'LineString', coordinates: [[-3, 40], [-2.98, 40]] },
+      elevationProfile: [],
+      stats: {
+        distanceMeters: 1700,
+        elevationGainMeters: 20,
+        elevationLossMeters: 5,
+        estimatedDurationSeconds: 360,
+        difficulty: 'easy',
+      },
+      routeSegments: [{
+        id: 'leg:start:end',
+        fromWaypointId: 'start',
+        toWaypointId: 'end',
+        mode: 'manual',
+        geometry: {
+          type: 'LineString',
+          coordinates: [[-3, 40], [-2.997, 40.002], [-2.993, 40.001], [-2.98, 40]],
+        },
+      }],
+    } as unknown as RouteDraft
+
+    const persisted = toPersistedDraft(draft)
+    const hydrated = hydrateRouteSegments(persisted.routeSegments)
+    expect(hydrated).toHaveLength(1)
+    expect(hydrated?.[0]).toMatchObject({
+      id: 'leg:start:end',
+      fromWaypointId: 'start',
+      toWaypointId: 'end',
+      mode: 'manual',
+      geometry: {
+        coordinates: [
+          [-3, 40],
+          [-2.997, 40.002],
+          [-2.993, 40.001],
+          [-2.98, 40],
+        ],
+      },
+    })
+  })
+
+  it('rejects malformed or oversized saved segment metadata', () => {
+    expect(hydrateRouteSegments([
+      { id: 'bad', fromWaypointId: 'a', toWaypointId: 'b', mode: 'unknown', geometry: { coordinates: [[-3, 40], [-2, 40]] } },
+      { id: 'short', fromWaypointId: 'a', toWaypointId: 'b', mode: 'manual', geometry: { coordinates: [{ lng: -3, lat: 40 }] } },
+    ])).toBeUndefined()
+
+    const segments = Array.from({ length: 12 }, (_, index) => ({
+      id: `leg-${index}`,
+      fromWaypointId: 'a',
+      toWaypointId: 'b',
+      mode: 'manual',
+      geometry: { type: 'LineString', coordinates: [{ lng: -3, lat: 40 }, { lng: -2, lat: 40 }] },
+    }))
+    expect(hydrateRouteSegments(segments)).toHaveLength(8)
   })
 })

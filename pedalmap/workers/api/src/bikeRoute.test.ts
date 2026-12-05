@@ -1,6 +1,32 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { handleBikeRoute } from './bikeRoute'
+import { handleBikeRoute, routeManeuversFromLegs } from './bikeRoute'
+import { QuotaUnavailableError } from './firestore'
 import type { Env } from './types'
+
+function encodePolyline(coordinates: [number, number][]): string {
+  let previousLat = 0
+  let previousLng = 0
+  let encoded = ''
+
+  const encodeValue = (value: number) => {
+    let next = value < 0 ? ~(value << 1) : value << 1
+    while (next >= 0x20) {
+      encoded += String.fromCharCode((0x20 | (next & 0x1f)) + 63)
+      next >>= 5
+    }
+    encoded += String.fromCharCode(next + 63)
+  }
+
+  for (const [lng, lat] of coordinates) {
+    const nextLat = Math.round(lat * 1e6)
+    const nextLng = Math.round(lng * 1e6)
+    encodeValue(nextLat - previousLat)
+    encodeValue(nextLng - previousLng)
+    previousLat = nextLat
+    previousLng = nextLng
+  }
+  return encoded
+}
 
 function makeEnv(overrides: Partial<Env> = {}): Env {
   return {
@@ -43,6 +69,61 @@ function mockRouteLocations(
   })
   return mock
 }
+
+describe('Valhalla route maneuvers', () => {
+  it('maps each leg-local begin_shape_index onto the merged route geometry', () => {
+    const firstLeg: [number, number][] = [
+      [-3.7, 40.4],
+      [-3.699, 40.4],
+      [-3.698, 40.4],
+    ]
+    const secondLeg: [number, number][] = [
+      [-3.698, 40.4],
+      [-3.697, 40.401],
+      [-3.696, 40.402],
+    ]
+    const merged = [...firstLeg, ...secondLeg.slice(1)]
+
+    const result = routeManeuversFromLegs(
+      [
+        {
+          shape: encodePolyline(firstLeg),
+          maneuvers: [
+            { instruction: 'Inicio', begin_shape_index: 0, type: 1 },
+            { instruction: 'Gira a la derecha', begin_shape_index: 1, type: 9 },
+          ],
+        },
+        {
+          shape: encodePolyline(secondLeg),
+          maneuvers: [
+            { instruction: 'Continúa recto', begin_shape_index: 1, type: 8 },
+            { instruction: 'Índice fuera de rango', begin_shape_index: 99 },
+          ],
+        },
+      ],
+      merged,
+    )
+
+    expect(result).toHaveLength(3)
+    expect(result[0]).toMatchObject({
+      instruction: 'Inicio',
+      position: { lat: 40.4, lng: -3.7 },
+      distanceMeters: 0,
+    })
+    expect(result[1]).toMatchObject({
+      instruction: 'Gira a la derecha',
+      position: { lat: 40.4, lng: -3.699 },
+      type: 9,
+    })
+    expect(result[2]).toMatchObject({
+      instruction: 'Continúa recto',
+      position: { lat: 40.401, lng: -3.697 },
+      type: 8,
+    })
+    expect(result[0].distanceMeters).toBeLessThan(result[1].distanceMeters)
+    expect(result[1].distanceMeters).toBeLessThan(result[2].distanceMeters)
+  })
+})
 
 describe('handleBikeRoute circular objective', () => {
   beforeEach(() => {
@@ -236,5 +317,83 @@ describe('handleBikeRoute circular objective', () => {
     const body = await res.json()
     expect(body.objectiveMatch).toBe('closest')
     expect(body.distanceMeters).toBe(58000)
+  })
+
+  it('does not expose upstream details in route errors or logs', async () => {
+    const sensitiveProviderDetail = 'upstream credential fixture: token=do-not-disclose'
+    const routeLocationsMock = vi.fn().mockRejectedValue(
+      new Error(`Valhalla route 500: ${sensitiveProviderDetail}`),
+    )
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const req = new Request('http://localhost/api/bike-route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          waypoints: [
+            { lat: 40.4, lon: -3.7 },
+            { lat: 40.41, lon: -3.69 },
+          ],
+          bikeType: 'road',
+          routeType: 'a_to_b',
+          language: 'es',
+          wantAlternatives: false,
+        }),
+      })
+
+      const res = await handleBikeRoute(req, makeEnv({ STADIA_API_KEY: '' }), {
+        routeLocations: routeLocationsMock as any,
+      } as any)
+      const body = await res.json()
+
+      expect(res.status).toBe(502)
+      expect(body).toEqual({
+        error: 'No se pudo calcular la ruta en este momento.',
+        code: 'provider_error',
+      })
+      expect(JSON.stringify(body)).not.toContain(sensitiveProviderDetail)
+      expect(consoleError).toHaveBeenCalledWith('[bike-route] handler failed', { errorName: 'Error' })
+      expect(JSON.stringify(consoleError.mock.calls)).not.toContain(sensitiveProviderDetail)
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('does not log upstream details from quota failures', async () => {
+    const sensitiveProviderDetail = 'create usage bump failed: 500 token=do-not-disclose'
+    const routeLocationsMock = vi.fn().mockRejectedValue(
+      new QuotaUnavailableError(sensitiveProviderDetail),
+    )
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const req = new Request('http://localhost/api/bike-route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          waypoints: [
+            { lat: 40.4, lon: -3.7 },
+            { lat: 40.41, lon: -3.69 },
+          ],
+          bikeType: 'road',
+          routeType: 'a_to_b',
+          language: 'es',
+          wantAlternatives: false,
+        }),
+      })
+
+      const res = await handleBikeRoute(req, makeEnv({ STADIA_API_KEY: '' }), {
+        routeLocations: routeLocationsMock as any,
+      } as any)
+      const body = await res.json()
+
+      expect(res.status).toBe(503)
+      expect(body).toEqual({ error: 'Quota check unavailable', code: 'quota_unavailable' })
+      expect(consoleError).toHaveBeenCalledWith('[bike-route] quota unavailable')
+      expect(JSON.stringify(consoleError.mock.calls)).not.toContain(sensitiveProviderDetail)
+    } finally {
+      consoleError.mockRestore()
+    }
   })
 })

@@ -22,9 +22,10 @@ import { stashReadyRoute } from '@/lib/readyRouteHandoff'
 import { routeCameraKey } from '@/lib/mapCamera'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import { canCreateRoute, canUseAdvancedCircular } from '@/services/EntitlementService'
-import { waterSourceService } from '@/services/WaterSourceService'
-import { buildRouteWaterOverlay } from '@/lib/routeWaterOverlay'
-import type { WaterPoint } from '@/domain/routeEnricher'
+import { routePoiService } from '@/services/RoutePoiService'
+import { buildRoutePoiOverlay } from '@/lib/routePoiOverlay'
+import { composeRouteSegmentGeometry } from '@/domain/hybridRoute'
+import type { RoutePoi } from '@/domain/routePoiCatalog'
 import type { FeatureCollection } from 'geojson'
 
 export function RoutePlanner() {
@@ -46,6 +47,19 @@ export function RoutePlanner() {
     moveWaypoint,
     draft,
     editDraft,
+    canUndoEdit,
+    canRedoEdit,
+    undoEdit,
+    redoEdit,
+    routeSegments,
+    manualSegmentId,
+    manualSegmentPreview,
+    beginManualSegment,
+    appendManualSegmentPoint,
+    undoManualSegmentPoint,
+    finishManualSegment,
+    cancelManualSegment,
+    setRouteSegmentMode,
     hoverPoint,
     calculate,
     calculateAnotherVariant,
@@ -93,12 +107,31 @@ export function RoutePlanner() {
   const activeDraft = editDraft ?? draft
   const bikeModality = getBikeModality(bikeType)
 
-  const [allWaterPoints, setAllWaterPoints] = useState<WaterPoint[]>([])
+  const [routePois, setRoutePois] = useState<RoutePoi[]>([])
 
-  const waterOverlay = useMemo(() => {
-    if (!activeDraft?.geometry || !allWaterPoints.length) return null
-    return buildRouteWaterOverlay(activeDraft.geometry, allWaterPoints)
-  }, [activeDraft?.geometry, allWaterPoints])
+  const poiOverlay = useMemo(
+    () => buildRoutePoiOverlay(routePois),
+    [routePois],
+  )
+
+  const manualRouteGeometries = useMemo(
+    () =>
+      routeSegments
+        .filter((segment) => segment.mode === 'manual')
+        .map((segment) => segment.geometry),
+    [routeSegments],
+  )
+
+  const displayGeometry = useMemo(() => {
+    if (!editDraft || manualRouteGeometries.length === 0) {
+      return activeDraft?.geometry ?? null
+    }
+    try {
+      return composeRouteSegmentGeometry(routeSegments)
+    } catch {
+      return activeDraft?.geometry ?? null
+    }
+  }, [activeDraft?.geometry, editDraft, manualRouteGeometries.length, routeSegments])
 
   // Trazar = mapa protagonista; al salir del modo, colapsar.
   useEffect(() => {
@@ -112,38 +145,38 @@ export function RoutePlanner() {
   }, [isTrace])
 
   useEffect(() => {
-    if (!activeDraft?.geometry) {
-      setAllWaterPoints([])
+    if (!displayGeometry) {
+      setRoutePois([])
       return
     }
 
     let cancelled = false
 
-    waterSourceService
-      .fetchForRoute(activeDraft.geometry)
+    routePoiService
+      .fetchForRoute(displayGeometry)
       .then((result) => {
         if (cancelled) return
-        setAllWaterPoints(result.allWaterPoints)
+        setRoutePois(result.pois)
       })
       .catch(() => {
         if (cancelled) return
-        setAllWaterPoints([])
+        setRoutePois([])
       })
 
     return () => {
       cancelled = true
     }
-  }, [activeDraft?.geometry])
+  }, [displayGeometry])
 
   const fitKey = useMemo(
     () =>
       routeCameraKey(
-        activeDraft?.geometry,
+        displayGeometry,
         activeDraft
           ? `${activeDraft.selectedOptionId ?? 'main'}-${Math.round(activeDraft.stats.distanceMeters)}`
           : `wp-${waypoints.length}`,
       ),
-    [activeDraft, waypoints.length],
+    [activeDraft, displayGeometry, waypoints.length],
   )
 
   function handleGpxImported(d: Parameters<typeof setDraftFromImport>[0]) {
@@ -152,12 +185,15 @@ export function RoutePlanner() {
     navigate('/ruta')
   }
 
+  const hasManualSegments = manualRouteGeometries.length > 0
+
   const surfaceOverlay = useMemo(() => {
-    if (!activeDraft?.geometry) return null
+    if (!activeDraft?.geometry || (editDraft && hasManualSegments)) return null
     return buildSurfaceRouteOverlay(activeDraft.geometry, activeDraft.surfaceEdges)
-  }, [activeDraft])
+  }, [activeDraft, editDraft, hasManualSegments])
 
   const alternateGeometries = useMemo(() => {
+    if (editDraft && hasManualSegments) return null
     const opts = activeDraft?.routeOptions
     if (!opts || opts.length < 2) return null
     const selected = activeDraft.selectedOptionId ?? opts[0]?.id
@@ -165,10 +201,10 @@ export function RoutePlanner() {
       .filter((o) => o.id !== selected)
       .map((o) => o.geometry)
       .filter((g) => (g?.coordinates?.length ?? 0) >= 2)
-  }, [activeDraft?.routeOptions, activeDraft?.selectedOptionId])
+  }, [activeDraft?.routeOptions, activeDraft?.selectedOptionId, editDraft, hasManualSegments])
 
   const surfaceAlert = useMemo(() => {
-    if (!activeDraft?.stats.surfaceStats) return null
+    if ((editDraft && hasManualSegments) || !activeDraft?.stats.surfaceStats) return null
     const unpavedM =
       ((activeDraft.stats.surfaceStats.unpavedPercent ?? 0) / 100) *
       activeDraft.stats.distanceMeters
@@ -177,7 +213,7 @@ export function RoutePlanner() {
       activeDraft.stats.surfaceStats.unpavedPercent,
       unpavedM,
     )
-  }, [activeDraft])
+  }, [activeDraft, editDraft, hasManualSegments])
 
   const objetivoFeedback = useMemo(() => {
     if (!activeDraft || activeDraft.type !== 'circular') return null
@@ -201,12 +237,13 @@ export function RoutePlanner() {
 
   const tapHint = useMemo(() => {
     if (!isTrace) return null
+    if (manualSegmentId) return 'Marca puntos intermedios del tramo manual sobre el mapa'
     const hasStart = waypoints.some((w) => w.kind === 'start')
     const hasEnd = waypoints.some((w) => w.kind === 'end')
     if (!hasStart) return 'Toca el mapa: punto de inicio'
     if (!hasEnd) return 'Toca el mapa: destino'
     return 'Toca para alargar la ruta (máx. 5 puntos intermedios)'
-  }, [isTrace, waypoints])
+  }, [isTrace, waypoints, manualSegmentId])
 
   function goToReady(result = activeDraft) {
     if (!result) return
@@ -326,7 +363,7 @@ export function RoutePlanner() {
     navigate('/ruta')
   }
 
-  const ctaDisabled = status === 'calculating' || goingToReady || !canCalculate
+  const ctaDisabled = status === 'calculating' || goingToReady || !canCalculate || Boolean(manualSegmentId)
   const ctaLabel =
     status === 'calculating' || goingToReady
       ? `Optimizando · ${bikeModality.label}…`
@@ -385,6 +422,8 @@ export function RoutePlanner() {
           mapExpanded={mapExpanded}
           waypoints={waypoints}
           activeDraft={activeDraft}
+          displayGeometry={displayGeometry}
+          manualRouteGeometries={manualRouteGeometries}
           alternateGeometries={alternateGeometries}
           hoverPoint={hoverPoint}
           surfaceOverlay={surfaceOverlay}
@@ -403,10 +442,23 @@ export function RoutePlanner() {
             setShowWaterSources(next)
             writeWaterSourcesOverlayPreference(next)
           }}
-          waterOverlay={waterOverlay}
+          waterOverlay={poiOverlay}
           fitKey={fitKey}
-          onMapClick={handleMapTap}
-          onWaypointDrag={(id, position) => updateWaypointPosition(id, position)}
+          onMapClick={(position) => {
+            if (manualSegmentId) appendManualSegmentPoint(position)
+            else handleMapTap(position)
+          }}
+          onWaypointDrag={(id, position) => {
+            if (!manualSegmentId) updateWaypointPosition(id, position)
+          }}
+          routeSegments={routeSegments}
+          manualSegmentId={manualSegmentId}
+          manualSegmentPreview={manualSegmentPreview}
+          onBeginManualSegment={beginManualSegment}
+          onUndoManualSegmentPoint={undoManualSegmentPoint}
+          onFinishManualSegment={finishManualSegment}
+          onCancelManualSegment={cancelManualSegment}
+          onSetRouteSegmentMode={setRouteSegmentMode}
           status={status}
           bikeModalityLabel={bikeModality.label}
           tapHint={tapHint}
@@ -432,6 +484,10 @@ export function RoutePlanner() {
           onWindOverlayChange={setTraceWind}
           onSaveEdits={() => void saveEdits()}
           onCancelEditing={cancelEditing}
+          canUndoEdit={canUndoEdit}
+          canRedoEdit={canRedoEdit}
+          onUndoEdit={undoEdit}
+          onRedoEdit={redoEdit}
           onGoToReady={() => goToReady()}
           ctaDisabled={ctaDisabled}
           ctaLabel={ctaLabel}
@@ -488,6 +544,10 @@ export function RoutePlanner() {
           onGpxImported={handleGpxImported}
           onSaveEdits={() => void saveEdits()}
           onCancelEditing={cancelEditing}
+          canUndoEdit={canUndoEdit}
+          canRedoEdit={canRedoEdit}
+          onUndoEdit={undoEdit}
+          onRedoEdit={redoEdit}
           ctaDisabled={ctaDisabled}
           ctaLabel={ctaLabel}
           onCreate={() => void handleCreate()}

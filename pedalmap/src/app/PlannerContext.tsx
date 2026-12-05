@@ -1,8 +1,10 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type ReactNode,
@@ -13,7 +15,10 @@ import type {
   LatLng,
   PlannerStatus,
   RouteDraft,
+  RouteDraftSegment,
+  RouteGeometry,
   RoutePreference,
+  RouteSegmentMode,
   RouteType,
   Waypoint,
 } from '@/domain/types'
@@ -31,6 +36,12 @@ import { isRouteOptionPremiumLocked } from '@/lib/routeOptionAccess'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { clearReadyRoute } from '@/lib/readyRouteHandoff'
 import { slimDraftKeepOptions } from '@/lib/slimRouteDraft'
+import { createEditHistoryState, editHistoryReducer } from '@/domain/editHistory'
+import {
+  composeHybridRouteDraft,
+  createEditableRouteSegments,
+} from '@/domain/hybridRoute'
+import { haversineMeters } from '@/lib/stats'
 
 const GUEST_CREATES_KEY = 'pedalmap_guest_creates'
 const LAST_DRAFT_KEY = 'pedalmap_last_draft'
@@ -44,6 +55,19 @@ interface PlannerContextValue {
   waypoints: Waypoint[]
   draft: RouteDraft | null
   editDraft: RouteDraft | null
+  canUndoEdit: boolean
+  canRedoEdit: boolean
+  undoEdit: () => void
+  redoEdit: () => void
+  routeSegments: RouteDraftSegment[]
+  manualSegmentId: string | null
+  manualSegmentPreview: RouteGeometry | null
+  beginManualSegment: (segmentId: string) => void
+  appendManualSegmentPoint: (position: LatLng) => void
+  undoManualSegmentPoint: () => void
+  finishManualSegment: () => void
+  cancelManualSegment: () => void
+  setRouteSegmentMode: (segmentId: string, mode: RouteSegmentMode) => void
   hoverPoint: LatLng | null
   guestCreates: number
   circularDistanceMeters: number
@@ -182,7 +206,7 @@ function canCalculateRoute(routeType: RouteType, waypoints: Waypoint[]): boolean
 }
 
 export function PlannerProvider({ children }: { children: ReactNode }) {
-  const { user, profile, loading: authLoading } = useAuth()
+  const { user, profile } = useAuth()
   const [status, setStatus] = useState<PlannerStatus>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [routeType, setRouteTypeState] = useState<RouteType>('a_to_b')
@@ -190,7 +214,39 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferencesState] = useState<RoutePreference[]>([])
   const [waypoints, setWaypoints] = useState<Waypoint[]>([])
   const [draft, setDraft] = useState<RouteDraft | null>(null)
-  const [editDraft, setEditDraft] = useState<RouteDraft | null>(null)
+  const [editSession, dispatchEditSession] = useReducer(
+    editHistoryReducer<RouteDraft>,
+    undefined,
+    () => createEditHistoryState<RouteDraft>(),
+  )
+  const editDraft = editSession.present
+  const editRevisionRef = useRef(0)
+  const setEditDraft = useCallback(
+    (
+      next:
+        | RouteDraft
+        | null
+        | ((previous: RouteDraft | null) => RouteDraft | null),
+      options?: { mergeKey?: string },
+    ) => {
+      editRevisionRef.current += 1
+      if (typeof next === 'function') {
+        dispatchEditSession({
+          type: 'update',
+          update: next,
+          mergeKey: options?.mergeKey,
+          at: Date.now(),
+        })
+      } else {
+        dispatchEditSession({ type: 'replace', value: next })
+      }
+    },
+    [],
+  )
+  const [manualSegmentDraft, setManualSegmentDraft] = useState<{
+    segmentId: string
+    points: LatLng[]
+  } | null>(null)
   const [hoverPoint, setHoverPoint] = useState<LatLng | null>(null)
   const [guestCreates, setGuestCreates] = useState(0)
   const [paywallReason, setPaywallReason] = useState<string | null>(null)
@@ -201,6 +257,54 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [hydratedProfile, setHydratedProfile] = useState(false)
   const [hydratedStorage, setHydratedStorage] = useState(false)
   const calculateGenRef = useRef(0)
+
+  const undoCurrentEdit = useCallback(() => {
+    const previous = editSession.past[editSession.past.length - 1]
+    if (!previous) return
+    dispatchEditSession({ type: 'undo' })
+    setWaypoints(previous.waypoints)
+    setManualSegmentDraft(null)
+  }, [editSession])
+
+  const redoCurrentEdit = useCallback(() => {
+    const next = editSession.future[0]
+    if (!next) return
+    dispatchEditSession({ type: 'redo' })
+    setWaypoints(next.waypoints)
+    setManualSegmentDraft(null)
+  }, [editSession])
+
+  useEffect(() => {
+    if (status !== 'editing') return
+
+    function handleEditShortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]'))
+      ) {
+        return
+      }
+
+      const key = event.key.toLowerCase()
+      const undo = key === 'z' && !event.shiftKey
+      const redo = (key === 'z' && event.shiftKey) || key === 'y'
+
+      if (undo && editSession.past.length > 0) {
+        event.preventDefault()
+        undoCurrentEdit()
+      } else if (redo && editSession.future.length > 0) {
+        event.preventDefault()
+        redoCurrentEdit()
+      }
+    }
+
+    window.addEventListener('keydown', handleEditShortcut)
+    return () => window.removeEventListener('keydown', handleEditShortcut)
+  }, [status, editSession.past.length, editSession.future.length, undoCurrentEdit, redoCurrentEdit])
 
   useEffect(() => {
     if (hydratedStorage) return
@@ -222,36 +326,15 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!profile || hydratedProfile) return
-    setBikeTypeState(profile.bikePreferences.bikeType || 'road')
-    setPreferencesState(profile.bikePreferences.preferences || [])
+    setBikeTypeState(profile.bikePreferences?.bikeType || 'road')
+    setPreferencesState(profile.bikePreferences?.preferences || [])
     setHydratedProfile(true)
     // Signed-in (incl. anonymous) uses Firestore usage — drop local guest counter.
     setGuestCreates(0)
     writeGuestCreates(0)
   }, [profile, hydratedProfile])
 
-  // Warm an anonymous Firebase session so Free limits apply before the first create.
-  // Wait until auth persistence resolves — otherwise a late anonymous sign-in can
-  // overwrite email/Google right after login and bounce the user back to /login.
-  useEffect(() => {
-    if (!isFirebaseConfigured()) return
-    if (authLoading) return
-    if (user) return
-    // Opt-in local visual auditing can render signed-out pages without creating
-    // an anonymous Firebase account in the real project just by opening localhost.
-    if (
-      import.meta.env.DEV &&
-      typeof window !== 'undefined' &&
-      window.sessionStorage.getItem('pm_disable_guest_warmup') === 'true'
-    ) return
-    let cancelled = false
-    void authService.signInGuest().catch((err) => {
-      if (!cancelled) console.warn('[planner] anonymous warm-up', err)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [user, authLoading])
+  // No anonymous Firebase warm-up: creating app state requires a registered account.
 
   // Pull cloud draft when signing in if we don't already have a local one.
   useEffect(() => {
@@ -280,16 +363,36 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   }, [user, hydratedStorage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const canCalculate = canCalculateRoute(routeType, waypoints)
+  const routeSegments = useMemo(() => {
+    const active = editDraft ?? draft
+    return active ? createEditableRouteSegments(active) : []
+  }, [draft, editDraft])
+  const manualSegmentPreview = useMemo<RouteGeometry | null>(() => {
+    if (!manualSegmentDraft || !editDraft) return null
+    const segment = routeSegments.find((item) => item.id === manualSegmentDraft.segmentId)
+    if (!segment) return null
+    const destination = editDraft.waypoints.find(
+      (waypoint) => waypoint.id === segment.toWaypointId,
+    )
+    if (!destination) return null
+    const points = [...manualSegmentDraft.points]
+    const last = points[points.length - 1]
+    if (!last || haversineMeters(last, destination.position) > 1) {
+      points.push(destination.position)
+    }
+    return {
+      type: 'LineString',
+      coordinates: points.map((point) => [point.lng, point.lat]),
+    }
+  }, [manualSegmentDraft, editDraft, routeSegments])
 
   const value = useMemo<PlannerContextValue>(() => {
     async function runCalculate(seed = circularSeed): Promise<RouteDraft | null> {
-      // Prefer anonymous Free quota over the offline guest counter.
-      if (!profile && isFirebaseConfigured()) {
-        try {
-          await authService.signInGuest()
-        } catch (err) {
-          console.warn('[planner] anonymous before create', err)
-        }
+      const liveAuthUser = isFirebaseConfigured() ? getFirebaseAuth().currentUser : user
+      if (!liveAuthUser || liveAuthUser.isAnonymous) {
+        setStatus('error')
+        setErrorMessage('Inicia sesión con una cuenta de PedalMap para crear una ruta.')
+        return null
       }
       const liveProfile = profile ?? (await peekLiveProfile())
       if (!liveProfile && isFirebaseConfigured()) {
@@ -299,8 +402,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         setErrorMessage('No hemos podido verificar tu cuenta ni tus límites. Reinténtalo en unos segundos.')
         return null
       }
-      const liveAuthUser = isFirebaseConfigured() ? getFirebaseAuth().currentUser : user
-      const liveIsAnonymous = liveAuthUser?.isAnonymous ?? user?.isAnonymous ?? false
+      const liveIsAnonymous = false
       const entitlement = canCreateRoute(liveProfile, guestCreates, liveIsAnonymous)
       if (!entitlement.ok) {
         const reason = entitlement.reason ?? 'create_limit'
@@ -381,7 +483,10 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         })
         return result
       } catch (error) {
-        console.error('[planner] calculate', error)
+        console.error('[planner] calculate failed', {
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+          ...(error instanceof RoutingError ? { errorCode: error.code } : {}),
+        })
         setStatus('error')
         if (error instanceof RoutingError && error.code === 'not_configured') {
           setErrorMessage(
@@ -467,6 +572,121 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       waypoints,
       draft,
       editDraft,
+      canUndoEdit: editSession.past.length > 0,
+      canRedoEdit: editSession.future.length > 0,
+      undoEdit: undoCurrentEdit,
+      redoEdit: redoCurrentEdit,
+      routeSegments,
+      manualSegmentId: manualSegmentDraft?.segmentId ?? null,
+      manualSegmentPreview,
+      beginManualSegment(segmentId) {
+        if (!editDraft) return
+        const segment = routeSegments.find((item) => item.id === segmentId)
+        if (!segment) return
+        const start = editDraft.waypoints.find(
+          (waypoint) => waypoint.id === segment.fromWaypointId,
+        )
+        if (!start) {
+          setErrorMessage('No se encuentra el punto inicial de este tramo.')
+          return
+        }
+        setErrorMessage(null)
+        setManualSegmentDraft({ segmentId, points: [start.position] })
+      },
+      appendManualSegmentPoint(position) {
+        setManualSegmentDraft((current) => {
+          if (!current) return current
+          if (current.points.length >= 501) {
+            setErrorMessage('Este tramo ha alcanzado el límite de 500 puntos manuales.')
+            return current
+          }
+          const last = current.points[current.points.length - 1]
+          if (last && haversineMeters(last, position) < 4) return current
+          return { ...current, points: [...current.points, position] }
+        })
+      },
+      undoManualSegmentPoint() {
+        setManualSegmentDraft((current) =>
+          current && current.points.length > 1
+            ? { ...current, points: current.points.slice(0, -1) }
+            : current,
+        )
+      },
+      finishManualSegment() {
+        if (!editDraft || !manualSegmentDraft) return
+        const segment = routeSegments.find(
+          (item) => item.id === manualSegmentDraft.segmentId,
+        )
+        const destination = segment
+          ? editDraft.waypoints.find((waypoint) => waypoint.id === segment.toWaypointId)
+          : undefined
+        if (!segment || !destination) {
+          setErrorMessage('No se puede cerrar el tramo: falta su destino.')
+          return
+        }
+        if (manualSegmentDraft.points.length < 2) {
+          setErrorMessage('Marca al menos un punto intermedio sobre el mapa antes de terminar.')
+          return
+        }
+        const coordinates = manualSegmentDraft.points.map(
+          (point) => [point.lng, point.lat] as [number, number],
+        )
+        const last = manualSegmentDraft.points[manualSegmentDraft.points.length - 1]
+        if (!last || haversineMeters(last, destination.position) > 1) {
+          coordinates.push([destination.position.lng, destination.position.lat])
+        }
+        if (coordinates.length < 3) {
+          setErrorMessage('El tramo manual debe tener al menos un punto intermedio.')
+          return
+        }
+        setEditDraft((previous) => {
+          if (!previous) return previous
+          const segments = createEditableRouteSegments(previous)
+          return {
+            ...previous,
+            routeSegments: segments.map((item) =>
+              item.id === segment.id
+                ? {
+                    id: item.id,
+                    fromWaypointId: item.fromWaypointId,
+                    toWaypointId: item.toWaypointId,
+                    mode: 'manual' as const,
+                    geometry: { type: 'LineString' as const, coordinates },
+                  }
+                : item,
+            ),
+          }
+        })
+        setManualSegmentDraft(null)
+        setErrorMessage(null)
+      },
+      cancelManualSegment() {
+        setManualSegmentDraft(null)
+      },
+      setRouteSegmentMode(segmentId, mode) {
+        if (mode === 'manual') return
+        setManualSegmentDraft((current) =>
+          current?.segmentId === segmentId ? null : current,
+        )
+        setEditDraft((previous) => {
+          if (!previous) return previous
+          const segments = createEditableRouteSegments(previous)
+          return {
+            ...previous,
+            routeSegments: segments.map((item) =>
+              item.id === segmentId
+                ? {
+                    id: item.id,
+                    fromWaypointId: item.fromWaypointId,
+                    toWaypointId: item.toWaypointId,
+                    mode,
+                    geometry: item.geometry,
+                  }
+                : item,
+            ),
+          }
+        })
+      },
       hoverPoint,
       guestCreates,
       circularDistanceMeters,
@@ -476,12 +696,14 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       paywallReason,
       canCalculate,
       setRouteType(next) {
+        calculateGenRef.current += 1
         setRouteTypeState(next)
         // Switching into Trazar with an existing route keeps geometry for "Ajustar en mapa".
         if (next === 'map_trace' && (draft || editDraft)) {
           const base = editDraft ?? draft
           if (base) {
-            setEditDraft({ ...base })
+            setEditDraft({ ...base, routeSegments: createEditableRouteSegments(base) })
+            setManualSegmentDraft(null)
             setWaypoints(base.waypoints)
             setWantAlternatives(true)
             setErrorMessage(null)
@@ -509,6 +731,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         })
       },
       setBikeType(next) {
+        calculateGenRef.current += 1
         setBikeTypeState(next)
         // Changing modality invalidates the previous geometry (different costing).
         setDraft(null)
@@ -518,6 +741,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         if (status === 'success' || status === 'editing') setStatus('idle')
       },
       setPreferences(next) {
+        calculateGenRef.current += 1
         setPreferencesState(next)
         setDraft(null)
         persistDraft(null, user && !user.isAnonymous ? user.uid : null)
@@ -525,6 +749,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         if (status === 'success' || status === 'editing') setStatus('idle')
       },
       setCircularDistanceMeters(meters) {
+        calculateGenRef.current += 1
         setCircularDistanceMetersState(meters)
         setDraft(null)
         persistDraft(null, user && !user.isAnonymous ? user.uid : null)
@@ -532,6 +757,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         if (status === 'success' || status === 'editing') setStatus('idle')
       },
       setTargetElevationGainMeters(meters) {
+        calculateGenRef.current += 1
         setTargetElevationGainMetersState(meters)
         setDraft(null)
         persistDraft(null, user && !user.isAnonymous ? user.uid : null)
@@ -603,6 +829,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         })
       },
       addVia(position, name) {
+        const nextViaId = uid()
         setWaypoints((prev) => {
           const vias = prev.filter((w) => w.kind === 'via')
           if (vias.length >= 5) {
@@ -612,19 +839,18 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           const start = prev.find((w) => w.kind === 'start')
           const end = prev.find((w) => w.kind === 'end')
           const nextVia: Waypoint = {
-            id: uid(),
+            id: nextViaId,
             name: name ?? `Punto ${vias.length + 1}`,
             position,
             order: 0,
             kind: 'via',
           }
-          const all = [
+          return [
             ...(start ? [start] : []),
             ...vias,
             nextVia,
             ...(end ? [end] : []),
           ].map((w, i) => ({ ...w, order: i }))
-          return all
         })
         setEditDraft((prev) => {
           if (!prev) return prev
@@ -633,7 +859,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           const start = prev.waypoints.find((w) => w.kind === 'start')
           const end = prev.waypoints.find((w) => w.kind === 'end')
           const nextVia: Waypoint = {
-            id: uid(),
+            id: nextViaId,
             name: name ?? `Punto ${vias.length + 1}`,
             position,
             order: 0,
@@ -672,46 +898,59 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             ? { ...w, position, ...(name !== undefined ? { name } : {}) }
             : w
         setWaypoints((prev) => prev.map(patch))
-        if (editDraft) {
-          setEditDraft({
-            ...editDraft,
-            waypoints: editDraft.waypoints.map(patch),
-          })
-        }
+        setEditDraft(
+          (prev) =>
+            prev
+              ? {
+                  ...prev,
+                  waypoints: prev.waypoints.map(patch),
+                }
+              : prev,
+          { mergeKey: `waypoint-drag:${id}` },
+        )
       },
       moveWaypoint(id, direction) {
         setWaypoints((prev) => reorderVias(prev, id, direction))
+        setEditDraft((prev) =>
+          prev
+            ? {
+                ...prev,
+                waypoints: reorderVias(prev.waypoints, id, direction),
+              }
+            : prev,
+        )
       },
       handleMapTap(position) {
         const hasStart = waypoints.some((w) => w.kind === 'start')
         const hasEnd = waypoints.some((w) => w.kind === 'end')
         const label = `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`
+        const commitWaypoints = (next: Waypoint[]) => {
+          setWaypoints(next)
+          setEditDraft((prev) => (prev ? { ...prev, waypoints: next } : prev))
+        }
+
         if (!hasStart) {
-          setWaypoints((prev) => {
-            const rest = prev.filter((w) => w.kind !== 'start')
-            return [
-              { id: 'start', name: label, position, order: 0, kind: 'start' },
-              ...rest.map((w, i) => ({ ...w, order: i + 1 })),
-            ]
-          })
+          const rest = waypoints.filter((w) => w.kind !== 'start')
+          commitWaypoints([
+            { id: 'start', name: label, position, order: 0, kind: 'start' },
+            ...rest.map((w, i) => ({ ...w, order: i + 1 })),
+          ])
           return
         }
         if (routeType === 'circular') {
           // Replace start on Objetivo when tapping again.
-          setWaypoints([
+          commitWaypoints([
             { id: 'start', name: label, position, order: 0, kind: 'start' },
           ])
           return
         }
         if (!hasEnd) {
-          setWaypoints((prev) => {
-            const rest = prev.filter((w) => w.kind !== 'end')
-            const ordered = rest.map((w, i) => ({ ...w, order: i }))
-            return [
-              ...ordered,
-              { id: 'end', name: label, position, order: ordered.length, kind: 'end' },
-            ]
-          })
+          const rest = waypoints.filter((w) => w.kind !== 'end')
+          const ordered = rest.map((w, i) => ({ ...w, order: i }))
+          commitWaypoints([
+            ...ordered,
+            { id: 'end', name: label, position, order: ordered.length, kind: 'end' },
+          ])
           return
         }
         const vias = waypoints.filter((w) => w.kind === 'via')
@@ -719,43 +958,39 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           setErrorMessage('Máximo 5 waypoints. Elimina uno o arrastra los marcadores.')
           return
         }
+
+        const start = waypoints.find((w) => w.kind === 'start')
+        const end = waypoints.find((w) => w.kind === 'end')
+        const currentVias = waypoints.filter((w) => w.kind === 'via')
+
         // Trazar (Strava-style): each new tap extends the route — previous end becomes a via.
         if (routeType === 'map_trace') {
-          setWaypoints((prev) => {
-            const start = prev.find((w) => w.kind === 'start')
-            const end = prev.find((w) => w.kind === 'end')
-            const currentVias = prev.filter((w) => w.kind === 'via')
-            const demoted: Waypoint | null = end
-              ? { ...end, id: uid(), kind: 'via', name: end.name ?? label }
-              : null
-            return [
-              ...(start ? [start] : []),
-              ...currentVias,
-              ...(demoted ? [demoted] : []),
-              { id: 'end', name: label, position, order: 0, kind: 'end' as const },
-            ].map((w, i) => ({ ...w, order: i }))
-          })
-          return
-        }
-        // A→B / ida-vuelta: insert via before the existing end.
-        setWaypoints((prev) => {
-          const start = prev.find((w) => w.kind === 'start')
-          const end = prev.find((w) => w.kind === 'end')
-          const currentVias = prev.filter((w) => w.kind === 'via')
-          const nextVia: Waypoint = {
-            id: uid(),
-            name: label,
-            position,
-            order: 0,
-            kind: 'via',
-          }
-          return [
+          const demoted: Waypoint | null = end
+            ? { ...end, id: uid(), kind: 'via', name: end.name ?? label }
+            : null
+          commitWaypoints([
             ...(start ? [start] : []),
             ...currentVias,
-            nextVia,
-            ...(end ? [end] : []),
-          ].map((w, i) => ({ ...w, order: i }))
-        })
+            ...(demoted ? [demoted] : []),
+            { id: 'end', name: label, position, order: 0, kind: 'end' as const },
+          ].map((w, i) => ({ ...w, order: i })))
+          return
+        }
+
+        // A→B / ida-vuelta: insert via before the existing end.
+        const nextVia: Waypoint = {
+          id: uid(),
+          name: label,
+          position,
+          order: 0,
+          kind: 'via',
+        }
+        commitWaypoints([
+          ...(start ? [start] : []),
+          ...currentVias,
+          nextVia,
+          ...(end ? [end] : []),
+        ].map((w, i) => ({ ...w, order: i })))
       },
       async useMyLocationAsStart() {
         if (!navigator.geolocation) {
@@ -770,7 +1005,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
                 lat: pos.coords.latitude,
                 lng: pos.coords.longitude,
               }
-              setWaypoints((prev) => {
+              const withCurrentLocation = (prev: Waypoint[]) => {
                 const rest = prev.filter((w) => w.kind !== 'start')
                 return [
                   {
@@ -778,11 +1013,17 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
                     name: 'Estoy aquí',
                     position,
                     order: 0,
-                    kind: 'start',
+                    kind: 'start' as const,
                   },
                   ...rest.map((w, i) => ({ ...w, order: i + 1 })),
                 ]
-              })
+              }
+              setWaypoints(withCurrentLocation)
+              setEditDraft((prev) =>
+                prev
+                  ? { ...prev, waypoints: withCurrentLocation(prev.waypoints) }
+                  : prev,
+              )
               resolve()
             },
             () => {
@@ -803,40 +1044,130 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       },
       startEditing() {
         if (!draft) return
-        setEditDraft(structuredClone(draft))
+        setEditDraft({
+          ...structuredClone(draft),
+          routeSegments: createEditableRouteSegments(draft),
+        })
+        setManualSegmentDraft(null)
         setStatus('editing')
       },
       cancelEditing() {
         setEditDraft(null)
+        setManualSegmentDraft(null)
         setStatus(draft ? 'success' : 'idle')
       },
       async saveEdits() {
-        if (!editDraft) return
+        if (!editDraft || status !== 'editing') return
+        if (manualSegmentDraft) {
+          setErrorMessage('Termina o cancela el dibujo manual antes de recalcular.')
+          return
+        }
+        const revision = editRevisionRef.current
+        const generation = ++calculateGenRef.current
+        const abortIfStale = () => {
+          if (
+            revision === editRevisionRef.current &&
+            generation === calculateGenRef.current
+          ) return false
+          // A waypoint edit invalidates this save; restore the editor if the
+          // route itself was not reset or replaced by a newer calculation.
+          if (generation === calculateGenRef.current && revision !== editRevisionRef.current) {
+            setStatus('editing')
+          }
+          return true
+        }
         setStatus('calculating')
+        setErrorMessage(null)
         try {
-          const result = await routeService.calculate({
-            waypoints: editDraft.waypoints,
-            bikeType: editDraft.bikeType,
-            preferences: editDraft.preferences,
-            routeType: editDraft.type,
-            circularDistanceMeters: editDraft.circularDistanceMeters,
-            targetElevationGainMeters: editDraft.targetElevationGainMeters,
-            circularSeed: editDraft.circularSeed,
-            wantAlternatives:
-              editDraft.type === 'a_to_b' ||
-              editDraft.type === 'out_and_back' ||
-              editDraft.type === 'map_trace',
-            title: editDraft.title,
-          })
+          const segments = createEditableRouteSegments(editDraft)
+          const hasManualSegments = segments.some((segment) => segment.mode === 'manual')
+          let result: RouteDraft
+
+          if (!hasManualSegments) {
+            result = await routeService.calculate({
+              waypoints: editDraft.waypoints,
+              bikeType: editDraft.bikeType,
+              preferences: editDraft.preferences,
+              routeType: editDraft.type,
+              circularDistanceMeters: editDraft.circularDistanceMeters,
+              targetElevationGainMeters: editDraft.targetElevationGainMeters,
+              circularSeed: editDraft.circularSeed,
+              wantAlternatives:
+                editDraft.type === 'a_to_b' ||
+                editDraft.type === 'out_and_back' ||
+                editDraft.type === 'map_trace',
+              title: editDraft.title,
+            })
+            if (abortIfStale()) return
+          } else {
+            const orderedWaypoints = [...editDraft.waypoints].sort((a, b) => a.order - b.order)
+            const routedSegments: RouteDraftSegment[] = []
+
+            // Route each automatic leg separately. Manual legs are kept byte-for-byte
+            // as drawn; no routing provider is called for those geometries.
+            for (const segment of segments) {
+              if (segment.mode === 'manual') {
+                routedSegments.push({
+                  id: segment.id,
+                  fromWaypointId: segment.fromWaypointId,
+                  toWaypointId: segment.toWaypointId,
+                  mode: 'manual',
+                  geometry: segment.geometry,
+                })
+                continue
+              }
+
+              const from = orderedWaypoints.find(
+                (waypoint) => waypoint.id === segment.fromWaypointId,
+              )
+              const to = orderedWaypoints.find(
+                (waypoint) => waypoint.id === segment.toWaypointId,
+              )
+              if (!from || !to) {
+                throw new Error('No se encuentran los extremos de un tramo automático.')
+              }
+
+              const routed = await routeService.calculate({
+                waypoints: [from, to],
+                bikeType: editDraft.bikeType,
+                preferences: editDraft.preferences,
+                routeType: 'a_to_b',
+                wantAlternatives: false,
+                title: editDraft.title,
+              })
+              if (abortIfStale()) return
+              routedSegments.push({
+                id: segment.id,
+                fromWaypointId: segment.fromWaypointId,
+                toWaypointId: segment.toWaypointId,
+                mode: 'automatic',
+                geometry: routed.geometry,
+                elevationProfile: routed.elevationProfile,
+                stats: routed.stats,
+                instructions: routed.instructions,
+                maneuvers: routed.maneuvers,
+                surfaceEdges: routed.surfaceEdges,
+              })
+            }
+            result = composeHybridRouteDraft(editDraft, routedSegments)
+          }
+
+          if (abortIfStale()) return
           setDraft(result)
           persistDraft(result, user && !user.isAnonymous ? user.uid : null)
           setWaypoints(result.waypoints)
           setEditDraft(null)
+          setManualSegmentDraft(null)
           setStatus('success')
         } catch (error) {
+          if (abortIfStale()) return
           console.error('[planner] saveEdits', error)
           setStatus('editing')
-          setErrorMessage('No se pudo recalcular la ruta editada. Revisa los puntos.')
+          setErrorMessage(
+            error instanceof Error && error.message
+              ? error.message
+              : 'No se pudo recalcular la ruta editada. Revisa los puntos.',
+          )
         }
       },
       selectAlternative(index) {
@@ -882,6 +1213,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         persistDraft(next, user && !user.isAnonymous ? user.uid : null)
       },
       setDraftFromImport(next) {
+        calculateGenRef.current += 1
         setDraft(next)
         persistDraft(next, user && !user.isAnonymous ? user.uid : null)
         setWaypoints(next.waypoints)
@@ -893,6 +1225,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       clearRoute() {
         // Full plan reset: points + draft. Keeps mode, bike and preferences.
         calculateGenRef.current += 1
+        setManualSegmentDraft(null)
         setWaypoints([])
         setDraft(null)
         persistDraft(null, user && !user.isAnonymous ? user.uid : null)
@@ -911,7 +1244,8 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         setErrorMessage(null)
         const base = editDraft ?? draft
         if (base) {
-          setEditDraft({ ...base })
+          setEditDraft({ ...base, routeSegments: createEditableRouteSegments(base) })
+          setManualSegmentDraft(null)
           setWaypoints(base.waypoints)
           setStatus('editing')
         }
@@ -926,6 +1260,13 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     waypoints,
     draft,
     editDraft,
+    editSession,
+    setEditDraft,
+    undoCurrentEdit,
+    redoCurrentEdit,
+    routeSegments,
+    manualSegmentDraft,
+    manualSegmentPreview,
     hoverPoint,
     guestCreates,
     paywallReason,

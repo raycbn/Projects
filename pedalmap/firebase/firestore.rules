@@ -1,14 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // All application reads/writes that are not explicitly public require a durable
+    // Firebase identity. A Firebase anonymous token is not an authenticated account.
     function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Anonymous Firebase sessions can plan and exercise the guest quota, but saved
-    // routes and public sharing require a durable account. Do not trust UI-only gates.
-    function isRegisteredUser() {
-      return isSignedIn()
+      return request.auth != null
         && ('firebase' in request.auth.token)
         && (
           ('sign_in_provider' in request.auth.token.firebase
@@ -22,8 +18,155 @@ service cloud.firestore {
         );
     }
 
+    function isRegisteredUser() {
+      return isSignedIn();
+    }
+
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // A private follower stub contains no identity or profile content. It is
+    // safe for authenticated followers to read only so follow counts can work.
+    function isLeanPrivateFollowStub(data) {
+      return data.keys().hasOnly([
+          'followersCount', 'followingCount', 'routesPublicCount',
+          'isPublic', 'displayName', 'photoURL', 'bio', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'followersCount', 'followingCount', 'routesPublicCount',
+          'isPublic', 'displayName', 'photoURL', 'bio', 'updatedAt'
+        ])
+        && data.isPublic == false
+        && data.displayName == null
+        && data.photoURL == null
+        && data.bio == ''
+        && data.followersCount is int
+        && data.followersCount >= 0
+        && data.followingCount is int
+        && data.followingCount >= 0
+        && data.routesPublicCount is int
+        && data.routesPublicCount == 0;
+    }
+
+    // A follower counter can only change in the same atomic write as both
+    // directions of the corresponding follow edge.
+    function followEdgesAdded(followerId, followeeId) {
+      return isSignedIn()
+        && request.auth.uid == followerId
+        && followerId != followeeId
+        && !exists(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId))
+        && !exists(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId))
+        && existsAfter(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId))
+        && getAfter(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId)).data.followerId == followerId
+        && getAfter(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId)).data.followeeId == followeeId
+        && getAfter(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId)).data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId))
+        && getAfter(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId)).data.followerId == followerId
+        && getAfter(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId)).data.followeeId == followeeId
+        && getAfter(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId)).data.createdAt == request.time;
+    }
+
+    function followEdgesRemoved(followerId, followeeId) {
+      return isSignedIn()
+        && request.auth.uid == followerId
+        && exists(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId))
+        && exists(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId))
+        && !existsAfter(/databases/$(database)/documents/follows/$(followerId)/following/$(followeeId))
+        && !existsAfter(/databases/$(database)/documents/follows/$(followeeId)/followers/$(followerId));
+    }
+
+    function previousFollowersCount() {
+      return ('followersCount' in resource.data && resource.data.followersCount is int)
+        ? resource.data.followersCount
+        : 0;
+    }
+
+    function validFollowerCountTransition(userId) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return isSignedIn()
+        && !isOwner(userId)
+        && changed.hasOnly(['followersCount', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.followersCount is int
+        && request.resource.data.followersCount >= 0
+        && (
+          (
+            request.resource.data.followersCount == previousFollowersCount() + 1
+            && followEdgesAdded(request.auth.uid, userId)
+          )
+          || (
+            (
+              (
+                previousFollowersCount() > 0
+                && request.resource.data.followersCount == previousFollowersCount() - 1
+              )
+              || (
+                previousFollowersCount() == 0
+                && request.resource.data.followersCount == 0
+              )
+            )
+            && followEdgesRemoved(request.auth.uid, userId)
+          )
+        );
+    }
+
+    function validCheerEdgeAdded(routeId, userId) {
+      return isOwner(userId)
+        && exists(/databases/$(database)/documents/routes/$(routeId))
+        && get(/databases/$(database)/documents/routes/$(routeId)).data.isPublic == true
+        && !exists(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId))
+        && existsAfter(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId))
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId)).data.userId == userId
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId)).data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/routeCheers/$(routeId))
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count is int
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.updatedAt == request.time
+        && (
+          (
+            exists(/databases/$(database)/documents/routeCheers/$(routeId))
+            && get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count is int
+            && get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count >= 0
+            && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count
+              == get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count + 1
+          )
+          || (
+            !exists(/databases/$(database)/documents/routeCheers/$(routeId))
+            && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count == 1
+          )
+        );
+    }
+
+    function validCheerEdgeRemoved(routeId, userId) {
+      return isOwner(userId)
+        && exists(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId))
+        && get(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId)).data.userId == userId
+        && !existsAfter(/databases/$(database)/documents/routeCheers/$(routeId)/users/$(userId))
+        && existsAfter(/databases/$(database)/documents/routeCheers/$(routeId))
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count is int
+        && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.updatedAt == request.time
+        && (
+          (
+            exists(/databases/$(database)/documents/routeCheers/$(routeId))
+            && get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count is int
+            && get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count >= 0
+            && (
+              (
+                get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count > 0
+                && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count
+                  == get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count - 1
+              )
+              || (
+                get(/databases/$(database)/documents/routeCheers/$(routeId)).data.count == 0
+                && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count == 0
+              )
+            )
+          )
+          || (
+            !exists(/databases/$(database)/documents/routeCheers/$(routeId))
+            && getAfter(/databases/$(database)/documents/routeCheers/$(routeId)).data.count == 0
+          )
+        );
     }
 
     function isValidPlan(plan) {
@@ -155,34 +298,150 @@ service cloud.firestore {
     }
 
     match /publicProfiles/{userId} {
-      allow read: if resource.data.isPublic == true || isOwner(userId);
-      allow create: if isOwner(userId)
-        // Allow lean create when A follows B and B has no publicProfiles doc yet.
-        || (isSignedIn()
-          && request.resource.data.keys().hasAll(['followersCount', 'isPublic', 'updatedAt'])
+      // Public profiles are discoverable. A private lean stub may be read only
+      // because it contains no display name, photo, biography, or extra fields.
+      allow read: if isRegisteredUser()
+        && (resource.data.isPublic == true
+          || isOwner(userId)
+          || isLeanPrivateFollowStub(resource.data));
+
+      // A profile owner may create a complete public profile, or a private
+      // minimal stub created when they follow someone before publishing a profile.
+      // Other users may create a target's stub only as part of a valid follow batch.
+      allow create: if (
+          isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'displayName', 'photoURL', 'bio', 'city', 'isPublic',
+            'followersCount', 'followingCount', 'routesPublicCount', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'displayName', 'isPublic', 'followersCount', 'followingCount',
+            'routesPublicCount', 'updatedAt'
+          ])
+          && request.resource.data.isPublic == true
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.displayName == null
+            || (request.resource.data.displayName is string
+              && request.resource.data.displayName.size() <= 100))
+          && (!('photoURL' in request.resource.data)
+            || request.resource.data.photoURL == null
+            || (request.resource.data.photoURL is string
+              && request.resource.data.photoURL.size() <= 2048))
+          && (!('bio' in request.resource.data)
+            || (request.resource.data.bio is string
+              && request.resource.data.bio.size() <= 280))
+          && (!('city' in request.resource.data)
+            || request.resource.data.city == null
+            || (request.resource.data.city is string
+              && request.resource.data.city.size() <= 120))
           && request.resource.data.followersCount is int
-          && request.resource.data.followersCount >= 0
-          && request.resource.data.followersCount <= 1);
-      allow update: if isOwner(userId)
-        // Anyone signed-in may adjust follower counters when following/unfollowing.
-        || (isSignedIn()
-          && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['followersCount', 'updatedAt'])
-          && request.resource.data.followersCount is int
-          && request.resource.data.followersCount >= 0);
+          && request.resource.data.followersCount == 0
+          && request.resource.data.followingCount is int
+          && request.resource.data.followingCount == 0
+          && request.resource.data.routesPublicCount is int
+          && request.resource.data.routesPublicCount == 0
+        )
+        || (
+          isOwner(userId)
+          && isLeanPrivateFollowStub(request.resource.data)
+          && request.resource.data.followersCount == 0
+          && request.resource.data.followingCount == 0
+          && request.resource.data.updatedAt == request.time
+        )
+        // Backward-compatible private counter stub used by older clients when
+        // their own public profile document does not exist yet. The exact-key
+        // allowlist prevents this owner-only fallback from carrying identity data.
+        || (
+          isOwner(userId)
+          && request.resource.data.keys().hasOnly(['followingCount', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['followingCount', 'updatedAt'])
+          && request.resource.data.followingCount is int
+          && request.resource.data.followingCount == 0
+          && request.resource.data.updatedAt == request.time
+        )
+        || (
+          isSignedIn()
+          && !isOwner(userId)
+          && isLeanPrivateFollowStub(request.resource.data)
+          && request.resource.data.followersCount == 1
+          && request.resource.data.followingCount == 0
+          && request.resource.data.updatedAt == request.time
+          && followEdgesAdded(request.auth.uid, userId)
+        );
+
+      // Owners can edit public profile fields but cannot mint follower counts.
+      // Non-owners can move followersCount exactly +/- 1 only when both edge
+      // documents are created/deleted in the same atomic batch.
+      allow update: if (
+          isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'bio', 'city', 'isPublic',
+            'followersCount', 'followingCount', 'routesPublicCount', 'updatedAt'
+          ])
+          && request.resource.data.updatedAt == request.time
+          && (!('displayName' in request.resource.data)
+            || request.resource.data.displayName == null
+            || (request.resource.data.displayName is string
+              && request.resource.data.displayName.size() <= 100))
+          && (!('photoURL' in request.resource.data)
+            || request.resource.data.photoURL == null
+            || (request.resource.data.photoURL is string
+              && request.resource.data.photoURL.size() <= 2048))
+          && (!('bio' in request.resource.data)
+            || (request.resource.data.bio is string
+              && request.resource.data.bio.size() <= 280))
+          && (!('city' in request.resource.data)
+            || request.resource.data.city == null
+            || (request.resource.data.city is string
+              && request.resource.data.city.size() <= 120))
+          && (!('isPublic' in request.resource.data)
+            || request.resource.data.isPublic is bool)
+          && (!('followersCount' in request.resource.data)
+            || (request.resource.data.followersCount is int
+              && request.resource.data.followersCount >= 0
+              && request.resource.data.followersCount <= 1000000))
+          && (!('followingCount' in request.resource.data)
+            || (request.resource.data.followingCount is int
+              && request.resource.data.followingCount >= 0
+              && request.resource.data.followingCount <= 1000000))
+          && (!('routesPublicCount' in request.resource.data)
+            || (request.resource.data.routesPublicCount is int
+              && request.resource.data.routesPublicCount >= 0
+              && request.resource.data.routesPublicCount <= 1000000))
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['followersCount'])
+            || (!('followersCount' in resource.data)
+              && request.resource.data.followersCount == 0)
+          )
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['routesPublicCount'])
+            || (!('routesPublicCount' in resource.data)
+              && request.resource.data.routesPublicCount == 0)
+          )
+          // followingCount is derived from follows/{uid}/following and must never
+          // be incremented/decremented by a client. A legacy missing field may only
+          // be initialized to zero by the owner.
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['followingCount'])
+            || (!('followingCount' in resource.data)
+              && request.resource.data.followingCount == 0)
+          )
+        )
+        || validFollowerCountTransition(userId);
       allow delete: if isOwner(userId);
     }
 
     match /routes/{routeId} {
-      allow read: if resource.data.isPublic == true || isOwner(resource.data.userId);
+      allow read: if isRegisteredUser()
+        && (resource.data.isPublic == true || isOwner(resource.data.userId));
       // Clients can create route content, but never server-controlled alert flags.
       // A saved route and its routesSaved increment must commit together.
       allow create: if isRegisteredUser()
         && request.resource.data.keys().hasOnly([
           'title', 'description', 'type', 'bikeType', 'preferences', 'waypoints',
           'geometry', 'elevationProfile', 'stats', 'circularDistanceMeters',
-          'targetElevationGainMeters', 'circularSeed', 'instructions', 'surfaceEdges',
-          'selectedOptionId', 'routeOptions', 'alternatives', 'bestWindWindow',
+          'targetElevationGainMeters', 'circularSeed', 'instructions', 'maneuvers', 'surfaceEdges',
+          'routeSegments', 'selectedOptionId', 'routeOptions', 'alternatives', 'bestWindWindow',
           'userId', 'isPublic', 'shareSlug', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.userId == request.auth.uid
@@ -198,8 +457,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'title', 'description', 'type', 'bikeType', 'preferences', 'waypoints',
           'geometry', 'elevationProfile', 'stats', 'circularDistanceMeters',
-          'targetElevationGainMeters', 'circularSeed', 'instructions', 'surfaceEdges',
-          'selectedOptionId', 'routeOptions', 'alternatives', 'bestWindWindow',
+          'targetElevationGainMeters', 'circularSeed', 'instructions', 'maneuvers', 'surfaceEdges',
+          'routeSegments', 'selectedOptionId', 'routeOptions', 'alternatives', 'bestWindWindow',
           'isPublic', 'shareSlug', 'windAlertEnabled', 'updatedAt'
         ])
         // Turning alerts off is always safe; enabling must go through the quota-aware Worker.
@@ -213,7 +472,7 @@ service cloud.firestore {
     }
 
     match /routeShares/{shareSlug} {
-      allow read: if true;
+      allow read: if isRegisteredUser();
       allow create: if isRegisteredUser()
         && request.resource.data.userId == request.auth.uid;
       // Updates must keep the existing owner — prevent public-slug hijack via userId swap.
@@ -229,27 +488,63 @@ service cloud.firestore {
     }
 
     match /activities/{activityId} {
-      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid)
-        || resource.data.isPublic == true;
-      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow read: if isRegisteredUser()
+        && (resource.data.userId == request.auth.uid || resource.data.isPublic == true);
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
     }
 
     match /routeCheers/{routeId} {
-      allow read: if true;
+      // The aggregate count is visible only to registered PedalMap accounts.
+      allow read: if isRegisteredUser();
+      // Count changes must be atomic with this user's unique cheer edge.
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['count', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.count is int
-        && request.resource.data.count >= 0;
+        && request.resource.data.count >= 0
+        && (
+          (
+            request.resource.data.count == 1
+            && validCheerEdgeAdded(routeId, request.auth.uid)
+          )
+          || (
+            request.resource.data.count == 0
+            && validCheerEdgeRemoved(routeId, request.auth.uid)
+          )
+        );
       allow update: if isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && resource.data.count is int
+        && resource.data.count >= 0
         && request.resource.data.count is int
-        && request.resource.data.count >= 0;
+        && request.resource.data.count >= 0
+        && (
+          (
+            request.resource.data.count == resource.data.count + 1
+            && validCheerEdgeAdded(routeId, request.auth.uid)
+          )
+          || (
+            (
+              (resource.data.count > 0
+                && request.resource.data.count == resource.data.count - 1)
+              || (resource.data.count == 0 && request.resource.data.count == 0)
+            )
+            && validCheerEdgeRemoved(routeId, request.auth.uid)
+          )
+        );
     }
 
     match /routeCheers/{routeId}/users/{uid} {
-      allow read: if isSignedIn();
-      allow create, delete: if isSignedIn() && request.auth.uid == uid;
+      // Only the account represented by this edge may inspect its cheer state.
+      allow read: if isOwner(uid);
+      allow create: if validCheerEdgeAdded(routeId, uid);
+      allow delete: if validCheerEdgeRemoved(routeId, uid);
     }
 
     match /subscriptions/{userId} {
@@ -291,33 +586,44 @@ service cloud.firestore {
     }
 
     match /segments/{segmentId} {
-      allow read: if resource.data.isPublic == true || (isSignedIn() && resource.data.createdBy == request.auth.uid);
+      allow read: if isRegisteredUser()
+        && (resource.data.isPublic == true || resource.data.createdBy == request.auth.uid);
       allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
     match /segmentEfforts/{effortId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow read: if isRegisteredUser();
+      // Client-submitted effort times are not independently verifiable.
+      // Keep public results read-only until a trusted server validates activity,
+      // duration, segment membership, and eligibility.
+      allow write: if false;
     }
 
     match /challenges/{challengeId} {
-      allow read: if resource.data.isPublic == true || (isSignedIn() && resource.data.createdBy == request.auth.uid);
+      allow read: if isRegisteredUser()
+        && (resource.data.isPublic == true || resource.data.createdBy == request.auth.uid);
       allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
     match /challengeEntries/{entryId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow read: if isRegisteredUser();
+      // Public leaderboard values must come from a trusted evaluator, not
+      // from a client that can self-report any challenge score.
+      allow write: if false;
     }
 
     match /rankings/{boardId}/entries/{userId} {
-      allow read: if true;
-      allow write: if isOwner(userId);
+      allow read: if isRegisteredUser();
+      // Ranking values and order are server-authoritative.
+      allow write: if false;
     }
   }
 }

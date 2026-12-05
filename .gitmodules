@@ -1,0 +1,4 @@
+[submodule "pedalmap/fuel"]
+	path = pedalmap/fuel
+	url = https://github.com/raycbn/SportFuel.git
+	branch = cursor/sportfuel-mvp-4dfc

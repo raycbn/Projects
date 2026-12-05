@@ -43,6 +43,19 @@ export interface ElevationPoint {
   position?: LatLng
 }
 
+/** A routing-provider maneuver with its real position along the route. */
+export interface RouteManeuver {
+  instruction: string
+  position: LatLng
+  /** Cumulative distance from the route start, in meters. */
+  distanceMeters: number
+  /** Valhalla maneuver type when supplied by the provider. */
+  type?: number
+  streetNames?: string[]
+  roundaboutExitCount?: number
+  timeSeconds?: number
+}
+
 export interface SurfaceStats {
   pavedPercent?: number
   unpavedPercent?: number
@@ -76,6 +89,7 @@ export interface RouteAlternative {
   elevationProfile: ElevationPoint[]
   stats: RouteStats
   instructions?: string[]
+  maneuvers?: RouteManeuver[]
   surfaceEdges?: Array<{
     length?: number
     surface?: string
@@ -107,6 +121,22 @@ export interface RouteStats {
   surfaceStats?: SurfaceStats
 }
 
+export type RouteSegmentMode = 'automatic' | 'manual'
+
+/** One leg of a hybrid route. Manual geometry is user-drawn and is never router-validated. */
+export interface RouteDraftSegment {
+  id: string
+  fromWaypointId: string
+  toWaypointId: string
+  mode: RouteSegmentMode
+  geometry: RouteGeometry
+  elevationProfile?: ElevationPoint[]
+  stats?: RouteStats
+  instructions?: string[]
+  maneuvers?: RouteManeuver[]
+  surfaceEdges?: RouteAlternative['surfaceEdges']
+}
+
 export interface RouteDraft {
   title: string
   description?: string
@@ -117,6 +147,8 @@ export interface RouteDraft {
   geometry: RouteGeometry
   elevationProfile: ElevationPoint[]
   stats: RouteStats
+  /** Ordered automatic/manual legs; manual legs are visibly marked as unvalidated. */
+  routeSegments?: RouteDraftSegment[]
   /** Target length for ORS round_trip circular routes. */
   circularDistanceMeters?: number
   /** Optional target elevation gain (meters) for circular / objetivo mode. */
@@ -125,6 +157,8 @@ export interface RouteDraft {
   circularSeed?: number
   /** Turn-by-turn instructions from the routing provider (when available). */
   instructions?: string[]
+  /** Maneuvers tied to actual route geometry; absent for providers without indexed turns. */
+  maneuvers?: RouteManeuver[]
   /** Valhalla edges used to paint surface-colored route segments. */
   surfaceEdges?: Array<{
     length?: number
@@ -316,6 +350,7 @@ export interface RoutingResult {
   /** Server-derived total selectable route options allowed by the current plan. */
   maxRouteOptions?: 2 | 3
   rawInstructions?: string[]
+  rawManeuvers?: RouteManeuver[]
   surfaceEdges?: Array<{
     length?: number
     surface?: string
@@ -329,6 +364,7 @@ export interface RoutingResult {
     elevationProfile: ElevationPoint[]
     stats: RouteStats
     rawInstructions?: string[]
+    rawManeuvers?: RouteManeuver[]
     surfaceEdges?: RoutingResult['surfaceEdges']
     objectiveMatch?: 'within_tolerance' | 'closest'
     objectiveDistanceError?: number

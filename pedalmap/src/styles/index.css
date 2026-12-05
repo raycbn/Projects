@@ -213,3 +213,145 @@
 .animate-cheer-pop {
   animation: cheer-pop 0.45s ease-out;
 }
+
+/* Printable PedalMap roadbook: keep the web app unchanged outside print mode. */
+.roadbook-heading {
+  margin-bottom: 0.6rem;
+  color: var(--color-forest);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.roadbook-section {
+  margin-top: 1.2rem;
+  break-inside: avoid-page;
+}
+
+.roadbook-table {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.roadbook-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 5.5rem) minmax(0, 1fr);
+  gap: 0.7rem;
+  border-bottom: 1px solid var(--color-fog);
+  padding: 0.45rem 0;
+  font-size: 0.875rem;
+}
+
+.roadbook-km {
+  color: var(--color-forest);
+  white-space: nowrap;
+}
+
+.roadbook-muted {
+  color: var(--color-stone);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.roadbook-link {
+  display: inline-block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.roadbook-card {
+  break-inside: avoid;
+  border: 1px solid var(--color-fog);
+  border-radius: 0.75rem;
+  background: white;
+  padding: 0.75rem;
+}
+
+.roadbook-footer {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-fog);
+  padding-top: 0.75rem;
+  color: var(--color-stone);
+  font-size: 0.7rem;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #pedalmap-roadbook-document,
+  #pedalmap-roadbook-document * {
+    visibility: visible !important;
+  }
+
+  #pedalmap-roadbook-document {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10pt !important;
+  }
+
+  #pedalmap-roadbook-document .roadbook-screen-only {
+    display: none !important;
+  }
+
+  #pedalmap-roadbook-document .roadbook-heading {
+    border-bottom: 1px solid #999;
+    padding-bottom: 0.25rem;
+    color: #111 !important;
+    font-size: 13pt;
+  }
+
+  #pedalmap-roadbook-document .roadbook-section {
+    margin-top: 1rem;
+  }
+
+  #pedalmap-roadbook-document .roadbook-row {
+    break-inside: avoid;
+    color: #111 !important;
+    font-size: 9pt;
+  }
+
+  #pedalmap-roadbook-document .roadbook-km,
+  #pedalmap-roadbook-document strong {
+    color: #111 !important;
+  }
+
+  #pedalmap-roadbook-document .roadbook-muted,
+  #pedalmap-roadbook-document .roadbook-footer {
+    color: #444 !important;
+  }
+
+  #pedalmap-roadbook-document .roadbook-card,
+  #pedalmap-roadbook-document .rounded-xl {
+    break-inside: avoid;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  #pedalmap-roadbook-document a {
+    color: #111 !important;
+    overflow-wrap: anywhere;
+  }
+}

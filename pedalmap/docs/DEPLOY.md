@@ -3,11 +3,12 @@
 ## Principio
 
 - Firebase **Spark** (sin Blaze, sin Cloud Functions de pago)
-- API en **Cloudflare Workers** (free tier): proxy ORS + Stripe test
-- Stripe en **test/sandbox** (sin cobros reales)
-- La API key de ORS **solo** vive en el Worker (`ORS_API_KEY`), nunca en Vite
+- API en **Cloudflare Workers** (free tier): proxy ORS + Stripe checkout/webhook/portal
+- Stripe **Live en producción, por decisión intencionada del propietario**; mantener el modo Live sin cambios como parte de esta auditoría
+- Stripe **Test** se reserva para QA aislado con worker, claves y datos de prueba separados; no lanzar operaciones financieras desde pruebas contra producción
+- La API key de ORS y los secretos privados **solo** viven en el Worker (`ORS_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), nunca en Vite
 
-## Precios Premium (test)
+## Precios Premium (históricos de Stripe Test; solo QA aislado)
 
 | Plan | Producto | Price id | Importe |
 |------|----------|----------|---------|
@@ -29,6 +30,7 @@ App (`.env.local`):
 ```
 VITE_PEDALMAP_API_URL=http://127.0.0.1:8787
 VITE_USE_ROUTING_PROXY=true
+# Solo QA local con Worker/credenciales Stripe Test separados; nunca sustituir Live de producción
 VITE_STRIPE_ENABLED=true
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
 # NO pongas VITE_ORS_API_KEY
@@ -43,7 +45,7 @@ Para que el webhook escriba `users.plan` / `subscriptions/{uid}`:
 3. `npx wrangler secret put FIREBASE_SERVICE_ACCOUNT` (pega el JSON completo)  
 4. Rol: Firebase Admin SDK o Cloud Datastore User es suficiente para Firestore REST
 
-Sin este secret, el checkout test funciona pero **no** se actualiza Premium en Firestore.
+Sin este secret, el checkout de QA puede funcionar, pero **no** se actualiza Premium en Firestore. Validar este camino solo en el entorno de prueba aislado.
 
 ## 3. Deploy Worker (Cloudflare free)
 
@@ -62,11 +64,11 @@ URL típica: `https://pedalmap-api.<subdomain>.workers.dev`
 
 ## 4. Stripe Dashboard (manual)
 
-1. Modo **Test**
-2. Webhooks → Add endpoint → `https://pedalmap-api.<subdomain>.workers.dev/stripe/webhook`
+1. Modo **Test**, solo en la cuenta/entorno aislado de QA; no cambiar el modo Live de producción
+2. Webhooks → Add endpoint → `https://<worker-qa>.<subdomain>.workers.dev/stripe/webhook` (endpoint de QA, nunca el Worker productivo)
 3. Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
-4. Copia el signing secret → `STRIPE_WEBHOOK_SECRET`
-5. Customer Portal activado (test)
+4. Copia el signing secret de Test al `STRIPE_WEBHOOK_SECRET` del Worker de QA, nunca al secreto Live de producción
+5. Customer Portal activado en el entorno de QA (test)
 
 ## 5. Firebase Hosting (Spark OK)
 
@@ -92,4 +94,5 @@ Tras el primer Hosting, **redeploy del Worker** con `APP_URL` =
 - Subir a Blaze
 - `firebase deploy --only functions`
 - Poner `VITE_ORS_API_KEY` / `sk_live` / `sk_test` en el frontend
-- Activar cobros live hasta haber ingresos
+- Cambiar Stripe Live a Test o reemplazar secretos Live como parte de esta auditoría
+- Probar pagos con tarjetas Live o provocar cargos, reembolsos o cambios de suscripción productivos

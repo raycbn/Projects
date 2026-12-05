@@ -1,11 +1,14 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { useAuth } from '@/app/AuthContext'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { postLoginPath } from '@/lib/pendingAuthAction'
+import { safeAuthReturnPath } from '@/lib/authReturnPath'
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
+  const [params] = useSearchParams()
+  const destination = safeAuthReturnPath(params.get('return')) ?? postLoginPath()
   if (loading) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-lg items-center justify-center px-4 py-10">
@@ -14,7 +17,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     )
   }
   if (user && !user.isAnonymous) {
-    return <Navigate to={postLoginPath()} replace />
+    return <Navigate to={destination} replace />
   }
   return <>{children}</>
 }

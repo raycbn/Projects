@@ -24,6 +24,7 @@ import { communityService } from '@/services/CommunityService'
 import { activityRepository } from '@/services/ActivityRepository'
 import { routeRepository } from '@/services/RouteRepository'
 import { grupetaService } from '@/services/GrupetaService'
+import { stripeService } from '@/services/StripeService'
 import { doc, getDoc } from 'firebase/firestore'
 import { getDb } from '@/lib/firebase'
 import {
@@ -60,6 +61,8 @@ export function ProfilePage() {
   const [statsLoading, setStatsLoading] = useState(false)
   const [trialing, setTrialing] = useState(false)
   const [trialEnd, setTrialEnd] = useState<string | null>(null)
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null)
+  const [billingPortalBusy, setBillingPortalBusy] = useState(false)
   const [ownsGrupetaPack, setOwnsGrupetaPack] = useState(false)
 
   const windAlertsEnabled = Boolean(profile?.notifications?.windAlertsEnabled)
@@ -104,6 +107,39 @@ export function ProfilePage() {
     setBikeType(profile.bikePreferences.bikeType)
     setPreferences(profile.bikePreferences.preferences)
   }, [profile])
+
+  // Load the subscription directly: billing recovery must not depend on community setup.
+  useEffect(() => {
+    let cancelled = false
+    async function loadSubscriptionStatus() {
+      if (!user || user.isAnonymous) {
+        setSubscriptionStatus(null)
+        setTrialing(false)
+        setTrialEnd(null)
+        return
+      }
+      try {
+        const snapshot = await getDoc(doc(getDb(), 'subscriptions', user.uid))
+        if (cancelled) return
+        const data = snapshot.data()
+        const status = typeof data?.status === 'string' ? data.status : null
+        setSubscriptionStatus(status)
+        setTrialing(status === 'trialing')
+        const end = data?.currentPeriodEnd
+        setTrialEnd(end ? String(end) : null)
+      } catch {
+        if (!cancelled) {
+          setSubscriptionStatus(null)
+          setTrialing(false)
+          setTrialEnd(null)
+        }
+      }
+    }
+    void loadSubscriptionStatus()
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   useEffect(() => {
     let cancelled = false
@@ -161,15 +197,6 @@ export function ProfilePage() {
         setCityDraft(pub?.city || '')
         setActivities(acts)
         setRoutes(ownRoutes)
-        try {
-          const sub = await getDoc(doc(getDb(), 'subscriptions', user.uid))
-          const status = String(sub.data()?.status || '')
-          setTrialing(status === 'trialing')
-          const end = sub.data()?.currentPeriodEnd
-          setTrialEnd(end ? String(end) : null)
-        } catch {
-          setTrialing(false)
-        }
       } catch (error) {
         console.warn('[perfil] athlete load', error)
       } finally {
@@ -183,6 +210,23 @@ export function ProfilePage() {
     // Intentionally omit publicProfile.bio to avoid loop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, profile?.displayName, profile?.photoURL, profile?.email])
+
+  async function handleOpenBillingPortal() {
+    setBillingPortalBusy(true)
+    setMessage(null)
+    try {
+      const { url } = await stripeService.openCustomerPortal()
+      window.location.assign(url)
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo abrir el portal de facturación. Inténtalo de nuevo.',
+      )
+    } finally {
+      setBillingPortalBusy(false)
+    }
+  }
 
   async function handleSavePrefs() {
     setSaving(true)
@@ -358,6 +402,27 @@ export function ProfilePage() {
                   </Link>
                   .
                 </p>
+              ) : null}
+
+              {subscriptionStatus === 'past_due' || subscriptionStatus === 'unpaid' ? (
+                <div
+                  role="alert"
+                  className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+                >
+                  <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
+                  <p className="mt-1">
+                    Revisa tu método de pago para evitar una interrupción de Premium.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="mt-3"
+                    disabled={billingPortalBusy}
+                    onClick={() => void handleOpenBillingPortal()}
+                  >
+                    {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
+                  </Button>
+                </div>
               ) : null}
 
               {!user.isAnonymous ? (

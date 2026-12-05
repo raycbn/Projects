@@ -16,6 +16,8 @@ export interface Env {
   ALLOWED_ORIGINS?: string
   /** Optional: Stadia Maps API key → commercial Valhalla hosting. */
   STADIA_API_KEY?: string
+  /** Local routing E2E only; bypasses auth/Firestore quotas solely on the loopback QA route. */
+  E2E_LOCAL_TEST_MODE?: string
   /** Optional: self-hosted or public Valhalla base (default FOSSGIS). */
   VALHALLA_URL?: string
   /** Optional comma-separated emails granted Premium without Stripe. */
@@ -38,6 +40,8 @@ export interface Env {
   GARMIN_WEBHOOK_TOKEN?: string
   /** Optional Resend API key for transactional mail (alerts stub). */
   RESEND_API_KEY?: string
+  /** Retention emails require explicit opt-in after a consent and copy review. */
+  RETENTION_EMAILS_ENABLED?: string
   /** Optional From header, e.g. `PedalMap <aviso@pedalmap.es>`. */
   MAIL_FROM?: string
   /** Instagram Graph API (own PedalMap professional account). */
@@ -49,6 +53,8 @@ export interface Env {
   INSTAGRAM_OPS_TOKEN?: string
   /** Shared secret for reconcile endpoint (header X-PedalMap-Ops-Token). */
   RECONCILE_OPS_TOKEN?: string
+  /** Set exactly to true only when Instagram credentials and an active campaign are configured. */
+  SOCIAL_SCHEDULE_ENABLED?: string
   /** UTC start date YYYY-MM-DD for the 90-day SEO social campaign. */
   SOCIAL_CAMPAIGN_START?: string
 }
@@ -68,10 +74,12 @@ export function isOriginAllowed(env: Env, origin: string): boolean {
   return allowed.includes('*') || allowed.includes(origin)
 }
 
-/** Prefer the browser Origin (Hosting) when allowlisted; else fall back to APP_URL. */
+/** Prefer an explicitly allowlisted browser Origin (Hosting); else fall back to APP_URL.
+ * Unlike CORS, redirects must never treat the wildcard origin as a trusted return URL.
+ */
 export function resolveAppUrl(env: Env, request: Request): string {
   const origin = request.headers.get('Origin') || ''
-  if (isOriginAllowed(env, origin)) return origin.replace(/\/+$/, '')
+  if (origin && allowedOrigins(env).includes(origin)) return origin.replace(/\/+$/, '')
   return (env.APP_URL || '').replace(/\/+$/, '')
 }
 

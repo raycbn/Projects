@@ -11,6 +11,54 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v)
 }
 
+function sanitizeRouteSegments(value: unknown): Record<string, unknown>[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const result = value.slice(0, 8).flatMap((raw): Record<string, unknown>[] => {
+    if (!isRecord(raw) || !isRecord(raw.geometry)) return []
+    const id = typeof raw.id === 'string' ? raw.id.trim().slice(0, 120) : ''
+    const fromWaypointId =
+      typeof raw.fromWaypointId === 'string' ? raw.fromWaypointId.trim().slice(0, 120) : ''
+    const toWaypointId =
+      typeof raw.toWaypointId === 'string' ? raw.toWaypointId.trim().slice(0, 120) : ''
+    const mode = raw.mode
+    if (!id || !fromWaypointId || !toWaypointId || (mode !== 'automatic' && mode !== 'manual')) {
+      return []
+    }
+
+    const rawCoordinates = Array.isArray(raw.geometry.coordinates)
+      ? raw.geometry.coordinates.slice(0, 1_000)
+      : []
+    const coordinates = rawCoordinates.flatMap((item) => {
+      const lng = Array.isArray(item)
+        ? Number(item[0])
+        : isRecord(item)
+          ? Number(item.lng)
+          : Number.NaN
+      const lat = Array.isArray(item)
+        ? Number(item[1])
+        : isRecord(item)
+          ? Number(item.lat)
+          : Number.NaN
+      if (
+        !Number.isFinite(lng) ||
+        !Number.isFinite(lat) ||
+        Math.abs(lng) > 180 ||
+        Math.abs(lat) > 90
+      ) return []
+      return [{ lng, lat }]
+    })
+    if (coordinates.length < 2) return []
+    return [{
+      id,
+      fromWaypointId,
+      toWaypointId,
+      mode,
+      geometry: { type: 'LineString', coordinates },
+    }]
+  })
+  return result.length ? result : undefined
+}
+
 function sanitizePayload(body: unknown): PublishShareInput {
   if (!isRecord(body)) throw new Error('invalid_body')
   const title = String(body.title || 'Ruta').slice(0, 120)
@@ -25,6 +73,42 @@ function sanitizePayload(body: unknown): PublishShareInput {
 
   const instructions = Array.isArray(body.instructions)
     ? body.instructions.filter((s): s is string => typeof s === 'string').slice(0, 80)
+    : undefined
+  const maneuvers = Array.isArray(body.maneuvers)
+    ? body.maneuvers.flatMap((raw) => {
+        if (!isRecord(raw) || !isRecord(raw.position)) return []
+        const instruction = typeof raw.instruction === 'string' ? raw.instruction.trim() : ''
+        const lat = raw.position.lat
+        const lng = raw.position.lng
+        const distanceMeters = raw.distanceMeters
+        if (
+          !instruction ||
+          typeof lat !== 'number' ||
+          typeof lng !== 'number' ||
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lng) ||
+          Math.abs(lat) > 90 ||
+          Math.abs(lng) > 180 ||
+          typeof distanceMeters !== 'number' ||
+          !Number.isFinite(distanceMeters) ||
+          distanceMeters < 0
+        ) return []
+        return [{
+          instruction: instruction.slice(0, 180),
+          position: { lat, lng },
+          distanceMeters: Math.round(distanceMeters),
+          ...(Number.isInteger(raw.type) ? { type: Number(raw.type) } : {}),
+          ...(Array.isArray(raw.streetNames)
+            ? { streetNames: raw.streetNames.filter((name): name is string => typeof name === 'string').slice(0, 4) }
+            : {}),
+          ...(Number.isInteger(raw.roundaboutExitCount)
+            ? { roundaboutExitCount: Number(raw.roundaboutExitCount) }
+            : {}),
+          ...(Number.isFinite(raw.timeSeconds)
+            ? { timeSeconds: Number(raw.timeSeconds) }
+            : {}),
+        }]
+      }).slice(0, 120)
     : undefined
 
   return {
@@ -42,6 +126,8 @@ function sanitizePayload(body: unknown): PublishShareInput {
     shareSlug: body.shareSlug ? String(body.shareSlug).slice(0, 80) : undefined,
     routeId: body.routeId ? String(body.routeId).slice(0, 128) : undefined,
     instructions,
+    maneuvers,
+    routeSegments: sanitizeRouteSegments(body.routeSegments),
   }
 }
 
@@ -115,7 +201,11 @@ export async function handlePublishRoute(
     if (message === 'route_not_found') {
       return json({ error: 'La ruta no existe.', code: 'route_not_found' }, 404)
     }
-    console.error('[publish-route]', message)
-    return json({ error: message, code: 'publish_failed' }, 500)
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+    console.error('[publish-route] failed', { errorName })
+    return json(
+      { error: 'No se pudo publicar la ruta en este momento.', code: 'publish_failed' },
+      500,
+    )
   }
 }

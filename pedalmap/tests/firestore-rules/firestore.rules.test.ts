@@ -1,0 +1,643 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing'
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocFromServer,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+
+const projectId = 'demo-pedalmap-rules'
+const firestoreHost = '127.0.0.1'
+const firestorePort = 8180
+const privateStub = () => ({
+  followersCount: 0,
+  followingCount: 0,
+  routesPublicCount: 0,
+  isPublic: false,
+  displayName: null,
+  photoURL: null,
+  bio: '',
+  updatedAt: serverTimestamp(),
+})
+
+let testEnv: RulesTestEnvironment
+
+beforeAll(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId,
+    firestore: {
+      host: firestoreHost,
+      port: firestorePort,
+      rules: readFileSync(resolve(process.cwd(), 'firebase/firestore.rules'), 'utf8'),
+    },
+  })
+})
+
+beforeEach(async () => {
+  await testEnv.clearFirestore()
+})
+
+afterAll(async () => {
+  await testEnv.cleanup()
+})
+
+async function seed(path: string, data: Record<string, unknown>) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), path), data)
+  })
+}
+
+function registeredContext(uid: string) {
+  return testEnv.authenticatedContext(uid, {
+    email: `${uid}@example.invalid`,
+    firebase: { sign_in_provider: 'password' },
+  })
+}
+
+function anonymousContext(uid: string) {
+  return testEnv.authenticatedContext(uid, {
+    firebase: { sign_in_provider: 'anonymous', identities: {} },
+  })
+}
+
+describe('Firestore Rules — identidad y comunidad', () => {
+  it('bloquea todas las lecturas de producto de sesiones anónimas y no autenticadas', async () => {
+    await seed('users/anon-user', {
+      uid: 'anon-user',
+      email: null,
+      displayName: null,
+      plan: 'free',
+      usage: { routesCreatedThisMonth: 0, routesSaved: 0, monthKey: '2026-11' },
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    await seed('routes/public-route', { userId: 'cyclist-a', isPublic: true, title: 'Public route' })
+    await seed('routeShares/public-route', { userId: 'cyclist-a', title: 'Public route' })
+    await seed('publicProfiles/public-cyclist', { userId: 'cyclist-a', isPublic: true, displayName: 'Cyclist' })
+    await seed('activities/public-activity', { userId: 'cyclist-a', isPublic: true, title: 'Activity' })
+    await seed('routeCheers/public-route', { count: 1, updatedAt: new Date() })
+    await seed('segments/public-segment', { createdBy: 'cyclist-a', isPublic: true, title: 'Segment' })
+    await seed('segmentEfforts/public-effort', { userId: 'cyclist-a', segmentId: 'public-segment' })
+    await seed('challenges/public-challenge', { createdBy: 'cyclist-a', isPublic: true, title: 'Challenge' })
+    await seed('challengeEntries/public-entry', { challengeId: 'public-challenge', score: 10 })
+    await seed('rankings/global/entries/cyclist-a', { userId: 'cyclist-a', score: 10 })
+
+    const anonymousDb = anonymousContext('anon-user').firestore()
+    const unauthenticatedDb = testEnv.unauthenticatedContext().firestore()
+
+    await assertFails(getDocFromServer(doc(anonymousDb, 'users/anon-user')))
+    await assertFails(updateDoc(doc(anonymousDb, 'users/anon-user'), { updatedAt: new Date() }))
+    await assertFails(setDoc(doc(anonymousDb, 'activities/anon-activity'), {
+      userId: 'anon-user', title: 'Anonymous activity', isPublic: false,
+    }))
+
+    for (const path of [
+      'routes/public-route',
+      'routeShares/public-route',
+      'publicProfiles/public-cyclist',
+      'activities/public-activity',
+      'routeCheers/public-route',
+      'segments/public-segment',
+      'segmentEfforts/public-effort',
+      'challenges/public-challenge',
+      'challengeEntries/public-entry',
+      'rankings/global/entries/cyclist-a',
+    ]) {
+      await assertFails(getDocFromServer(doc(anonymousDb, path)))
+      await assertFails(getDocFromServer(doc(unauthenticatedDb, path)))
+    }
+  })
+
+  it('permite al titular crear un perfil público mínimo válido', async () => {
+    const db = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(
+      setDoc(doc(db, 'publicProfiles/cyclist-a'), {
+        displayName: 'Cyclist A',
+        isPublic: true,
+        followersCount: 0,
+        followingCount: 0,
+        routesPublicCount: 0,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('rechaza crear un perfil público para otra UID o añadir campos de suplantación', async () => {
+    const db = registeredContext('attacker').firestore()
+    await assertFails(
+      setDoc(doc(db, 'publicProfiles/victim'), {
+        displayName: 'Victim',
+        email: 'victim@example.invalid',
+        isPublic: true,
+        followersCount: 0,
+        followingCount: 0,
+        routesPublicCount: 0,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('rechaza inicializar followingCount con un valor inventado y conserva privado el stub', async () => {
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    await assertFails(
+      setDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        followingCount: 1,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertSucceeds(
+      setDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        followingCount: 0,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+
+    const readerDb = registeredContext('cyclist-b').firestore()
+    await assertFails(getDocFromServer(doc(readerDb, 'publicProfiles/cyclist-a')))
+
+    const attackerDb = registeredContext('attacker').firestore()
+    await assertFails(
+      setDoc(doc(attackerDb, 'publicProfiles/victim'), {
+        followingCount: 1,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('bloquea la promoción de plan, la escritura de entitlements y el fraude de cuota', async () => {
+    await seed('users/cyclist-a', {
+      uid: 'cyclist-a',
+      email: 'cyclist-a@example.invalid',
+      displayName: 'Cyclist A',
+      plan: 'free',
+      usage: {
+        routesCreatedThisMonth: 0,
+        routesSaved: 0,
+        monthKey: '2026-10',
+      },
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    const db = registeredContext('cyclist-a').firestore()
+
+    await assertFails(updateDoc(doc(db, 'users/cyclist-a'), { plan: 'premium' }))
+    await assertFails(
+      setDoc(doc(db, 'subscriptions/cyclist-a'), {
+        plan: 'premium',
+        status: 'active',
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(db, 'users/cyclist-a'), {
+        'usage.routesSaved': 99,
+        'usage.lastRouteMutationRouteId': 'forged-route',
+      }),
+    )
+  })
+
+  it('permite seguir atomicamente a alguien sin perfil, sin hacerlo público', async () => {
+    const db = registeredContext('follower-a').firestore()
+    const batch = writeBatch(db)
+    batch.set(doc(db, 'follows/follower-a/following/target-b'), {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: serverTimestamp(),
+    })
+    batch.set(doc(db, 'follows/target-b/followers/follower-a'), {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: serverTimestamp(),
+    })
+    batch.set(doc(db, 'publicProfiles/follower-a'), privateStub())
+    batch.set(doc(db, 'publicProfiles/target-b'), {
+      followersCount: 1,
+      followingCount: 0,
+      routesPublicCount: 0,
+      isPublic: false,
+      displayName: null,
+      photoURL: null,
+      bio: '',
+      updatedAt: serverTimestamp(),
+    })
+
+    await assertSucceeds(batch.commit())
+    await assertSucceeds(getDoc(doc(db, 'publicProfiles/target-b')))
+  })
+
+  it('rechaza un stub ajeno con campos extra o sin relaciones de follow', async () => {
+    const db = registeredContext('attacker').firestore()
+    await assertFails(
+      setDoc(doc(db, 'publicProfiles/victim'), {
+        followersCount: 1,
+        followingCount: 0,
+        routesPublicCount: 0,
+        isPublic: false,
+        displayName: null,
+        photoURL: null,
+        bio: '',
+        email: 'spoof@example.invalid',
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('permite aumentar followersCount solo con ambos edges en el mismo batch', async () => {
+    await seed('publicProfiles/target-b', {
+      displayName: 'Target B',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const db = registeredContext('follower-a').firestore()
+    const batch = writeBatch(db)
+    batch.set(doc(db, 'follows/follower-a/following/target-b'), {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: serverTimestamp(),
+    })
+    batch.set(doc(db, 'follows/target-b/followers/follower-a'), {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: serverTimestamp(),
+    })
+    batch.update(doc(db, 'publicProfiles/target-b'), {
+      followersCount: 1,
+      updatedAt: serverTimestamp(),
+    })
+    batch.set(doc(db, 'publicProfiles/follower-a'), privateStub())
+
+    await assertSucceeds(batch.commit())
+  })
+
+  it('rechaza falsificar followersCount sin crear la relación de follow', async () => {
+    await seed('publicProfiles/target-b', {
+      displayName: 'Target B',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const db = registeredContext('attacker').firestore()
+    await assertFails(
+      updateDoc(doc(db, 'publicProfiles/target-b'), {
+        followersCount: 900,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+
+  it('impide cambiar el propietario de una actividad existente', async () => {
+    await seed('activities/activity-a', {
+      userId: 'cyclist-a',
+      isPublic: true,
+      title: 'Activity A',
+    })
+    const db = registeredContext('cyclist-a').firestore()
+    await assertFails(
+      updateDoc(doc(db, 'activities/activity-a'), { userId: 'cyclist-b' }),
+    )
+  })
+
+  it('impide cambiar el propietario de un segmento o reto existente', async () => {
+    await seed('segments/segment-a', {
+      createdBy: 'cyclist-a',
+      isPublic: true,
+      title: 'Segment A',
+    })
+    await seed('challenges/challenge-a', {
+      createdBy: 'cyclist-a',
+      isPublic: true,
+      title: 'Challenge A',
+    })
+    const db = registeredContext('cyclist-a').firestore()
+    await assertFails(
+      updateDoc(doc(db, 'segments/segment-a'), { createdBy: 'cyclist-b' }),
+    )
+    await assertFails(
+      updateDoc(doc(db, 'challenges/challenge-a'), { createdBy: 'cyclist-b' }),
+    )
+  })
+
+  it('mantiene de solo lectura los esfuerzos y puntuaciones públicas no verificadas', async () => {
+    const db = registeredContext('cyclist-a').firestore()
+    await assertFails(
+      setDoc(doc(collection(db, 'segmentEfforts')), {
+        userId: 'cyclist-a',
+        segmentId: 'segment-a',
+        durationSeconds: 1,
+        recordedAt: new Date().toISOString(),
+      }),
+    )
+    await assertFails(
+      setDoc(doc(db, 'challengeEntries/entry-a'), {
+        userId: 'cyclist-a',
+        challengeId: 'challenge-a',
+        value: 999999,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      setDoc(doc(db, 'rankings/global/entries/cyclist-a'), {
+        userId: 'cyclist-a',
+        score: 999999,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('solo permite al titular cambiar la privacidad de su perfil', async () => {
+    await seed('publicProfiles/cyclist-a', {
+      displayName: 'Cyclist A',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        isPublic: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    const otherDb = registeredContext('cyclist-b').firestore()
+    await assertFails(
+      updateDoc(doc(otherDb, 'publicProfiles/cyclist-a'), { isPublic: true }),
+    )
+  })
+
+  it('permite dejar de seguir atomicamente sin modificar el contador derivado', async () => {
+    await seed('publicProfiles/follower-a', {
+      displayName: 'Follower A',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    await seed('publicProfiles/target-b', {
+      displayName: 'Target B',
+      isPublic: true,
+      followersCount: 1,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    await seed('follows/follower-a/following/target-b', {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: new Date(),
+    })
+    await seed('follows/target-b/followers/follower-a', {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: new Date(),
+    })
+
+    const db = registeredContext('follower-a').firestore()
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'follows/follower-a/following/target-b'))
+    batch.delete(doc(db, 'follows/target-b/followers/follower-a'))
+    batch.update(doc(db, 'publicProfiles/target-b'), {
+      followersCount: 0,
+      updatedAt: serverTimestamp(),
+    })
+
+    await assertSucceeds(batch.commit())
+  })
+
+  it('permite dejar de seguir en un perfil legado cuyo followersCount falta', async () => {
+    await seed('publicProfiles/follower-a', {
+      displayName: 'Follower A',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    await seed('publicProfiles/target-b', {
+      displayName: 'Legacy Target B',
+      isPublic: true,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    await seed('follows/follower-a/following/target-b', {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: new Date(),
+    })
+    await seed('follows/target-b/followers/follower-a', {
+      followerId: 'follower-a',
+      followeeId: 'target-b',
+      createdAt: new Date(),
+    })
+
+    const db = registeredContext('follower-a').firestore()
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'follows/follower-a/following/target-b'))
+    batch.delete(doc(db, 'follows/target-b/followers/follower-a'))
+    batch.update(doc(db, 'publicProfiles/target-b'), {
+      followersCount: 0,
+      updatedAt: serverTimestamp(),
+    })
+
+    await assertSucceeds(batch.commit())
+  })
+
+  it('aplica las transiciones público/privado de rutas y perfiles a otros lectores', async () => {
+    await seed('routes/route-a', {
+      userId: 'cyclist-a',
+      isPublic: false,
+      title: 'Private route',
+    })
+    await seed('publicProfiles/cyclist-a', {
+      displayName: 'Cyclist A',
+      isPublic: false,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    const readerDb = registeredContext('cyclist-b').firestore()
+
+    await assertFails(getDocFromServer(doc(readerDb, 'routes/route-a')))
+    await assertFails(getDocFromServer(doc(readerDb, 'publicProfiles/cyclist-a')))
+
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'routes/route-a'), {
+        isPublic: true,
+        routeSegments: [{
+          id: 'leg:start:end',
+          fromWaypointId: 'start',
+          toWaypointId: 'end',
+          mode: 'manual',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              { lng: -3.7, lat: 40.4 },
+              { lng: -3.69, lat: 40.41 },
+            ],
+          },
+        }],
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        isPublic: true,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertSucceeds(getDocFromServer(doc(readerDb, 'routes/route-a')))
+    await assertSucceeds(getDocFromServer(doc(readerDb, 'publicProfiles/cyclist-a')))
+    await assertFails(
+      updateDoc(doc(readerDb, 'routes/route-a'), {
+        routeSegments: [],
+        updatedAt: serverTimestamp(),
+      }),
+    )
+
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'routes/route-a'), {
+        isPublic: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        isPublic: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(getDocFromServer(doc(readerDb, 'routes/route-a')))
+    await assertFails(getDocFromServer(doc(readerDb, 'publicProfiles/cyclist-a')))
+  })
+
+  it('permite leer enlaces compartidos públicos pero impide transferir su propiedad', async () => {
+    await seed('routeShares/share-a', {
+      userId: 'cyclist-a',
+      title: 'Shared route',
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    const readerDb = registeredContext('cyclist-b').firestore()
+
+    await assertSucceeds(getDocFromServer(doc(readerDb, 'routeShares/share-a')))
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'routeShares/share-a'), {
+        userId: 'cyclist-a',
+        title: 'Updated shared route',
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(ownerDb, 'routeShares/share-a'), { userId: 'cyclist-b' }),
+    )
+  })
+
+  it('aplica la privacidad pública/privada de actividades sin permitir suplantación', async () => {
+    await seed('activities/public-activity', {
+      userId: 'cyclist-a',
+      isPublic: true,
+      title: 'Public activity',
+    })
+    await seed('activities/private-activity', {
+      userId: 'cyclist-a',
+      isPublic: false,
+      title: 'Private activity',
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    const readerDb = registeredContext('cyclist-b').firestore()
+
+    await assertSucceeds(getDocFromServer(doc(readerDb, 'activities/public-activity')))
+    await assertFails(getDocFromServer(doc(readerDb, 'activities/private-activity')))
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'activities/private-activity'), {
+        isPublic: true,
+      }),
+    )
+    await assertSucceeds(getDocFromServer(doc(readerDb, 'activities/private-activity')))
+  })
+
+  it('permite dar y retirar un cheer solo con edge y contador atómicos', async () => {
+    await seed('routes/route-a', {
+      userId: 'route-owner',
+      isPublic: true,
+      title: 'Public route',
+    })
+    const db = registeredContext('cyclist-a').firestore()
+    const edgeRef = doc(db, 'routeCheers/route-a/users/cyclist-a')
+    const metaRef = doc(db, 'routeCheers/route-a')
+
+    const add = writeBatch(db)
+    add.set(edgeRef, { userId: 'cyclist-a', createdAt: serverTimestamp() })
+    add.set(metaRef, { count: 1, updatedAt: serverTimestamp() })
+    await assertSucceeds(add.commit())
+
+    const remove = writeBatch(db)
+    remove.delete(edgeRef)
+    remove.update(metaRef, { count: 0, updatedAt: serverTimestamp() })
+    await assertSucceeds(remove.commit())
+  })
+
+  it('rechaza falsificar cheers, crear edges aislados o dar cheers a rutas privadas', async () => {
+    await seed('routes/public-route', {
+      userId: 'route-owner',
+      isPublic: true,
+      title: 'Public route',
+    })
+    await seed('routes/private-route', {
+      userId: 'route-owner',
+      isPublic: false,
+      title: 'Private route',
+    })
+    const db = registeredContext('cyclist-a').firestore()
+
+    await assertFails(
+      setDoc(doc(db, 'routeCheers/public-route'), {
+        count: 500,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      setDoc(doc(db, 'routeCheers/public-route/users/cyclist-a'), {
+        userId: 'cyclist-a',
+        createdAt: serverTimestamp(),
+      }),
+    )
+
+    const privateCheer = writeBatch(db)
+    privateCheer.set(doc(db, 'routeCheers/private-route/users/cyclist-a'), {
+      userId: 'cyclist-a',
+      createdAt: serverTimestamp(),
+    })
+    privateCheer.set(doc(db, 'routeCheers/private-route'), {
+      count: 1,
+      updatedAt: serverTimestamp(),
+    })
+    await assertFails(privateCheer.commit())
+  })
+
+  it('impide que un usuario reescriba las relaciones de follow de otra persona', async () => {
+    const db = registeredContext('attacker').firestore()
+    await assertFails(deleteDoc(doc(db, 'follows/victim/following/target-b')))
+  })
+})

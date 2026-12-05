@@ -57,7 +57,6 @@ function stravaApiFailure(data: StravaApiError, status: number): Response {
         error:
           'Strava exige suscripción de pago en la cuenta del dueño de la API (Standard Tier). Activa Strava Premium en la cuenta que creó la app y vuelve a intentar.',
         code: 'strava_app_inactive_subscription',
-        stravaMessage: msg,
       },
       403,
     )
@@ -74,13 +73,14 @@ function stravaApiFailure(data: StravaApiError, status: number): Response {
           ? 'Falta permiso de actividades en Strava. Desactiva la sync y vuelve a activarla; acepta «Ver tus actividades».'
           : 'Strava rechazó la petición (Forbidden). En Standard Tier la cuenta desarrolladora necesita Strava Premium activo.',
         code: missingActivity ? 'strava_missing_activity_scope' : 'strava_forbidden',
-        stravaMessage: msg,
-        stravaErrors: errors,
       },
       403,
     )
   }
-  return json({ error: msg, stravaErrors: errors }, 502)
+  return json(
+    { error: 'Strava no pudo completar la solicitud.', code: 'strava_provider_error' },
+    502,
+  )
 }
 
 function stravaConfigured(env: Env): boolean {
@@ -195,7 +195,8 @@ export async function handleStravaOAuthCallback(
   const url = new URL(request.url)
   const err = url.searchParams.get('error')
   if (err) {
-    return Response.redirect(`${appUrl}/actividades?strava=error&reason=${encodeURIComponent(err)}`, 302)
+    const reason = err === 'access_denied' ? 'access_denied' : 'oauth_error'
+    return Response.redirect(`${appUrl}/actividades?strava=error&reason=${reason}`, 302)
   }
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state')
@@ -237,7 +238,7 @@ export async function handleStravaOAuthCallback(
     errors?: unknown
   }
   if (!tokenRes.ok || !tokenJson.access_token || !tokenJson.refresh_token || !tokenJson.expires_at) {
-    console.error('[strava] token exchange', tokenJson)
+    console.error('[strava] token exchange failed', { status: tokenRes.status })
     return Response.redirect(`${appUrl}/actividades?strava=error&reason=token`, 302)
   }
 
@@ -267,7 +268,7 @@ export async function handleStravaOAuthCallback(
   })
   if (!probe.ok) {
     const probeJson = (await probe.json().catch(() => ({}))) as StravaApiError
-    console.error('[strava] post-auth probe failed', probe.status, probeJson)
+    console.error('[strava] post-auth probe failed', probe.status)
     await deleteStravaConnection(env, uid)
     const appInactive = (probeJson.errors || []).some(
       (e) =>
@@ -324,7 +325,9 @@ async function requireStrava(
   try {
     return await refreshIfNeeded(env, uid, conn)
   } catch (error) {
-    console.error('[strava] refresh', error)
+    console.error('[strava] refresh failed', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    })
     return json({ error: 'Sesión Strava caducada; vuelve a conectar', code: 'strava_reauth' }, 401)
   }
 }

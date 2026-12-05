@@ -63,7 +63,7 @@ function maplibreWorkersPlugin(): Plugin {
 
 /**
  * Rewrites Fuel's internal `@/` alias (tsconfig -> src) to the host `@fuel`
- * source path, but ONLY for files under PedalMapFuel/src.
+ * source path, but ONLY for files under the pinned `fuel/src` submodule.
  *
  * Fuel is consumed as source via the `@fuel` Vite alias. PedalMap keeps its own
  * `@/` alias pointing at PedalMap src, so without this rewrite Fuel's `@/`
@@ -76,7 +76,7 @@ function fuelSrcAliasPlugin(): Plugin {
     name: 'fuel-src-alias',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.includes('PedalMapFuel/src')) return null
+      if (!id.replace(/\\/g, '/').includes('/fuel/src/')) return null
       return code.replace(
         /from\s+["']@\/([^"']*)["']/g,
         (_match: string, p1: string) => `from "@fuel/${p1}"`,
@@ -85,16 +85,17 @@ function fuelSrcAliasPlugin(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  root: rootDir,
   plugins: [react(), tailwindcss(), maplibreWorkersPlugin(), fuelSrcAliasPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       // Embed Fuel as source (no duplication/copy).
-      '@fuel': fileURLToPath(new URL('../../PedalMapFuel/src', import.meta.url)),
+      '@fuel': fileURLToPath(new URL('./fuel/src', import.meta.url)),
     },
     // Fuel is source-imported and would otherwise resolve its OWN copies from
-    // PedalMapFuel/node_modules (react + react-router v6), which breaks hooks
+    // fuel/node_modules (react + react-router v6), which breaks hooks
     // (duplicate React) and router subpath exports (v6 vs v7). Force the host
     // (PedalMap) versions for the whole React ecosystem. `dedupe` keeps Vite's
     // normal `exports` resolution (alias to a dir would break react-router/dom).
@@ -108,6 +109,8 @@ export default defineConfig({
   server: {
     host: true,
     allowedHosts: true,
+    // Prevent dependency-discovery HMR reloads from aborting real routing requests in Playwright.
+    hmr: mode === 'e2e' ? false : undefined,
   },
   // Force-blank ORS client keys so they never ship in the browser bundle.
   // Routing goes through Cloudflare Worker (VITE_PEDALMAP_API_URL).
@@ -117,16 +120,19 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: [resolve(rootDir, 'src/test/setup.ts')],
     globals: true,
-    // The Worker API has its own Node-based Vitest config and suite.
-    // Do not rediscover/run those tests in the browser/jsdom root suite.
+    // The Worker API and Firestore Rules Emulator have dedicated Node-based suites.
+    // Do not rediscover them in the browser/jsdom root suite.
     exclude: [
       '**/node_modules/**',
       '**/e2e/**',
       '**/dist/**',
       '**/workers/api/**',
+      '**/tests/firestore-rules/**',
+      '**/tests/storage-rules/**',
+      '**/fuel/**',
       '.kilo/**',
     ],
   },
-})
+}))

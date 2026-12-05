@@ -60,12 +60,12 @@ export async function handleOrsProxy(
       },
       body,
     })
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'ORS upstream unreachable'
+  } catch {
     return json(
       {
         error: 'ORS network error',
-        message,
+        message: 'No se pudo conectar con el proveedor de rutas.',
+        code: 'provider_unavailable',
         profile,
         maintenance: false,
       },
@@ -89,6 +89,24 @@ export async function handleOrsProxy(
         status: upstream.status,
       },
       503,
+    )
+  }
+
+  if (!upstream.ok) {
+    if (upstream.status === 404) {
+      return json({ error: 'No route found', code: 'no_route', profile }, 404)
+    }
+    if (upstream.status === 429) {
+      return json({ error: 'Rate limit exceeded', code: 'rate_limited', profile }, 429)
+    }
+    return json(
+      {
+        error: 'Routing provider request failed',
+        code: 'provider_error',
+        profile,
+        maintenance: false,
+      },
+      upstream.status >= 500 ? 502 : upstream.status,
     )
   }
 

@@ -22,20 +22,13 @@ const FuelApp = lazy(() => import('@fuel/fuel-app').then((m) => ({ default: m.Fu
  */
 export function FuelEmbed() {
   const auth = useHostFuelAuth()
-  const { state, pathname } = useLocation()
+  const { state } = useLocation()
   const routeContext = (state ?? null) as RouteContextLike | null
   const cachedContextRef = useRef<RouteContextLike | null>(null)
   if (routeContext) {
     cachedContextRef.current = routeContext
   }
   const activeContext = cachedContextRef.current ?? routeContext
-  console.log('[fuel] embed mounted pathname=' + pathname)
-  console.log('[fuel] useLocation.state exists=' + (state ? 'true' : 'false'))
-  console.log('[fuel] routeContext exists=' + (activeContext ? 'true' : 'false') + ' keys=' + (activeContext ? Object.keys(activeContext).filter(k => activeContext[k as keyof typeof activeContext] !== undefined).join(',') : 'none'))
-  if (activeContext) {
-    console.log('[fuel] routeContext distance=' + activeContext.distanceKm + ' duration=' + activeContext.durationMinutes + ' elevation=' + activeContext.elevationGainM + ' sport=' + activeContext.sport)
-  }
-  console.log('[fuel] auth plan=' + auth.plan)
   return (
     <Suspense fallback={<div className="p-8 text-center">Cargando PedalMap Fuel…</div>}>
       <div

@@ -11,6 +11,16 @@ if [[ -f .env.local ]]; then
   set +a
 fi
 
+# Fail closed before a production bundle is built without working Firebase Auth.
+# These are public Firebase Web config values, not server-side secrets.
+for var in VITE_FIREBASE_API_KEY VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+  if [[ -z "${!var:-}" ]]; then
+    echo "ERROR: ${var} is required for a working PedalMap production login." >&2
+    echo "Load the production Firebase Web config before building; no deploy was run." >&2
+    exit 1
+  fi
+done
+
 # Production must never inherit localhost URLs from .env.local.
 # Optional production-only overrides are explicit and intentionally separate.
 export VITE_PEDALMAP_API_URL="${PEDALMAP_PRODUCTION_API_URL:-https://pedalmap-api.broken-dietician.workers.dev}"
@@ -26,6 +36,13 @@ unset VITE_STRIPE_PUBLISHABLE_KEY || true
 
 echo "Building with API=$VITE_PEDALMAP_API_URL stripe=$VITE_STRIPE_ENABLED"
 npm run build
+
+# Refuse to publish a bundle if Vite dropped the Firebase Web API key.
+# Never print the value: it is public client configuration, but still avoid log noise.
+if ! grep -R -F -q -- "$VITE_FIREBASE_API_KEY" dist/; then
+  echo "ERROR: Firebase API key missing from dist; refusing a broken production bundle." >&2
+  exit 1
+fi
 
 # Guardrails: secrets must not ship
 if [[ -n "${ORS_API_KEY:-}" ]] && grep -R -F -q -- "$ORS_API_KEY" dist/; then

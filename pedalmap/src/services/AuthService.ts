@@ -7,7 +7,6 @@ import {
   linkWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
-  signInAnonymously,
   signInWithCredential,
   signInWithCustomToken,
   signInWithEmailAndPassword,
@@ -391,31 +390,6 @@ export class AuthService {
 
       console.log('[auth] web OAuth fallback: signInWithPopup/Redirect invoked=true')
       return this.signInGoogleDirect()
-    })
-  }
-
-  async signInGuest(): Promise<User> {
-    return withAuthLock(async () => {
-      const auth = getFirebaseAuth()
-      const existing = auth.currentUser
-      // Never replace a real (email/Google) session with anonymous — that bounces
-      // users back to /login after a successful sign-in when warm-up races.
-      if (existing && !existing.isAnonymous) {
-        await this.ensureProfile(existing)
-        return existing
-      }
-      if (existing?.isAnonymous) {
-        await this.ensureProfile(existing)
-        return existing
-      }
-      const result = await signInAnonymously(auth)
-      const after = auth.currentUser
-      if (after && !after.isAnonymous) {
-        await this.ensureProfile(after)
-        return after
-      }
-      await this.ensureProfile(result.user)
-      return result.user
     })
   }
 

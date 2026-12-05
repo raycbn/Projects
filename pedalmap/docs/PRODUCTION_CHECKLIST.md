@@ -1,6 +1,6 @@
 # PRODUCTION_CHECKLIST — PedalMap
 
-Estado actual (2026-08-10):
+Base histórica: 2026-08-10; estado de Stripe actualizado el 2026-10-14:
 
 | Pieza | URL / estado |
 |-------|----------------|
@@ -15,7 +15,7 @@ Estado actual (2026-08-10):
 | Rate limit Worker | ✅ 40 req/min ORS · 20/min Stripe (Cache API) |
 | Superficie por modalidad | ✅ scoring + multi-strategy ORS |
 | Explorar vacío | ✅ demos Madrid/Sierra |
-| Stripe | ⚠️ **test/sandbox** (no live hasta cobrar) |
+| Stripe | ✅ **Live intencionado**; mantener modo Live. Health consultado en solo lectura: 4 precios válidos y ningún precio faltante; validar el flujo con tests seguros, sin operaciones financieras reales. |
 | Dominio propio | ✅ pedalmap.es (Hosting + Worker CORS) |
 | Correos marca en UI | ✅ hola@ / soporte@ / aviso@ (sin Gmail en bundle) |
 | Resend + DNS envío | ⏳ ver `docs/EMAIL_SETUP.md` |
@@ -24,7 +24,7 @@ Estado actual (2026-08-10):
 
 ## Soft-launch gate
 
-1. QA embudo: Google → ruta → paywall → Stripe test → `users.plan=premium` → portal
+1. QA embudo en entorno separado: Google → ruta → paywall → Stripe Test con claves/datos de prueba aislados → `users.plan=premium` → portal. No ejecutar este flujo contra Stripe Live ni escribir suscripciones productivas.
 2. Owner deploy rules/indexes/storage si aún no:
 ```bash
 cd pedalmap
@@ -33,7 +33,7 @@ npx firebase deploy --only firestore:rules,firestore:indexes,storage --project p
 ```
 3. Hard-refresh Hosting tras cada release
 4. Dominio custom cuando exista: Auth authorized domains + Worker `APP_URL`/`ALLOWED_ORIGINS` + OAuth client
-5. Stripe **live** solo cuando quieras cobrar (`pk_live`/`sk_live`/webhook live)
+5. Stripe Live se mantiene intencionadamente activo; no cambiar a sandbox. Antes de dar por validado un nuevo release, revisar configuración de precios, checkout y webhook con pruebas seguras que no creen cargos ni alteren suscripciones productivas.
 
 ## Rebuild + redeploy
 
@@ -47,5 +47,5 @@ cd workers/api && npm run deploy
 ## No hacer
 
 - Blaze / Cloud Functions
-- Stripe **live** sin querer cobrar
+- No usar tarjetas Live ni provocar cargos, reembolsos o cambios de suscripción productivos durante las pruebas
 - Meter `ORS_API_KEY` / `sk_*` en Vite

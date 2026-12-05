@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import {
   attachCustomTokenHash,
   buildAuthBridgeUrl,
+  consumeCustomTokenFromUrl,
   isAllowedAuthReturnUrl,
   needsGoogleAuthBridge,
 } from '@/lib/authBridge'
@@ -55,5 +56,40 @@ describe('attachCustomTokenHash', () => {
   it('stores the token in the URL hash', () => {
     const out = attachCustomTokenHash('https://pedalmap.es/login', 'tok.en')
     expect(out).toContain('#pm_ct=tok.en')
+  })
+})
+
+describe('consumeCustomTokenFromUrl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('returns the decoded token and immediately removes the fragment from browser history', () => {
+    const token = 'custom+/=?&token'
+    const currentUrl = `https://pedalmap.es/login?continue=1#pm_ct=${encodeURIComponent(token)}`
+    const location = {
+      href: currentUrl,
+      hash: `#pm_ct=${encodeURIComponent(token)}`,
+    }
+    const replaceState = vi.fn((_state: unknown, _title: string, nextUrl: string) => {
+      location.href = nextUrl
+      location.hash = new URL(nextUrl).hash
+    })
+    vi.stubGlobal('window', {
+      location,
+      history: { replaceState },
+    })
+
+    expect(consumeCustomTokenFromUrl()).toBe(token)
+    expect(location.href).toBe('https://pedalmap.es/login?continue=1')
+    expect(consumeCustomTokenFromUrl()).toBeNull()
+    expect(replaceState).toHaveBeenCalledOnce()
+    expect(replaceState).toHaveBeenCalledWith(
+      {},
+      '',
+      'https://pedalmap.es/login?continue=1',
+    )
+    expect(String(replaceState.mock.calls[0]?.[2])).not.toContain(token)
+    expect(String(replaceState.mock.calls[0]?.[2])).not.toContain('#pm_ct=')
   })
 })

@@ -123,7 +123,7 @@ export class CompositeRoutingProvider implements RoutingProvider {
           // Falling back would let the same request bypass the Free policy.
           throw error
         }
-        console.warn('[routing] Valhalla failed; falling back to ORS', error)
+        console.warn('[routing] Valhalla failed; falling back to ORS')
         // Cheap primary retry without alternatives, then top up vias client-side.
         if (request.wantAlternatives && request.routeType !== 'circular') {
           try {
@@ -132,8 +132,8 @@ export class CompositeRoutingProvider implements RoutingProvider {
               wantAlternatives: false,
             })
             return await this.ensureAlternatives(request, primary)
-          } catch (retryErr) {
-            console.warn('[routing] Valhalla primary retry failed', retryErr)
+          } catch {
+            console.warn('[routing] Valhalla primary retry failed')
           }
         }
         if (!this.ors.isConfigured()) throw error
@@ -182,8 +182,8 @@ export class CompositeRoutingProvider implements RoutingProvider {
           ],
           maxAlternatives,
         )
-      } catch (orsErr) {
-        console.warn('[routing] ORS alternatives top-up failed', orsErr)
+      } catch {
+        console.warn('[routing] ORS alternatives top-up failed')
       }
     }
 
@@ -238,8 +238,8 @@ export class CompositeRoutingProvider implements RoutingProvider {
           rawInstructions: detour.rawInstructions,
           surfaceEdges: detour.surfaceEdges,
         })
-      } catch (err) {
-        console.warn('[routing] via-detour failed', err)
+      } catch {
+        console.warn('[routing] via-detour failed')
       }
     }
     return out

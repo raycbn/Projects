@@ -1,4 +1,4 @@
-/** Open-Meteo returns local wall-clock strings like "2026-08-10T07:00" (no offset). */
+/** Weather providers return route-local wall-clock timestamps such as "2026-08-10T07:00". */
 
 export function parseMeteoLocal(iso: string): Date {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/)

@@ -32,7 +32,8 @@
       name="description"
       content="PedalMap — planificador de rutas de bicicleta en España (no confundir con Petal Maps). Mapa, desnivel, viento, superficie y GPX."
     />
-    <meta name="robots" content="index,follow" />
+    <!-- SPA fallback: private application routes are noindex unless prerendered as public content. -->
+    <meta name="robots" content="noindex,nofollow" />
     <meta property="og:site_name" content="PedalMap" />
     <meta property="og:title" content="PedalMap — Crea tu próxima ruta en bici" />
     <meta

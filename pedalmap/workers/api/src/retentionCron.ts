@@ -101,7 +101,8 @@ async function runQuery(
     body: JSON.stringify({ structuredQuery }),
   })
   if (!res.ok) {
-    console.warn('[retention] query failed', res.status, await res.text())
+    await res.text().catch(() => '')
+    console.warn('[retention] query failed', { status: res.status })
     return []
   }
   const rows = (await res.json()) as Array<{ document?: FirestoreDoc }>
@@ -123,6 +124,11 @@ export async function runRetentionNudges(env: Env): Promise<{
   windNudges: number
   skipped: string
 }> {
+  // Never send retention emails just because Resend credentials exist.
+  // Enable only after explicit consent/opt-out and copy review.
+  if (env.RETENTION_EMAILS_ENABLED !== 'true') {
+    return { trialSent: 0, windNudges: 0, skipped: 'retention_emails_disabled' }
+  }
   if (!env.RESEND_API_KEY?.trim()) {
     return { trialSent: 0, windNudges: 0, skipped: 'resend_not_configured' }
   }

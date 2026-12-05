@@ -78,9 +78,10 @@ public class MainActivity extends BridgeActivity {
           return;
         }
         Log.d(TAG, "[back] action=default (no bridge/webview)");
-        // Fallback to default behavior (finish activity)
+        // No WebView is available; finish the activity without recursing
+        // through the deprecated Activity.onBackPressed() callback.
         this.setEnabled(false);
-        onBackPressed();
+        finish();
       }
     };
     dispatcher.addCallback(this, backCallback);
@@ -489,27 +490,5 @@ public class MainActivity extends BridgeActivity {
     }
   }
 
-  /**
-   * Standard Android back: step back through the in-app WebView history first.
-   * If there is no history (e.g. landed on /fuel directly with a fresh task),
-   * fall back to the home SPA location instead of finishing the task — this keeps
-   * the user inside PedalMap rather than hard-exiting. Normal in-page navigation
-   * (Fuel internal links, PedalMap routes) still uses native WebView back.
-   */
-  @Override
-  public void onBackPressed() {
-    if (getBridge() != null && getBridge().getWebView() != null) {
-      android.webkit.WebView webView = getBridge().getWebView();
-      if (webView.canGoBack()) {
-        webView.goBack();
-        return;
-      }
-      // No in-app history to pop (e.g. deep-linked straight to /fuel): navigate
-      // back to the home SPA synchronously instead of finishing the task, so the
-      // app stays open and Android Back lands on PedalMap Home.
-      webView.loadUrl("https://localhost/");
-      return;
-    }
-    super.onBackPressed();
-  }
+
 }

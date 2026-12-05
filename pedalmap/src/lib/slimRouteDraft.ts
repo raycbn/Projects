@@ -24,6 +24,7 @@ function slimOption(opt: RouteAlternative, maxGeom: number): RouteAlternative {
     geometry: downsampleGeometry(opt.geometry, maxGeom),
     elevationProfile: (opt.elevationProfile ?? []).filter((_, i) => i % 4 === 0),
     instructions: (opt.instructions ?? []).slice(0, 12),
+    maneuvers: opt.maneuvers?.slice(0, 40),
     surfaceEdges: (opt.surfaceEdges ?? []).slice(0, 60),
   }
 }
@@ -44,7 +45,20 @@ export function slimDraftKeepOptions(draft: RouteDraft): RouteDraft {
     geometry: downsampleGeometry(draft.geometry, 2500),
     elevationProfile: (draft.elevationProfile ?? []).filter((_, i) => i % 2 === 0),
     instructions: (draft.instructions ?? []).slice(0, 80),
+    maneuvers: draft.maneuvers?.slice(0, 80),
     surfaceEdges: (draft.surfaceEdges ?? []).slice(0, 200),
+    routeSegments: draft.routeSegments?.slice(0, 8).map((segment) => ({
+      ...segment,
+      // Preserve the exact manually drawn vertices; automatic geometry can be thinned.
+      geometry: downsampleGeometry(
+        segment.geometry,
+        segment.mode === 'manual' ? 550 : 900,
+      ),
+      elevationProfile: segment.elevationProfile?.filter((_, i) => i % 2 === 0),
+      instructions: segment.instructions?.slice(0, 30),
+      maneuvers: segment.maneuvers?.slice(0, 40),
+      surfaceEdges: segment.surfaceEdges?.slice(0, 100),
+    })),
     routeOptions,
     alternatives,
   }
