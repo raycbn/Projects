@@ -12,7 +12,10 @@
    "fecha": "2026-12-05",
    "hora": "19:30",
    "tipo": "carrusel",
-   "slug": "c01-errores"
+   "slug": "c01-errores-v2",
+   "metricool_id": 455501243,
+   "estilo": "Curiosidades ilustradas",
+   "slides": "pedalmap/public/social/2026-12/c01-errores-v2-[1..7].jpg"
   },
   {
    "fecha": "2026-12-06",
