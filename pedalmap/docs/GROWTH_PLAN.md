@@ -55,7 +55,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 
 ### Bloque 1 · Que la gente pueda entrar
 - [x] **S04** (vie 11) Puertas abiertas en lectura: `/route/:slug`, `/ciclista/:uid`, `/explorar`, `/premium` y portada de `/fuel` visibles sin cuenta. Calcular, guardar, exportar y navegar siguen pidiendo registro, con CTA contextual. Reglas: lectura pública solo de lo marcado público, con tests. — Hecha el 5/12 (PR #77): las 5 pantallas se ven sin cuenta; seguir, Cheers, contratar y abrir en el planificador muestran `SignupCta` y vuelven tras registrarse. Reglas: rutas, perfiles y actividades `isPublic` y enlaces de rutas aún públicas legibles sin cuenta; tests de reglas añadidos al CI con el emulador.
-- [ ] **S05** (lun 14) Planner de demostración sin cuenta: ruta de ejemplo precalculada (estática, 0 € de routing) y registro al pulsar «Calcular».
+- [x] **S05** (lun 14) Planner de demostración sin cuenta: ruta de ejemplo precalculada (estática, 0 € de routing) y registro al pulsar «Calcular». — Hecha el 5/12 (PR #PRNUM): `/planificador-demo` con Cercedilla → Puerto de Navacerrada (mapa, desnivel, perfil y tiempo estimado); `/route-planner` sin cuenta abre la demo; «Calcular mi ruta» lleva al registro y vuelve al planificador. La ruta se precalcula una vez por build con BRouter (gratis, © OSM) en `public/data/demo-route.json`; si BRouter falla, la demo sale sin mapa. Eventos `demo_planner_viewed` y `demo_calculate_clicked`.
 - [ ] **S06** (mié 16) Embudo medible: `businessEvents` desde el webhook de Stripe y el registro, `reason` en `paywall_shown`, y un resumen semanal en `docs/metrics/`.
 
 ### Bloque 2 · Cumplimiento

@@ -62,3 +62,6 @@ workers/api/tsconfig.tsbuildinfo
 # Python
 __pycache__/
 *.pyc
+
+# S05 · generada al compilar (scripts/build-demo-route.ts)
+public/data/demo-route.json

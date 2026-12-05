@@ -3,7 +3,6 @@ import { test, expect } from './fixtures'
 test.use({ authMode: 'signed-out' })
 
 const protectedFeatures = [
-  '/route-planner',
   '/ruta',
   '/my-routes',
   '/gpx-import',
@@ -29,6 +28,18 @@ test.describe('Registered account required for PedalMap features', () => {
       await expect(page).not.toHaveURL(/\/login\?return=/)
     })
   }
+
+  // S05 · sin cuenta, el planificador abre la demostración con la ruta precalculada.
+  test('opens the planner demo for /route-planner without an account', async ({ page }) => {
+    await page.goto('/route-planner')
+    await expect(page).toHaveURL(/\/planificador-demo$/)
+    await expect(page.getByRole('heading', { name: 'Prueba el planificador de PedalMap' })).toBeVisible()
+  })
+
+  test('keeps asking for an account when the planner opens a saved route', async ({ page }) => {
+    await page.goto('/route-planner?routeId=abc&edit=1')
+    await expect(page).toHaveURL(/\/login\?return=/)
+  })
 
   for (const path of protectedFeatures) {
     test(`redirects ${path} to login without an account`, async ({ page }) => {

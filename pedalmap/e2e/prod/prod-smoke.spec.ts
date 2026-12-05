@@ -104,13 +104,25 @@ test.describe('pedalmap.es · humo de producción', () => {
     expect(errors, errors.join('\n')).toEqual([])
   })
 
-  for (const path of ['/route-planner', '/ruta', '/my-routes', '/fuel/planner']) {
+  for (const path of ['/ruta', '/my-routes', '/fuel/planner']) {
     test(`${path} pide cuenta y vuelve tras el login`, async ({ page }) => {
       await page.goto(path)
       await expect(page).toHaveURL(/\/login\?return=/, { timeout: 20_000 })
       expect(new URL(page.url()).searchParams.get('return')).toBe(path)
     })
   }
+
+  // S05 · sin cuenta, /route-planner abre la demostración (antes del despliegue, el login).
+  test('/route-planner abre la demo o pide cuenta', async ({ page }) => {
+    await page.goto('/route-planner')
+    await expect(page).toHaveURL(/\/(planificador-demo$|login\?return=)/, { timeout: 20_000 })
+    if (page.url().includes('/planificador-demo')) {
+      await expect(page.getByRole('heading', { name: 'Prueba el planificador de PedalMap' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Calcular mi ruta' })).toBeVisible()
+    } else {
+      expect(new URL(page.url()).searchParams.get('return')).toBe('/route-planner')
+    }
+  })
 
   // S04 · puertas abiertas en lectura: se ven sin cuenta y ofrecen registro contextual.
   for (const [path, heading] of [
