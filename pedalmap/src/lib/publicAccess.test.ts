@@ -29,3 +29,13 @@ describe('fuelPathAccess', () => {
     expect(fuelPathAccess('/fuel/register')).toBe('register')
   })
 })
+
+describe('isPermissionDenied', () => {
+  it('reconoce el error de reglas de Firestore', async () => {
+    const { isPermissionDenied } = await import('@/lib/publicAccess')
+    expect(isPermissionDenied({ code: 'permission-denied' })).toBe(true)
+    expect(isPermissionDenied(new Error('Missing or insufficient permissions.'))).toBe(true)
+    expect(isPermissionDenied(new Error('network'))).toBe(false)
+    expect(isPermissionDenied(null)).toBe(false)
+  })
+})

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { SignupCta } from '@/components/auth/SignupCta'
+import { authHref, isPermissionDenied } from '@/lib/publicAccess'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { communityService } from '@/services/CommunityService'
@@ -26,6 +27,7 @@ export function PublicCyclistPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [showSignupCta, setShowSignupCta] = useState(false)
+  const [needsAccount, setNeedsAccount] = useState(false)
   const ready = firebaseReady && communityService.isConfigured()
   const signedIn = Boolean(user && !user.isAnonymous)
   const isSelf = Boolean(user && uid && user.uid === uid)
@@ -64,6 +66,8 @@ export function PublicCyclistPage() {
         setFollowing(false)
       }
     } catch (error) {
+      // Sin cuenta y con reglas antiguas aún publicadas: comportamiento anterior (login y vuelta).
+      if (!signedIn && isPermissionDenied(error)) setNeedsAccount(true)
       console.warn('[ciclista]', error)
       setPerson(null)
       setRoutes([])
@@ -149,6 +153,7 @@ export function PublicCyclistPage() {
   }
 
   if (!uid) return <Navigate to="/explorar" replace />
+  if (needsAccount) return <Navigate to={authHref('login', `/ciclista/${uid}`)} replace />
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12 pb-24">
