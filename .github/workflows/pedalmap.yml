@@ -74,7 +74,9 @@ jobs:
 
   deploy:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    # Bloqueado hasta reconciliar GitHub con el árbol local que está en producción (ver GROWTH_PLAN S01).
+    # Activar creando la variable de repositorio PEDALMAP_DEPLOY_ENABLED=true.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PEDALMAP_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
