@@ -1,0 +1,163 @@
+name: PedalMap · tests y despliegue
+
+# PRs: tests (web + Worker). Push a master: tests y despliegue automático
+# (Hosting vía canal de preview + smoke + promoción a live, Worker y Firestore Rules
+# solo si cambiaron). Cada despliegue se omite con aviso si falta su configuración.
+on:
+  pull_request:
+    paths: ["pedalmap/**", ".github/workflows/pedalmap*.yml"]
+  push:
+    branches: [master]
+    paths: ["pedalmap/**", ".github/workflows/pedalmap*.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: pedalmap-${{ github.event_name == 'push' && 'deploy' || github.ref }}
+  cancel-in-progress: false
+
+env:
+  VITE_PEDALMAP_API_URL: https://pedalmap-api.broken-dietician.workers.dev
+  VITE_ROUTING_PROXY_URL: https://pedalmap-api.broken-dietician.workers.dev
+  VITE_USE_ROUTING_PROXY: "true"
+  VITE_ROUTING_PROVIDER: composite
+  VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      fuel_ok: ${{ steps.fuel.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects, fetch-depth: 2 }
+      # vite.config.ts importa Fuel como código fuente desde ../../PedalMapFuel/src
+      - uses: actions/checkout@v4
+        with: { repository: raycbn/SportFuel, ref: main, path: PedalMapFuel }
+      - id: fuel
+        run: |
+          if ls PedalMapFuel/src/fuel-app* >/dev/null 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SportFuel main no tiene src/fuel-app: se omiten build y tests de Fuel embebido (y el deploy web)."
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Projects/pedalmap/package-lock.json
+            Projects/pedalmap/workers/api/package-lock.json
+      - name: Web · install
+        working-directory: Projects/pedalmap
+        run: npm ci --no-audit --no-fund
+      - name: Worker · install, typecheck, tests (usa vitest del paquete web)
+        working-directory: Projects/pedalmap/workers/api
+        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx vitest run
+      - name: Web · typecheck
+        working-directory: Projects/pedalmap
+        run: npx tsc -b
+      - name: Web · tests
+        working-directory: Projects/pedalmap
+        run: |
+          if [ "${{ steps.fuel.outputs.ok }}" = "true" ]; then
+            npx vitest run --pool=threads --maxWorkers=2
+          else
+            npx vitest run --pool=threads --maxWorkers=2 \
+              --exclude src/test/fuelIntegration.test.tsx \
+              --exclude src/test/fuelEmbed.routeContext.test.tsx \
+              --exclude 'node_modules/**'
+          fi
+      - name: Web · build de comprobación
+        if: steps.fuel.outputs.ok == 'true'
+        working-directory: Projects/pedalmap
+        run: npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+      VITE_PLAUSIBLE_DOMAIN: ${{ vars.VITE_PLAUSIBLE_DOMAIN }}
+      VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+      VITE_GEOCODER_CONTACT_EMAIL: ${{ vars.VITE_GEOCODER_CONTACT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects, fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { repository: raycbn/SportFuel, ref: main, path: PedalMapFuel }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Projects/pedalmap/package-lock.json
+            Projects/pedalmap/workers/api/package-lock.json
+      - name: ¿Qué ha cambiado?
+        id: changed
+        working-directory: Projects
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            BEFORE="HEAD~1"
+          fi
+          FILES=$(git diff --name-only "$BEFORE" HEAD -- pedalmap)
+          echo "$FILES"
+          echo "worker=$(echo "$FILES" | grep -q '^pedalmap/workers/api/' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "rules=$(echo "$FILES" | grep -q '^pedalmap/firebase/' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "web=$(echo "$FILES" | grep -vqE '^pedalmap/(workers/|android/|docs/|e2e/|firebase/)' && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && { echo "worker=true"; echo "web=true"; } >> "$GITHUB_OUTPUT" || true
+
+      - name: Credenciales Firebase
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Worker · deploy
+        if: steps.changed.outputs.worker == 'true'
+        working-directory: Projects/pedalmap/workers/api
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Falta el secret CLOUDFLARE_API_TOKEN: Worker no desplegado."; exit 0; fi
+          npm ci --no-audit --no-fund
+          npx wrangler deploy
+          sleep 5
+          curl -fsS https://pedalmap-api.broken-dietician.workers.dev/health
+
+      - name: Firestore Rules e índices · deploy
+        if: steps.changed.outputs.rules == 'true'
+        working-directory: Projects/pedalmap
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Falta FIREBASE_SERVICE_ACCOUNT: reglas no desplegadas."; exit 0; fi
+          npx -y firebase-tools@15.26.0 deploy --only firestore:rules,firestore:indexes,storage --project pedalmap-79b3a --non-interactive
+
+      - name: Web · build y deploy (preview → smoke → live)
+        if: steps.changed.outputs.web == 'true'
+        working-directory: Projects/pedalmap
+        run: |
+          if ! ls ../../PedalMapFuel/src/fuel-app* >/dev/null 2>&1; then
+            echo "::warning::SportFuel main no tiene src/fuel-app: web no desplegada (evita publicar PedalMap sin Fuel)."; exit 0; fi
+          if [ -z "$VITE_FIREBASE_API_KEY" ] || [ -z "$VITE_FIREBASE_APP_ID" ]; then
+            echo "::warning::Faltan las variables VITE_FIREBASE_*: web no desplegada."; exit 0; fi
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Falta FIREBASE_SERVICE_ACCOUNT."; exit 0; fi
+          npm ci --no-audit --no-fund
+          bash scripts/build-production.sh
+          FT="npx -y firebase-tools@15.26.0"
+          $FT hosting:channel:deploy ci --expires 2d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json"
+          URL=$(node -e "const j=require(process.argv[1]);const r=j.result||{};const v=Object.values(r)[0]||{};console.log(v.url||'')" "$RUNNER_TEMP/channel.json")
+          echo "Preview: $URL"
+          test -n "$URL"
+          for p in / /route-planner /premium /blog /fuel; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); echo "$p → $code"; test "$code" = "200"
+          done
+          curl -fsS "$URL/" | grep -q 'id="root"'
+          $FT hosting:clone pedalmap-79b3a:ci pedalmap-79b3a:live --project pedalmap-79b3a
+          echo "Publicado en live."
