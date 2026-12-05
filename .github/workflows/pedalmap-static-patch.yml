@@ -8,6 +8,9 @@ on:
       files:
         description: "Rutas dentro de pedalmap/public separadas por espacio (vacío = todo lo de brand, iconos, OG y social)"
         required: false
+concurrency:
+  group: pedalmap-deploy
+  cancel-in-progress: false
 jobs:
   patch:
     runs-on: ubuntu-latest
