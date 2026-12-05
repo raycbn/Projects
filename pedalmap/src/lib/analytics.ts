@@ -15,6 +15,8 @@ export type AnalyticsEvent =
   | 'signup_email_clicked'
   | 'login_existing_clicked'
   | 'auth_prompt_shown'
+  | 'demo_planner_viewed'
+  | 'demo_calculate_clicked'
   | 'activity_started'
   | 'activity_finished'
   | 'activity_shared'

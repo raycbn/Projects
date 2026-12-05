@@ -54,6 +54,11 @@ jobs:
       - name: Firestore Rules · tests (emulador)
         working-directory: Projects/pedalmap
         run: npm i -g firebase-tools@15.26.0 --no-audit --no-fund && npm run test:firestore-rules
+      # S05 · comprueba que la ruta de demo se sigue generando (aviso, no bloquea si BRouter cae).
+      - name: Ruta de demo · generar y validar
+        continue-on-error: true
+        working-directory: Projects/pedalmap
+        run: npx vite-node scripts/build-demo-route.ts
       - name: Web · build de comprobación
         working-directory: Projects/pedalmap
         run: npm run build

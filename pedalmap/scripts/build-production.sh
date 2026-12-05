@@ -34,6 +34,11 @@ unset VITE_ORS_API_KEY VITE_ROUTING_API_KEY || true
 # and must not require a publishable key merely to enable the hosted checkout redirect.
 unset VITE_STRIPE_PUBLISHABLE_KEY || true
 
+# S05 · ruta de ejemplo del planner de demostración, precalculada una vez por build (0 € en runtime).
+if ! npx vite-node scripts/build-demo-route.ts; then
+  echo "::warning::Ruta de demo no generada: /planificador-demo se publica sin mapa."
+fi
+
 echo "Building with API=$VITE_PEDALMAP_API_URL stripe=$VITE_STRIPE_ENABLED"
 npm run build
 

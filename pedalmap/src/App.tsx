@@ -17,6 +17,7 @@ import { usePlanner } from '@/app/PlannerContext'
 import { AuthProvider } from '@/app/AuthContext'
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { FuelGate } from '@/components/auth/FuelGate'
+import { PlannerGate } from '@/components/auth/PlannerGate'
 import { PlannerProvider } from '@/app/PlannerContext'
 import { AppShell } from '@/components/layout/AppShell'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
@@ -31,6 +32,7 @@ import { seoPages } from '@/content/seoPages'
 // activities, social feed and Fuel modules.
 const FuelEmbed = lazy(() => import('@/components/FuelEmbed').then((m) => ({ default: m.FuelEmbed })))
 const RoutePlannerPage = lazy(() => import('@/pages/RoutePlannerPage').then((m) => ({ default: m.RoutePlannerPage })))
+const PlannerDemoPage = lazy(() => import('@/pages/PlannerDemoPage').then((m) => ({ default: m.PlannerDemoPage })))
 const ReadyRoutePage = lazy(() => import('@/pages/ReadyRoutePage').then((m) => ({ default: m.ReadyRoutePage })))
 const MyRoutesPage = lazy(() => import('@/pages/MyRoutesPage').then((m) => ({ default: m.MyRoutesPage })))
 const SorteoPage = lazy(() => import('@/pages/SorteoPage').then((m) => ({ default: m.SorteoPage })))
@@ -214,7 +216,8 @@ export default function App() {
                   }
                 />
               ) : null}
-              <Route path="route-planner" element={<RequireAuth><RoutePlannerPage /></RequireAuth>} />
+              <Route path="route-planner" element={<PlannerGate><RoutePlannerPage /></PlannerGate>} />
+              <Route path="planificador-demo" element={<PlannerDemoPage />} />
               <Route path="ruta" element={<RequireAuth><ReadyRoutePage /></RequireAuth>} />
               <Route path="my-routes" element={<RequireAuth><MyRoutesPage /></RequireAuth>} />
               <Route path="gpx-import" element={<RequireAuth><GpxImportPage /></RequireAuth>} />

@@ -20,6 +20,7 @@ const today = new Date().toISOString().slice(0, 10)
 const staticEntries: Entry[] = [
   { loc: 'https://pedalmap.es/', changefreq: 'weekly', priority: '1.0', lastmod: today },
   { loc: 'https://pedalmap.es/blog', changefreq: 'weekly', priority: '0.85', lastmod: today },
+  { loc: 'https://pedalmap.es/planificador-demo', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://pedalmap.es/privacidad', changefreq: 'yearly', priority: '0.3' },
   { loc: 'https://pedalmap.es/cookies', changefreq: 'yearly', priority: '0.3' },
   { loc: 'https://pedalmap.es/terminos', changefreq: 'yearly', priority: '0.3' },
