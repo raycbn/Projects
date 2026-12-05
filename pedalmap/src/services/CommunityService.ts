@@ -62,7 +62,7 @@ export class CommunityService {
   async upsertPublicProfile(input: {
     uid: string
     displayName: string | null
-    photoURL: string | null
+    photoURL?: string | null
     bio?: string
     email?: string | null
     city?: string | null
@@ -76,7 +76,7 @@ export class CommunityService {
       ref,
       {
         displayName,
-        photoURL: input.photoURL,
+        ...(input.photoURL !== undefined ? { photoURL: input.photoURL } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.city !== undefined ? { city: input.city } : {}),
         isPublic: true,
@@ -92,7 +92,10 @@ export class CommunityService {
   async getPublicProfile(uid: string): Promise<PublicProfile | null> {
     const snap = await getDoc(doc(getDb(), 'publicProfiles', uid))
     if (!snap.exists()) return null
-    return mapPublicProfile(snap.id, snap.data())
+
+    // followingCount is derived from real edges, never trusted as a client-written counter.
+    const following = await getDocs(collection(getDb(), 'follows', uid, 'following'))
+    return { ...mapPublicProfile(snap.id, snap.data()), followingCount: following.size }
   }
 
   async listPublicProfiles(max = 24): Promise<PublicProfile[]> {
@@ -131,14 +134,20 @@ export class CommunityService {
     const followerProfile = doc(getDb(), 'publicProfiles', followerId)
     const followeeProfile = doc(getDb(), 'publicProfiles', followeeId)
     const [a, b] = await Promise.all([getDoc(followerProfile), getDoc(followeeProfile)])
-    batch.set(
-      followerProfile,
-      {
-        followingCount: (a.data()?.followingCount ?? 0) + 1,
+    if (!a.exists()) {
+      // The following count is derived from the follows subcollection. Keep a lean
+      // private stub so the account can follow others before publishing a profile.
+      batch.set(followerProfile, {
+        followersCount: 0,
+        followingCount: 0,
+        routesPublicCount: 0,
+        isPublic: false,
+        displayName: null,
+        photoURL: null,
+        bio: '',
         updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    )
+      })
+    }
     if (b.exists()) {
       // Non-owners may only touch followersCount + updatedAt (see firestore.rules).
       batch.set(
@@ -173,17 +182,8 @@ export class CommunityService {
     const batch = writeBatch(getDb())
     batch.delete(edgeRef)
     batch.delete(reverseRef)
-    const followerProfile = doc(getDb(), 'publicProfiles', followerId)
     const followeeProfile = doc(getDb(), 'publicProfiles', followeeId)
-    const [a, b] = await Promise.all([getDoc(followerProfile), getDoc(followeeProfile)])
-    batch.set(
-      followerProfile,
-      {
-        followingCount: Math.max(0, (a.data()?.followingCount ?? 1) - 1),
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    )
+    const b = await getDoc(followeeProfile)
     if (b.exists()) {
       batch.set(
         followeeProfile,

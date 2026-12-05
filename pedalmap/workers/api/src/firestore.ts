@@ -97,6 +97,7 @@ export async function upsertSubscriptionAndPlan(
     uid: string
     plan: 'free' | 'premium'
     status: string
+    clearStripeCustomerId?: boolean
     stripeCustomerId?: string
     stripeSubscriptionId?: string
     product?: 'solo' | 'grupeta'
@@ -127,7 +128,7 @@ export async function upsertSubscriptionAndPlan(
   }
   const prevCustomer =
     fieldString(existing, 'stripeCustomerId') || undefined
-  const customerId = input.stripeCustomerId || prevCustomer
+  const customerId = input.clearStripeCustomerId ? undefined : (input.stripeCustomerId || prevCustomer)
 
   const masks = [
     'userId',
@@ -1875,6 +1876,10 @@ export type PublishShareInput = {
   routeId?: string
   /** Optional capped turn-by-turn for shared viewers / reopen. */
   instructions?: string[]
+  /** Provider-indexed turn positions, capped and validated by publishRoute. */
+  maneuvers?: unknown[]
+  /** Capped automatic/manual route legs; geometry points are Firestore-safe objects. */
+  routeSegments?: unknown[]
   /** Whether to enable wind alert for this route. */
   windAlertEnabled?: boolean
 }
@@ -2006,6 +2011,7 @@ export async function publishPublicRouteShare(
   const instructions = Array.isArray(input.instructions)
     ? input.instructions.filter((s) => typeof s === 'string').slice(0, 80)
     : []
+  const maneuvers = Array.isArray(input.maneuvers) ? input.maneuvers.slice(0, 120) : []
 
   const routeFields: Record<string, unknown> = {
     userId: { stringValue: uid },
@@ -2023,6 +2029,10 @@ export async function publishPublicRouteShare(
     windAlertEnabled: { booleanValue: input.windAlertEnabled ?? false },
   }
   if (instructions.length) routeFields.instructions = toFirestoreValue(instructions)
+  if (maneuvers.length) routeFields.maneuvers = toFirestoreValue(maneuvers)
+  if (input.routeSegments?.length) {
+    routeFields.routeSegments = toFirestoreValue(input.routeSegments.slice(0, 8))
+  }
   if (input.description) routeFields.description = { stringValue: String(input.description).slice(0, 500) }
   if (
     typeof input.circularDistanceMeters === 'number' &&
@@ -2054,6 +2064,7 @@ export async function publishPublicRouteShare(
       'description',
       'circularDistanceMeters',
       'instructions',
+      'routeSegments',
       'windAlertEnabled',
     ]
       .map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`)
@@ -2110,11 +2121,15 @@ body: JSON.stringify({ fields: routeFields }) as string,
           console.error('[publish] failed to roll back uncounted route', rollback.status)
         }
       } catch (rollbackError) {
-        console.error('[publish] failed to roll back uncounted route', rollbackError)
+        console.error('[publish] failed to roll back uncounted route', {
+          errorName: rollbackError instanceof Error ? rollbackError.name : 'UnknownError',
+        })
       }
 
       if (err instanceof Error && err.message === 'save_limit') throw err
-      console.error('[publish] saved-route quota persistence failed', err)
+      console.error('[publish] saved-route quota persistence failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      })
       throw new QuotaUnavailableError('quota_unavailable')
     }
   }
@@ -2146,7 +2161,7 @@ body: JSON.stringify({ fields: routeFields }) as string,
     }
   }
 
-  const shareUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/routeShares/${encodeURIComponent(shareSlug)}?updateMask.fieldPaths=routeId&updateMask.fieldPaths=userId&updateMask.fieldPaths=createdAt&updateMask.fieldPaths=title&updateMask.fieldPaths=type&updateMask.fieldPaths=bikeType&updateMask.fieldPaths=preferences&updateMask.fieldPaths=waypoints&updateMask.fieldPaths=geometry&updateMask.fieldPaths=elevationProfile&updateMask.fieldPaths=stats&updateMask.fieldPaths=isPublic&updateMask.fieldPaths=instructions`
+  const shareUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/routeShares/${encodeURIComponent(shareSlug)}?updateMask.fieldPaths=routeId&updateMask.fieldPaths=userId&updateMask.fieldPaths=createdAt&updateMask.fieldPaths=title&updateMask.fieldPaths=type&updateMask.fieldPaths=bikeType&updateMask.fieldPaths=preferences&updateMask.fieldPaths=waypoints&updateMask.fieldPaths=geometry&updateMask.fieldPaths=elevationProfile&updateMask.fieldPaths=stats&updateMask.fieldPaths=isPublic&updateMask.fieldPaths=instructions&updateMask.fieldPaths=maneuvers&updateMask.fieldPaths=routeSegments`
   const shareFields: Record<string, unknown> = {
     routeId: { stringValue: routeId },
     userId: { stringValue: uid },
@@ -2162,6 +2177,10 @@ body: JSON.stringify({ fields: routeFields }) as string,
     isPublic: { booleanValue: true },
   }
   if (instructions.length) shareFields.instructions = toFirestoreValue(instructions)
+  if (maneuvers.length) shareFields.maneuvers = toFirestoreValue(maneuvers)
+  if (input.routeSegments?.length) {
+    shareFields.routeSegments = toFirestoreValue(input.routeSegments.slice(0, 8))
+  }
 
   const shareRes = await fetch(shareUrl, {
     method: 'PATCH',
@@ -2309,8 +2328,8 @@ export async function claimWebhookEvent(
   }
 
   if (createRes.status !== 409 && createRes.status !== 412) {
-    const text = await createRes.text().catch(() => '')
-    console.error(`[firestore] claim webhook create failed: ${createRes.status} ${text.slice(0, 200)}`)
+    await createRes.text().catch(() => '')
+    console.error('[firestore] claim webhook create failed', { status: createRes.status })
     return 'failed'
   }
 
@@ -2319,8 +2338,8 @@ export async function claimWebhookEvent(
   const docRes = await fetch(docUrl, { headers: { Authorization: `Bearer ${token}` } })
 
   if (!docRes.ok) {
-    const text = await docRes.text().catch(() => '')
-    console.error(`[firestore] fetch webhook event failed: ${docRes.status} ${text.slice(0, 200)}`)
+    await docRes.text().catch(() => '')
+    console.error('[firestore] fetch webhook event failed', { status: docRes.status })
     return 'failed'
   }
 
@@ -2370,8 +2389,8 @@ export async function claimWebhookEvent(
         // Another worker reclaimed it concurrently; this event is not complete.
         return 'in_progress'
       }
-      const text = await reclaimRes.text().catch(() => '')
-      console.error(`[firestore] reclaim webhook failed: ${reclaimRes.status} ${text.slice(0, 200)}`)
+      await reclaimRes.text().catch(() => '')
+      console.error('[firestore] reclaim webhook failed', { status: reclaimRes.status })
       return 'failed'
     }
   }

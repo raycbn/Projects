@@ -1,4 +1,4 @@
-import type { ElevationPoint, LatLng, RouteDraft, RouteGeometry } from '@/domain/types'
+import type { ElevationPoint, LatLng, RouteDraft, RouteGeometry, RouteManeuver } from '@/domain/types'
 import {
   buildStatsFromProfile,
   haversineMeters,
@@ -58,7 +58,76 @@ function elevationAtDistance(profile: ElevationPoint[], distanceMeters: number):
   return a.elevationMeters + (b.elevationMeters - a.elevationMeters) * t
 }
 
-export function exportRouteToGpx(route: Pick<RouteDraft, 'title' | 'description' | 'geometry' | 'elevationProfile'>): string {
+function exportManeuverPoints(
+  title: string,
+  coordinates: [number, number][],
+  distances: number[],
+  maneuvers: RouteManeuver[] | undefined,
+  elevationProfile: ElevationPoint[],
+): string {
+  const valid = (maneuvers ?? [])
+    .filter((maneuver) =>
+      maneuver.instruction.trim().length > 0 &&
+      Number.isFinite(maneuver.position.lat) &&
+      Number.isFinite(maneuver.position.lng) &&
+      Math.abs(maneuver.position.lat) <= 90 &&
+      Math.abs(maneuver.position.lng) <= 180 &&
+      Number.isFinite(maneuver.distanceMeters) &&
+      maneuver.distanceMeters >= 0 &&
+      maneuver.distanceMeters <= (distances[distances.length - 1] ?? 0) + 100,
+    )
+    .sort((a, b) => a.distanceMeters - b.distanceMeters)
+    .slice(0, 250)
+
+  if (!valid.length || coordinates.length < 2) return ''
+
+  // Keep the full route geometry in <rte> as well as <trk>. Sparse rtepts can
+  // cause some GPS devices to reconstruct a straight-line route between turns.
+  const labelsByIndex = new Map<number, RouteManeuver[]>()
+  let nearestIndex = 0
+  for (const maneuver of valid) {
+    while (
+      nearestIndex + 1 < distances.length &&
+      Math.abs(distances[nearestIndex + 1] - maneuver.distanceMeters) <=
+        Math.abs(distances[nearestIndex] - maneuver.distanceMeters)
+    ) {
+      nearestIndex += 1
+    }
+    if (Math.abs(distances[nearestIndex] - maneuver.distanceMeters) > 80) continue
+    const atPoint = labelsByIndex.get(nearestIndex) ?? []
+    atPoint.push(maneuver)
+    labelsByIndex.set(nearestIndex, atPoint)
+  }
+
+  if (!labelsByIndex.size) return ''
+
+  const routePoints = coordinates.map(([lng, lat], index) => {
+    const elevation = elevationAtDistance(elevationProfile, distances[index])
+    const eleTag = elevation !== undefined && Number.isFinite(elevation)
+      ? `<ele>${elevation.toFixed(1)}</ele>`
+      : ''
+    const pointManeuvers = labelsByIndex.get(index) ?? []
+    const maneuverNames = pointManeuvers.map((maneuver) => {
+      const sequence = valid.indexOf(maneuver) + 1
+      return `${String(sequence).padStart(2, '0')}. ${maneuver.instruction.slice(0, 90)}`
+    })
+    const maneuverDescriptions = pointManeuvers.map((maneuver) => maneuver.instruction.slice(0, 180))
+    const maneuverTags = pointManeuvers.length
+      ? `<name>${escapeXml(maneuverNames.join(' · '))}</name><desc>${escapeXml(maneuverDescriptions.join(' | '))}</desc><type>${pointManeuvers.some((maneuver) => maneuver.type === 26) ? 'roundabout' : 'turn'}</type>`
+      : ''
+    return `<rtept lat="${lat}" lon="${lng}">${eleTag}${maneuverTags}</rtept>`
+  })
+
+  // GPX route points are portable navigation hints, not a guarantee of
+  // vendor-specific FIT Course Point behaviour on every device.
+  return `  <rte>\n    <name>${escapeXml(title)}</name>\n    ${routePoints.join('\n    ')}\n  </rte>\n`
+}
+
+export function exportRouteToGpx(
+  route: Pick<RouteDraft, 'title' | 'description' | 'geometry' | 'elevationProfile'> & {
+    maneuvers?: RouteManeuver[]
+  },
+): string {
   const coordinates = route.geometry.coordinates
   const distances = cumulativeDistances(coordinates)
   const points = coordinates.map(([lng, lat], index) => {
@@ -66,6 +135,13 @@ export function exportRouteToGpx(route: Pick<RouteDraft, 'title' | 'description'
     const eleTag = elev !== undefined && Number.isFinite(elev) ? `<ele>${elev.toFixed(1)}</ele>` : ''
     return `<trkpt lat="${lat}" lon="${lng}">${eleTag}</trkpt>`
   })
+  const routePoints = exportManeuverPoints(
+    route.title,
+    coordinates,
+    distances,
+    route.maneuvers,
+    route.elevationProfile,
+  )
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="PedalMap" xmlns="http://www.topografix.com/GPX/1/1">
@@ -73,7 +149,7 @@ export function exportRouteToGpx(route: Pick<RouteDraft, 'title' | 'description'
     <name>${escapeXml(route.title)}</name>
     ${route.description ? `<desc>${escapeXml(route.description)}</desc>` : ''}
   </metadata>
-  <trk>
+${routePoints}  <trk>
     <name>${escapeXml(route.title)}</name>
     <trkseg>
       ${points.join('\n      ')}
@@ -93,10 +169,10 @@ export interface ImportedGpx {
 }
 
 function parseTrackPoints(doc: Document): ImportedGpx['points'] {
-  const nodes = [
-    ...doc.querySelectorAll('trkpt'),
-    ...doc.querySelectorAll('rtept'),
-  ]
+  // A PedalMap GPX may carry the same full geometry as both <rte> and <trk>.
+  // Prefer <trk> to avoid concatenating or distorting the imported geometry.
+  const trackPoints = [...doc.querySelectorAll('trkpt')]
+  const nodes = trackPoints.length ? trackPoints : [...doc.querySelectorAll('rtept')]
   return nodes.map((node) => {
     const lat = Number(node.getAttribute('lat'))
     const lng = Number(node.getAttribute('lon'))

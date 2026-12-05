@@ -2,6 +2,13 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import { ValhallaProvider } from '@/adapters/routing/ValhallaProvider'
 import type { RoutingRequest } from '@/domain/types'
 
+vi.mock('@/lib/routingAuth', () => ({
+  routingAuthHeaders: vi.fn().mockResolvedValue({
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  }),
+}))
+
 function makeRouteResponse(objective?: {
   objectiveMatch?: 'within_tolerance' | 'closest'
   objectiveDistanceError?: number
@@ -55,6 +62,7 @@ function makeRouteResponse(objective?: {
 
 describe('ValhallaProvider', () => {
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 
@@ -165,5 +173,57 @@ describe('ValhallaProvider', () => {
     expect(result.objectiveMatch).toBeUndefined()
     expect(result.objectiveDistanceError).toBeUndefined()
     expect(result.alternatives).toBeUndefined()
+  })
+
+  it('returns a provider error for malformed JSON from the routing engine', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('not-json', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ))
+
+    const provider = new ValhallaProvider('http://127.0.0.1:8787')
+    await expect(provider.calculateRoute({
+      waypoints: [{ lat: 40.4, lng: -3.7 }, { lat: 40.5, lng: -3.8 }],
+      bikeType: 'road',
+      preferences: [],
+      routeType: 'a_to_b',
+    } as RoutingRequest)).rejects.toMatchObject({
+      code: 'provider_error',
+      message: 'Valhalla returned invalid JSON',
+    })
+  })
+
+  it('reports a network timeout when the routing engine does not respond', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn((_input: string, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const abort = () => {
+          const error = new Error('aborted')
+          error.name = 'AbortError'
+          reject(error)
+        }
+        if (init?.signal?.aborted) abort()
+        else init?.signal?.addEventListener('abort', abort, { once: true })
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock as unknown as typeof fetch)
+
+    const provider = new ValhallaProvider('http://127.0.0.1:8787')
+    const routePromise = provider.calculateRoute({
+      waypoints: [{ lat: 40.4, lng: -3.7 }, { lat: 40.5, lng: -3.8 }],
+      bikeType: 'road',
+      preferences: [],
+      routeType: 'a_to_b',
+    } as RoutingRequest)
+    const expectedTimeout = expect(routePromise).rejects.toMatchObject({
+      code: 'network',
+      message: 'Valhalla request timeout (15s)',
+    })
+
+    await vi.advanceTimersByTimeAsync(15_000)
+    await expectedTimeout
+    expect(fetchMock).toHaveBeenCalledOnce()
   })
 })

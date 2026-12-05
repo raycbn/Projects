@@ -1,0 +1,17 @@
+﻿{
+    "auth":  {
+                 "providers":  {
+                                   "anonymous":  false,
+                                   "emailPassword":  true,
+                                   "googleSignIn":  {
+                                                        "oAuthBrandDisplayName":  "PedalMap QA",
+                                                        "supportEmail":  "rayvf2002@gmail.com",
+                                                        "authorizedRedirectUris":  [
+                                                                                       "http://localhost",
+                                                                                       "https://pedalmap-qa.firebaseapp.com/__/auth/handler",
+                                                                                       "https://pedalmap-qa.web.app/__/auth/handler"
+                                                                                   ]
+                                                    }
+                               }
+             }
+}

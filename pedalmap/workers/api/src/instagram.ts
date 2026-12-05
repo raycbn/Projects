@@ -101,9 +101,12 @@ export async function handleInstagramPublish(request: Request, env: Env): Promis
     const result = await publishInstagramPhoto(env, { imageUrl, caption })
     return json({ ok: true, ...result })
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Publish failed'
-    console.error('[instagram]', message)
-    return json({ error: message }, 502)
+    const errorName = err instanceof Error ? err.name : 'UnknownError'
+    console.error('[instagram] publish failed', { errorName })
+    return json(
+      { error: 'No se pudo publicar en Instagram en este momento.', code: 'instagram_publish_failed' },
+      502,
+    )
   }
 }
 

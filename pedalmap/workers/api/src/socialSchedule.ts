@@ -254,8 +254,11 @@ export async function handleInstagramScheduleRun(request: Request, env: Env): Pr
     const result = await runScheduledSocialPost(env, body)
     return json(result, result.ok ? 200 : 503)
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Schedule run failed'
-    console.error('[social-schedule]', message)
-    return json({ ok: false, error: message }, 502)
+    const errorName = err instanceof Error ? err.name : 'UnknownError'
+    console.error('[social-schedule] run failed', { errorName })
+    return json(
+      { ok: false, error: 'No se pudo ejecutar la publicación programada.', code: 'schedule_run_failed' },
+      502,
+    )
   }
 }

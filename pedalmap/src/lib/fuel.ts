@@ -23,6 +23,10 @@ export interface HostFuelAuth {
   handoffLogin: () => Promise<unknown>
 }
 
+export function getFuelAuthProvider(user: Pick<User, 'isAnonymous'> | null): 'local' | 'pedalmap' {
+  return user && !user.isAnonymous ? 'pedalmap' : 'local'
+}
+
 export function useHostFuelAuth(): HostFuelAuth {
   const { user, profile, loading, firebaseReady, logout } = useAuth()
   const plan: 'free' | 'premium' | null = profile?.plan ?? null
@@ -33,7 +37,7 @@ export function useHostFuelAuth(): HostFuelAuth {
   return {
     user,
     localUser: null,
-    provider: user ? 'pedalmap' : 'local',
+    provider: getFuelAuthProvider(user),
     loading,
     firebaseReady,
     plan,
@@ -111,6 +115,46 @@ export function buildFuelUrl(context: FuelRouteContext, customToken?: string | n
   const base = `${FUEL_BASE_URL}?${params.toString()}`
   if (!customToken) return base
   return `${base}#pm_ct=${encodeURIComponent(customToken)}`
+}
+
+/**
+ * Resolve the standalone Fuel URL. If auth handoff fails, preserve navigation
+ * by returning the same route context without a custom token.
+ */
+export async function buildFuelStandaloneUrl(
+  context: FuelRouteContext,
+  getCustomToken?: () => Promise<string>,
+): Promise<string> {
+  const fallbackUrl = buildFuelUrl(context)
+  if (!getCustomToken) return fallbackUrl
+
+  try {
+    const customToken = await getCustomToken()
+    return buildFuelUrl(context, customToken)
+  } catch {
+    console.error('[fuel-handoff] authentication handoff failed')
+    return fallbackUrl
+  }
+}
+
+/**
+ * Open Fuel in a user-initiated tab and only start the optional auth handoff
+ * after the browser grants that tab. Returns false when a popup is blocked.
+ */
+export async function openFuelStandaloneWindow(
+  context: FuelRouteContext,
+  openWindow: () => WindowProxy | null,
+  getCustomToken?: () => Promise<string>,
+): Promise<boolean> {
+  const fuelWindow = openWindow()
+  if (!fuelWindow) {
+    console.warn('[fuel-handoff] popup blocked')
+    return false
+  }
+
+  fuelWindow.opener = null
+  fuelWindow.location.href = await buildFuelStandaloneUrl(context, getCustomToken)
+  return true
 }
 
 export function canShowFuelCta(context: Partial<FuelRouteContext>): boolean {

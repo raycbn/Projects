@@ -124,6 +124,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       bikeType: draft.bikeType,
       geometry: draft.geometry,
       instructions: draft.instructions,
+      maneuvers: draft.maneuvers,
       instructionAtMeters: buildInstructionAtMeters(
         draft.instructions,
         draft.stats.distanceMeters,

@@ -3,6 +3,7 @@ import type {
   ElevationPoint,
   RoutingRequest,
   RoutingResult,
+  RouteManeuver,
 } from '@/domain/types'
 import { RoutingError } from '@/domain/types'
 import { routingAuthHeaders } from '@/lib/routingAuth'
@@ -19,6 +20,7 @@ type BikeRoutePayload = {
   distanceMeters?: number
   durationSeconds?: number
   instructions?: string[]
+  maneuvers?: RouteManeuver[]
   objectiveMatch?: 'within_tolerance' | 'closest'
   objectiveDistanceError?: number
   objectiveElevationError?: number
@@ -60,6 +62,7 @@ function payloadToPartial(
     elevationProfile,
     stats,
     rawInstructions: data.instructions ?? [],
+    rawManeuvers: data.maneuvers ?? [],
     surfaceEdges: (data.edges ?? []).map((e) => ({
       length: e.length,
       surface: e.surface,
@@ -250,6 +253,7 @@ export class ValhallaProvider implements RoutingProvider {
           elevationProfile: partial.elevationProfile,
           stats: partial.stats,
           rawInstructions: partial.rawInstructions,
+          rawManeuvers: partial.rawManeuvers,
           surfaceEdges: partial.surfaceEdges,
           objectiveMatch: partial.objectiveMatch,
           objectiveDistanceError: partial.objectiveDistanceError,

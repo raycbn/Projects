@@ -110,9 +110,9 @@ export async function enforceRateLimit(
         },
       }),
     )
-  } catch (error) {
+  } catch {
     // Memory bucket already enforced above — Cache sync is best-effort.
-    console.warn('[rateLimit] cache sync failed', error)
+    console.warn('[rateLimit] cache sync failed')
   }
   return null
 }

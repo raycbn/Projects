@@ -50,12 +50,24 @@ export async function handleValhallaProxy(
       headers: upstream.headers,
       body,
     })
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Valhalla unreachable'
-    return json({ error: 'Valhalla network error', message }, 502)
+  } catch {
+    return json({ error: 'Valhalla network error', code: 'provider_unavailable' }, 502)
   }
 
   const text = await response.text()
+  if (!response.ok) {
+    if (response.status === 404) {
+      return json({ error: 'No route found', code: 'no_route' }, 404)
+    }
+    if (response.status === 429) {
+      return json({ error: 'Rate limit exceeded', code: 'rate_limited' }, 429)
+    }
+    return json(
+      { error: 'Routing provider request failed', code: 'provider_error' },
+      response.status >= 500 ? 502 : response.status,
+    )
+  }
+
   return new Response(text, {
     status: response.status,
     headers: {

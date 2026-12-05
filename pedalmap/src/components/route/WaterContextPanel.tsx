@@ -87,7 +87,7 @@ export function WaterContextPanel({
     <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-base font-bold text-[var(--color-forest)]">
-          💧 Fuentes en ruta
+          Fuentes de agua en ruta
         </h2>
         <span className="text-[11px] text-[var(--color-stone)]">
           {showAll
@@ -145,6 +145,11 @@ export function WaterContextPanel({
           </div>
         </div>
       )}
+
+      <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-stone)]">
+        Ubicaciones etiquetadas por colaboradores de OpenStreetMap. La etiqueta de agua potable no confirma que la fuente funcione ni que el agua sea segura hoy.
+        {' '}Datos: <a href="https://www.openstreetmap.org/copyright/es" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors (ODbL)</a>.
+      </p>
 
       <ul className="mt-2 space-y-2" role="list" aria-label="Fuentes de agua en la ruta">
         {visiblePoints.map((src) => (
@@ -228,7 +233,7 @@ export function WaterContextPanel({
                 <p>🚲 Acceso: {selected.access}</p>
               )}
               {selected.drinkingWater && (
-                <p>💧 Agua potable: {selected.drinkingWater}</p>
+                <p>Etiqueta OSM de agua potable: {selected.drinkingWater}</p>
               )}
               {selected.description && (
                 <p>ℹ️ {selected.description}</p>
@@ -246,6 +251,9 @@ export function WaterContextPanel({
               )}
               <p className="text-[10px] text-[var(--color-stone)]/70">
                 {selected.position.lat.toFixed(5)}, {selected.position.lng.toFixed(5)}
+              </p>
+              <p className="text-[10px] leading-relaxed text-[var(--color-stone)]/70">
+                Datos de OpenStreetMap; la etiqueta no sustituye una comprobación local de potabilidad.
               </p>
             </div>
 

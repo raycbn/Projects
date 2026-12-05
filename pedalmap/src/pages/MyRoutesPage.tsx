@@ -74,7 +74,7 @@ export function MyRoutesPage() {
 
     void (async () => {
       const candidates: WindAlertCandidate[] = []
-      // Cap concurrent Open-Meteo calls — Free=1, Premium usually few watched.
+      // Cap concurrent forecast requests — Free=1, Premium usually few watched.
       const batch = watched.slice(0, 8)
       await Promise.all(
         batch.map(async (route) => {

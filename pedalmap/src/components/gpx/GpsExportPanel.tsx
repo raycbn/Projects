@@ -149,6 +149,11 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
         <p className="mt-1 text-xs leading-relaxed text-[var(--color-stone)]">
           GPX hacia OsmAnd, Organic Maps, Garmin o Wahoo.
         </p>
+        {route.maneuvers?.length ? (
+          <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-trail)]">
+            Incluye {route.maneuvers.length} indicaciones situadas sobre el trazado. La forma en que cada GPS las muestra depende del fabricante y del modelo.
+          </p>
+        ) : null}
         {trialHint && (
           <p className="mt-2 text-[11px] text-[var(--color-trail)]">{trialHint}</p>
         )}

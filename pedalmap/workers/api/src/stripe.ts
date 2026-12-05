@@ -1,6 +1,6 @@
 import type { Env } from './types'
 import { json, resolveAppUrl } from './types'
-import { verifyFirebaseIdToken } from './firebaseAuth'
+import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
 import {
   readSubscriptionCustomerId,
   readSubscriptionRecord,
@@ -13,6 +13,34 @@ import {
   releaseCheckoutLock,
 } from './firestore'
 import { activateGrupetaPack, deactivateGrupetaPack, GRUPETA_SEAT_LIMIT } from './grupetaPack'
+
+/** Checkout and billing portal require a durable Firebase account, never a guest token. */
+function hasLiveStripeSecret(env: Env): boolean {
+  return env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_') === true
+}
+
+function billingUnavailableResponse(): Response {
+  return json(
+    { error: 'La facturación no está disponible temporalmente.', code: 'billing_unavailable' },
+    503,
+    { 'Cache-Control': 'no-store' },
+  )
+}
+
+async function requireBillingIdentity(
+  env: Env,
+  request: Request,
+): Promise<FirebaseIdentity | Response> {
+  try {
+    const identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
+    if (identity.isAnonymous) {
+      return json({ error: 'Se requiere una cuenta autenticada.', code: 'registration_required' }, 403)
+    }
+    return identity
+  } catch {
+    return json({ error: 'Inicia sesión para continuar.', code: 'auth_required' }, 401)
+  }
+}
 
 async function stripeForm(
   env: Env,
@@ -38,6 +66,40 @@ async function stripeGet(env: Env, path: string): Promise<Response> {
   })
 }
 
+/** Required V1 events for the subscription lifecycle handled by this Worker. */
+const REQUIRED_BILLING_WEBHOOK_EVENTS = [
+  'checkout.session.completed',
+  'customer.subscription.created',
+  'customer.subscription.updated',
+  'customer.subscription.deleted',
+  'invoice.paid',
+  'invoice.payment_succeeded',
+  'invoice.payment_failed',
+] as const
+
+function isPedalMapBillingWebhookEndpoint(value: {
+  url?: unknown
+  status?: unknown
+  livemode?: unknown
+  enabled_events?: unknown
+}): value is {
+  url: string
+  status: 'enabled'
+  livemode: true
+  enabled_events: string[]
+} {
+  if (value.status !== 'enabled' || value.livemode !== true || typeof value.url !== 'string') {
+    return false
+  }
+  try {
+    const path = new URL(value.url).pathname
+    return path === '/stripe/webhook' && Array.isArray(value.enabled_events) &&
+      value.enabled_events.every((event): event is string => typeof event === 'string')
+  } catch {
+    return false
+  }
+}
+
 /** Read-only readiness check; never creates customers, sessions, or payments. */
 export async function handleStripeReadiness(env: Env): Promise<Response> {
   const secret = env.STRIPE_SECRET_KEY?.trim() ?? ''
@@ -46,42 +108,105 @@ export async function handleStripeReadiness(env: Env): Promise<Response> {
     : secret.startsWith('sk_test_')
       ? 'test'
       : 'unknown'
+  const webhookSecretConfigured = Boolean(env.STRIPE_WEBHOOK_SECRET?.trim())
   const priceIds = [
-    ['soloMonthly', env.STRIPE_PRICE_MONTHLY],
-    ['soloYearly', env.STRIPE_PRICE_YEARLY],
-    ['grupetaMonthly', env.STRIPE_PRICE_GRUPETA_MONTHLY],
-    ['grupetaYearly', env.STRIPE_PRICE_GRUPETA_YEARLY],
+    ['soloMonthly', env.STRIPE_PRICE_MONTHLY, 'month', 499],
+    ['soloYearly', env.STRIPE_PRICE_YEARLY, 'year', 3999],
+    ['grupetaMonthly', env.STRIPE_PRICE_GRUPETA_MONTHLY, 'month', 1499],
+    ['grupetaYearly', env.STRIPE_PRICE_GRUPETA_YEARLY, 'year', 11999],
   ] as const
   const missingPrices = priceIds.filter(([, id]) => !id?.trim()).map(([name]) => name)
-  if (!secret || mode !== 'live' || missingPrices.length > 0) {
+  if (!secret || mode !== 'live' || !webhookSecretConfigured || missingPrices.length > 0) {
     return json(
-      { ok: false, mode, secretConfigured: Boolean(secret), missingPrices },
+      {
+        ok: false,
+        mode,
+        secretConfigured: Boolean(secret),
+        webhookSecretConfigured,
+        missingPrices,
+      },
       503,
       { 'Cache-Control': 'no-store' },
     )
   }
 
   const prices = await Promise.all(
-    priceIds.map(async ([name, id]) => {
+    priceIds.map(async ([name, id, expectedInterval, expectedAmount]) => {
       try {
         const response = await stripeGet(env, `prices/${encodeURIComponent(id!)}`)
         const price = (await response.json()) as {
           id?: string
           active?: boolean
           livemode?: boolean
+          currency?: string
+          unit_amount?: number | null
+          recurring?: { interval?: string; interval_count?: number } | null
         }
         return {
           name,
-          valid: response.ok && price.id === id && price.active === true && price.livemode === true,
+          valid:
+            response.ok &&
+            price.id === id &&
+            price.active === true &&
+            price.livemode === true &&
+            price.currency === 'eur' &&
+            price.unit_amount === expectedAmount &&
+            price.recurring?.interval === expectedInterval &&
+            price.recurring.interval_count === 1,
         }
       } catch {
         return { name, valid: false }
       }
     }),
   )
-  const ok = prices.every((price) => price.valid)
+
+  let webhook: {
+    valid: boolean
+    endpointConfigured: boolean
+    missingEvents: string[]
+    lookupFailed?: boolean
+  }
+  try {
+    const response = await stripeGet(env, 'webhook_endpoints?limit=100')
+    const result = (await response.json()) as {
+      data?: Array<{
+        url?: unknown
+        status?: unknown
+        livemode?: unknown
+        enabled_events?: unknown
+      }>
+    }
+    if (!response.ok || !Array.isArray(result.data)) throw new Error('Stripe webhook lookup failed')
+    const endpoint = result.data.find(isPedalMapBillingWebhookEndpoint)
+    const enabledEvents = new Set(endpoint?.enabled_events ?? [])
+    const missingEvents = endpoint?.enabled_events.includes('*')
+      ? []
+      : REQUIRED_BILLING_WEBHOOK_EVENTS.filter((event) => !enabledEvents.has(event))
+    webhook = {
+      valid: Boolean(endpoint && missingEvents.length === 0),
+      endpointConfigured: Boolean(endpoint),
+      missingEvents,
+    }
+  } catch {
+    webhook = {
+      valid: false,
+      endpointConfigured: false,
+      missingEvents: [...REQUIRED_BILLING_WEBHOOK_EVENTS],
+      lookupFailed: true,
+    }
+  }
+
+  const ok = prices.every((price) => price.valid) && webhook.valid
   return json(
-    { ok, mode: 'live', secretConfigured: true, missingPrices: [], prices },
+    {
+      ok,
+      mode: 'live',
+      secretConfigured: true,
+      webhookSecretConfigured: true,
+      missingPrices: [],
+      prices,
+      webhook,
+    },
     ok ? 200 : 503,
     { 'Cache-Control': 'no-store' },
   )
@@ -112,6 +237,26 @@ function isPayingStatus(status: string): boolean {
   return status === 'active' || status === 'trialing' || status === 'past_due'
 }
 
+function isStripeCheckoutUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.origin === 'https://checkout.stripe.com' && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
+function isStripePortalUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.origin === 'https://billing.stripe.com' && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 export async function listCustomerSubscriptions(
   env: Env,
   customerId: string,
@@ -138,9 +283,13 @@ export async function listCustomerSubscriptions(
         metadata?: { product?: string }
       }>
       has_more?: boolean
+      error?: { code?: string; type?: string; param?: string }
     }
     if (!res.ok) {
-      throw new Error(`Stripe subscription lookup failed: ${res.status}`)
+      const errorCode = typeof json.error?.code === 'string' && /^[a-z0-9_-]+$/i.test(json.error.code)
+        ? json.error.code
+        : (typeof json.error?.type === 'string' && /^[a-z0-9_-]+$/i.test(json.error.type) ? json.error.type : 'unknown')
+      throw new Error(`Stripe subscription lookup failed: ${res.status}:${errorCode}`)
     }
     if (!Array.isArray(json.data)) {
       throw new Error('Stripe subscription lookup returned an invalid response')
@@ -185,12 +334,38 @@ export async function findCustomerByFirebaseUid(
   return String(json.data[0].id)
 }
 
-export async function handleCheckout(request: Request, env: Env): Promise<Response> {
-  if (!env.STRIPE_SECRET_KEY) return json({ error: 'Stripe secret missing' }, 500)
-  const identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
-  if (identity.isAnonymous) {
-    return json({ error: 'Se requiere una cuenta real', code: 'auth_required' }, 401)
+export async function findCustomerByEmail(
+  env: Env,
+  email: string,
+): Promise<string | undefined> {
+  const normalizedEmail = email.trim().toLowerCase()
+  if (!normalizedEmail) return undefined
+  const query = new URLSearchParams({ query: `email:'${normalizedEmail}'` })
+  const res = await stripeGet(env, `customers/search?${query.toString()}`)
+  const json = (await res.json()) as {
+    data?: Array<{ id: string; email?: string | null }>
+    error?: { code?: string; type?: string }
   }
+  if (!res.ok) {
+    const code = typeof json.error?.code === 'string' && /^[a-z0-9_-]+$/i.test(json.error.code)
+      ? json.error.code
+      : 'unknown'
+    throw new Error(`Stripe customer email lookup failed: ${res.status}:${code}`)
+  }
+  if (!Array.isArray(json.data)) {
+    throw new Error('Stripe customer email lookup returned an invalid response')
+  }
+  const match = json.data.find((customer) =>
+    String(customer.email ?? '').trim().toLowerCase() === normalizedEmail,
+  )
+  return match ? String(match.id) : undefined
+}
+export async function handleCheckout(request: Request, env: Env): Promise<Response> {
+  const identity = await requireBillingIdentity(env, request)
+  if (identity instanceof Response) return identity
+  // Production billing must never create customers/sessions or portal links
+  // while a Test-mode key is configured. The readiness endpoint stays read-only.
+  if (!hasLiveStripeSecret(env)) return billingUnavailableResponse()
   const payload = (await request.json().catch(() => ({}))) as {
     interval?: string
     product?: string
@@ -230,9 +405,12 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
       },
       `pedalmap-customer-${identity.uid}`,
     )
-    const customer = (await customerRes.json()) as { id?: string; error?: { message?: string } }
+    const customer = (await customerRes.json()) as { id?: string }
     if (!customerRes.ok || !customer.id) {
-      return json({ error: customer.error?.message || 'Could not create Stripe customer' }, 502)
+      return json(
+        { error: 'No se pudo preparar la cuenta de facturación.', code: 'customer_unavailable' },
+        502,
+      )
     }
     customerId = customer.id
     await writeSubscriptionCustomerId(env, identity.uid, customerId)
@@ -298,8 +476,15 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
           }
         }
       } else {
+        const checkoutUrl = current.url || lockClaim.checkoutUrl
+        if (!isStripeCheckoutUrl(checkoutUrl)) {
+          return json(
+            { error: 'No se pudo verificar la URL de Checkout.', code: 'checkout_unavailable' },
+            503,
+          )
+        }
         return json({
-          url: current.url || lockClaim.checkoutUrl,
+          url: checkoutUrl,
           product,
           interval,
           trial: lockClaim.trial,
@@ -375,16 +560,21 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
     id?: string
     url?: string
     expires_at?: number
-    error?: { message?: string }
   }
   if (!sessionRes.ok) {
     await releaseCheckoutLock(env, identity.uid, { lockToken })
-    return json({ error: session.error?.message || 'Checkout session failed' }, 502)
+    return json(
+      { error: 'No se pudo iniciar el proceso de pago.', code: 'checkout_unavailable' },
+      502,
+    )
   }
-  if (!session.id || !session.url || !Number.isFinite(session.expires_at)) {
-    // Stripe may have created a session despite an incomplete response; keep the
+  if (!session.id || !isStripeCheckoutUrl(session.url) || !Number.isFinite(session.expires_at)) {
+    // Stripe may have created a session despite an incomplete/unsafe response; keep the
     // lease instead of permitting a second product to race this uncertain result.
-    return json({ error: 'Stripe returned an incomplete Checkout Session', code: 'checkout_unavailable' }, 502)
+    return json(
+      { error: 'Stripe devolvió una sesión de Checkout incompleta o no válida.', code: 'checkout_unavailable' },
+      502,
+    )
   }
 
   await finalizeCheckoutLock(env, identity.uid, lockToken, {
@@ -399,8 +589,11 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
 }
 
 export async function handlePortal(request: Request, env: Env): Promise<Response> {
-  if (!env.STRIPE_SECRET_KEY) return json({ error: 'Stripe secret missing' }, 500)
-  const identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
+  const identity = await requireBillingIdentity(env, request)
+  if (identity instanceof Response) return identity
+  // Production billing must never create customers/sessions or portal links
+  // while a Test-mode key is configured. The readiness endpoint stays read-only.
+  if (!hasLiveStripeSecret(env)) return billingUnavailableResponse()
   let customerId = await readSubscriptionCustomerId(env, identity.uid)
   if (!customerId) {
     customerId = await findCustomerByFirebaseUid(env, identity.uid)
@@ -414,9 +607,12 @@ export async function handlePortal(request: Request, env: Env): Promise<Response
     customer: customerId,
     return_url: `${resolveAppUrl(env, request)}/premium`,
   })
-  const portal = (await portalRes.json()) as { url?: string; error?: { message?: string } }
-  if (!portalRes.ok || !portal.url) {
-    return json({ error: portal.error?.message || 'Portal session failed' }, 502)
+  const portal = (await portalRes.json()) as { url?: string }
+  if (!portalRes.ok || !isStripePortalUrl(portal.url)) {
+    return json(
+      { error: 'No se pudo abrir el portal de facturación.', code: 'portal_unavailable' },
+      502,
+    )
   }
   return json({ url: portal.url })
 }
@@ -489,8 +685,10 @@ export async function resolveFirebaseUid(
   let interval: 'month' | 'year' | undefined
   let ownerEmail: string | null | undefined
   const isInvoiceEvent =
-    eventType === 'invoice.paid' || eventType === 'invoice.payment_succeeded'
-  // Invoice.status describes the invoice (for example, "paid"), never the subscription.
+    eventType === 'invoice.paid' ||
+    eventType === 'invoice.payment_succeeded' ||
+    eventType === 'invoice.payment_failed'
+  // Invoice.status describes the invoice (for example, "paid" or "open"), never the subscription.
   let status =
     !isInvoiceEvent && typeof obj.status === 'string' ? obj.status : undefined
   let trialEnd: number | null | undefined =
@@ -627,7 +825,9 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       event.type === 'customer.subscription.updated' ||
       event.type === 'customer.subscription.deleted'
     const isInvoiceEvent =
-      event.type === 'invoice.paid' || event.type === 'invoice.payment_succeeded'
+      event.type === 'invoice.paid' ||
+      event.type === 'invoice.payment_succeeded' ||
+      event.type === 'invoice.payment_failed'
 
     if (!isSubscriptionEvent && !isInvoiceEvent) {
       // This event is intentionally ignored, but it is still a completed delivery.
@@ -641,7 +841,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     const { uid, customerId, subscriptionId, product, interval, ownerEmail, trialEnd } = resolved
 
     if (!uid) {
-      console.warn('[stripe] missing firebaseUid', event.type, { customerId, subscriptionId })
+      console.warn('[stripe] missing firebaseUid', { eventId: event.id, eventType: event.type })
       // This is a permanent metadata/configuration error (400 is not retried by Stripe).
       // Mark the delivery terminal so manual replays do not stay stuck in "processing".
       await markWebhookEventProcessed(env, event.id)
@@ -747,7 +947,11 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     // Mark event as successfully completed
     await markWebhookEventProcessed(env, event.id)
   } catch (error) {
-    console.error('[stripe webhook]', error)
+    console.error('[stripe webhook] handler failed', {
+      eventId: event.id,
+      eventType: event.type,
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    })
     return json({ error: 'Webhook handler failed' }, 500)
   }
 

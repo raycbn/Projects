@@ -14,6 +14,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.e2e.example
 
 # Editor
 .vscode/*
@@ -52,7 +53,12 @@ workers/**/node_modules
 workers/**/.secrets
 # Wrangler-generated local bundles/source maps; never commit build output.
 workers/api/dev/
+e2e/.wrangler/
 pedalmap/docs/social-assets/videos/
 .kilo/
 
 workers/api/tsconfig.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc

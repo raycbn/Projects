@@ -71,6 +71,10 @@ interface PlannerFormViewProps {
   onGpxImported: (d: RouteDraft) => void
   onSaveEdits: () => void
   onCancelEditing: () => void
+  canUndoEdit?: boolean
+  canRedoEdit?: boolean
+  onUndoEdit?: () => void
+  onRedoEdit?: () => void
   onSelectRide?: (optionId: string) => void
   rideRecommendations?: RankedRideOption[]
   ctaDisabled: boolean
@@ -131,6 +135,10 @@ export function PlannerFormView({
   onGpxImported,
   onSaveEdits,
   onCancelEditing,
+  canUndoEdit,
+  canRedoEdit,
+  onUndoEdit,
+  onRedoEdit,
   onSelectRide,
   rideRecommendations,
   ctaDisabled,
@@ -403,6 +411,28 @@ export function PlannerFormView({
             <div className="flex flex-wrap gap-2">
               {editing ? (
                 <>
+                  <button
+                    type="button"
+                    className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Deshacer última edición"
+                    aria-keyshortcuts="Control+Z Meta+Z"
+                    title="Deshacer · Ctrl/Cmd + Z"
+                    disabled={!canUndoEdit}
+                    onClick={onUndoEdit}
+                  >
+                    Deshacer
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Rehacer edición"
+                    aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+                    title="Rehacer · Ctrl/Cmd + Shift + Z"
+                    disabled={!canRedoEdit}
+                    onClick={onRedoEdit}
+                  >
+                    Rehacer
+                  </button>
                   <Button size="sm" onClick={onSaveEdits}>
                     Recalcular
                   </Button>

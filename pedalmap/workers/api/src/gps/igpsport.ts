@@ -76,7 +76,7 @@ export async function handleIgpsportOAuthCallback(request: Request, env: Env): P
     open_id?: string
   }
   if (!tokenRes.ok || !tokenJson.access_token) {
-    console.error('[igpsport] token', tokenJson)
+    console.error('[igpsport] token exchange failed', { status: tokenRes.status })
     return appRedirect(env, false, 'igpsport', 'token')
   }
 

@@ -42,7 +42,6 @@ import {
   runScheduledSocialPost,
 } from './socialSchedule'
 import { runRetentionNudges } from './retentionCron'
-import { handleWaterSources } from './waterSources'
 import { handleWeatherForecast } from './weatherForecast'
 import {
   assertFilterLimitAllowed,
@@ -56,6 +55,16 @@ import {
   QuotaLimitReachedError,
   QuotaUnavailableError,
 } from './firestore'
+
+/** Protects operational Stripe diagnostics with the existing ops secret. */
+export function requireStripeReadinessOpsAuth(request: Request, env: Env): Response | null {
+  const expected = (env.RECONCILE_OPS_TOKEN || '').trim()
+  const supplied = request.headers.get('X-PedalMap-Ops-Token') || ''
+  if (!expected || supplied !== expected) {
+    return json({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store' })
+  }
+  return null
+}
 
 function withCors(env: Env, request: Request, response: Response): Response {
   const headers = new Headers(response.headers)
@@ -86,7 +95,7 @@ async function enforceAnonymousIdentityGate(
       return json({ error: error.message, code: error.code }, 403)
     }
     if (error instanceof QuotaUnavailableError) {
-      console.error('[guest-quota] identity check unavailable', error.message)
+      console.error('[guest-quota] identity check unavailable')
       return json({ error: 'Guest quota check unavailable', code: 'quota_unavailable' }, 503)
     }
     throw error
@@ -142,7 +151,8 @@ async function getRouteOptionLimit(
     }
     return entitlements.plan === 'premium' ? 3 : 2
   } catch (error) {
-    console.error('[route-options] entitlement lookup failed', error)
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+    console.error('[route-options] entitlement lookup failed', { errorName })
     return json({ error: 'Route option entitlement unavailable', code: 'quota_unavailable' }, 503)
   }
 }
@@ -219,7 +229,7 @@ export async function handleOrsProxyWithEntitlements(
       return json({ error: error.message, code: error.code }, 403)
     }
     if (error instanceof QuotaUnavailableError) {
-      console.error('[route-options] circular quota consumption failed', error.message)
+      console.error('[route-options] circular quota consumption failed')
       return json({ error: 'Circular quota consumption unavailable', code: 'quota_unavailable' }, 503)
     }
     throw error
@@ -292,32 +302,32 @@ export async function withRoutingCreateQuota(
         return json({ error: e.message, code: e.code }, 403)
       }
       if (e instanceof QuotaUnavailableError) {
-        console.error('[create-quota] quota bump unavailable', e.message)
+        console.error('[create-quota] quota bump unavailable')
         return json({ error: 'Quota update unavailable', code: 'quota_unavailable' }, 503)
       }
-      console.warn('[create-quota] bump failed', e)
+      console.warn('[create-quota] bump failed', {
+        errorName: e instanceof Error ? e.name : 'UnknownError',
+      })
       return json({ error: 'Quota update unavailable', code: 'quota_unavailable' }, 503)
     }
   }
   return response
 }
 
-async function requireFirebaseUser(
+export async function requireFirebaseUser(
   env: Env,
   request: Request,
 ): Promise<FirebaseIdentity | Response> {
+  let identity: FirebaseIdentity
   try {
-    return await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
+    identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
   } catch {
-    return json(
-      {
-        error: 'Authentication required',
-        code: 'auth_required',
-        hint: 'Send Authorization: Bearer <Firebase ID token> (anonymous guests OK)',
-      },
-      401,
-    )
+    return json({ error: 'Inicia sesión para continuar.', code: 'auth_required' }, 401)
   }
+  if (identity.isAnonymous) {
+    return json({ error: 'Se requiere una cuenta autenticada para realizar esta acción.', code: 'registration_required' }, 403)
+  }
+  return identity
 }
 
 /** Account-only features must be protected by the Worker, not just UI controls. */
@@ -353,25 +363,62 @@ async function enforceRoutingRateLimit(
   })
 }
 
+/**
+ * Narrow local-only escape hatch for real-provider routing E2E. This mode skips
+ * Firebase identity and Firestore quota checks only for one route, and only when
+ * running the explicit QA project on loopback with the Playwright origin.
+ * It cannot authorize a request to a deployed Worker because the URL host/port
+ * must be the local 127.0.0.1:18787 listener.
+ */
+export function isLocalRoutingE2ETestRequest(request: Request, env: Env): boolean {
+  if (env.E2E_LOCAL_TEST_MODE !== 'true' || env.FIREBASE_PROJECT_ID !== 'pedalmap-e2e-qa') {
+    return false
+  }
+  const url = new URL(request.url)
+  const loopback = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(url.hostname)
+  return (
+    request.method === 'POST' &&
+    url.protocol === 'http:' &&
+    url.pathname === '/valhalla/bike-route' &&
+    loopback &&
+    url.port === '18787' &&
+    request.headers.get('Origin') === 'http://127.0.0.1:5174'
+  )
+}
+
+export function isSocialScheduleEnabled(env: Env): boolean {
+  return env.SOCIAL_SCHEDULE_ENABLED === 'true'
+}
+
 export default {
   async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     try {
       const deleted = await cleanupExpiredGuestIdentityMarkers(env, 100)
       console.log('[cron guest marker cleanup]', JSON.stringify({ deleted }))
     } catch (err) {
-      console.error('[cron guest marker cleanup]', err instanceof Error ? err.message : err)
+      console.error('[cron guest marker cleanup] failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      })
     }
-    try {
-      const result = await runScheduledSocialPost(env)
-      console.log('[cron social]', JSON.stringify(result))
-    } catch (err) {
-      console.error('[cron social]', err instanceof Error ? err.message : err)
+    if (isSocialScheduleEnabled(env)) {
+      try {
+        const result = await runScheduledSocialPost(env)
+        console.log('[cron social]', JSON.stringify(result))
+      } catch (err) {
+        console.error('[cron social] failed', {
+          errorName: err instanceof Error ? err.name : 'UnknownError',
+        })
+      }
+    } else {
+      console.log('[cron social] skipped', { reason: 'SOCIAL_SCHEDULE_ENABLED is not true' })
     }
     try {
       const nudges = await runRetentionNudges(env)
       console.log('[cron retention]', JSON.stringify(nudges))
     } catch (err) {
-      console.error('[cron retention]', err instanceof Error ? err.message : err)
+      console.error('[cron retention] failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      })
     }
   },
 
@@ -395,19 +442,6 @@ export default {
             health: '/health',
           }),
         )
-      }
-
-      if (path === '/osm/water-sources' && request.method === 'GET') {
-        const identity = await requireFirebaseUser(env, request)
-        if (identity instanceof Response) return withCors(env, request, identity)
-        const limited = await enforceRateLimit(request, {
-          limit: 30,
-          windowSec: 60,
-          prefix: 'osm-water',
-          key: identity.uid,
-        })
-        if (limited) return withCors(env, request, limited)
-        return withCors(env, request, await handleWaterSources(request, env))
       }
 
       if (path === '/osm/weather-forecast' && request.method === 'GET') {
@@ -436,6 +470,11 @@ export default {
       }
 
       if (path === '/health/stripe' && request.method === 'GET') {
+        // Operational billing diagnostics are private; do not expose Live mode,
+        // price configuration or webhook readiness to unauthenticated callers.
+        const denied = requireStripeReadinessOpsAuth(request, env)
+        if (denied) return withCors(env, request, denied)
+
         const limited = await enforceRateLimit(request, {
           limit: 5,
           windowSec: 60,
@@ -467,6 +506,10 @@ export default {
       }
 
       if (path === '/valhalla/bike-route' && request.method === 'POST') {
+        if (isLocalRoutingE2ETestRequest(request, env)) {
+          // Real upstream routing remains enabled; only identity/quota persistence is skipped.
+          return withCors(env, request, await handleBikeRoute(request, env))
+        }
         const identity = await requireFirebaseUser(env, request)
         if (identity instanceof Response) return withCors(env, request, identity)
         const limited = await enforceRoutingRateLimit(request, identity, {
@@ -863,18 +906,12 @@ export default {
 
       return withCors(env, request, json({ error: 'Not found', path }, 404))
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unhandled error'
-      const status = message.includes('Bearer') || message.includes('token') ? 401 : 500
-      console.error('[worker]', message)
+      const errorName = error instanceof Error ? error.name : 'UnknownError'
+      console.error('[worker] unhandled exception', { errorName })
       return withCors(
         env,
         request,
-        json(
-          status === 401
-            ? { error: 'Authentication required', code: 'auth_required' }
-            : { error: 'Internal error', code: 'internal' },
-          status,
-        ),
+        json({ error: 'Internal error', code: 'internal' }, 500),
       )
     }
   },

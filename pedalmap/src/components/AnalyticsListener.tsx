@@ -1,15 +1,19 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { hasAnalyticsConsent } from '@/lib/consent'
-import { trackPageview, ensureAnalyticsLoaded } from '@/lib/analytics'
+import { disableAnalytics, trackPageview, ensureAnalyticsLoaded } from '@/lib/analytics'
 
-/** Loads optional analytics after consent and records SPA pageviews. */
+/** Loads optional analytics after consent and stops it when consent is revoked. */
 export function AnalyticsListener() {
   const { pathname, search } = useLocation()
 
   useEffect(() => {
     function onConsent() {
-      if (hasAnalyticsConsent()) ensureAnalyticsLoaded()
+      if (hasAnalyticsConsent()) {
+        ensureAnalyticsLoaded()
+      } else {
+        disableAnalytics()
+      }
     }
     onConsent()
     window.addEventListener('pedalmap:consent', onConsent)

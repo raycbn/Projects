@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   WeatherService,
   scoreHourSlice,
   type HourlyWeatherPoint,
 } from '@/services/WeatherService'
+import { routingAuthHeaders } from '@/lib/routingAuth'
+
+vi.mock('@/lib/routingAuth', () => ({
+  routingAuthHeaders: vi.fn(),
+}))
 import {
   isMeteoStampUpcoming,
   normalizeMeteoStamp,
@@ -242,7 +247,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const result = await svc.forecastForRoute(geometry)
     expect(result.routeBearingDeg).not.toBeNull()
@@ -257,7 +262,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const result = await svc.forecastForRoute(geometry)
     expect(result.routeBearingLabel).not.toBeNull()
@@ -272,7 +277,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const now = new Date()
     now.setUTCHours(7, 0, 0, 0)
@@ -288,7 +293,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const result = await svc.forecastForRoute(geometry)
     expect(result.hours.length).toBeGreaterThan(0)
@@ -304,7 +309,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const now = new Date()
     now.setUTCHours(7, 0, 0, 0)
@@ -326,7 +331,7 @@ describe('WeatherService.forecastForRoute worker path', () => {
       }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubGlobal('routingAuthHeaders', vi.fn().mockResolvedValue({ Authorization: 'Bearer fake' }))
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
 
     const result = await svc.forecastForRoute(pointGeometry)
     expect(result.routeBearingDeg).toBeNull()

@@ -24,32 +24,59 @@ import { evaluatePlan, type EvaluatePlanInput } from './entitlementRules'
 
 const FREE_MAX_SAVED = 5
 
+export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'free'
+
+export interface EffectivePlanResolution {
+  plan: 'free' | 'premium'
+  allowlisted: boolean
+  grupetaSeat: boolean
+  planSource: EffectivePlanSource
+  stripeCustomerSearchSucceeded: boolean
+  stripeCustomerFound: boolean
+  stripeCustomerIdFormatValid: boolean | null
+  stripeLookupSucceeded: boolean
+  stripeLookupError: string | null
+  cachedStatus: string | null
+  cachedPlan: string | null
+  cachedSoloStatus: string | null
+  stripeStatuses: string[]
+}
 export async function resolveEffectivePlan(
   env: Env,
   identity: FirebaseIdentity,
-): Promise<{ plan: 'free' | 'premium'; allowlisted: boolean; grupetaSeat: boolean }> {
+): Promise<EffectivePlanResolution> {
   const email = identity.email ?? null
   const allowlisted = isAllowlistedPremiumEmail(env, email)
   if (allowlisted) {
     await writeUserPlan(env, identity.uid, 'premium')
-    return { plan: 'premium', allowlisted: true, grupetaSeat: false }
+    return { plan: 'premium', allowlisted: true, grupetaSeat: false, planSource: 'allowlist', stripeCustomerSearchSucceeded: false, stripeCustomerFound: false, stripeCustomerIdFormatValid: null, stripeLookupSucceeded: false, stripeLookupError: null, cachedStatus: null, cachedPlan: null, cachedSoloStatus: null, stripeStatuses: [] }
   }
 
   const sub = await readSubscriptionRecord(env, identity.uid)
   let customerId = await readSubscriptionCustomerId(env, identity.uid)
   let stripeSubs: Array<{ status: string; product: 'solo' | 'grupeta'; id: string; hasTrialed: boolean }> = []
+  let stripeLookupSucceeded = false
+  let stripeLookupError: string | null = null
+  let stripeCustomerSearchSucceeded = false
   if (!customerId) {
     try {
       customerId = await findCustomerByFirebaseUid(env, identity.uid)
+      stripeCustomerSearchSucceeded = true
     } catch (error) {
-      console.warn('[plan] stripe uid lookup failed', error)
+      console.warn('[plan] stripe uid lookup failed', { errorName: error instanceof Error ? error.name : 'UnknownError' })
     }
   }
   if (customerId) {
     try {
       stripeSubs = await listCustomerSubscriptions(env, customerId)
+      stripeLookupSucceeded = true
     } catch (error) {
-      console.warn('[plan] stripe fallback failed', error)
+      const errorMessage = error instanceof Error ? error.message : ''
+      const httpMatch = errorMessage.match(/failed:\s*(\d{3})(?::([a-z0-9_-]+))?/i)
+      const httpStatus = httpMatch?.[1]
+      const safeErrorCode = httpMatch?.[2] && /^[a-z0-9_-]+$/i.test(httpMatch[2]) ? httpMatch[2] : null
+      stripeLookupError = httpStatus ? ('http_' + httpStatus + (safeErrorCode ? '_' + safeErrorCode : '')) : (error instanceof Error ? error.name : 'UnknownError')
+      console.warn('[plan] stripe fallback failed', { errorCode: stripeLookupError })
     }
   }
 
@@ -58,6 +85,8 @@ export async function resolveEffectivePlan(
     sub: sub ?? null,
     customerId,
     stripeSubs,
+    stripeLookupSucceeded,
+    stripeLookupError,
     email,
     emailVerified: identity.emailVerified,
     hasGrupetaSeat: false,
@@ -72,6 +101,7 @@ export async function resolveEffectivePlan(
       plan: evaluated.plan,
       status: evaluated.status,
       stripeCustomerId: customerId,
+      clearStripeCustomerId: evaluated.clearStripeCustomerId,
       stripeSubscriptionId: evaluated.stripeSubscriptionId,
       product: evaluated.product,
       soloSubscriptionId: evaluated.soloSubscriptionId,
@@ -92,14 +122,35 @@ export async function resolveEffectivePlan(
     try {
       grupetaSeat = await grantPremiumFromGrupetaSeat(env, identity)
     } catch (error) {
-      console.warn('[plan] grupeta seat', error)
+      console.warn('[plan] grupeta seat failed', { errorName: error instanceof Error ? error.name : 'UnknownError' })
     }
-    if (grupetaSeat) return { plan: 'premium', allowlisted: false, grupetaSeat: true }
+    if (grupetaSeat) return { plan: 'premium', allowlisted: false, grupetaSeat: true, planSource: 'grupeta_seat', stripeCustomerSearchSucceeded, stripeCustomerFound: Boolean(customerId), stripeCustomerIdFormatValid: customerId ? /^cus_[A-Za-z0-9]+$/.test(customerId) : null, stripeLookupSucceeded, stripeLookupError, cachedStatus: sub?.status ?? null, cachedPlan: sub?.plan ?? null, cachedSoloStatus: sub?.soloStatus ?? null, stripeStatuses: stripeSubs.map((item) => item.status) }
   } else if (identity.email && !identity.emailVerified) {
     const idx = await readSeatIndex(env, await emailDocId(identity.email))
     if (idx && packIsBillable(idx.status)) {
-      console.info('[plan] seat pending email verification', identity.uid)
+      console.info('[plan] seat pending email verification')
     }
+  }
+
+  const hasPayingStripeSubscription = stripeSubs.some((item) =>
+    item.status === 'active' || item.status === 'trialing' || item.status === 'past_due',
+  )
+  const planSource: EffectivePlanSource = evaluated.plan === 'free'
+    ? 'free'
+    : stripeLookupSucceeded && hasPayingStripeSubscription
+      ? 'stripe_subscription'
+      : 'cached_subscription'
+  const sourceDetails = {
+    planSource,
+    stripeCustomerSearchSucceeded,
+    stripeCustomerFound: Boolean(customerId),
+    stripeCustomerIdFormatValid: customerId ? /^cus_[A-Za-z0-9]+$/.test(customerId) : null,
+    stripeLookupSucceeded,
+    cachedStatus: sub?.status ?? null,
+    cachedPlan: sub?.plan ?? null,
+    cachedSoloStatus: sub?.soloStatus ?? null,
+    stripeStatuses: stripeSubs.map((item) => item.status),
+    stripeLookupError,
   }
 
   // Reconcile downgrade: Firestore said premium but no paying source.
@@ -109,14 +160,17 @@ export async function resolveEffectivePlan(
       email,
     })
     const after = await readUserEntitlements(env, identity.uid)
+    const resolvedPlan = after?.plan === 'premium' ? 'premium' : 'free'
     return {
-      plan: after?.plan === 'premium' ? 'premium' : 'free',
+      plan: resolvedPlan,
       allowlisted: false,
       grupetaSeat: false,
+      ...sourceDetails,
+      ...(resolvedPlan === 'free' ? { planSource: 'free' as const } : {}),
     }
   }
 
-  return { plan: evaluated.plan, allowlisted: false, grupetaSeat }
+  return { plan: evaluated.plan, allowlisted: false, grupetaSeat, ...sourceDetails }
 }
 
 export async function handleSyncPlan(
@@ -124,7 +178,8 @@ export async function handleSyncPlan(
   identity: FirebaseIdentity,
 ): Promise<Response> {
   const email = identity.email ?? null
-  const { plan, allowlisted, grupetaSeat } = await resolveEffectivePlan(env, identity)
+  const resolution = await resolveEffectivePlan(env, identity)
+  const { plan, allowlisted, grupetaSeat } = resolution
   const current = await readUserEntitlements(env, identity.uid)
 
   const week = isoWeekKey()
@@ -140,6 +195,16 @@ export async function handleSyncPlan(
     plan,
     allowlisted,
     grupetaSeat,
+    planSource: resolution.planSource,
+    stripeCustomerSearchSucceeded: resolution.stripeCustomerSearchSucceeded,
+    stripeCustomerFound: resolution.stripeCustomerFound,
+    stripeCustomerIdFormatValid: resolution.stripeCustomerIdFormatValid,
+    stripeLookupSucceeded: resolution.stripeLookupSucceeded,
+    stripeLookupError: resolution.stripeLookupError,
+    cachedStatus: resolution.cachedStatus,
+    cachedPlan: resolution.cachedPlan,
+    cachedSoloStatus: resolution.cachedSoloStatus,
+    stripeStatuses: resolution.stripeStatuses,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,
@@ -153,7 +218,8 @@ export async function handleEntitlements(
   identity: FirebaseIdentity,
 ): Promise<Response> {
   const email = identity.email ?? null
-  const { plan, allowlisted, grupetaSeat } = await resolveEffectivePlan(env, identity)
+  const resolution = await resolveEffectivePlan(env, identity)
+  const { plan, allowlisted, grupetaSeat } = resolution
   const current = await readUserEntitlements(env, identity.uid)
 
   const week = isoWeekKey()
@@ -169,6 +235,16 @@ export async function handleEntitlements(
     plan,
     allowlisted,
     grupetaSeat,
+    planSource: resolution.planSource,
+    stripeCustomerSearchSucceeded: resolution.stripeCustomerSearchSucceeded,
+    stripeCustomerFound: resolution.stripeCustomerFound,
+    stripeCustomerIdFormatValid: resolution.stripeCustomerIdFormatValid,
+    stripeLookupSucceeded: resolution.stripeLookupSucceeded,
+    stripeLookupError: resolution.stripeLookupError,
+    cachedStatus: resolution.cachedStatus,
+    cachedPlan: resolution.cachedPlan,
+    cachedSoloStatus: resolution.cachedSoloStatus,
+    stripeStatuses: resolution.stripeStatuses,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,
@@ -207,7 +283,7 @@ export async function handleClaimGpx(
       remaining: result.remaining === Number.POSITIVE_INFINITY ? null : result.remaining,
     })
   } catch (error) {
-    console.error('[claim-gpx]', error instanceof Error ? error.message : 'unknown error')
+    console.error('[claim-gpx] quota operation failed', { errorName: error instanceof Error ? error.name : 'UnknownError' })
     return json(
       { error: 'No se pudo verificar ni registrar la cuota GPX.', code: 'quota_unavailable' },
       503,

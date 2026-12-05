@@ -1,0 +1,12 @@
+# Local-only worker for real-provider routing E2E. Do not use for deployment.
+name = "pedalmap-api-e2e-local"
+main = "../workers/api/src/index.ts"
+compatibility_date = "2026-08-01"
+workers_dev = false
+
+[vars]
+FIREBASE_PROJECT_ID = "pedalmap-e2e-qa"
+APP_URL = "http://127.0.0.1:5174"
+ALLOWED_ORIGINS = "http://127.0.0.1:5174"
+E2E_LOCAL_TEST_MODE = "true"
+VALHALLA_URL = "https://valhalla1.openstreetmap.de"

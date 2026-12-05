@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 test.describe('PedalMap smoke', () => {
   test('landing shows brand and CTA', async ({ page }) => {

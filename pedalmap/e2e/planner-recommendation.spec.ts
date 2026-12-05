@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './fixtures'
 
 async function pickSuggestion(
   page: Page,
@@ -15,15 +15,45 @@ async function pickSuggestion(
     .filter({ has: page.getByLabel(label) })
     .getByRole('listbox')
   await expect(box).toBeVisible({ timeout: 20_000 })
-  await box.getByRole('button').filter({ hasText: match }).first().click()
+  const suggestion = box.getByRole('button').filter({ hasText: match }).first()
+  const selectedLabel = (await suggestion.innerText()).trim()
+  await suggestion.click()
   await expect(box).toBeHidden({ timeout: 5_000 })
+  await expect(input).toHaveValue(selectedLabel)
 }
 
 test.describe('Planifica mi salida — real routing + PedalScore recommendation', () => {
   test('Madrid → Chamartín returns real route, alternatives and recommendation', async ({
     page,
   }) => {
-    test.setTimeout(300_000)
+    test.setTimeout(180_000)
+    page.on('request', (request) => {
+      if (request.isNavigationRequest()) {
+        console.log(`[E2E] document navigation ${request.method()} ${new URL(request.url()).pathname}`)
+      }
+      if (request.url().includes('/valhalla/bike-route')) {
+        console.log(`[E2E] route request ${request.method()} ${new URL(request.url()).pathname}`)
+      }
+    })
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) {
+        console.log(`[E2E] main frame navigated ${new URL(frame.url()).pathname}`)
+      }
+    })
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.log(`[E2E] browser console error: ${message.text().slice(0, 200)}`)
+    })
+    page.on('response', (response) => {
+      if (response.url().includes('/valhalla/bike-route')) {
+        console.log(`[E2E] route response HTTP ${response.status()}`)
+      }
+    })
+    page.on('requestfailed', (request) => {
+      if (request.url().includes('/valhalla/bike-route')) {
+        console.log(`[E2E] route request failed: ${request.failure()?.errorText || 'unknown network error'}`)
+      }
+    })
+    page.on('pageerror', (error) => console.log(`[E2E] page error: ${error.message}`))
 
     await page.addInitScript(() => {
       try {
@@ -45,51 +75,40 @@ test.describe('Planifica mi salida — real routing + PedalScore recommendation'
     await pickSuggestion(page, 'Inicio', 'Madrid', /Madrid/i)
     await pickSuggestion(page, 'Destino', 'Chamartín, Madrid', /Cham/i)
 
-    await page.getByRole('button', { name: 'Crear ruta', exact: true }).click()
-
-    try {
-      await page.waitForResponse(
-        (res) =>
-          res.url().includes('/valhalla/bike-route') &&
-          res.request().method() === 'POST',
-        { timeout: 120_000 },
-      )
-    } catch {
-      const bodyText = await page.evaluate(() => document.body.innerText || '')
-      if (bodyText.includes('No hay conexión con el motor de rutas')) {
-        test.skip(true, 'Routing engine not reachable in test environment')
-      }
-      throw new Error('Routing response did not arrive and no backend-unreachable error was shown')
-    }
+    const createButton = page.getByRole('button', { name: 'Crear ruta', exact: true })
+    await expect(createButton).toBeEnabled()
+    const routeResponsePromise = page.waitForResponse(
+      (res) =>
+        res.url().includes('/valhalla/bike-route') &&
+        res.request().method() === 'POST',
+      { timeout: 45_000 },
+    )
+    await createButton.click()
+    const routeResponse = await routeResponsePromise
+    expect(routeResponse.status()).toBe(200)
 
     const bodyText = await page.evaluate(() => document.body.innerText || '')
-    if (bodyText.includes('No hay conexión con el motor de rutas')) {
-      test.skip(true, 'Routing engine not reachable in test environment')
-    }
+    expect(bodyText).not.toContain('No hay conexión con el motor de rutas')
 
     // 3. RouteOptions reales + métricas.
     await expect(page.getByText(/\d+([.,]\d+)?\s*km/i).first()).toBeVisible({
       timeout: 30_000,
     })
-    await expect(page.getByText(/desnivel/i).first()).toBeVisible()
-    await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+    await expect(page.getByText('Desnivel +', { exact: true })).toBeVisible()
 
-    // 4. Panel de recomendación (PedalScore) con ≥2 opciones.
-    const recommended = page.getByText(/recomendad/i, { exact: false }).first()
-    await expect(recommended).toBeVisible({ timeout: 30_000 })
-    // At least one option marked as RECOMENDADA by PedalScore.
-    await expect(page.getByText(/RECOMENDADA/i).first()).toBeVisible()
+    // 4. Ranked alternatives: PedalScore scores surface suitability and the picker
+    // labels the top-ranked route as active (the UI does not use “RECOMENDADA”).
+    await expect(page.getByText('Opciones (3)', { exact: true })).toBeVisible()
+    const firstOption = page.getByRole('button', { name: /Opción 1 · activa/ })
+    const secondOption = page.getByRole('button', { name: /Opción 2/ })
+    await expect(firstOption).toBeVisible()
+    await expect(secondOption).toBeVisible()
+    await expect(firstOption).toContainText(/aptitud 9\d/)
 
-    // 5. Selección de alternativa actualiza el mapa (sin error)
-    const optionButtons = page
-      .locator('button')
-      .filter({ hasText: /Opción|Alternativa/i })
-    const count = await optionButtons.count()
-    if (count > 1) {
-      await optionButtons.nth(1).click()
-    }
-
-    await expect(page.getByText(/desnivel/i).first()).toBeVisible()
+    // 5. Select the second ranked alternative; it becomes active and updates metrics.
+    await secondOption.click()
+    await expect(page.getByRole('button', { name: /Opción 2 · activa/ })).toBeVisible()
+    await expect(page.getByText('Desnivel +', { exact: true })).toBeVisible()
     await page.screenshot({ path: 'test-results/planner-recommendation.png', fullPage: true })
   })
 })

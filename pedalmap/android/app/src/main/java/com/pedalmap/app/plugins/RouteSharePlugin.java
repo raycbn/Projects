@@ -19,6 +19,7 @@ import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * Native route sharing for Android.
@@ -199,7 +200,7 @@ public class RouteSharePlugin extends Plugin {
     }
 
     private boolean isBrowserSharePackage(String packageName) {
-        String normalized = packageName.toLowerCase();
+        String normalized = packageName.toLowerCase(Locale.ROOT);
         return normalized.equals("com.android.chrome")
                 || normalized.startsWith("com.chrome.")
                 || normalized.equals("org.chromium.chrome")

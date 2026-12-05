@@ -62,31 +62,68 @@ declare global {
 
 let loaded = false
 
-/** Inject Plausible and/or GA4 only after analytics consent. */
-export function ensureAnalyticsLoaded(): void {
-  if (loaded || typeof document === 'undefined') return
-  if (!hasAnalyticsConsent()) return
-  loaded = true
-
-  if (PLAUSIBLE_DOMAIN) {
-    const s = document.createElement('script')
-    s.defer = true
-    s.dataset.domain = PLAUSIBLE_DOMAIN
-    s.src = 'https://plausible.io/js/script.js'
-    document.head.appendChild(s)
-  }
-
-  if (GA_ID) {
-    const s = document.createElement('script')
-    s.async = true
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`
-    document.head.appendChild(s)
-    window.dataLayer = window.dataLayer || []
+function ensureGtagQueue(): void {
+  window.dataLayer = window.dataLayer || []
+  if (!window.gtag) {
     window.gtag = function gtag(...args: unknown[]) {
       window.dataLayer?.push(args)
     }
-    window.gtag('js', new Date())
-    window.gtag('config', GA_ID, { anonymize_ip: true })
+  }
+}
+
+/** Load optional analytics only after explicit consent. Pageviews are manual so revocation stops future sends. */
+export function ensureAnalyticsLoaded(): void {
+  if (typeof document === 'undefined' || !hasAnalyticsConsent()) return
+  if (loaded) return
+  loaded = true
+
+  if (PLAUSIBLE_DOMAIN) {
+    // The previous consent session may have replaced the callable with a no-op.
+    window.plausible = undefined
+    const script = document.createElement('script')
+    script.defer = true
+    script.dataset.domain = PLAUSIBLE_DOMAIN
+    script.dataset.manual = 'true'
+    script.dataset.pedalmapAnalytics = 'plausible'
+    script.src = 'https://plausible.io/js/script.js'
+    document.head.appendChild(script)
+  }
+
+  if (GA_ID) {
+    const windowFlags = window as unknown as Record<string, unknown>
+    windowFlags[`ga-disable-${GA_ID}`] = false
+    ensureGtagQueue()
+    window.gtag?.('consent', 'default', { analytics_storage: 'denied' })
+    window.gtag?.('consent', 'update', { analytics_storage: 'granted' })
+    window.gtag?.('js', new Date())
+    window.gtag?.('config', GA_ID, { anonymize_ip: true, send_page_view: false })
+
+    const script = document.createElement('script')
+    script.async = true
+    script.dataset.pedalmapAnalytics = 'ga4'
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`
+    document.head.appendChild(script)
+  }
+}
+
+/** Stop optional analytics immediately when consent is rejected or withdrawn. */
+export function disableAnalytics(): void {
+  loaded = false
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('script[data-pedalmap-analytics]').forEach((script) => script.remove())
+  }
+
+  if (GA_ID && typeof window !== 'undefined') {
+    const windowFlags = window as unknown as Record<string, unknown>
+    windowFlags[`ga-disable-${GA_ID}`] = true
+    if (window.gtag) {
+      window.gtag('consent', 'update', { analytics_storage: 'denied' })
+    }
+  }
+
+  // Plausible runs in manual pageview mode; replacing the callable prevents further event sends.
+  if (typeof window !== 'undefined') {
+    window.plausible = () => undefined
   }
 }
 
@@ -94,37 +131,34 @@ export function trackPageview(path: string): void {
   if (!hasAnalyticsConsent()) return
   ensureAnalyticsLoaded()
   try {
-    window.plausible?.('pageview')
+    window.plausible?.('pageview', { props: { path } })
     if (GA_ID && window.gtag) {
       window.gtag('event', 'page_view', { page_path: path })
     }
   } catch {
-    // ignore
+    // Analytics must never interrupt app navigation.
   }
 }
 
-/**
- * Privacy-first analytics. Only records when the user accepted optional analytics.
- * DEV always logs to console for debugging.
- */
+/** Privacy-first analytics: no events are sent without optional analytics consent. */
 export function track(event: AnalyticsEvent, payload: Payload = {}): void {
   if (import.meta.env.DEV) {
     console.info('[analytics]', event, payload)
   }
-  if (!hasAnalyticsConsent() && event !== 'consent_updated') return
+  if (!hasAnalyticsConsent()) return
 
   ensureAnalyticsLoaded()
 
   try {
     const props: Record<string, string | number | boolean> = {}
-    for (const [k, v] of Object.entries(payload)) {
-      if (v !== undefined) props[k] = v
+    for (const [key, value] of Object.entries(payload)) {
+      if (value !== undefined) props[key] = value
     }
     window.plausible?.(event, Object.keys(props).length ? { props } : undefined)
     if (GA_ID && window.gtag) {
       window.gtag('event', event, props)
     }
   } catch {
-    // ignore
+    // Analytics must never interrupt app behavior.
   }
 }

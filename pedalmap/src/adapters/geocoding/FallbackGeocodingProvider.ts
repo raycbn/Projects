@@ -26,7 +26,7 @@ export class FallbackGeocodingProvider implements GeocodingProvider {
         if (results.length) return results
       } catch (error) {
         lastError = error
-        console.warn(`[geocode] ${provider.name} failed, trying next`, error)
+        console.warn(`[geocode] ${provider.name} failed, trying next`)
       }
     }
     if (lastError) throw lastError

@@ -139,6 +139,13 @@ export function AppShell() {
               <Link className="hover:text-[var(--color-forest)]" to="/cookies">
                 Cookies
               </Link>
+              <button
+                type="button"
+                className="text-left hover:text-[var(--color-forest)]"
+                onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}
+              >
+                Ajustes de cookies
+              </button>
               <Link className="hover:text-[var(--color-forest)]" to="/terminos">
                 Términos
               </Link>
@@ -153,7 +160,7 @@ export function AppShell() {
         </footer>
       )}
 
-      <CookieBanner />
+      <CookieBanner showFloatingSettings={hideTabbar} />
 
       {!hideTabbar && (
         <nav

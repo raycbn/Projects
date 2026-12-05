@@ -12,6 +12,19 @@ function apiBase(): string {
   return typeof url === 'string' ? url.replace(/\/+$/, '') : ''
 }
 
+function isHostedStripeUrl(
+  value: unknown,
+  host: 'checkout.stripe.com' | 'billing.stripe.com',
+): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.origin === `https://${host}` && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 async function authHeader(): Promise<HeadersInit> {
   const user = getFirebaseAuth().currentUser
   if (!user) throw new Error('Debes iniciar sesión')
@@ -48,8 +61,11 @@ export class StripeService {
       body: JSON.stringify({ interval, product }),
     })
     const data = (await response.json()) as { url?: string; error?: string }
-    if (!response.ok || !data.url) {
-      throw new Error(data.error || 'Checkout sin URL')
+    if (!response.ok) {
+      throw new Error(data.error || 'No se pudo iniciar el pago.')
+    }
+    if (!isHostedStripeUrl(data.url, 'checkout.stripe.com')) {
+      throw new Error('La URL de Checkout recibida no es válida.')
     }
     return { url: data.url }
   }
@@ -64,8 +80,11 @@ export class StripeService {
       body: '{}',
     })
     const data = (await response.json()) as { url?: string; error?: string }
-    if (!response.ok || !data.url) {
-      throw new Error(data.error || 'Portal sin URL')
+    if (!response.ok) {
+      throw new Error(data.error || 'No se pudo abrir el portal de facturación.')
+    }
+    if (!isHostedStripeUrl(data.url, 'billing.stripe.com')) {
+      throw new Error('La URL del portal de facturación recibida no es válida.')
     }
     return { url: data.url }
   }

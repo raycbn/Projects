@@ -4,10 +4,12 @@ export type CheckoutProduct = 'solo' | 'grupeta'
 export interface SubRecord {
   status?: string
   plan?: string
+  product?: string
   soloSubscriptionId?: string
   soloStatus?: string
   grupetaSubscriptionId?: string
   grupetaStatus?: string
+  annualTrialUsed?: boolean
 }
 
 export interface StripeSubSummary {
@@ -22,6 +24,10 @@ export interface EvaluatePlanInput {
   sub: SubRecord | null
   customerId?: string
   stripeSubs: StripeSubSummary[]
+  /** True only when Stripe's full subscription listing completed successfully. */
+  stripeLookupSucceeded?: boolean
+  /** A definitive missing customer in the configured Stripe account invalidates cached paid status. */
+  stripeLookupError?: string | null
   email?: string | null
   emailVerified: boolean
   hasGrupetaSeat: boolean
@@ -40,6 +46,8 @@ export interface EvaluatePlanResult {
   grupetaSubscriptionId?: string
   grupetaStatus?: string
   annualTrialUsed: boolean
+  /** Clear a Stripe customer ID after Stripe definitively reports that it does not exist. */
+  clearStripeCustomerId?: boolean
 }
 
 function isPayingStatus(status?: string): boolean {
@@ -60,6 +68,71 @@ export function evaluatePlan(input: EvaluatePlanInput): EvaluatePlanResult {
   }
 
   const sub = input.sub
+
+  // A successful Stripe listing is authoritative over cached Firestore statuses.
+  // Keep cached status only for transient lookup failures; resource_missing is a
+  // definitive absence from the configured Stripe account, not a transient outage.
+  const stripeCustomerDefinitelyMissing = input.stripeLookupError === 'http_400_resource_missing'
+  if (input.customerId && (input.stripeLookupSucceeded || stripeCustomerDefinitelyMissing)) {
+    const selectSide = (product: CheckoutProduct): StripeSubSummary | undefined => {
+      const matching = input.stripeSubs.filter((item) => item.product === product)
+      return matching.find((item) => isPayingStatus(item.status)) ?? matching[0]
+    }
+    const stripeSolo = selectSide('solo')
+    const stripeGrupeta = selectSide('grupeta')
+    const nextSoloId = stripeSolo?.id ?? sub?.soloSubscriptionId
+    const nextSoloStatus = stripeSolo?.status ??
+      (sub?.soloStatus || sub?.soloSubscriptionId ? 'canceled' : undefined)
+    const nextGrupetaId = stripeGrupeta?.id ?? sub?.grupetaSubscriptionId
+    const nextGrupetaStatus = stripeGrupeta?.status ??
+      (sub?.grupetaStatus || sub?.grupetaSubscriptionId ? 'canceled' : undefined)
+    const soloPay = isPayingStatus(nextSoloStatus)
+    const grupetaPay = isPayingStatus(nextGrupetaStatus)
+    const plan: Plan = soloPay || grupetaPay ? 'premium' : 'free'
+    const product: CheckoutProduct = grupetaPay
+      ? 'grupeta'
+      : soloPay
+        ? 'solo'
+        : stripeGrupeta
+          ? 'grupeta'
+          : sub?.product === 'grupeta' && !stripeSolo
+            ? 'grupeta'
+            : 'solo'
+    const status = grupetaPay
+      ? nextGrupetaStatus!
+      : soloPay
+        ? nextSoloStatus!
+        : (product === 'grupeta' ? nextGrupetaStatus : nextSoloStatus) || 'canceled'
+    const annualTrialUsed = Boolean(
+      input.annualTrialUsed || sub?.annualTrialUsed || input.stripeSubs.some((item) => item.hasTrialed),
+    )
+    const shouldUpsert = sub
+      ? sub.plan !== plan ||
+        sub.status !== status ||
+        sub.product !== product ||
+        sub.soloSubscriptionId !== nextSoloId ||
+        sub.soloStatus !== nextSoloStatus ||
+        sub.grupetaSubscriptionId !== nextGrupetaId ||
+        sub.grupetaStatus !== nextGrupetaStatus ||
+        Boolean(sub.annualTrialUsed) !== annualTrialUsed
+      : input.stripeSubs.length > 0
+
+    return {
+      plan,
+      status,
+      product,
+      shouldWritePlan: sub?.plan !== plan,
+      shouldUpsert,
+      stripeSubscriptionId: product === 'grupeta' ? nextGrupetaId : nextSoloId,
+      soloSubscriptionId: nextSoloId,
+      soloStatus: nextSoloStatus,
+      grupetaSubscriptionId: nextGrupetaId,
+      grupetaStatus: nextGrupetaStatus,
+      annualTrialUsed,
+      clearStripeCustomerId: stripeCustomerDefinitelyMissing,
+    }
+  }
+
   const soloPay = isPayingStatus(sub?.soloStatus)
   const grupetaPay = isPayingStatus(sub?.grupetaStatus)
   const legacyPay = isPayingStatus(sub?.status) && !sub?.soloStatus && !sub?.grupetaStatus
