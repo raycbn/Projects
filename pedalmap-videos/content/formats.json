@@ -3,7 +3,7 @@
   "historia": {
    "dia": "lunes",
    "duracion": "45-75 s",
-   "voz": "VOZ_FIJA (ver CLAUDE.md)",
+   "voz": "Sadaltager",
    "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
    "titulo_yt": "La historia de {tema} | Historias del ciclismo",
    "hashtags_ig": "#ciclismo #historiadelciclismo #tourdefrancia #lavuelta #ciclismoespaña #bicicleta #ciclistas #curiosidades",
@@ -12,7 +12,7 @@
   "curiosidad": {
    "dia": "miercoles",
    "duracion": "30-60 s",
-   "voz": "VOZ_FIJA (ver CLAUDE.md)",
+   "voz": "Sadaltager",
    "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
    "titulo_yt": "¿Por qué {pregunta}? | Curiosidades del ciclismo",
    "hashtags_ig": "#ciclismo #curiosidades #ciclismoderuta #gravel #mtb #sabiasque #bicicleta #ciclistas",
@@ -21,7 +21,7 @@
   "puerto": {
    "dia": "domingo",
    "duracion": "45-75 s",
-   "voz": "VOZ_FIJA (ver CLAUDE.md)",
+   "voz": "Sadaltager",
    "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
    "titulo_yt": "{puerto}: el puerto que {gancho} | Puertos míticos",
    "hashtags_ig": "#ciclismo #puertos #ciclismoderuta #ciclismoespaña #desnivel #rutasenbici #ciclistas #montaña",
@@ -48,5 +48,5 @@
   "video": "20:00",
   "carrusel": "19:30"
  },
- "voz_fija": "PENDIENTE"
+ "voz_fija": "Sadaltager (TTS_SPEED 1.2)"
 }

@@ -11,12 +11,12 @@ Límite gratuito: ~10 peticiones/día -> 1 petición por parte, sin reintentos i
 import base64, json, os, sys, time, urllib.request, wave, importlib.util
 
 MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-flash-preview-tts")
-VOICE = os.environ.get("TTS_VOICE", "Puck")
+VOICE = os.environ.get("TTS_VOICE", "Sadaltager")
 STYLE = ("Lee esto rápido y con mucha energía, como un divulgador alegre de curiosidades de ciclismo en TikTok, "
          "con acento de España (castellano), tono cercano y sonriente, como quien le cuenta algo sorprendente a un amigo, "
          "sin pausas dramáticas ni tono de misterio")
 STYLE_CURIO = STYLE
-SPEED = float(os.environ.get("TTS_SPEED", "1.15"))  # se aplica con ffmpeg atempo al wav final
+SPEED = float(os.environ.get("TTS_SPEED", "1.2"))  # se aplica con ffmpeg atempo al wav final
 # Variación entre historias (evita parecer plantilla): TTS_STYLE sustituye el estilo entero.
 if os.environ.get("TTS_STYLE"):
     STYLE = STYLE_CURIO = os.environ["TTS_STYLE"]

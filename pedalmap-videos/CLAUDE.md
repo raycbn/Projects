@@ -17,10 +17,10 @@ El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de �
 - Narrador: voz FIJA (ver «Voz»), tono de amigo que te cuenta algo sorprendente. Sin «el Gregario».
 
 ## Voz (fija)
-- Voz: **VOZ_FIJA = PENDIENTE** (el usuario la elige; cuando la elija se escribe aquí y en `content/formats.json`).
-  Mientras esté PENDIENTE, NO producir vídeos con voz: dejar el guion como `guion_listo_sin_voz` y avisar.
+- Voz: **Sadaltager** (elegida por el usuario el 5-dic-2026), versión «rápida»: `TTS_VOICE=Sadaltager`, `TTS_SPEED=1.2`
+  (son los valores por defecto de `tools/tts.py`, no hace falta ponerlos).
 - Siempre la misma voz en todos los vídeos (ya NO se rota la voz).
-- Estilo TTS por defecto (en `tools/tts.py`): rápido, alegre y cercano. Velocidad extra con `TTS_SPEED` (por defecto 1.15,
+- Estilo TTS por defecto (en `tools/tts.py`): rápido, alegre y cercano. Velocidad extra con `TTS_SPEED` (por defecto 1.2,
   se aplica con ffmpeg atempo al wav).
 
 ## Llevar tráfico a pedalmap.es (sin que parezca un anuncio)
