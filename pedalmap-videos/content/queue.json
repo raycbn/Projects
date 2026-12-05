@@ -1,29 +1,6 @@
 {
  "publicadas": [],
- "pendientes": [
-  {
-   "estado": "listo_para_programar",
-   "fecha": "2026-12-06",
-   "hora": "20:00",
-   "tipo": "reel",
-   "slug": "tourmalet-1910-v2",
-   "reemplaza_metricool_id": 455315433,
-   "nota": "Rehecho con el estilo «Curiosidades ilustradas» y voz Sadaltager 1,2x. Antes de programar, borrar en Metricool el post 455315433 (versión antigua).",
-   "titulo": "¿Sabías que el primero en subir el Tourmalet llamó «asesinos» a los organizadores?",
-   "video_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2-cover.jpg",
-   "duracion_s": 55,
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok"
-   ],
-   "instagram": "¿Sabías que el primer ciclista en coronar el Tourmalet en el Tour llamó «¡asesinos!» a los organizadores? 🚴‍♂️😅\nPasó en 1910: el periodista que fue a mirarlo telegrafió «carretera perfectamente practicable»… Spoiler: no tanto. Y aun así, Lapize ganó la etapa y el Tour.\nTu turno: busca tu puerto en pedalmap.es (link en la bio) y dime en comentarios cuánto desnivel tiene 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #puertos #tourmalet #tourdefrancia #ciclismoderuta #ciclismoespaña #desnivel #curiosidades",
-   "tiktok": "El primero en subir el Tourmalet llamó «¡asesinos!» a los organizadores 😅 Busca tu puerto en pedalmap.es (link en la bio) y dime cuánto desnivel tiene 👇 #ciclismo #tourmalet #curiosidades #puertos",
-   "tiktok_title": "Tourmalet 1910: «¡asesinos!» 😅",
-   "serie": "Puertos con historia nº 1"
-  }
- ],
+ "pendientes": [],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
   "ultima_apertura": "«¿Sabías que…?» con pegatina + título TOURMALET",
@@ -36,6 +13,28 @@
    "hora": "19:30",
    "tipo": "carrusel",
    "slug": "c01-errores"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "20:00",
+   "tipo": "reel",
+   "slug": "tourmalet-1910-v2",
+   "reemplaza_metricool_id": 455315433,
+   "titulo": "¿Sabías que el primero en subir el Tourmalet llamó «asesinos» a los organizadores?",
+   "video_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2-cover.jpg",
+   "duracion_s": 55,
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok"
+   ],
+   "instagram": "¿Sabías que el primer ciclista en coronar el Tourmalet en el Tour llamó «¡asesinos!» a los organizadores? 🚴‍♂️😅\nPasó en 1910: el periodista que fue a mirarlo telegrafió «carretera perfectamente practicable»… Spoiler: no tanto. Y aun así, Lapize ganó la etapa y el Tour.\nTu turno: busca tu puerto en pedalmap.es (link en la bio) y dime en comentarios cuánto desnivel tiene 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #puertos #tourmalet #tourdefrancia #ciclismoderuta #ciclismoespaña #desnivel #curiosidades",
+   "tiktok": "El primero en subir el Tourmalet llamó «¡asesinos!» a los organizadores 😅 Busca tu puerto en pedalmap.es (link en la bio) y dime cuánto desnivel tiene 👇 #ciclismo #tourmalet #curiosidades #puertos",
+   "tiktok_title": "Tourmalet 1910: «¡asesinos!» 😅",
+   "serie": "Puertos con historia nº 1",
+   "metricool_id": 455483207,
+   "programado": "2026-12-05"
   },
   {
    "fecha": "2026-12-07",
