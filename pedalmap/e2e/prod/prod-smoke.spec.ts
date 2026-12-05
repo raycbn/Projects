@@ -118,7 +118,7 @@ test.describe('pedalmap.es · humo de producción', () => {
     await expect(page).toHaveURL(/\/(planificador-demo$|login\?return=)/, { timeout: 20_000 })
     if (page.url().includes('/planificador-demo')) {
       await expect(page.getByRole('heading', { name: 'Prueba el planificador de PedalMap' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Calcular mi ruta' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Calcular mi ruta', exact: true })).toBeVisible()
     } else {
       expect(new URL(page.url()).searchParams.get('return')).toBe('/route-planner')
     }
