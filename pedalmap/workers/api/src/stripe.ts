@@ -13,6 +13,7 @@ import {
   releaseCheckoutLock,
 } from './firestore'
 import { activateGrupetaPack, deactivateGrupetaPack, GRUPETA_SEAT_LIMIT } from './grupetaPack'
+import { businessEventsFromStripe, invoiceAmountFromObject, recordBusinessEvents } from './businessEvents'
 
 /** Checkout and billing portal require a durable Firebase account, never a guest token. */
 function hasLiveStripeSecret(env: Env): boolean {
@@ -943,6 +944,21 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       // This happens after the subscription plan write succeeds.
       await releaseCheckoutLock(env, uid, { sessionId: obj.id })
     }
+
+    // Funnel facts (S06). Best-effort and idempotent: never fails the delivery.
+    await recordBusinessEvents(
+      env,
+      businessEventsFromStripe({
+        eventId: event.id,
+        eventType: event.type,
+        uid,
+        status,
+        previousStatus: currentSideStatus,
+        product: effectiveProduct,
+        interval,
+        ...invoiceAmountFromObject(event.type, obj),
+      }),
+    )
 
     // Mark event as successfully completed
     await markWebhookEventProcessed(env, event.id)

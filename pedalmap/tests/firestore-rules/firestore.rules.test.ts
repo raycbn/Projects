@@ -737,3 +737,16 @@ describe('Firestore Rules — S04 puertas abiertas en lectura', () => {
     await assertFails(setDoc(doc(db, 'activities/new-activity'), { userId: 'x', isPublic: true }))
   })
 })
+
+describe('Firestore Rules — S06 embudo de negocio', () => {
+  it('businessEvents no se puede leer ni escribir desde clientes', async () => {
+    await seed('businessEvents/signup_cyclist-a', { type: 'signup', uid: 'cyclist-a' })
+    const anon = testEnv.unauthenticatedContext().firestore()
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertFails(getDocFromServer(doc(anon, 'businessEvents/signup_cyclist-a')))
+    await assertFails(getDocFromServer(doc(owner, 'businessEvents/signup_cyclist-a')))
+    await assertFails(getDocs(collection(owner, 'businessEvents')))
+    await assertFails(setDoc(doc(owner, 'businessEvents/signup_cyclist-a'), { type: 'signup', uid: 'cyclist-a' }))
+    await assertFails(setDoc(doc(owner, 'businessEvents/fake'), { type: 'payment_succeeded', amountCents: 1 }))
+  })
+})

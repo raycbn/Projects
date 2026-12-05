@@ -1,0 +1,59 @@
+name: PedalMap · métricas semanales
+
+# S06 · Cada lunes escribe pedalmap/docs/metrics/AAAA-Www.md con el embudo de la semana
+# terminada (businessEvents). El Worker se autentica con el token OIDC de este workflow:
+# no hace falta ningún secreto nuevo.
+on:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      week:
+        description: "Semana ISO (AAAA-Www). Vacío = la semana anterior."
+        required: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: pedalmap-metrics
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pedalmap/package-lock.json
+      - name: Instalar
+        working-directory: pedalmap
+        run: npm ci --no-audit --no-fund
+      - name: Token OIDC para el Worker
+        id: oidc
+        run: |
+          TOKEN=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=pedalmap-api-metrics" | jq -r .value)
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+      - name: Generar resumen
+        working-directory: pedalmap
+        env:
+          METRICS_TOKEN: ${{ steps.oidc.outputs.token }}
+          WEEK: ${{ github.event.inputs.week }}
+        run: npx vite-node scripts/metrics-weekly.ts $WEEK
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pedalmap/docs/metrics
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -m "Métricas semanales del embudo"
+          git pull --rebase origin master
+          git push origin HEAD:master

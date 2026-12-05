@@ -25,6 +25,7 @@ import type {
 import { RoutingError } from '@/domain/types'
 import { routeService } from '@/services/RouteService'
 import { track } from '@/lib/analytics'
+import { paywallShownPayload } from '@/lib/paywallEvent'
 import { canCreateRoute, canUseAdvancedCircular, clampPreferencesForPlan } from '@/services/EntitlementService'
 import { FREE_LIMITS, FREE_TRIALS } from '@/domain/types'
 import { consumeGuestCircular } from '@/lib/freemium'
@@ -249,7 +250,12 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   } | null>(null)
   const [hoverPoint, setHoverPoint] = useState<LatLng | null>(null)
   const [guestCreates, setGuestCreates] = useState(0)
-  const [paywallReason, setPaywallReason] = useState<string | null>(null)
+  const [paywallReason, setPaywallReasonState] = useState<string | null>(null)
+  // S06: every paywall opening is measured with its reason, whatever code path opens it.
+  const setPaywallReason = useCallback((reason: string | null) => {
+    if (reason !== null) track('paywall_shown', paywallShownPayload(reason))
+    setPaywallReasonState(reason)
+  }, [])
   const [circularDistanceMeters, setCircularDistanceMetersState] = useState(25000)
   const [targetElevationGainMeters, setTargetElevationGainMetersState] = useState(0)
   const [circularSeed, setCircularSeed] = useState(0)
@@ -406,12 +412,10 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       const entitlement = canCreateRoute(liveProfile, guestCreates, liveIsAnonymous)
       if (!entitlement.ok) {
         const reason = entitlement.reason ?? 'create_limit'
-        track('paywall_shown', { reason })
         setPaywallReason(reason)
         return null
       }
       if (routeType === 'circular' && !canUseAdvancedCircular(liveProfile)) {
-        track('paywall_shown', { reason: 'circular_premium' })
         setPaywallReason('circular_premium')
         return null
       }
@@ -771,7 +775,6 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       setHoverPoint,
       clearPaywall: () => setPaywallReason(null),
       showPaywall: (reason) => {
-        track('paywall_shown', { reason })
         setPaywallReason(reason)
       },
       setStart(position, name) {

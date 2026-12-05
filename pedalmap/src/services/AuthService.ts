@@ -23,6 +23,7 @@ import { needsGoogleAuthBridge, startGoogleAuthBridge } from '@/lib/authBridge'
 import { requestGoogleAccessToken } from '@/lib/googleIdentity'
 import { withAuthLock } from '@/lib/authLock'
 import { track } from '@/lib/analytics'
+import { reportSignupEvent } from '@/lib/businessFunnel'
 import { googleBridgeReturnUrl, pendingAuthTrackProps } from '@/lib/pendingAuthAction'
 import { nativeGoogleSignIn } from '@/lib/googleSignInBridge'
 import { communityService } from '@/services/CommunityService'
@@ -37,7 +38,10 @@ googleProvider.addScope('email')
 googleProvider.addScope('profile')
 
 function trackSignupCompleted(method: string) {
-  track('signup_completed', { method, ...pendingAuthTrackProps() })
+  const pending = pendingAuthTrackProps()
+  track('signup_completed', { method, ...pending })
+  // Server-side funnel fact (only counted once, and only for brand-new profiles).
+  reportSignupEvent(method, pending.from)
 }
 
 /** Popup + COOP is unreliable on phones / in-app browsers. Prefer redirect there. */
