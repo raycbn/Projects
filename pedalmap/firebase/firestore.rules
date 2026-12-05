@@ -26,6 +26,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // A share slug is publicly resolvable only while it points to a route that
+    // still exists and is still marked public (stale shares stay private).
+    function isShareOfPublicRoute(data) {
+      return ('routeId' in data)
+        && data.routeId is string
+        && data.routeId.size() > 0
+        && exists(/databases/$(database)/documents/routes/$(data.routeId))
+        && get(/databases/$(database)/documents/routes/$(data.routeId)).data.isPublic == true;
+    }
+
     // A private follower stub contains no identity or profile content. It is
     // safe for authenticated followers to read only so follow counts can work.
     function isLeanPrivateFollowStub(data) {
@@ -300,10 +310,10 @@ service cloud.firestore {
     match /publicProfiles/{userId} {
       // Public profiles are discoverable. A private lean stub may be read only
       // because it contains no display name, photo, biography, or extra fields.
-      allow read: if isRegisteredUser()
-        && (resource.data.isPublic == true
-          || isOwner(userId)
-          || isLeanPrivateFollowStub(resource.data));
+      // S04 · puertas abiertas: sin cuenta solo se lee lo marcado público.
+      allow read: if resource.data.isPublic == true
+        || (isRegisteredUser()
+          && (isOwner(userId) || isLeanPrivateFollowStub(resource.data)));
 
       // A profile owner may create a complete public profile, or a private
       // minimal stub created when they follow someone before publishing a profile.
@@ -432,8 +442,8 @@ service cloud.firestore {
     }
 
     match /routes/{routeId} {
-      allow read: if isRegisteredUser()
-        && (resource.data.isPublic == true || isOwner(resource.data.userId));
+      // S04 · puertas abiertas: una ruta pública se lee sin cuenta; una privada, solo su titular.
+      allow read: if resource.data.isPublic == true || isOwner(resource.data.userId);
       // Clients can create route content, but never server-controlled alert flags.
       // A saved route and its routesSaved increment must commit together.
       allow create: if isRegisteredUser()
@@ -472,7 +482,9 @@ service cloud.firestore {
     }
 
     match /routeShares/{shareSlug} {
-      allow read: if isRegisteredUser();
+      // S04 · sin cuenta, un enlace compartido solo se resuelve si su ruta sigue siendo pública.
+      allow get: if isRegisteredUser() || isShareOfPublicRoute(resource.data);
+      allow list: if isRegisteredUser();
       allow create: if isRegisteredUser()
         && request.resource.data.userId == request.auth.uid;
       // Updates must keep the existing owner — prevent public-slug hijack via userId swap.
@@ -488,8 +500,9 @@ service cloud.firestore {
     }
 
     match /activities/{activityId} {
-      allow read: if isRegisteredUser()
-        && (resource.data.userId == request.auth.uid || resource.data.isPublic == true);
+      // S04 · puertas abiertas: actividades marcadas públicas visibles sin cuenta.
+      allow read: if resource.data.isPublic == true
+        || (isRegisteredUser() && resource.data.userId == request.auth.uid);
       allow update: if isSignedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId;

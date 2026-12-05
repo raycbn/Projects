@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { authHref } from '@/lib/publicAccess'
+import { SignupCta } from '@/components/auth/SignupCta'
 import { Button } from '@/components/ui/Button'
 import { track } from '@/lib/analytics'
 import { usePageMeta } from '@/hooks/usePageMeta'
@@ -23,6 +25,8 @@ export function PremiumPage() {
   })
 
   const { user, profile } = useAuth()
+  const navigate = useNavigate()
+  const signedIn = Boolean(user && !user.isAnonymous)
   const [params] = useSearchParams()
   const [busy, setBusy] = useState(false)
   const [syncingPlan, setSyncingPlan] = useState(false)
@@ -160,7 +164,9 @@ export function PremiumPage() {
 
   async function startCheckout(interval: 'month' | 'year', product: 'solo' | 'grupeta' = 'solo') {
     if (!user || user.isAnonymous) {
-      setMessage('Inicia sesión para suscribirte.')
+      // S04 · /premium se ve sin cuenta; contratar pasa por el registro y vuelve aquí.
+      track('premium_clicked', { source: 'premium_page_signed_out', product, interval })
+      navigate(authHref('register', '/premium'))
       return
     }
     if (product === 'grupeta' && !canBuyPack) {
@@ -255,6 +261,14 @@ export function PremiumPage() {
         Free ya deja probar: 1 GPX a la semana y 1 Objetivo al mes. Premium quita los topes.
         El anual incluye {ANNUAL_TRIAL_DAYS} días de prueba.
       </p>
+      {!signedIn ? (
+        <SignupCta
+          className="mt-5 max-w-xl"
+          source="premium"
+          action="empezar con el plan gratuito o pasarte a Premium"
+          returnPath="/premium"
+        />
+      ) : null}
 
       {isPremium && (
         <p className="mt-4 text-sm font-medium text-[var(--color-forest)]">

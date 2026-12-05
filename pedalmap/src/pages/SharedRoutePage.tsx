@@ -10,6 +10,9 @@ import { isFirebaseConfigured } from '@/lib/firebase'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { usePlanner } from '@/app/PlannerContext'
 import { stashReadyRoute } from '@/lib/readyRouteHandoff'
+import { useAuth } from '@/app/AuthContext'
+import { SignupCta } from '@/components/auth/SignupCta'
+import { authHref } from '@/lib/publicAccess'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -36,6 +39,11 @@ export function SharedRoutePage() {
   const { shareSlug = '' } = useParams()
   const navigate = useNavigate()
   const { setDraftFromImport } = usePlanner()
+  const { user } = useAuth()
+  const signedIn = Boolean(user && !user.isAnonymous)
+  // Sin cuenta: la ruta se deja preparada y se pasa por el registro antes de abrir la herramienta.
+  const goToTool = (path: '/route-planner' | '/ruta') =>
+    navigate(signedIn ? path : authHref('register', path))
   const [route, setRoute] = useState<SavedRoute | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -121,7 +129,7 @@ export function SharedRoutePage() {
               shareSlug: route.shareSlug ?? shareSlug,
               source: 'import',
             })
-            navigate('/route-planner')
+            goToTool('/route-planner')
           }}
         >
           Abrir puntos en el planificador
@@ -136,7 +144,7 @@ export function SharedRoutePage() {
               source: 'import',
               fitNonce: Date.now(),
             })
-            navigate('/ruta')
+            goToTool('/ruta')
           }}
         >
           Ver ruta lista
@@ -145,10 +153,18 @@ export function SharedRoutePage() {
           <Button variant="ghost">Conocer PedalMap</Button>
         </Link>
       </div>
-      <p className="mt-6 text-sm text-[var(--color-stone)]">
-        Vista pública con mapa, desnivel y superficies. Para editar o recalcular, abre el planificador
-        con tu cuenta.
-      </p>
+      {signedIn ? (
+        <p className="mt-6 text-sm text-[var(--color-stone)]">
+          Vista pública con mapa, desnivel y superficies. Para editar o recalcular, abre el planificador
+          con tu cuenta.
+        </p>
+      ) : (
+        <SignupCta
+          className="mt-6"
+          source="route_share"
+          action="guardar esta ruta, exportar el GPX o recalcularla"
+        />
+      )}
     </main>
   )
 }

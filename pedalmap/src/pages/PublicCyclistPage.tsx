@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
+import { SignupCta } from '@/components/auth/SignupCta'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { communityService } from '@/services/CommunityService'
@@ -24,6 +25,7 @@ export function PublicCyclistPage() {
   const [following, setFollowing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [showSignupCta, setShowSignupCta] = useState(false)
   const ready = firebaseReady && communityService.isConfigured()
   const signedIn = Boolean(user && !user.isAnonymous)
   const isSelf = Boolean(user && uid && user.uid === uid)
@@ -83,10 +85,11 @@ export function PublicCyclistPage() {
   }, [activities, routes])
 
   async function handleFollow() {
-    if (!signedIn || !user || !uid || isSelf) {
-      setMessage('Inicia sesión para seguir ciclistas.')
+    if (!signedIn || !user) {
+      setShowSignupCta(true)
       return
     }
+    if (!uid || isSelf) return
     setBusy(true)
     setMessage(null)
     try {
@@ -251,19 +254,19 @@ export function PublicCyclistPage() {
                     </Button>
                   </>
                 ) : (
-                  <Button type="button" disabled={!signedIn || busy} onClick={() => void handleFollow()}>
+                  <Button type="button" disabled={busy} onClick={() => void handleFollow()}>
                     {busy ? '…' : 'Seguir'}
                   </Button>
                 )}
               </div>
               {message ? <p className="mt-3 text-sm text-[var(--color-trail)]">{message}</p> : null}
-              {!signedIn && !isSelf ? (
-                <p className="mt-2 text-sm text-[var(--color-stone)]">
-                  <Link to="/perfil" className="font-semibold text-[var(--color-trail)]">
-                    Inicia sesión
-                  </Link>{' '}
-                  para seguir a {name}.
-                </p>
+              {!signedIn && !isSelf && showSignupCta ? (
+                <SignupCta
+                  className="mt-3"
+                  source="cyclist"
+                  action={`seguir a ${name} y ver sus nuevas rutas`}
+                  onClose={() => setShowSignupCta(false)}
+                />
               ) : null}
             </div>
           </section>

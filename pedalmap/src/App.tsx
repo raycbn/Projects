@@ -16,6 +16,7 @@ import { usePlanner } from '@/app/PlannerContext'
  */
 import { AuthProvider } from '@/app/AuthContext'
 import { RequireAuth } from '@/components/auth/RequireAuth'
+import { FuelGate } from '@/components/auth/FuelGate'
 import { PlannerProvider } from '@/app/PlannerContext'
 import { AppShell } from '@/components/layout/AppShell'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
@@ -222,18 +223,18 @@ export default function App() {
               <Route path="actividades/conectar" element={<RequireAuth><ConnectGpsPage /></RequireAuth>} />
               <Route path="actividad" element={<RequireAuth><ActivityPage /></RequireAuth>} />
               <Route path="navegacion" element={<RequireAuth><NavigationPage /></RequireAuth>} />
-              <Route path="explorar" element={<RequireAuth><ExplorePage /></RequireAuth>} />
+              <Route path="explorar" element={<ExplorePage />} />
               <Route path="blog" element={<BlogIndexPage />} />
               <Route path="blog/:slug" element={<BlogPostPage />} />
-              <Route path="premium" element={<RequireAuth><PremiumPage /></RequireAuth>} />
+              <Route path="premium" element={<PremiumPage />} />
               <Route path="perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
-              <Route path="ciclista/:uid" element={<RequireAuth><PublicCyclistPage /></RequireAuth>} />
+              <Route path="ciclista/:uid" element={<PublicCyclistPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="auth/bridge" element={<AuthBridgePage />} />
               <Route path="register" element={<RegisterPage />} />
               <Route path="sorteo" element={<RequireAuth><SorteoPage /></RequireAuth>} />
               <Route path="forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="route/:shareSlug" element={<RequireAuth><SharedRoutePage /></RequireAuth>} />
+              <Route path="route/:shareSlug" element={<SharedRoutePage />} />
               <Route path="privacidad" element={<PrivacyPage />} />
               <Route path="cookies" element={<CookiesPage />} />
               <Route path="terminos" element={<TermsPage />} />
@@ -248,7 +249,7 @@ export default function App() {
             </Route>
             <Route
               path="fuel/*"
-              element={<RequireAuth><FuelEmbed /></RequireAuth>}
+              element={<FuelGate><FuelEmbed /></FuelGate>}
             />
           </Routes>
           </Suspense>

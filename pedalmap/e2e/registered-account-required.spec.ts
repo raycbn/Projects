@@ -12,16 +12,24 @@ const protectedFeatures = [
   '/actividades/conectar',
   '/actividad',
   '/navegacion',
-  '/explorar',
-  '/premium',
   '/perfil',
-  '/ciclista/demo-cyclist',
   '/sorteo',
-  '/route/demo-share',
-  '/fuel/',
+  '/fuel/planner',
+  '/fuel/calculators',
 ]
 
+// S04 · puertas abiertas en lectura: se ven sin cuenta (las acciones siguen pidiendo registro).
+const publicReadPages = ['/explorar', '/premium', '/ciclista/demo-cyclist', '/route/demo-share', '/fuel']
+
 test.describe('Registered account required for PedalMap features', () => {
+  for (const path of publicReadPages) {
+    test(`shows ${path} without an account`, async ({ page }) => {
+      await page.goto(path)
+      await page.waitForLoadState('domcontentloaded')
+      await expect(page).not.toHaveURL(/\/login\?return=/)
+    })
+  }
+
   for (const path of protectedFeatures) {
     test(`redirects ${path} to login without an account`, async ({ page }) => {
       await page.goto(path)
