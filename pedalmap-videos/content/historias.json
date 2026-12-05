@@ -1,5 +1,25 @@
 {
  "historias": [
-  {"fecha": "2026-12-05", "hora": "17:00", "tipo": "encuesta", "tema": "¿Sales mañana en bici? (ruta larga / vuelta corta y café / sofá y manta)", "metricool_id": 455514292}
+  {
+   "fecha": "2026-12-05",
+   "hora": "17:00",
+   "tipo": "encuesta",
+   "tema": "¿Sales mañana en bici? (ruta larga / vuelta corta y café / sofá y manta)",
+   "metricool_id": 455514292
+  },
+  {
+   "fecha": "2026-12-05",
+   "hora": "19:45",
+   "tipo": "anuncio_post",
+   "tema": "Nuevo post: carrusel 5 errores",
+   "metricool_id": 455524593
+  },
+  {
+   "fecha": "2026-12-05",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "¿Subida larga y tendida o corta y rabiosa?",
+   "metricool_id": 455524611
+  }
  ]
 }
