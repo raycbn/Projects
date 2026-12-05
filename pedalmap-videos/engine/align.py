@@ -4,8 +4,17 @@ import importlib.util as _iu, os as _os
 _sp=_iu.spec_from_file_location("lines", _os.path.join(_os.getcwd(),"lines.py")); _l=_iu.module_from_spec(_sp); _sp.loader.exec_module(_l)
 T=_l.T
 SPOK=getattr(_l,"SPOKEN",{})
+# SPOKEN admite {texto: pronunciación} o {parte: {índice_de_frase: frase_hablada}} (igual que tools/tts.py)
+WORDS={a:b for a,b in SPOK.items() if isinstance(b,str)}
+def spoken(p,k):
+    """Frase k de la parte p tal como se locuta (para contar sílabas de lo que suena)."""
+    by=SPOK.get(p)
+    if isinstance(by,dict):
+        for i,f in by.items():
+            if int(i)==k: return f
+    return T[p][k]
 def syl(s):
-    for a,b in SPOK.items(): s=s.replace(a,b)
+    for a,b in WORDS.items(): s=s.replace(a,b)
     s=s.lower()
     n=len(re.findall(r"[aeiouáéíóúü]+",s))
     n+=len(re.findall(r"\by\b",s))
@@ -37,15 +46,15 @@ def analyze(f):
 if __name__=="__main__":
     for p in sys.argv[1:]:
         isl,cnt=analyze(f"el/{p}.wav")
-        print(p, sum(cnt), "text syl", sum(syl(s) for s in T[p]))
+        print(p, sum(cnt), "text syl", sum(syl(spoken(p,k)) for k in range(len(T[p]))))
         for (a,b),c in zip(isl,cnt):
             gap=""
             print(f"  {a:6.2f}-{b:6.2f} peaks {c}")
-        for s in T[p]: print("   ",syl(s),s)
+        for k,s in enumerate(T[p]): print("   ",syl(spoken(p,k)),s)
 
 def align(p):
     isl,cnt=analyze(f"el/{p}.wav")
-    S=[syl(s) for s in T[p]]; n=len(S); m=len(isl)
+    S=[syl(spoken(p,k)) for k in range(len(T[p]))]; n=len(S); m=len(isl)
     dur_sp=sum(b-a for a,b in isl); rate=dur_sp/sum(S)
     gaps=[isl[i+1][0]-isl[i][1] for i in range(m-1)]+[1.0]
     @functools.lru_cache(None)

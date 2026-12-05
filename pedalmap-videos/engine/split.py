@@ -26,7 +26,7 @@ for p in parts:
     n = len(sg)
     x, sr = sf.read(f"el/{p}.wav")
     for k, (a, b) in enumerate(sg):
-        print(f"{p} {k:2d} {a:6.2f}-{b:6.2f} syl={align.syl(align.T[p][k]):3d}  {align.T[p][k]}")
+        print(f"{p} {k:2d} {a:6.2f}-{b:6.2f} syl={align.syl(align.spoken(p, k)):3d}  {align.T[p][k]}")
         a0 = max(0, a - 0.04); d = b - a0 + 0.08
         sf.write("/tmp/seg.wav", x[int(a0 * sr):int((a0 + d) * sr)], sr)
         o = f"vo/{p}_{k}.wav"

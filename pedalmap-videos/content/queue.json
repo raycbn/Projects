@@ -7,20 +7,29 @@
    "formato": "puerto",
    "slug": "tourmalet-1910",
    "titulo": "Tourmalet 1910: el puerto que estrenó la alta montaña",
-   "estado": "guion_listo_sin_voz",
+   "estado": "listo_para_programar",
    "borrador": "content/borradores/2026-12-06_tourmalet-1910.md",
-   "motivo": "tts.py --check: HTTP 403, falta o no vale GEMINI_API_KEY",
    "variacion": {
     "voz": "Orus",
     "apertura": "en frío",
-    "duracion": "~85 s"
-   }
+    "duracion": "~106 s"
+   },
+   "tipo": "reel",
+   "mp4": "https://pedalmap.es/social/2026-12-06/tourmalet-1910.mp4",
+   "portada": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-cover.jpg",
+   "duracion_s": 106.4,
+   "ia": true,
+   "texto_instagram": "En 1910 nadie había subido el Tourmalet en carrera. Cuenta la leyenda que el que fue a comprobarlo acabó perdido en la nieve… y aun así telegrafió «sin problema».\nEl primero arriba fue Octave Lapize. Unas horas después llamó «asesinos» a los organizadores.\n¿Lo subirías? 👇 Guárdalo para tu lista de puertos y mándaselo a tu grupeta.\nPlanifícalo en pedalmap.es (link en la bio)\n#ciclismo #puertos #ciclismoderuta #ciclismoespaña #desnivel #rutasenbici #ciclistas #montaña",
+   "texto_tiktok": "El puerto que hizo gritar «¡asesinos!» en el Tour de 1910 🏔️ #ciclismo #puertos #ciclismoespaña #rutasenbici",
+   "tiktok_title": "Tourmalet 1910: el puerto que estrenó la alta montaña",
+   "youtube_title": "Tourmalet: el puerto que estrenó la alta montaña del Tour | Puertos míticos",
+   "producido": "2026-12-05"
   }
  ],
  "variacion": {
-  "ultima_voz": null,
-  "ultima_apertura": null,
-  "ultima_duracion": null
+  "ultima_voz": "Orus",
+  "ultima_apertura": "en frío",
+  "ultima_duracion": "106 s"
  },
  "programadas": [
   {
