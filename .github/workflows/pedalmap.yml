@@ -47,12 +47,12 @@ jobs:
           cache-dependency-path: |
             Projects/pedalmap/package-lock.json
             Projects/pedalmap/workers/api/package-lock.json
-      - name: Worker · install, typecheck, tests
-        working-directory: Projects/pedalmap/workers/api
-        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx vitest run
       - name: Web · install
         working-directory: Projects/pedalmap
         run: npm ci --no-audit --no-fund
+      - name: Worker · install, typecheck, tests (usa vitest del paquete web)
+        working-directory: Projects/pedalmap/workers/api
+        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npx vitest run
       - name: Web · typecheck
         working-directory: Projects/pedalmap
         run: npx tsc -b
