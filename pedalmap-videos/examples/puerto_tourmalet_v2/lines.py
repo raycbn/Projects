@@ -1,0 +1,26 @@
+T={"t1":[
+ "¿Sabías que el primer ciclista en coronar el Tourmalet en el Tour llamó «¡asesinos!» a los organizadores?",
+ "Pasó en 1910, el año en que el Tour de Francia se metió por primera vez en los Pirineos.",
+ "Antes de la carrera, el Tour mandó a un periodista, Alphonse Steinès, a ver si aquello se podía subir.",
+ "Cuentan que el coche se le quedó atascado en la nieve… y que siguió a pie, tan tranquilo.",
+ "Al llegar, mandó un telegrama: «Tourmalet cruzado. Carretera perfectamente practicable».",
+ "Spoiler: practicable, lo que se dice practicable… no era.",
+ "En julio, Octave Lapize fue el primero en coronar el Tourmalet.",
+ "Y unas horas después, en el Aubisque, pasó empujando la bici junto a los jefes de carrera y les soltó: ¡asesinos!",
+ "¿Rencoroso? Un poquito. Pero ese día ganó la etapa… y unos días después, el Tour entero.",
+ "Lo he mirado: desde Luz-Saint-Sauveur son diecinueve kilómetros.",
+ "Con un siete coma cuatro por ciento de media y unos mil cuatrocientos metros de desnivel.",
+ "Y arriba, la recompensa: dos mil ciento quince metros de altura.",
+ "Ahora te toca a ti: busca tu puerto en pedalmap.es y dime cuánto desnivel tiene.",
+]}
+SPOKEN={"t1":{
+ 0:"¿Sabías que el primer ciclista en coronar el Turmalé en el Tur llamó ¡asesinos! a los organizadores?",
+ 1:"Pasó en mil novecientos diez, el año en que el Tur de Francia se metió por primera vez en los Pirineos.",
+ 2:"Antes de la carrera, el Tur mandó a un periodista, Alfóns Estenés, a ver si aquello se podía subir.",
+ 4:"Al llegar, mandó un telegrama: Turmalé cruzado. Carretera perfectamente practicable.",
+ 6:"En julio, Octáv Lapís fue el primero en coronar el Turmalé.",
+ 7:"Y unas horas después, en el Obisk, pasó empujando la bici junto a los jefes de carrera y les soltó: ¡asesinos!",
+ 8:"¿Rencoroso? Un poquito. Pero ese día ganó la etapa… y unos días después, el Tur entero.",
+ 9:"Lo he mirado: desde Lus San Sovúr son diecinueve kilómetros.",
+ 12:"Ahora te toca a ti: busca tu puerto en pedal map punto es y dime cuánto desnivel tiene.",
+}}
