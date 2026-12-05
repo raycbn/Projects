@@ -20,6 +20,118 @@
    "tipo": "esto_o_aquello",
    "tema": "¿Subida larga y tendida o corta y rabiosa?",
    "metricool_id": 455524611
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "¿Qué no falta nunca en tu maillot? (plátano / barrita / panadería / billete para el café)",
+   "metricool_id": 455859910,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "11:00",
+   "tipo": "novedad",
+   "tema": "Planificador de demostración sin cuenta (pedalmap.es/planificador-demo)",
+   "metricool_id": 455860365,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 20:00 Tourmalet 1910 (pista: Pirineos, 1910, palabra fuerte)",
+   "metricool_id": 455860378,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Angliru (Asturias, 12,5 km, rampas >20 %, Vuelta 1999)",
+   "metricool_id": 455860391,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "20:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel Tourmalet 1910 (portada)",
+   "metricool_id": 455860400,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-2015.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "22:00",
+   "tipo": "reaccion",
+   "tema": "¿Lo has visto? Puntúa el reel del Tourmalet 🔥/😐/😴",
+   "metricool_id": 455860407,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-06",
+   "hora": "22:45",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: era el Angliru (12,5 km, ~10 %, máx. 23,5 %) · ¿Lo subirías? 💪/😱",
+   "metricool_id": 455860418,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-06-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "09:00",
+   "tipo": "sabias_que",
+   "tema": "La primera «bici» no tenía pedales (Karl Drais, 1817)",
+   "metricool_id": 455860430,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "11:00",
+   "tipo": "novedad",
+   "tema": "Rutas, perfiles y Premium visibles sin cuenta (pedalmap.es/explorar)",
+   "metricool_id": 455860439,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 19:00 desnivel (pista: dos salidas de 60 km)",
+   "metricool_id": 455860453,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "14:00",
+   "tipo": "esto_o_aquello",
+   "tema": "En la parada con frío: ¿café o chocolate caliente?",
+   "metricool_id": 455860468,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "19:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel desnivel 60 km (portada)",
+   "metricool_id": 455860478,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-1915.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "21:00",
+   "tipo": "reaccion",
+   "tema": "¿Cuánto desnivel tuvo tu última salida? (en torres Eiffel)",
+   "metricool_id": 455860487,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-2100.jpg"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "22:45",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Mándaselo al de tu grupeta que siempre llega tarde a la quedada",
+   "metricool_id": 455860501,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-07-2245.jpg"
   }
  ]
 }
