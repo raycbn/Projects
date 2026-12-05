@@ -51,6 +51,31 @@ Reglas:
 - Etiqueta de contenido IA activada en los vídeos con voz.
 
 
+## Historias de Instagram (diarias, desde el 6-dic-2026)
+Las hace la tarea «PedalMap: historias diarias de Instagram». Solo Instagram (@pedalmap.es), tipo STORY en Metricool.
+- **Mínimo 3 historias al día** a las **09:00, 14:00 y 21:30** (hora de Madrid), de temas que NO tienen que ver con el post del día.
+- **Además**, los días con reel o post: **1 historia extra 15 min después** de publicarse, anunciándolo
+  («Nuevo reel 👀», portada o un fotograma + «Lo tienes en el perfil»). Instagram no deja poner por API el sticker
+  de enlace ni compartir el reel en la historia: se indica con texto y flecha hacia el perfil.
+- **Interactivas sin stickers** (la API no permite encuestas ni cuestionarios nativos): pedir respuesta por mensaje
+  con un emoji, «¿Esto o aquello?», «Adivina el puerto» con la solución en la historia siguiente, «Puntúa de 1 a 5»,
+  «Etiqueta a tu grupeta». Las respuestas por mensaje directo dan mucho alcance.
+- Tipos para rotar (no repetir el mismo tipo dos veces seguidas en el día): encuesta por emoji; «Adivina el puerto»
+  (pregunta y, en la siguiente, la respuesta con sus datos); montaña o puerto famoso ilustrado con datos (km, % medio,
+  altitud, verificados); «¿Sabías que…?»; truco rápido; «esto o aquello»; plan del finde (viernes y sábado:
+  «¿Ya tienes ruta? Míralo en pedalmap.es»); fecha señalada (Navidad, Reyes, carreras…).
+- Fotos: nada de fotos de otros (derechos) ni fotos de IA realistas. Montañas y puertos **ilustrados** en el estilo
+  del vídeo (perfil, silueta de la montaña, cumbre con bandera, nieve), con su nombre y datos reales.
+- **Tarjeta regalo de Navidad**: cuando en `pedalmap/docs/GROWTH_PLAN.md` la sesión S09 (página `/regalo`) esté marcada
+  `[x]` y pedalmap.es/regalo responda, meter 1 historia al día sobre la tarjeta regalo (además de las 3) hasta el 6 de enero:
+  «¿No sabes qué regalarle a tu ciclista? → pedalmap.es/regalo». Antes de eso, no anunciarla.
+- Como mucho 1 mención a pedalmap.es por historia y no en todas: que la mayoría sean de entretenimiento.
+- Plantilla `templates/story.html` (1080x1920, deja libres ~250 px arriba y ~280 px abajo) y render con
+  `templates/render_story.py`. Imágenes en `pedalmap/public/social/historias/h-AAAA-MM-DD-HHMM.jpg`; en Metricool se usa la URL
+  raw de GitHub fijada al commit (https://raw.githubusercontent.com/raycbn/Projects/<commit>/pedalmap/public/social/historias/…),
+  que no depende del despliegue de la web.
+- Registro en `content/historias.json` (fecha, hora, tipo, tema, metricool_id) para no repetir temas en 30 días.
+
 ## Reparto entre dos tareas programadas (importante)
 
 La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool solo en la otra tarea, así que el trabajo se reparte:
