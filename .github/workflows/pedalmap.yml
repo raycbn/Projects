@@ -48,6 +48,12 @@ jobs:
       - name: Web · tests
         working-directory: Projects/pedalmap
         run: npx vitest run --pool=threads --maxWorkers=2
+      # Reglas de Firestore contra el emulador (Java 21 + firebase-tools fijado).
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - name: Firestore Rules · tests (emulador)
+        working-directory: Projects/pedalmap
+        run: npm i -g firebase-tools@15.26.0 --no-audit --no-fund && npm run test:firestore-rules
       - name: Web · build de comprobación
         working-directory: Projects/pedalmap
         run: npm run build

@@ -15,6 +15,8 @@ import { alertService } from '@/services/AlertService'
 import { deliverPendingFollowNotifications } from '@/lib/followNotify'
 import { coordsFromGeometry } from '@/lib/routeThumb'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
+import { SignupCta } from '@/components/auth/SignupCta'
+import { authHref } from '@/lib/publicAccess'
 import { CITY_CHALLENGES } from '@/content/growthContent'
 
 type Tab = 'rutas' | 'siguiendo' | 'ciclistas' | 'mas'
@@ -37,6 +39,8 @@ export function ExplorePage() {
   const [followingProfiles, setFollowingProfiles] = useState<PublicProfile[]>([])
   const [authorNames, setAuthorNames] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
+  // S04 · sin cuenta, las acciones (Cheers, seguir) muestran un CTA de registro contextual.
+  const [ctaAction, setCtaAction] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [feedLoading, setFeedLoading] = useState(false)
   const [busyFollowId, setBusyFollowId] = useState<string | null>(null)
@@ -173,7 +177,8 @@ export function ExplorePage() {
 
   useEffect(() => {
     const pool = [...feed, ...routes]
-    if (!pool.length || !ready) return
+    // Los contadores de Cheers solo son legibles con cuenta: sin ella no se piden.
+    if (!pool.length || !ready || !signedIn) return
     let cancelled = false
     async function loadCheers() {
       const next: Record<string, { count: number; cheered: boolean }> = {}
@@ -197,7 +202,7 @@ export function ExplorePage() {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feed, routes, ready, user?.uid])
+  }, [feed, routes, ready, user?.uid, signedIn])
 
   const tabs = useMemo(
     () =>
@@ -241,7 +246,7 @@ export function ExplorePage() {
 
   async function handleCheers(routeId: string) {
     if (!signedIn || !user) {
-      setMessage('Inicia sesión para dar Cheers.')
+      setCtaAction('dar Cheers a las rutas que te gustan')
       return
     }
     try {
@@ -263,7 +268,7 @@ export function ExplorePage() {
 
   async function handleFollow(followeeId: string) {
     if (!signedIn || !user) {
-      setMessage('Inicia sesión para seguir ciclistas.')
+      setCtaAction('seguir a ciclistas y ver su actividad')
       return
     }
     if (followeeId === user.uid) return
@@ -308,7 +313,7 @@ export function ExplorePage() {
 
   async function handleUnfollow(followeeId: string) {
     if (!signedIn || !user) {
-      setMessage('Inicia sesión para gestionar seguidos.')
+      setCtaAction('gestionar a quién sigues')
       return
     }
     setBusyFollowId(followeeId)
@@ -368,6 +373,16 @@ export function ExplorePage() {
           {message}
         </p>
       )}
+      {!signedIn && ctaAction ? (
+        <div className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md shadow-lg">
+          <SignupCta
+            source="explore"
+            action={ctaAction}
+            returnPath="/explorar"
+            onClose={() => setCtaAction(null)}
+          />
+        </div>
+      ) : null}
 
       {loading ? (
         <p className="mt-8 text-sm text-[var(--color-stone)]">Cargando comunidad…</p>
@@ -448,12 +463,11 @@ export function ExplorePage() {
           {tab === 'siguiendo' && (
             <div className="space-y-4">
               {!signedIn ? (
-                <div className="space-y-3 rounded-2xl bg-white/80 px-4 py-4 ring-1 ring-[var(--color-fog)]">
-                  <Empty hint="Inicia sesión para ver el feed de quienes sigues." />
-                  <Link to="/perfil">
-                    <Button type="button">Ir a Perfil / login</Button>
-                  </Link>
-                </div>
+                <SignupCta
+                  source="explore_following"
+                  action="seguir a ciclistas y ver aquí sus rutas"
+                  returnPath="/explorar"
+                />
               ) : null}
 
               {signedIn && followingProfiles.length > 0 ? (
@@ -537,12 +551,11 @@ export function ExplorePage() {
           {tab === 'ciclistas' && (
             <div className="space-y-4">
               {!signedIn ? (
-                <div className="rounded-2xl bg-white/80 px-4 py-3 ring-1 ring-[var(--color-fog)]">
-                  <Empty hint="Puedes explorar perfiles. Inicia sesión para seguir y ver su actividad en Siguiendo." />
-                  <Link to="/perfil" className="mt-2 inline-flex text-sm font-semibold text-[var(--color-trail)]">
-                    Ir a Perfil / login →
-                  </Link>
-                </div>
+                <SignupCta
+                  source="explore_people"
+                  action="seguir a estos ciclistas y ver su actividad"
+                  returnPath="/explorar"
+                />
               ) : null}
 
               {signedIn && myCity && nearYou.length > 0 ? (
@@ -635,7 +648,7 @@ export function ExplorePage() {
                             <Button
                               type="button"
                               variant="secondary"
-                              disabled={!signedIn || busy}
+                              disabled={busy}
                               onClick={() => void handleUnfollow(person.uid)}
                             >
                               {busy ? '…' : 'Dejar de seguir'}
@@ -645,7 +658,7 @@ export function ExplorePage() {
                           <Button
                             type="button"
                             variant="secondary"
-                            disabled={!signedIn || busy}
+                            disabled={busy}
                             onClick={() => void handleFollow(person.uid)}
                           >
                             {busy ? '…' : 'Seguir'}
@@ -801,7 +814,6 @@ function RouteRow({
             {onCheers ? (
               <button
                 type="button"
-                disabled={!canCheer}
                 onClick={onCheers}
                 aria-pressed={cheers?.cheered === true}
                 className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition ${
@@ -825,11 +837,11 @@ function RouteRow({
               </button>
             ) : canCheer === false ? (
               <Link
-                to="/login"
+                to={authHref('register', '/explorar')}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]"
               >
                 <span aria-hidden>🙌</span>
-                Cheers · entrar
+                Cheers · crear cuenta
               </Link>
             ) : null}
           </div>

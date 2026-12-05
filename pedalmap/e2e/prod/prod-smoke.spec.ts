@@ -59,6 +59,14 @@ async function loadProductionJs(request: APIRequestContext): Promise<string> {
   return all
 }
 
+// S04 · mientras el PR se valida, producción aún no tiene las puertas abiertas:
+// esas comprobaciones se activan solas cuando el bundle desplegado incluye el CTA nuevo.
+let s04Deployed: Promise<boolean> | null = null
+function isS04Deployed(request: APIRequestContext): Promise<boolean> {
+  s04Deployed ??= loadProductionJs(request).then((js) => js.includes('Mirar es libre'))
+  return s04Deployed
+}
+
 test.describe('pedalmap.es · humo de producción', () => {
   test.beforeEach(async ({ page }) => acceptConsent(page))
 
@@ -96,11 +104,26 @@ test.describe('pedalmap.es · humo de producción', () => {
     expect(errors, errors.join('\n')).toEqual([])
   })
 
-  for (const path of ['/route-planner', '/ruta', '/explorar', '/premium']) {
+  for (const path of ['/route-planner', '/ruta', '/my-routes', '/fuel/planner']) {
     test(`${path} pide cuenta y vuelve tras el login`, async ({ page }) => {
       await page.goto(path)
       await expect(page).toHaveURL(/\/login\?return=/, { timeout: 20_000 })
       expect(new URL(page.url()).searchParams.get('return')).toBe(path)
+    })
+  }
+
+  // S04 · puertas abiertas en lectura: se ven sin cuenta y ofrecen registro contextual.
+  for (const [path, heading] of [
+    ['/explorar', null],
+    ['/premium', /PedalMap Premium/],
+    ['/fuel', null],
+  ] as const) {
+    test(`${path} se ve sin cuenta`, async ({ page, request }) => {
+      test.skip(!(await isS04Deployed(request)), 'S04 aún no desplegado en pedalmap.es')
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 20_000 })
+      if (heading) await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(heading)
+      expect(page.url()).not.toMatch(/\/login\?return=/)
     })
   }
 

@@ -9,6 +9,9 @@ import {
 import {
   collection,
   deleteDoc,
+  getDocs,
+  query,
+  where,
   doc,
   getDoc,
   getDocFromServer,
@@ -104,11 +107,10 @@ describe('Firestore Rules — identidad y comunidad', () => {
       userId: 'anon-user', title: 'Anonymous activity', isPublic: false,
     }))
 
+    // S04: rutas, perfiles y actividades marcados públicos se leen sin cuenta
+    // (cubierto en «puertas abiertas en lectura»). Un enlace sin routeId sigue cerrado.
     for (const path of [
-      'routes/public-route',
       'routeShares/public-route',
-      'publicProfiles/public-cyclist',
-      'activities/public-activity',
       'routeCheers/public-route',
       'segments/public-segment',
       'segmentEfforts/public-effort',
@@ -639,5 +641,99 @@ describe('Firestore Rules — identidad y comunidad', () => {
   it('impide que un usuario reescriba las relaciones de follow de otra persona', async () => {
     const db = registeredContext('attacker').firestore()
     await assertFails(deleteDoc(doc(db, 'follows/victim/following/target-b')))
+  })
+})
+
+describe('Firestore Rules — S04 puertas abiertas en lectura', () => {
+  it('sin cuenta lee una ruta pública pero no una privada', async () => {
+    await seed('routes/public-route', { userId: 'cyclist-a', isPublic: true, title: 'Pública' })
+    await seed('routes/private-route', { userId: 'cyclist-a', isPublic: false, title: 'Privada' })
+    for (const db of [testEnv.unauthenticatedContext().firestore(), anonymousContext('anon').firestore()]) {
+      await assertSucceeds(getDocFromServer(doc(db, 'routes/public-route')))
+      await assertFails(getDocFromServer(doc(db, 'routes/private-route')))
+    }
+  })
+
+  it('sin cuenta solo puede listar rutas filtrando por isPublic == true', async () => {
+    await seed('routes/public-route', { userId: 'cyclist-a', isPublic: true, title: 'Pública' })
+    await seed('routes/private-route', { userId: 'cyclist-a', isPublic: false, title: 'Privada' })
+    const db = testEnv.unauthenticatedContext().firestore()
+    await assertSucceeds(getDocs(query(collection(db, 'routes'), where('isPublic', '==', true))))
+    await assertSucceeds(
+      getDocs(
+        query(collection(db, 'routes'), where('userId', '==', 'cyclist-a'), where('isPublic', '==', true)),
+      ),
+    )
+    await assertFails(getDocs(query(collection(db, 'routes'), where('userId', '==', 'cyclist-a'))))
+    await assertFails(getDocs(collection(db, 'routes')))
+  })
+
+  it('el titular sigue leyendo su ruta privada y otro registrado no', async () => {
+    await seed('routes/private-route', { userId: 'cyclist-a', isPublic: false, title: 'Privada' })
+    await assertSucceeds(getDocFromServer(doc(registeredContext('cyclist-a').firestore(), 'routes/private-route')))
+    await assertFails(getDocFromServer(doc(registeredContext('cyclist-b').firestore(), 'routes/private-route')))
+  })
+
+  it('sin cuenta resuelve un enlace compartido solo si su ruta sigue pública', async () => {
+    await seed('routes/public-route', { userId: 'cyclist-a', isPublic: true, title: 'Pública' })
+    await seed('routes/now-private', { userId: 'cyclist-a', isPublic: false, title: 'Ya privada' })
+    await seed('routeShares/slug-public', { routeId: 'public-route', userId: 'cyclist-a' })
+    await seed('routeShares/slug-stale', { routeId: 'now-private', userId: 'cyclist-a', geometry: [] })
+    await seed('routeShares/slug-orphan', { routeId: 'missing-route', userId: 'cyclist-a' })
+    await seed('routeShares/slug-legacy', { userId: 'cyclist-a', title: 'Sin routeId' })
+    const db = testEnv.unauthenticatedContext().firestore()
+    await assertSucceeds(getDocFromServer(doc(db, 'routeShares/slug-public')))
+    await assertFails(getDocFromServer(doc(db, 'routeShares/slug-stale')))
+    await assertFails(getDocFromServer(doc(db, 'routeShares/slug-orphan')))
+    await assertFails(getDocFromServer(doc(db, 'routeShares/slug-legacy')))
+    await assertFails(getDocs(collection(db, 'routeShares')))
+    // Las cuentas registradas conservan el comportamiento anterior.
+    await assertSucceeds(getDocFromServer(doc(registeredContext('cyclist-b').firestore(), 'routeShares/slug-legacy')))
+  })
+
+  it('sin cuenta lee perfiles públicos pero no perfiles privados ni stubs', async () => {
+    await seed('publicProfiles/public-cyclist', { isPublic: true, displayName: 'Pública' })
+    await seed('publicProfiles/private-cyclist', { isPublic: false, displayName: 'Privada' })
+    await seed('publicProfiles/stub-cyclist', {
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      isPublic: false,
+      displayName: null,
+      photoURL: null,
+      bio: '',
+      updatedAt: new Date(),
+    })
+    const db = testEnv.unauthenticatedContext().firestore()
+    await assertSucceeds(getDocFromServer(doc(db, 'publicProfiles/public-cyclist')))
+    await assertFails(getDocFromServer(doc(db, 'publicProfiles/private-cyclist')))
+    await assertFails(getDocFromServer(doc(db, 'publicProfiles/stub-cyclist')))
+    await assertSucceeds(getDocs(query(collection(db, 'publicProfiles'), where('isPublic', '==', true))))
+    await assertFails(getDocs(collection(db, 'publicProfiles')))
+    await assertSucceeds(
+      getDocFromServer(doc(registeredContext('cyclist-b').firestore(), 'publicProfiles/stub-cyclist')),
+    )
+  })
+
+  it('sin cuenta lee actividades públicas pero no privadas', async () => {
+    await seed('activities/public-activity', { userId: 'cyclist-a', isPublic: true, title: 'Pública' })
+    await seed('activities/private-activity', { userId: 'cyclist-a', isPublic: false, title: 'Privada' })
+    const db = testEnv.unauthenticatedContext().firestore()
+    await assertSucceeds(getDocFromServer(doc(db, 'activities/public-activity')))
+    await assertFails(getDocFromServer(doc(db, 'activities/private-activity')))
+    await assertSucceeds(
+      getDocFromServer(doc(registeredContext('cyclist-a').firestore(), 'activities/private-activity')),
+    )
+    await assertFails(
+      getDocFromServer(doc(registeredContext('cyclist-b').firestore(), 'activities/private-activity')),
+    )
+  })
+
+  it('sin cuenta no puede escribir rutas, perfiles, actividades ni enlaces', async () => {
+    const db = testEnv.unauthenticatedContext().firestore()
+    await assertFails(setDoc(doc(db, 'routes/new-route'), { userId: 'x', isPublic: true, title: 'X' }))
+    await assertFails(setDoc(doc(db, 'routeShares/new-slug'), { userId: 'x', routeId: 'new-route' }))
+    await assertFails(setDoc(doc(db, 'publicProfiles/x'), { isPublic: true, displayName: 'X' }))
+    await assertFails(setDoc(doc(db, 'activities/new-activity'), { userId: 'x', isPublic: true }))
   })
 })

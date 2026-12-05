@@ -93,9 +93,15 @@ export class CommunityService {
     const snap = await getDoc(doc(getDb(), 'publicProfiles', uid))
     if (!snap.exists()) return null
 
+    const profile = mapPublicProfile(snap.id, snap.data())
     // followingCount is derived from real edges, never trusted as a client-written counter.
-    const following = await getDocs(collection(getDb(), 'follows', uid, 'following'))
-    return { ...mapPublicProfile(snap.id, snap.data()), followingCount: following.size }
+    // Follow edges are readable only with an account (S04: visitors see the stored counter).
+    try {
+      const following = await getDocs(collection(getDb(), 'follows', uid, 'following'))
+      return { ...profile, followingCount: following.size }
+    } catch {
+      return profile
+    }
   }
 
   async listPublicProfiles(max = 24): Promise<PublicProfile[]> {
