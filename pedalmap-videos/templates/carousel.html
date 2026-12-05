@@ -1,157 +1,137 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
+<!-- Plantilla de carrusel · estilo «Curiosidades ilustradas» (fondos claros por slide, Baloo 2 / Nunito,
+     pegatinas, papel girado y marca de agua pequeña pedalmap.es). Fuentes: npm i @fontsource/baloo-2 @fontsource/nunito
+     Copiar, cambiar contenido (7 slides: portada con gancho, 5 de valor, CTA «Guárdalo») y renderizar con render.py -->
 <style>
-@font-face{font-family:Syne;font-weight:700;src:url(node_modules/@fontsource/syne/files/syne-latin-700-normal.woff2)}
-@font-face{font-family:Syne;font-weight:800;src:url(node_modules/@fontsource/syne/files/syne-latin-800-normal.woff2)}
-@font-face{font-family:DM;font-weight:400;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2)}
-@font-face{font-family:DM;font-weight:500;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2)}
-@font-face{font-family:DM;font-weight:700;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2)}
-:root{--bg:#0d3b2b;--deep:#082a1e;--ink:#f3fbf6;--lime:#d4ff4a;--mute:#7fa892;--line:rgba(243,251,246,.12)}
+@font-face{font-family:Baloo;font-weight:700;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#222;display:flex;flex-direction:column;gap:40px;padding:40px}
-.s{width:1080px;height:1350px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;font-family:DM;padding:96px 88px}
-.s.dark{background:var(--deep)}
-.s.lime{background:var(--lime);color:var(--deep)}
-.topo{position:absolute;inset:0;opacity:.5;pointer-events:none}
-.hd{position:absolute;top:64px;left:88px;right:88px;display:flex;justify-content:space-between;align-items:center;font:500 26px DM;letter-spacing:.04em;color:var(--mute)}
-.lime .hd{color:rgba(8,42,30,.6)}
-.hd .brand{display:flex;align-items:center;gap:14px;color:var(--ink);font:700 28px DM}
-.lime .hd .brand{color:var(--deep)}
-.hd img{width:52px;height:52px;border-radius:12px}
-.ft{position:absolute;bottom:64px;left:88px;right:88px;display:flex;justify-content:space-between;font:500 26px DM;color:var(--mute)}
-.ft b{color:var(--lime);font-weight:700}
-.big{font:800 104px/0.95 Syne;letter-spacing:-.03em}
-.h{font:800 80px/1 Syne;letter-spacing:-.025em}
-.num{font:800 210px/0.8 Syne;color:var(--lime);letter-spacing:-.05em}
-.k{font:700 28px DM;letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
-.p{font:400 40px/1.35 DM;color:rgba(243,251,246,.82);max-width:860px}
-.p b{color:var(--ink);font-weight:700}
-.hl{color:var(--lime)}
-.pill{display:inline-block;border:2px solid var(--lime);color:var(--lime);border-radius:999px;padding:14px 30px;font:700 30px DM}
-.card{background:rgba(243,251,246,.06);border:1px solid var(--line);border-radius:28px;padding:40px}
-.stat{font:800 64px Syne;letter-spacing:-.02em}
-.lab{font:500 24px DM;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+body{background:#ccc;display:flex;flex-direction:column;gap:40px;padding:40px}
+.s{width:1080px;height:1350px;color:var(--ink);position:relative;overflow:hidden;font-family:Nunito;padding:96px 88px}
+.cream{background:var(--cream)}.sky{background:var(--sky)}.pink{background:var(--pink)}.mint{background:var(--mint)}.yel{background:var(--yel)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px;pointer-events:none}
+.s>*{position:relative}
+.pg{position:absolute!important;top:64px;right:88px;font:900 30px Nunito;color:rgba(30,30,30,.45)}
+.wm{position:absolute!important;left:0;right:0;bottom:48px;text-align:center;font:800 30px Nunito;color:rgba(30,30,30,.55)}
+.stk{display:inline-block;font:800 46px Baloo;padding:8px 30px 2px;border-radius:20px;border:6px solid var(--ink);box-shadow:7px 7px 0 var(--ink);background:var(--yel)}
+.big{font:800 112px/0.95 Baloo}
+.h{font:800 92px/0.98 Baloo}
+.num{display:inline-flex;align-items:center;justify-content:center;width:170px;height:170px;border-radius:50%;background:var(--coral);color:#fff;border:7px solid var(--ink);box-shadow:8px 8px 0 var(--ink);font:800 110px Baloo;padding-top:14px}
+.p{font:700 42px/1.35 Nunito;max-width:880px}
+.p b{font-weight:900;color:var(--coral)}
+.mk{white-space:nowrap;background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.paper{background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--ink);padding:36px}
+.stat{font:800 72px Baloo;line-height:1}
+.lab{font:800 30px Nunito;color:rgba(30,30,30,.65);margin-top:6px}
+.emo{font-size:130px;line-height:1}
 </style></head><body>
 
-<!-- topo pattern reused -->
-<svg width="0" height="0" style="position:absolute"><defs>
-<g id="topo" fill="none" stroke="#f3fbf6" stroke-opacity=".07" stroke-width="2">
-<path d="M-50 300 C200 200 380 420 620 300 S980 160 1150 260"/><path d="M-50 360 C210 260 390 480 630 360 S990 220 1150 320"/>
-<path d="M-50 420 C220 320 400 540 640 420 S1000 280 1150 380"/><path d="M-50 1000 C180 1080 420 900 660 1010 S1000 1120 1150 1040"/>
-<path d="M-50 1060 C190 1140 430 960 670 1070 S1010 1180 1150 1100"/><path d="M-50 1120 C200 1200 440 1020 680 1130 S1020 1240 1150 1160"/>
-<ellipse cx="880" cy="700" rx="150" ry="90"/><ellipse cx="880" cy="700" rx="220" ry="140"/><ellipse cx="880" cy="700" rx="290" ry="190"/>
-</g></defs></svg>
-
-<!-- 1 COVER -->
-<div class="s" id="s1">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>01 / 07</span></div>
-<svg style="position:absolute;left:0;top:150px" width="1080" height="300" viewBox="0 0 1080 360">
- <path d="M0 330 L90 300 L170 310 L260 230 L330 250 L420 140 L470 170 L560 60 L640 120 L720 90 L800 190 L880 170 L960 260 L1080 240" fill="none" stroke="#d4ff4a" stroke-width="6" stroke-linejoin="round"/>
- <path d="M0 330 L90 300 L170 310 L260 230 L330 250 L420 140 L470 170 L560 60 L640 120 L720 90 L800 190 L880 170 L960 260 L1080 240 L1080 360 L0 360Z" fill="#d4ff4a" fill-opacity=".08"/>
- <circle cx="560" cy="60" r="14" fill="#d4ff4a"/>
+<!-- 1 PORTADA (gancho) -->
+<div class="s cream" id="s1"><div class="dots"></div>
+<div class="pg">1/7</div>
+<div class="stk" style="transform:rotate(-5deg);margin-top:40px">¿Te ha pasado?</div>
+<div class="big" style="margin-top:60px">5 errores que <span class="mk">arruinan</span> tu salida del domingo 🙈</div>
+<div class="p" style="margin-top:44px">El nº 2 lo comete casi todo el mundo.</div>
+<svg style="position:absolute;left:88px;bottom:150px" width="904" height="260" viewBox="0 0 904 260">
+ <path d="M0 250 L90 220 L170 230 L260 150 L330 170 L420 70 L470 100 L560 20 L640 80 L720 50 L800 150 L904 170 L904 260 L0 260Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="7" stroke-linejoin="round"/>
+ <circle cx="560" cy="20" r="16" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/>
 </svg>
-<div style="position:absolute;left:88px;right:88px;bottom:200px">
- <div class="k" style="margin-bottom:36px">Antes de salir</div>
- <div class="big">5 errores que <span class="hl">arruinan</span> tu salida del domingo</div>
- <div class="p" style="margin-top:40px">El nº 2 lo comete casi todo el mundo.</div>
-</div>
-<div class="ft"><span>Desliza →</span><span><b>pedalmap.es</b></span></div>
+<div style="position:absolute;right:88px;bottom:430px;font:900 40px Nunito;transform:rotate(4deg)">Desliza 👉</div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 2 -->
-<div class="s" id="s2">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>02 / 07</span></div>
-<div style="margin-top:120px" class="num">01</div>
-<div class="h" style="margin-top:40px">Mirar los km.<br>No el desnivel.</div>
-<div class="p" style="margin-top:36px">Los kilómetros mienten. Lo que te deja vacío es <b>cuánto subes</b>.</div>
-<div style="display:flex;gap:28px;margin-top:64px">
- <div class="card" style="flex:1"><svg width="100%" height="90" viewBox="0 0 400 120"><path d="M0 100 L80 95 L160 98 L240 92 L320 96 L400 94" fill="none" stroke="#7fa892" stroke-width="5"/></svg><div class="stat">60 km</div><div class="lab">+250 m · llano</div></div>
- <div class="card" style="flex:1;border-color:#d4ff4a"><svg width="100%" height="90" viewBox="0 0 400 120"><path d="M0 110 L60 90 L110 30 L160 60 L220 8 L280 70 L340 40 L400 100" fill="none" stroke="#d4ff4a" stroke-width="5" stroke-linejoin="round"/></svg><div class="stat hl">60 km</div><div class="lab">+1.200 m · otra historia</div></div>
+<div class="s sky" id="s2"><div class="dots"></div>
+<div class="pg">2/7</div>
+<div class="num" style="transform:rotate(-6deg)">1</div>
+<div class="h" style="margin-top:44px">Mirar los km.<br>No el desnivel.</div>
+<div class="p" style="margin-top:30px">Los kilómetros engañan. Lo que te deja vacío es <b>cuánto subes</b>.</div>
+<div style="display:flex;gap:30px;margin-top:60px">
+ <div class="paper" style="flex:1;transform:rotate(-2deg)"><svg width="100%" height="110" viewBox="0 0 400 120"><path d="M0 110 L0 96 L80 92 L160 95 L240 88 L320 92 L400 90 L400 110Z" fill="#DDF5EA" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/></svg><div class="stat">60 km</div><div class="lab">+250 m · cafecito ☕</div></div>
+ <div class="paper" style="flex:1;transform:rotate(2deg)"><svg width="100%" height="110" viewBox="0 0 400 120"><path d="M0 120 L0 110 L60 90 L110 30 L160 60 L220 8 L280 70 L340 40 L400 100 L400 120Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/></svg><div class="stat" style="color:var(--coral)">60 km</div><div class="lab">+1.200 m · otra historia</div></div>
 </div>
-<div class="ft"><span>Mismos km. Otra salida.</span><span><b>pedalmap.es</b></span></div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 3 -->
-<div class="s dark" id="s3">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>03 / 07</span></div>
-<div style="margin-top:120px" class="num">02</div>
-<div class="h" style="margin-top:40px">Salir con el viento <span class="hl">a favor</span>.</div>
-<div class="p" style="margin-top:36px">La ida vuela. La vuelta, <b>cansado y de cara al viento</b>, se hace eterna.<br>Sal contra el viento. Vuelve empujado.</div>
-<svg style="margin-top:40px" width="904" height="240" viewBox="0 0 904 300">
- <path d="M80 240 C80 60 300 40 452 60 S820 80 820 200 S600 280 452 270 S80 300 80 240Z" fill="none" stroke="#f3fbf6" stroke-opacity=".25" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
- <path d="M80 240 C80 60 300 40 452 60 S820 80 820 200" fill="none" stroke="#d4ff4a" stroke-width="7" stroke-linecap="round"/>
- <circle cx="80" cy="240" r="16" fill="#d4ff4a"/>
- <g stroke="#7fa892" stroke-width="5" stroke-linecap="round" fill="none">
-  <path d="M640 150 H360"/><path d="M380 130 L360 150 L380 170"/><path d="M600 200 H420"/><path d="M440 182 L420 200 L440 218"/>
- </g>
- <text x="452" y="125" fill="#7fa892" font-family="DM" font-weight="700" font-size="22" text-anchor="middle" letter-spacing="4">VIENTO</text>
-</svg>
-<div class="ft"><span>Ida dura, vuelta fácil.</span><span><b>pedalmap.es</b></span></div>
+<div class="s pink" id="s3"><div class="dots"></div>
+<div class="pg">3/7</div>
+<div class="num" style="transform:rotate(5deg)">2</div>
+<div class="h" style="margin-top:44px">Salir con el viento <span class="mk">a favor</span>.</div>
+<div class="p" style="margin-top:30px">La ida vuela. La vuelta, <b>cansado y de cara</b>, se hace eterna. Sal contra el viento, vuelve empujado 😎</div>
+<div class="paper" style="margin-top:50px;transform:rotate(-1.5deg);padding:24px 36px">
+<svg width="100%" height="230" viewBox="0 0 830 230">
+ <path d="M80 200 C80 40 300 20 415 40 S760 60 760 170" fill="none" stroke="#FF6B4A" stroke-width="9" stroke-linecap="round"/>
+ <path d="M760 170 S560 230 415 220 S80 240 80 200" fill="none" stroke="#2E7CF6" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 18"/>
+ <circle cx="80" cy="200" r="18" fill="#FFD23F" stroke="#1E1E1E" stroke-width="5"/>
+ <g stroke="#1E1E1E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M560 120 H300 M330 96 L300 120 L330 144"/></g>
+ <text x="430" y="100" font-family="Baloo" font-weight="800" font-size="34" text-anchor="middle">💨 VIENTO</text>
+</svg></div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 4 -->
-<div class="s" id="s4">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>04 / 07</span></div>
-<div style="margin-top:120px" class="num">03</div>
-<div class="h" style="margin-top:40px">No mirar la superficie.</div>
-<div class="p" style="margin-top:36px">Tu bici de carretera no quiere encontrarse <b>8 km de pista</b> en mitad de la ruta.</div>
-<div class="card" style="margin-top:64px">
- <div style="display:flex;height:56px;border-radius:14px;overflow:hidden">
-  <div style="flex:78;background:#f3fbf6"></div><div style="flex:14;background:#d4ff4a"></div><div style="flex:8;background:#7fa892"></div>
+<div class="s mint" id="s4"><div class="dots"></div>
+<div class="pg">4/7</div>
+<div class="num" style="transform:rotate(-4deg)">3</div>
+<div class="h" style="margin-top:44px">No mirar la superficie.</div>
+<div class="p" style="margin-top:30px">Tu bici de carretera no quiere encontrarse <b>8 km de pista</b> en mitad de la ruta 😬</div>
+<div class="paper" style="margin-top:60px;transform:rotate(1.5deg)">
+ <div style="display:flex;height:64px;border-radius:16px;overflow:hidden;border:5px solid var(--ink)">
+  <div style="flex:78;background:var(--sky)"></div><div style="flex:14;background:var(--yel);border-left:5px solid var(--ink)"></div><div style="flex:8;background:var(--coral);border-left:5px solid var(--ink)"></div>
  </div>
- <div style="display:flex;justify-content:space-between;margin-top:28px;font:500 28px DM">
-  <span>● Asfalto 78%</span><span class="hl">● Pista 14%</span><span style="color:#7fa892">● Sendero 8%</span>
+ <div style="display:flex;justify-content:space-between;margin-top:26px;font:900 32px Nunito">
+  <span style="color:var(--blue)">● Asfalto 78%</span><span style="color:#C99A00">● Pista 14%</span><span style="color:var(--coral)">● Sendero 8%</span>
  </div>
 </div>
-<div class="ft"><span>Mírala antes, no a mitad de ruta.</span><span><b>pedalmap.es</b></span></div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 5 -->
-<div class="s dark" id="s5">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>05 / 07</span></div>
-<div style="margin-top:120px" class="num">04</div>
-<div class="h" style="margin-top:40px">Ir de memoria.</div>
-<div class="p" style="margin-top:36px">"Era a la izquierda… ¿o no?" <b>15 km extra</b> y el grupo esperando.<br>Lleva el GPX en el GPS.</div>
-<div style="display:flex;align-items:center;gap:36px;margin-top:72px">
- <div class="card" style="padding:32px 44px;font:800 56px Syne">.GPX</div>
- <svg width="120" height="40" viewBox="0 0 120 40"><path d="M0 20 H110 M92 4 L112 20 L92 36" fill="none" stroke="#d4ff4a" stroke-width="5" stroke-linecap="round"/></svg>
- <div class="card" style="padding:32px 44px;font:700 40px DM">Garmin · Wahoo · Hammerhead</div>
+<div class="s cream" id="s5"><div class="dots"></div>
+<div class="pg">5/7</div>
+<div class="num" style="transform:rotate(6deg)">4</div>
+<div class="h" style="margin-top:44px">Ir de memoria.</div>
+<div class="p" style="margin-top:30px">«Era a la izquierda… ¿o no?» <b>15 km extra</b> y la grupeta esperando 🙃 Lleva el GPX en el GPS.</div>
+<div style="display:flex;align-items:center;gap:30px;margin-top:70px">
+ <div class="paper" style="padding:28px 40px;font:800 64px Baloo;transform:rotate(-4deg)">.GPX</div>
+ <svg width="120" height="50" viewBox="0 0 120 50"><path d="M0 25 H105 M85 6 L110 25 L85 44" fill="none" stroke="#1E1E1E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="paper" style="padding:28px 36px;font:900 38px Nunito;transform:rotate(3deg)">Garmin · Wahoo · Hammerhead</div>
 </div>
-<div class="ft"><span>Ruta en el manillar, cabeza en pedalear.</span><span><b>pedalmap.es</b></span></div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 6 -->
-<div class="s" id="s6">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>06 / 07</span></div>
-<div style="margin-top:120px" class="num">05</div>
-<div class="h" style="margin-top:40px">Dejar la subida dura para el final.</div>
-<div class="p" style="margin-top:36px">Con 80 km en las piernas, ese puerto <b>ya no es un reto: es un castigo</b>. Coloca lo duro en el primer tercio.</div>
-<svg style="margin-top:40px" width="904" height="190" viewBox="0 0 904 220">
- <path d="M0 200 L120 120 L200 30 L280 90 L380 150 L500 170 L620 160 L740 180 L904 190" fill="none" stroke="#d4ff4a" stroke-width="6" stroke-linejoin="round"/>
- <path d="M0 200 L120 120 L200 30 L280 90 L380 150 L500 170 L620 160 L740 180 L904 190 L904 220 L0 220Z" fill="#d4ff4a" fill-opacity=".1"/>
- <circle cx="200" cy="30" r="12" fill="#d4ff4a"/>
- <text x="230" y="40" fill="#f3fbf6" font-family="DM" font-weight="700" font-size="26">Aquí, con las piernas frescas</text>
-</svg>
-<div class="ft"><span>Lo duro, primero.</span><span><b>pedalmap.es</b></span></div>
+<div class="s sky" id="s6"><div class="dots"></div>
+<div class="pg">6/7</div>
+<div class="num" style="transform:rotate(-5deg)">5</div>
+<div class="h" style="margin-top:44px">Dejar la subida dura para el final.</div>
+<div class="p" style="margin-top:30px">Con 80 km en las piernas, ese puerto <b>ya no es un reto: es un castigo</b>. Lo duro, en el primer tercio.</div>
+<div class="paper" style="margin-top:44px;transform:rotate(-1.5deg);padding:24px 30px">
+<svg width="100%" height="200" viewBox="0 0 840 200">
+ <path d="M0 200 L0 180 L110 110 L190 25 L260 80 L350 140 L460 155 L580 148 L700 165 L840 172 L840 200Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="6" stroke-linejoin="round"/>
+ <circle cx="190" cy="25" r="14" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/>
+ <text x="225" y="40" font-family="Nunito" font-weight="900" font-size="32">← aquí, con las piernas frescas 💪</text>
+</svg></div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 <!-- 7 CTA -->
-<div class="s lime" id="s7">
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>07 / 07</span></div>
-<div style="position:absolute;left:88px;right:88px;top:260px">
- <div class="big" style="font-size:112px">Guárdalo para el domingo.</div>
- <div style="font:400 42px/1.4 DM;margin-top:56px;max-width:860px">Y etiqueta al de tu grupeta que <b>siempre</b> elige la ruta con el viento a favor.</div>
+<div class="s yel" id="s7"><div class="dots"></div>
+<div class="pg">7/7</div>
+<div class="stk" style="transform:rotate(-5deg);background:#fff;margin-top:40px">📌 Guárdalo</div>
+<div class="big" style="margin-top:56px;font-size:100px">Para el domingo 🚴</div>
+<div class="p" style="margin-top:40px">Y etiqueta al de tu grupeta que <b>siempre</b> elige la ruta con el viento a favor 😂</div>
+<div class="paper" style="position:absolute;left:88px;right:88px;bottom:150px;transform:rotate(1.5deg)">
+ <div style="font:800 56px/1.05 Baloo">¿Cuánto sube tu ruta?</div>
+ <div style="font:800 38px/1.3 Nunito;margin-top:16px">Mírale el desnivel y el viento en <span style="color:var(--blue)">pedalmap.es</span> y cuéntamelo en comentarios 👇</div>
 </div>
-<div style="position:absolute;left:88px;right:88px;bottom:180px;background:#082a1e;color:#f3fbf6;border-radius:32px;padding:48px 52px">
- <div style="font:800 52px/1.05 Syne">Planifica desnivel, viento y superficie en un minuto.</div>
- <div style="font:700 34px DM;color:#d4ff4a;margin-top:24px">pedalmap.es · gratis</div>
-</div>
+<div class="wm">pedalmap.es</div>
 </div>
 
 </body></html>

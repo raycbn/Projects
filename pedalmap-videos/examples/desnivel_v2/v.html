@@ -1,0 +1,227 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Baloo;font-weight:700;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.cam{position:absolute;inset:0;transform-origin:50% 40%}
+.abs{position:absolute}
+.h{font-family:Baloo;font-weight:800;line-height:.95;letter-spacing:-.01em}
+.stk{position:absolute;font:800 52px Baloo;padding:10px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);white-space:nowrap}
+.paper{position:absolute;background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--ink)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.emo{position:absolute;font-size:150px;line-height:1}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+#sub{position:absolute;left:60px;right:60px;top:1395px;text-align:center;z-index:40;font:900 52px/1.22 Nunito}
+#sub span{background:#fff;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:4px 18px;border-radius:14px;border:4px solid var(--ink)}
+#sub b{color:var(--coral)}
+#wm{position:absolute;left:0;right:0;bottom:70px;text-align:center;z-index:50;font:800 34px Nunito;color:rgba(30,30,30,.55);letter-spacing:.02em}
+.bub{position:absolute;background:#fff;border:8px solid var(--ink);border-radius:60px;box-shadow:12px 12px 0 var(--ink);text-align:center}
+.tw{font:700 54px/1.35 "Courier New",monospace;color:var(--ink)}
+</style></head><body>
+<body>
+<div id="wm">pedalmap.es</div>
+<div id="sub"></div>
+
+<!-- 0a gancho -->
+<div class="sc" id="s0a" style="background:var(--cream)"><div class="dots"></div><div class="cam" id="c0a">
+ <div class="stk" id="st0" style="left:110px;top:220px;background:var(--yel);transform:rotate(-6deg)">¿Sabías que…?</div>
+ <div class="paper" id="ka" style="left:90px;top:470px;width:420px;height:420px;transform:rotate(-4deg);display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <div class="h" style="font-size:150px">60</div><div style="font:900 64px Nunito;color:var(--blue)">km</div><div style="font-size:90px">🚴</div></div>
+ <div class="paper" id="kb" style="left:570px;top:470px;width:420px;height:420px;transform:rotate(4deg);display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <div class="h" style="font-size:150px">60</div><div style="font:900 64px Nunito;color:var(--coral)">km</div><div style="font-size:90px">🚴</div></div>
+ <div class="abs h" id="eq0" style="left:0;right:0;top:960px;text-align:center;font-size:120px">¿Mismo <span class="mk">plan</span>?</div>
+</div></div>
+
+<!-- 0b dos planes -->
+<div class="sc" id="s0b" style="background:var(--sky)"><div class="dots"></div><div class="cam" id="c0b">
+ <div class="abs h" id="t0b" style="left:0;right:0;top:250px;text-align:center;font-size:118px">Dos planes<br><span style="color:var(--coral)">MUY distintos</span></div>
+ <svg class="abs" id="rid0b" style="left:40px;top:640px" width="1000" height="640" viewBox="0 0 1000 640"></svg>
+ <div class="emo" id="e0b" style="left:820px;top:560px;font-size:170px">🤔</div>
+</div></div>
+
+<!-- 1 ruta A -->
+<div class="sc" id="s1" style="background:var(--mint)"><div class="dots"></div><div class="cam" id="c1">
+ <div class="stk" id="st1" style="left:100px;top:210px;background:#fff;transform:rotate(-4deg)">Salida A</div>
+ <div class="paper" id="pa1" style="left:70px;top:390px;width:940px;height:860px;transform:rotate(-2deg)">
+  <div style="position:absolute;left:60px;top:50px" class="h"><span style="font-size:150px">60 km</span></div>
+  <div style="position:absolute;left:60px;top:230px;font:900 80px Nunito">Desnivel <span style="color:var(--blue)">+<span id="n1">0</span> m</span></div>
+  <svg style="position:absolute;left:40px;top:360px" width="860" height="440" viewBox="0 0 860 440"><g id="g1"></g></svg>
+ </div>
+ <div class="emo" id="e1" style="left:800px;top:240px;font-size:140px">☕</div>
+</div></div>
+
+<!-- 1b cafecito -->
+<div class="sc" id="s1b" style="background:var(--cream)"><div class="dots"></div><div class="cam" id="c1b">
+ <div class="emo" id="e1b" style="left:340px;top:300px;font-size:400px">☕</div>
+ <div class="abs h" id="t1b" style="left:0;right:0;top:820px;text-align:center;font-size:120px">Casi llana 😌</div>
+ <div class="stk" id="st1b" style="left:260px;top:1050px;background:var(--mint);transform:rotate(3deg)">+250 m y a casa</div>
+</div></div>
+
+<!-- 2 ruta B -->
+<div class="sc" id="s2" style="background:var(--pink)"><div class="dots"></div><div class="cam" id="c2">
+ <div class="stk" id="st2" style="left:100px;top:210px;background:#fff;transform:rotate(-4deg)">Salida B</div>
+ <div class="paper" id="pa2" style="left:70px;top:390px;width:940px;height:860px;transform:rotate(2deg)">
+  <div style="position:absolute;left:60px;top:50px" class="h"><span style="font-size:150px">60 km</span></div>
+  <div style="position:absolute;left:60px;top:230px;font:900 80px Nunito">Desnivel <span style="color:var(--coral)">+<span id="n2">0</span> m</span></div>
+  <svg style="position:absolute;left:40px;top:360px" width="860" height="440" viewBox="0 0 860 440"><g id="g2"></g></svg>
+ </div>
+ <div class="stk" id="sp2" style="left:610px;top:250px;background:var(--yel);transform:rotate(6deg)">¡Mismos km!</div>
+</div></div>
+
+<!-- 2b 1.200 -->
+<div class="sc" id="s2b" style="background:var(--sky)"><div class="dots"></div><div class="cam" id="c2b">
+ <div class="abs h" id="t2b" style="left:0;right:0;top:330px;text-align:center;font-size:230px;color:var(--coral)">+1.200 m</div>
+ <svg class="abs" style="left:150px;top:600px" width="780" height="60"><path id="ul2" d="M10 40 Q200 10 390 32 T770 26" stroke="#2E7CF6" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg>
+ <div class="abs" id="x2b" style="left:0;right:0;top:720px;text-align:center;font:900 70px Nunito">¡casi 5 veces más<br>que la salida A! 😮</div>
+ <div class="emo" id="e2b" style="left:440px;top:980px;font-size:200px">⛰️</div>
+</div></div>
+
+<!-- 3 torres Eiffel -->
+<div class="sc" id="s3" style="background:var(--cream)"><div class="dots"></div><div class="cam" id="c3">
+ <div class="stk" id="st3" style="left:90px;top:160px;background:var(--yel);transform:rotate(-4deg)">Dato</div>
+ <svg class="abs" style="left:40px;top:260px" width="1000" height="1100" viewBox="0 0 1000 1100">
+  <line x1="120" y1="1060" x2="980" y2="1060" stroke="#1E1E1E" stroke-width="8" stroke-linecap="round"/>
+  <g id="rule3"><line x1="120" y1="1060" x2="120" y2="160" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round"/>
+   <path d="M95 185 L120 150 L145 185" fill="none" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="150" y="150" font-family="Baloo" font-weight="800" font-size="64" fill="#FF6B4A">1.200 m</text></g>
+  <defs><clipPath id="clip3"><rect x="0" y="160" width="1000" height="900"/></clipPath></defs>
+  <g id="tw3" clip-path="url(#clip3)"></g>
+  <line x1="120" y1="160" x2="980" y2="160" stroke="#FF6B4A" stroke-width="6" stroke-dasharray="18 14"/>
+ </svg>
+ <div class="paper" id="lb3" style="left:560px;top:560px;width:440px;padding:30px;transform:rotate(3deg);text-align:center">
+  <div class="h" style="font-size:110px;color:var(--blue)">× 3,6</div><div style="font:800 44px/1.15 Nunito">torres Eiffel<br>(330 m cada una)</div></div>
+</div></div>
+
+<!-- 4 escaleras -->
+<div class="sc" id="s4" style="background:var(--mint)"><div class="dots"></div><div class="cam" id="c4">
+ <svg class="abs" style="left:0;top:300px" width="1080" height="1060" viewBox="0 0 1080 1060"><g id="st4g"></g><g id="wk4"></g></svg>
+ <div class="paper" id="ct4" style="left:90px;top:200px;width:520px;padding:26px 30px;transform:rotate(-3deg)">
+  <div class="h" style="font-size:130px"><span id="n4">0</span> pisos</div><div style="font:800 40px Nunito;color:rgba(30,30,30,.7)">1 piso ≈ 3 m</div></div>
+</div></div>
+
+<!-- 4b sin ascensor -->
+<div class="sc" id="s4b" style="background:var(--pink)"><div class="dots"></div><div class="cam" id="c4b">
+ <div class="stk" id="sp4" style="left:150px;top:300px;background:var(--yel);transform:rotate(-6deg);font-size:80px">Spoiler</div>
+ <div class="paper" id="lift4" style="left:290px;top:520px;width:500px;height:640px;transform:rotate(2deg)">
+  <div style="position:absolute;left:40px;right:40px;top:40px;bottom:40px;border:8px solid #1E1E1E;border-radius:16px;background:var(--sky)"></div>
+  <div style="position:absolute;left:246px;top:40px;bottom:40px;width:8px;background:#1E1E1E"></div>
+  <div class="emo" style="left:150px;top:200px;font-size:200px">🛗</div>
+ </div>
+ <svg class="abs" style="left:240px;top:470px" width="600" height="740"><path id="x4" d="M40 40 L560 700 M560 40 L40 700" stroke="#FF6B4A" stroke-width="40" stroke-linecap="round" fill="none" stroke-dasharray="1680" stroke-dashoffset="1680"/></svg>
+ <div class="abs h" id="t4b" style="left:0;right:0;top:1200px;text-align:center;font-size:96px">¡No hay ascensor!</div>
+</div></div>
+
+<!-- 5 km engañan -->
+<div class="sc" id="s5" style="background:var(--sky)"><div class="dots"></div><div class="cam" id="c5">
+ <div class="abs h" id="k5" style="left:90px;top:330px;font-size:150px">Los km<br><span class="mk">engañan</span> 🙃</div>
+ <div class="abs h" id="d5" style="left:90px;top:780px;font-size:150px;color:var(--coral)">El desnivel,<br>no. ⛰️</div>
+</div></div>
+
+<!-- 6 perfil pedalmap -->
+<div class="sc" id="s6" style="background:var(--cream)"><div class="dots"></div><div class="cam" id="c6">
+ <div class="stk" id="st6" style="left:90px;top:200px;background:var(--yel);transform:rotate(-5deg)">Dato de pedalmap.es</div>
+ <div class="paper" id="pa6" style="left:60px;top:380px;width:960px;height:900px;transform:rotate(-1.5deg)">
+  <div style="position:absolute;left:50px;top:40px;font:900 56px Nunito">Salida B · 60 km · <span style="color:var(--coral)">+1.200 m</span></div>
+  <svg style="position:absolute;left:30px;top:150px" width="900" height="700" viewBox="0 0 900 700"><g id="g6"></g><g id="pk6"></g></svg>
+ </div>
+</div></div>
+
+<!-- 7a tu ruta -->
+<div class="sc" id="s7a" style="background:var(--mint)"><div class="dots"></div><div class="cam" id="c7a">
+ <div class="abs h" id="t7" style="left:0;right:0;top:250px;text-align:center;font-size:130px">¡Ahora tú! 🫵</div>
+ <div class="paper" id="srch7" style="left:90px;top:540px;width:900px;height:170px;display:flex;align-items:center;padding:0 40px;font:800 64px Nunito">🔍&nbsp;<span id="ty7"></span><span id="cur7">|</span></div>
+ <div class="paper" id="res7" style="left:160px;top:790px;width:760px;padding:30px 40px;transform:rotate(2deg);text-align:center">
+  <div style="font:800 50px Nunito">Tu ruta del domingo</div><div class="h" style="font-size:140px;color:var(--blue)">+??? m</div></div>
+</div></div>
+
+<!-- 7b comentarios -->
+<div class="sc" id="s7b" style="background:var(--yel)"><div class="dots"></div><div class="cam" id="c7b">
+ <div class="bub" id="b7" style="left:90px;top:330px;width:900px;padding:60px 40px"><div class="h" style="font-size:104px">¿Cuánto desnivel tiene?</div>
+  <div style="font:900 60px Nunito;margin-top:20px;color:var(--coral)">Dímelo en comentarios</div></div>
+ <div class="emo" id="e7" style="left:440px;top:930px;font-size:220px">👇</div>
+</div></div>
+<script>
+const VT=__VT__,DU=__DURS__,LINES=__LINES__,END=__END__;
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const E=(l,a,b)=>ease(cl((l-a)/(b-a)));
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const B=(l,a,b)=>back((l-a)/(b-a));
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const NS='http://www.w3.org/2000/svg';
+function el(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e}
+function rnd(s){return()=>{s=(s*9301+49297)%233280;return s/233280}}
+const S=i=>VT[i];
+// bici + ciclista silueta (sin cara)
+function rider(g,t,x,y,s,col){g.innerHTML='';const gg=el('g',{transform:`translate(${x} ${y}) scale(${s})`},g);const a=t*8;
+ for(const cx of [-70,70]){el('circle',{cx,cy:0,r:52,fill:'#fff',stroke:'#1E1E1E','stroke-width':9},gg);el('path',{d:`M${cx} 0 L${cx+Math.cos(a)*40} ${Math.sin(a)*40}`,stroke:'#1E1E1E','stroke-width':5},gg)}
+ el('path',{d:'M-70 0 L-10 -10 L45 -75 L-30 -75 Z M-10 -10 L-30 -90 M45 -75 L70 0 M40 -95 L60 -95',fill:'none',stroke:'#1E1E1E','stroke-width':9,'stroke-linejoin':'round','stroke-linecap':'round'},gg);
+ const px=-10+Math.cos(a)*24,py=-10+Math.sin(a)*24;
+ el('path',{d:`M-25 -100 L${(px-25)/2+5} ${(py-100)/2+8} L${px} ${py}`,fill:'none',stroke:col,'stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round'},gg);
+ el('path',{d:'M-25 -100 L30 -150 L50 -95',fill:'none',stroke:col,'stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round'},gg);
+ el('circle',{cx:48,cy:-170,r:26,fill:'#1E1E1E'},gg);}
+function walker(g,t,x,y,s,push){g.innerHTML='';const gg=el('g',{transform:`translate(${x} ${y}) scale(${s})`},g);const a=Math.sin(t*7);
+ el('path',{d:`M0 -90 L${-22*a} 0 M0 -90 L${22*a} 0`,stroke:'#1E1E1E','stroke-width':18,'stroke-linecap':'round'},gg);
+ el('path',{d:'M0 -90 L10 -190',stroke:'#FF6B4A','stroke-width':34,'stroke-linecap':'round'},gg);
+ el('path',{d:push?'M8 -170 L60 -140 L95 -120':`M8 -170 L${20+10*a} -120`,stroke:'#1E1E1E','stroke-width':14,'stroke-linecap':'round',fill:'none'},gg);
+ el('circle',{cx:14,cy:-232,r:30,fill:'#1E1E1E'},gg);}
+const SH=[[0,'s0a'],[S(0)+2.1,'s0b'],[S(1),'s1'],[S(1)+2.3,'s1b'],[S(2),'s2'],[S(2)+2.5,'s2b'],[S(3),'s3'],[S(4),'s4'],[S(4)+1.85,'s4b'],
+ [S(5),'s5'],[S(6),'s6'],[S(7),'s7a'],[S(7)+2.5,'s7b']];
+const A=[600,616,606,638,661,651,678,701,691,720,739,729,752,770,762,783,802,777,726,651,600];
+const Bp=[600,707,873,1028,921,766,719,861,1051,1182,1087,909,814,956,1123,1028,861,743,671,624,600];
+function prof(g,P,W,H,base,top,col,p,id){g.innerHTML='';const n=P.length-1,X=i=>i*W/n,Y=v=>H-(v-base)/(top-base)*(H-20);
+ const m=p*n;let d=`M0 ${H} `,ln='';for(let i=0;i<=n;i++){if(i>m+1)break;let x=X(i),y=Y(P[i]);if(i>m){const f=m-(i-1);x=X(i-1)+(X(i)-X(i-1))*f;y=Y(P[i-1])+(Y(P[i])-Y(P[i-1]))*f}d+=`L${x} ${y} `;ln+=(ln?'L':'M')+x+' '+y+' ';var lx=x}
+ d+=`L${lx} ${H} Z`;el('path',{d,fill:col,opacity:.9},g);el('path',{d:ln,fill:'none',stroke:'#1E1E1E','stroke-width':9,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+ el('line',{x1:0,y1:H,x2:W,y2:H,stroke:'#1E1E1E','stroke-width':6},g);return {X,Y}}
+function eiffel(g,x,y,h){const w=h*0.42;const gg=el('g',{transform:`translate(${x} ${y})`},g);
+ el('path',{d:`M${-w/2} 0 Q${-w*0.18} ${-h*0.35} ${-w*0.06} ${-h*0.8} L0 ${-h} L${w*0.06} ${-h*0.8} Q${w*0.18} ${-h*0.35} ${w/2} 0 L${w*0.22} 0 Q0 ${-h*0.22} ${-w*0.22} 0 Z`,fill:'#2E7CF6',stroke:'#1E1E1E','stroke-width':6,'stroke-linejoin':'round'},gg);
+ el('path',{d:`M${-w*0.33} ${-h*0.3} H${w*0.33} M${-w*0.12} ${-h*0.62} H${w*0.12}`,stroke:'#1E1E1E','stroke-width':8,'stroke-linecap':'round'},gg)}
+function subs(t){let k=-1;for(let i=0;i<VT.length;i++)if(t>=VT[i]-0.05)k=i;
+ if(k<0||t>VT[k]+DU[k]+0.35){$('sub').innerHTML='';return}
+ $('sub').innerHTML='<span>'+LINES[k].replace(/1\.200 metros|250 metros|pedalmap\.es|400 pisos/g,m=>'<b>'+m+'</b>')+'</span>';}
+window.render=function(t){
+ let cur=0;SH.forEach((s,i)=>{if(t>=s[0])cur=i});
+ SH.forEach((s,i)=>{$(s[1]).style.display=i==cur?'block':'none'});
+ const id=SH[cur][1],l=t-SH[cur][0],nx=(SH[cur+1]?SH[cur+1][0]:END)-SH[cur][0];
+ const cam=$('c'+id.slice(1));cam.style.transformOrigin='50% 40%';
+ const pop=lerp(1.06,1,B(l,0,0.35));cam.style.transform=`scale(${pop*lerp(1,1.04,cl(l/nx))})`;
+ if(id=='s0a'){$('st0').style.transform=`rotate(-6deg) scale(${B(l,0.05,0.45)})`;$('ka').style.transform=`rotate(-4deg) translateX(${(1-B(l,0.2,0.6))*-700}px)`;
+  $('kb').style.transform=`rotate(4deg) translateX(${(1-B(l,0.4,0.8))*700}px)`;$('eq0').style.transform=`scale(${B(l,0.9,1.3)})`;}
+ if(id=='s0b'){$('t0b').style.transform=`scale(${B(l,0,0.35)})`;const g=$('rid0b');g.innerHTML='';
+  el('path',{d:'M0 560 L1000 560',stroke:'#1E1E1E','stroke-width':8},g);el('path',{d:'M520 560 L700 330 L820 450 L940 260 L1000 330 L1000 560 Z',fill:'#FF6B4A',stroke:'#1E1E1E','stroke-width':8,'stroke-linejoin':'round'},g);
+  rider(el('g',{},g),l,140+l*40,505,0.75,'#2E7CF6');rider(el('g',{transform:'rotate(-35 560 470)'},g),l*0.6,560,470,0.75,'#FFD23F');
+  $('e0b').style.transform=`scale(${B(l,0.4,0.8)}) rotate(${Math.sin(l*5)*10}deg)`;}
+ if(id=='s1'||id=='s2'){const k=id=='s1'?1:2,P=k==1?A:Bp,goal=k==1?250:1200,p=E(l,0.2,1.8);
+  $('st'+k).style.transform=`rotate(-4deg) scale(${B(l,0,0.35)})`;$('pa'+k).style.transform=`rotate(${k==1?-2:2}deg) translateY(${(1-B(l,0.05,0.5))*900}px)`;
+  prof($('g'+k),P,860,420,550,1200,k==1?'#DDF5EA':'#FFD23F',p);$('n'+k).textContent=fmt(Math.round(goal*p/10)*10);
+  if(k==1)$('e1').style.transform=`scale(${B(l,1.6,2.0)}) rotate(${Math.sin(l*4)*8}deg)`;else $('sp2').style.transform=`rotate(6deg) scale(${B(l,1.0,1.4)})`;}
+ if(id=='s1b'){$('e1b').style.transform=`scale(${B(l,0,0.4)}) rotate(${Math.sin(l*3)*5}deg)`;$('t1b').style.transform=`scale(${B(l,0.3,0.7)})`;$('st1b').style.transform=`rotate(3deg) scale(${B(l,0.7,1.1)})`;}
+ if(id=='s2b'){$('t2b').style.transform=`scale(${B(l,0,0.4)})`;$('ul2').style.strokeDashoffset=800*(1-E(l,0.4,0.9));$('x2b').style.opacity=E(l,0.7,1.0);
+  $('e2b').style.transform=`scale(${B(l,1.0,1.4)})`;}
+ if(id=='s3'){$('st3').style.transform=`rotate(-4deg) scale(${B(l,0,0.35)})`;const g=$('tw3');g.innerHTML='';const hp=900*330/1200;
+  for(let i=0;i<4;i++){const s=B(l,0.3+i*0.4,0.65+i*0.4);if(s<=0.01)continue;const gg=el('g',{transform:`translate(330 ${1060-i*hp}) scale(${s}) translate(-330 ${-(1060-i*hp)})`},g);eiffel(gg,330,1060-i*hp,hp)}
+  $('rule3').setAttribute('opacity',E(l,0.1,0.3));$('lb3').style.transform=`rotate(3deg) scale(${B(l,1.9,2.3)})`;}
+ if(id=='s4'){const g=$('st4g');g.innerHTML='';const n=11;for(let i=0;i<n;i++){el('rect',{x:i*95,y:1000-(i+1)*80,width:95,height:(i+1)*80,fill:i%2?'#FFF4D6':'#fff',stroke:'#1E1E1E','stroke-width':6},g)}
+  const p=E(l,0,nx);const fx=40+p*8.5*95;const step=Math.floor(fx/95);walker($('wk4'),l,fx,1000-(step+1)*80,1.0,false);
+  $('n4').textContent=Math.round(400*E(l,0.2,nx-0.2));$('ct4').style.transform=`rotate(-3deg) scale(${B(l,0,0.35)})`;}
+ if(id=='s4b'){$('sp4').style.transform=`rotate(-6deg) scale(${B(l,0,0.35)})`;$('lift4').style.transform=`rotate(2deg) scale(${B(l,0.1,0.45)})`;
+  $('x4').style.strokeDashoffset=1680*(1-E(l,0.45,0.9));$('t4b').style.transform=`scale(${B(l,0.7,1.1)})`;}
+ if(id=='s5'){$('k5').style.transform=`translateX(${(1-B(l,0,0.4))*-1000}px)`;$('d5').style.transform=`translateX(${(1-B(l,0.9,1.3))*1000}px)`;}
+ if(id=='s6'){$('st6').style.transform=`rotate(-5deg) scale(${B(l,0,0.35)})`;const p=E(l,0.2,1.6);const r=prof($('g6'),Bp,900,640,550,1450,'#FFD23F',p);
+  const g=$('pk6');g.innerHTML='';[[3,1],[9,2],[14,3]].forEach(([i,n],j)=>{const s=B(l,1.7+j*0.35,2.05+j*0.35);if(s<=0.01)return;const x=r.X(i),y=r.Y(Bp[i])-60;
+   const gg=el('g',{transform:`translate(${x} ${y}) scale(${s})`},g);el('circle',{cx:0,cy:-40,r:42,fill:'#FF6B4A',stroke:'#1E1E1E','stroke-width':6},gg);
+   const tx=el('text',{x:0,y:-22,'text-anchor':'middle','font-family':'Baloo','font-weight':800,'font-size':54,fill:'#fff'},gg);tx.textContent=n;
+   el('path',{d:'M0 6 L0 40',stroke:'#1E1E1E','stroke-width':6,'stroke-linecap':'round'},gg)});}
+ if(id=='s7a'){$('t7').style.transform=`scale(${B(l,0,0.35)})`;$('srch7').style.transform=`scale(${B(l,0.2,0.55)})`;const q='Mi ruta del domingo';
+  $('ty7').textContent=q.slice(0,Math.floor(cl((l-0.5)/1.1)*q.length));$('cur7').style.opacity=Math.floor(l*3)%2;$('res7').style.transform=`rotate(2deg) scale(${B(l,1.6,2.0)})`;}
+ if(id=='s7b'){$('b7').style.transform=`scale(${B(l,0,0.35)})`;$('e7').style.transform=`translateY(${Math.abs(Math.sin(l*5))*40}px) scale(${B(l,0.3,0.7)})`;}
+ subs(t);
+};
+render(0);
+</script></body></html>

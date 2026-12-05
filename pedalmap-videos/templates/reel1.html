@@ -1,45 +1,55 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Syne;font-weight:800;src:url(node_modules/@fontsource/syne/files/syne-latin-800-normal.woff2)}
-@font-face{font-family:DM;font-weight:500;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2)}
-@font-face{font-family:DM;font-weight:700;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2)}
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Plantilla de reel corto sin voz (≈10 s) · estilo «Curiosidades ilustradas». Grabar: python3 templates/rec.py reel1.html salida.mp4 10
+     Para reels con voz partir de examples/puerto_tourmalet_v2 o del desnivel v2 (v.html + prep.py + rec.js + mix.py). -->
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1920px;background:#0d3b2b;color:#f3fbf6;font-family:DM;overflow:hidden;position:relative}
+body{width:1080px;height:1920px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
 .l{position:absolute;left:90px;right:90px}
-.syne{font-family:Syne;font-weight:800;letter-spacing:-.03em}
-.lime{color:#d6ff4b}
-.card{position:absolute;left:90px;right:90px;height:470px;border-radius:36px;background:rgba(243,251,246,.06);border:2px solid rgba(243,251,246,.12);padding:44px}
-.km{font:800 120px Syne;letter-spacing:-.03em;line-height:1}
-.d{font:700 40px DM;color:#7fa892;margin-top:10px;letter-spacing:.04em}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 52px Baloo;padding:10px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.card{position:absolute;left:90px;right:90px;height:470px;border-radius:28px;background:#fff;border:6px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:40px}
+.km{font:800 120px Baloo;line-height:1}
+.d{font:900 54px Nunito;margin-top:6px}
 svg.p{position:absolute;left:44px;bottom:40px}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+#wm{position:absolute;left:0;right:0;bottom:70px;text-align:center;font:800 34px Nunito;color:rgba(30,30,30,.55);z-index:9}
 </style></head><body>
-<div id="brand" class="l" style="top:120px;display:flex;align-items:center;gap:18px;font:700 36px DM"><img src="brand/final-round.svg" width="64" height="64">PedalMap</div>
-<div id="hook" class="l syne" style="top:300px;font-size:150px;line-height:.95">¿Misma<br>salida?</div>
-<div id="c1" class="card" style="top:700px"><div class="km">60 km</div><div class="d">DESNIVEL +<span id="n1">0</span> m</div>
- <svg class="p" width="812" height="180" viewBox="0 0 904 200"><path id="p1" d="M0 170 L150 160 L300 166 L450 150 L600 158 L750 152 L904 160" fill="none" stroke="#7fa892" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div id="c2" class="card" style="top:1210px;border-color:#d6ff4b"><div class="km lime">60 km</div><div class="d" style="color:#d6ff4b">DESNIVEL +<span id="n2">0</span> m</div>
- <svg class="p" width="812" height="180" viewBox="0 0 904 200"><path id="p2" d="M0 190 L110 140 L190 30 L280 100 L390 10 L500 120 L600 60 L720 150 L904 180" fill="none" stroke="#d6ff4b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div id="punch" class="l syne" style="top:560px;font-size:136px;line-height:.98;opacity:0">Los km<br>mienten.<br><span class="lime">El desnivel<br>no.</span></div>
-<div id="end" style="position:absolute;inset:0;background:#d6ff4b;color:#082a1e;opacity:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px">
- <img src="brand/final-round.svg" width="180" height="180" style="border-radius:40px">
- <div class="syne" style="font-size:112px;line-height:1;margin-top:60px">Mira el desnivel antes de salir.</div>
- <div style="font:700 52px DM;margin-top:50px">pedalmap.es</div></div>
+<div class="dots" id="bg"></div>
+<div id="wm">pedalmap.es</div>
+<div id="st" class="stk" style="left:90px;top:150px;transform:rotate(-6deg)">¿Sabías que…?</div>
+<div id="hook" class="l h" style="top:290px;font-size:140px">¿Misma<br>salida?</div>
+<div id="c1" class="card" style="top:640px;transform:rotate(-1.5deg)"><div class="km">60 km</div><div class="d">Desnivel <span style="color:var(--blue)">+<span id="n1">0</span> m</span></div>
+ <svg class="p" width="812" height="180" viewBox="0 0 904 200"><path id="p1" d="M0 170 L150 160 L300 166 L450 150 L600 158 L750 152 L904 160" fill="none" stroke="#2E7CF6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="c2" class="card" style="top:1180px;transform:rotate(1.5deg)"><div class="km" style="color:var(--coral)">60 km</div><div class="d">Desnivel <span style="color:var(--coral)">+<span id="n2">0</span> m</span></div>
+ <svg class="p" width="812" height="180" viewBox="0 0 904 200"><path id="p2" d="M0 190 L110 140 L190 30 L280 100 L390 10 L500 120 L600 60 L720 150 L904 180" fill="none" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="punch" class="l h" style="top:560px;font-size:136px;opacity:0">Los km<br><span class="mk">engañan</span> 🙃<br><span style="color:var(--coral)">El desnivel,<br>no.</span></div>
+<div id="end" style="position:absolute;inset:0;background:var(--yel);opacity:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px">
+ <div class="h" style="font-size:112px">¿Cuánto sube tu ruta del domingo? 👇</div>
+ <div style="font:900 56px Nunito;margin-top:50px">Míralo en pedalmap.es y dímelo en comentarios</div></div>
 <script>
 const $=id=>document.getElementById(id);
 const L1=$('p1').getTotalLength(),L2=$('p2').getTotalLength();
 [['p1',L1],['p2',L2]].forEach(([i,L])=>{$(i).style.strokeDasharray=L});
 const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
-const fmt=n=>n.toLocaleString('es-ES');
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 window.render=t=>{
- const a=ease((t-0.2)/0.6); $('hook').style.opacity=a; $('hook').style.transform=`translateY(${(1-a)*60}px)`;
- const c1=ease((t-0.8)/0.5), c2=ease((t-1.2)/0.5);
- $('c1').style.opacity=c1;$('c1').style.transform=`translateY(${(1-c1)*80}px)`;
- $('c2').style.opacity=c2;$('c2').style.transform=`translateY(${(1-c2)*80}px)`;
+ document.body.style.background=t<6.0?'var(--cream)':'var(--sky)';
+ $('st').style.transform=`rotate(-6deg) scale(${back((t-0.05)/0.4)})`;
+ const a=ease((t-0.2)/0.6); $('hook').style.opacity=a; $('hook').style.transform=`scale(${back((t-0.2)/0.5)})`;
+ const c1=back((t-0.8)/0.5), c2=back((t-1.2)/0.5);
+ $('c1').style.transform=`rotate(-1.5deg) translateX(${(1-c1)*-1100}px)`;$('c2').style.transform=`rotate(1.5deg) translateX(${(1-c2)*1100}px)`;
  const d1=ease((t-1.8)/2.2), d2=ease((t-2.2)/2.6);
  $('p1').style.strokeDashoffset=L1*(1-d1); $('p2').style.strokeDashoffset=L2*(1-d2);
  $('n1').textContent=fmt(Math.round(250*d1)); $('n2').textContent=fmt(Math.round(1200*d2/10)*10);
- const out=ease((t-5.8)/0.4); ['hook','c1','c2'].forEach(i=>{$(i).style.opacity=Math.min(parseFloat($(i).style.opacity),1-out)});
- const p=ease((t-6.1)/0.5); $('punch').style.opacity=p*(1-ease((t-8.4)/0.3)); $('punch').style.transform=`translateY(${(1-p)*60}px)`;
- const e=ease((t-8.6)/0.4); $('end').style.opacity=e; $('brand').style.opacity=1-e;
+ const out=t>=6.0; ['st','hook','c1','c2'].forEach(i=>{$(i).style.visibility=out?'hidden':'visible'});
+ const p=back((t-6.1)/0.5); $('punch').style.opacity=t>6.1&&t<8.6?1:0; $('punch').style.transform=`scale(${p})`;
+ $('end').style.opacity=t>=8.6?1:0; $('end').firstElementChild.style.transform=`scale(${back((t-8.6)/0.4)})`;
 };
 render(0);
 </script></body></html>

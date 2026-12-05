@@ -1,62 +1,61 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8">
-<style>
-@font-face{font-family:Syne;font-weight:700;src:url(node_modules/@fontsource/syne/files/syne-latin-700-normal.woff2)}
-@font-face{font-family:Syne;font-weight:800;src:url(node_modules/@fontsource/syne/files/syne-latin-800-normal.woff2)}
-@font-face{font-family:DM;font-weight:400;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2)}
-@font-face{font-family:DM;font-weight:500;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2)}
-@font-face{font-family:DM;font-weight:700;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2)}
-:root{--bg:#0d3b2b;--deep:#082a1e;--ink:#f3fbf6;--lime:#d4ff4a;--mute:#7fa892;--line:rgba(243,251,246,.12)}
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+<!-- Plantilla de post (imagen única 1080x1350) · estilo «Curiosidades ilustradas». Captura: python3 templates/shot.py post1.html salida.jpg -->
+@font-face{font-family:Baloo;font-weight:700;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#222;display:flex;flex-direction:column;gap:40px;padding:40px}
-.s{width:1080px;height:1350px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;font-family:DM;padding:96px 88px}
-.s.dark{background:var(--deep)}
-.s.lime{background:var(--lime);color:var(--deep)}
-.topo{position:absolute;inset:0;opacity:.5;pointer-events:none}
-.hd{position:absolute;top:64px;left:88px;right:88px;display:flex;justify-content:space-between;align-items:center;font:500 26px DM;letter-spacing:.04em;color:var(--mute)}
-.lime .hd{color:rgba(8,42,30,.6)}
-.hd .brand{display:flex;align-items:center;gap:14px;color:var(--ink);font:700 28px DM}
-.lime .hd .brand{color:var(--deep)}
-.hd img{width:52px;height:52px;border-radius:12px}
-.ft{position:absolute;bottom:64px;left:88px;right:88px;display:flex;justify-content:space-between;font:500 26px DM;color:var(--mute)}
-.ft b{color:var(--lime);font-weight:700}
-.big{font:800 104px/0.95 Syne;letter-spacing:-.03em}
-.h{font:800 80px/1 Syne;letter-spacing:-.025em}
-.num{font:800 210px/0.8 Syne;color:var(--lime);letter-spacing:-.05em}
-.k{font:700 28px DM;letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
-.p{font:400 40px/1.35 DM;color:rgba(243,251,246,.82);max-width:860px}
-.p b{color:var(--ink);font-weight:700}
-.hl{color:var(--lime)}
-.pill{display:inline-block;border:2px solid var(--lime);color:var(--lime);border-radius:999px;padding:14px 30px;font:700 30px DM}
-.card{background:rgba(243,251,246,.06);border:1px solid var(--line);border-radius:28px;padding:40px}
-.stat{font:800 64px Syne;letter-spacing:-.02em}
-.lab{font:500 24px DM;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
-</style></head><body>
-
-<!-- topo pattern reused -->
-<svg width="0" height="0" style="position:absolute"><defs>
-<g id="topo" fill="none" stroke="#f3fbf6" stroke-opacity=".07" stroke-width="2">
-<path d="M-50 300 C200 200 380 420 620 300 S980 160 1150 260"/><path d="M-50 360 C210 260 390 480 630 360 S990 220 1150 320"/>
-<path d="M-50 420 C220 320 400 540 640 420 S1000 280 1150 380"/><path d="M-50 1000 C180 1080 420 900 660 1010 S1000 1120 1150 1040"/>
-<path d="M-50 1060 C190 1140 430 960 670 1070 S1010 1180 1150 1100"/><path d="M-50 1120 C200 1200 440 1020 680 1130 S1020 1240 1150 1160"/>
-<ellipse cx="880" cy="700" rx="150" ry="90"/><ellipse cx="880" cy="700" rx="220" ry="140"/><ellipse cx="880" cy="700" rx="290" ry="190"/>
-</g></defs></svg>
-
-
-<div class="s dark" id="p1">
-<svg class="topo" viewBox="0 0 1080 1350"><use href="#topo"/></svg>
-<div class="hd"><span class="brand"><img src="brand/final-round.svg">PedalMap</span><span>Truco de ruta</span></div>
-<div style="position:absolute;left:88px;right:88px;top:180px">
-<div class="big" style="font-size:92px">Sal contra el viento.<br><span class="hl">Vuelve empujado.</span></div>
-<div class="p" style="margin-top:44px">Cuando más cansado estás, el viento <b>te ayuda</b>. Cuando estás fresco, <b>lo aguantas</b>.</div></div>
-<svg style="position:absolute;left:88px;bottom:170px" width="904" height="330" viewBox="0 0 904 330">
- <path d="M80 270 C80 80 300 50 452 70 S820 90 820 220 S600 310 452 300 S80 330 80 270Z" fill="none" stroke="#d6ff4b" stroke-width="7" stroke-linecap="round"/>
- <circle cx="80" cy="270" r="18" fill="#d6ff4b"/>
- <text x="110" y="262" fill="#f3fbf6" font-family="DM" font-weight="700" font-size="26">SALIDA</text>
- <g stroke="#7fa892" stroke-width="5" stroke-linecap="round" fill="none"><path d="M640 170 H300"/><path d="M322 150 L300 170 L322 190"/></g>
- <text x="470" y="145" fill="#7fa892" font-family="DM" font-weight="700" font-size="24" text-anchor="middle" letter-spacing="4">VIENTO</text>
- <text x="452" y="45" fill="#f3fbf6" font-family="DM" font-weight="700" font-size="26" text-anchor="middle">IDA · de cara</text>
- <text x="452" y="325" fill="#d6ff4b" font-family="DM" font-weight="700" font-size="26" text-anchor="middle">VUELTA · a favor</text>
-</svg>
-<div class="ft"><span>Mira el viento de tu ruta antes de salir</span><span><b>pedalmap.es</b></span></div>
-</div></body></html>
+body{width:1080px;height:1350px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.cam{position:absolute;inset:0;transform-origin:50% 40%}
+.abs{position:absolute}
+.h{font-family:Baloo;font-weight:800;line-height:.95;letter-spacing:-.01em}
+.stk{position:absolute;font:800 52px Baloo;padding:10px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);white-space:nowrap}
+.paper{position:absolute;background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--ink)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.emo{position:absolute;font-size:150px;line-height:1}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+#sub{position:absolute;left:60px;right:60px;top:1395px;text-align:center;z-index:40;font:900 52px/1.22 Nunito}
+#sub span{background:#fff;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:4px 18px;border-radius:14px;border:4px solid var(--ink)}
+#sub b{color:var(--coral)}
+#wm{position:absolute;left:0;right:0;bottom:70px;text-align:center;z-index:50;font:800 34px Nunito;color:rgba(30,30,30,.55);letter-spacing:.02em}
+.lane{position:absolute;left:60px;right:60px;height:360px;background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.tag{position:absolute;font:900 44px Nunito}
+</style></head><body style="background:var(--sky)">
+<div class="dots"></div>
+<div class="stk" style="left:70px;top:70px;background:var(--yel);transform:rotate(-6deg);font-size:58px">Truco 💡</div>
+<div class="abs h" style="left:70px;top:230px;font-size:100px">Sal contra el viento,<br><span style="color:var(--coral)">vuelve <span class="mk">empujado</span></span> 😎</div>
+<div class="lane" style="top:480px;transform:rotate(-1deg)">
+ <div class="tag" style="left:36px;top:24px">IDA → <span style="color:var(--coral)">viento de cara</span></div>
+ <div style="position:absolute;left:36px;top:84px;font:800 34px Nunito;color:rgba(30,30,30,.65)">Lo aguantas mientras vas fresco 💪</div>
+ <svg style="position:absolute;left:0;top:0" width="960" height="360" viewBox="0 0 960 360" id="l1"></svg>
+</div>
+<div class="lane" style="top:890px;transform:rotate(1deg)">
+ <div class="tag" style="left:36px;top:24px">VUELTA ← <span style="color:var(--blue)">viento a favor</span></div>
+ <div style="position:absolute;left:36px;top:84px;font:800 34px Nunito;color:rgba(30,30,30,.65)">Te empuja cuando más cansado estás 😌</div>
+ <svg style="position:absolute;left:0;top:0" width="960" height="360" viewBox="0 0 960 360" id="l2"></svg>
+</div>
+<div class="abs" style="left:0;right:0;bottom:34px;text-align:center;font:800 34px Nunito;color:rgba(30,30,30,.6)">💨 Míralo en <b style="color:var(--ink)">pedalmap.es</b></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e}
+function rider(g,x,y,s,col,flip){const gg=el('g',{transform:`translate(${x} ${y}) scale(${s*(flip?-1:1)} ${s})`},g);const a=0.8;
+ for(const cx of [-70,70]){el('circle',{cx,cy:0,r:52,fill:'#fff',stroke:'#1E1E1E','stroke-width':9},gg)}
+ el('path',{d:'M-70 0 L-10 -10 L45 -75 L-30 -75 Z M-10 -10 L-30 -90 M45 -75 L70 0 M40 -95 L60 -95',fill:'none',stroke:'#1E1E1E','stroke-width':9,'stroke-linejoin':'round','stroke-linecap':'round'},gg);
+ const px=-10+Math.cos(a)*24,py=-10+Math.sin(a)*24;
+ el('path',{d:`M-25 -100 L${(px-25)/2+5} ${(py-100)/2+8} L${px} ${py}`,fill:'none',stroke:col,'stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round'},gg);
+ el('path',{d:'M-25 -100 L30 -150 L50 -95',fill:'none',stroke:col,'stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round'},gg);
+ el('circle',{cx:48,cy:-170,r:26,fill:'#1E1E1E'},gg);}
+function wind(g,x,y,len,col){el('path',{d:`M${x} ${y} H${x-len} M${x-len+30} ${y-24} L${x-len} ${y} L${x-len+30} ${y+24}`,fill:'none',stroke:col,'stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+ el('path',{d:`M${x+20} ${y} q20 -30 50 -10`,fill:'none',stroke:col,'stroke-width':10,'stroke-linecap':'round'},g)}
+const l1=document.getElementById('l1'),l2=document.getElementById('l2');
+for(const L of [l1,l2])el('path',{d:'M0 330 H960',stroke:'#1E1E1E','stroke-width':8},L);
+rider(l1,260,300,0.8,'#2E7CF6',false);
+[[900,170,220],[860,230,170],[920,285,200]].forEach(([x,y,n])=>wind(l1,x,y,n,'#FF6B4A'));
+el('text',{x:380,y:205,'font-size':70},l1).textContent='💦';
+rider(l2,420,300,0.8,'#FFD23F',true);
+[[900,170,200],[760,235,160],[900,285,220]].forEach(([x,y,n])=>wind(l2,x,y,n,'#2E7CF6'));
+el('text',{x:90,y:230,'font-size':66,'font-family':'Baloo','font-weight':800,fill:'#FF6B4A',transform:'rotate(-8 150 210)'},l2).textContent='¡Wiii!';
+</script></body></html>

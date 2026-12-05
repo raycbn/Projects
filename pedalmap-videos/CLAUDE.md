@@ -81,7 +81,8 @@ La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool
      Para curiosidades: `TTS_KIND=curio`.
      Para puertos: ruta y perfil de desnivel animados en el estilo claro (se puede partir de `templates/reel1.html` + `templates/rec.py`, cambiando colores y tipografías).
    - Carrusel: copiar `templates/carousel.html`, cambiar contenido (7 slides: portada con gancho, 5 de valor, CTA
-     «Guárdalo» + pedalmap.es), renderizar con `templates/render.py` y revisar la vista previa.
+     «Guárdalo» + pedalmap.es), renderizar con `python3 templates/render.py <html> <prefijo>` y revisar la vista previa.
+     Post de imagen única: `templates/post1.html` + `python3 templates/shot.py <html> <salida.jpg>`. Reel corto sin voz: `templates/reel1.html` + `templates/rec.py`.
 4. **Subir.** Copiar los finales a `pedalmap/public/social/YYYY-MM-DD/` de este mismo repo (`raycbn/Projects`), commit
    y push a `master`. El Action «PedalMap · publicar archivos estáticos» los publica en `https://pedalmap.es/social/...`
    sin recompilar la web. Esperar a que termine (`gh run list`) y comprobar que la URL responde 200.

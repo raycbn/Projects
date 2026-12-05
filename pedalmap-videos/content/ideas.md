@@ -31,3 +31,9 @@
 ### Instagram
 ### YouTube
 ### En las 3
+
+## Rehechos al estilo «Curiosidades ilustradas» (5-dic-2026)
+- r01-desnivel-v2 (7-dic): 60 km con +250 m frente a 60 km con +1.200 m (mismos datos que el reel original). Comparaciones:
+  Torre Eiffel 330 m (toureiffel.paris, Wikipedia) → 1.200/330 ≈ 3,6 («casi cuatro veces»); 1 piso ≈ 3 m → 400 pisos;
+  1.200/250 = 4,8 («casi 5 veces más»). Fuentes del arte en `examples/desnivel_v2/`.
+- p01-viento-v2 (9-dic): «Sal contra el viento, vuelve empujado» (imagen única, `templates/post1.html`).

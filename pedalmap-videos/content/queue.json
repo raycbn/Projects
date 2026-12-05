@@ -1,11 +1,55 @@
 {
  "publicadas": [],
- "pendientes": [],
+ "pendientes": [
+  {
+   "estado": "listo_para_programar",
+   "fecha": "2026-12-07",
+   "hora": "19:00",
+   "tipo": "reel",
+   "slug": "r01-desnivel-v2",
+   "reemplaza_metricool_id": 452913404,
+   "titulo": "¿Sabías que 60 km pueden ser dos planes totalmente distintos?",
+   "video_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2-cover.jpg",
+   "duracion_s": 33,
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok"
+   ],
+   "instagram": "¿Sabías que dos salidas de 60 km pueden ser dos planes completamente distintos? 🚴‍♀️\nUna con +250 m: cafecito y para casa ☕. La otra con +1.200 m: casi cuatro torres Eiffel… ¡en bici! 😅\nReto: mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo en comentarios 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #desnivel #ciclismoderuta #ciclismoespaña #rutasenbici #salidaenbici #grupeta #curiosidades",
+   "tiktok": "60 km con +250 m o con +1.200 m: ¡dos planes distintos! 😅 Mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #desnivel #curiosidades #rutasenbici",
+   "tiktok_title": "60 km no son 60 km 😅",
+   "fuentes": "Torre Eiffel 330 m (toureiffel.paris y Wikipedia); 1 piso ≈ 3 m; desniveles de ejemplo 250 m y 1.200 m (los del reel original)"
+  },
+  {
+   "estado": "listo_para_programar",
+   "fecha": "2026-12-09",
+   "hora": "19:30",
+   "tipo": "post",
+   "slug": "p01-viento-v2",
+   "reemplaza_metricool_id": 452912962,
+   "titulo": "Sal contra el viento, vuelve empujado",
+   "image_urls": [
+    "https://pedalmap.es/social/2026-12/p01-viento-v2.jpg"
+   ],
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok"
+   ],
+   "instagram_tipo": "POST",
+   "tiktok_tipo": "foto",
+   "autoAddMusic": true,
+   "instagram": "Truco de grupeta 💡 Sal contra el viento… ¡y vuelve empujado! 😎\nA la ida lo aguantas fresco 💪; a la vuelta, cuando más cansado estás, el viento te lleva en volandas. ¡Wiii!\nReto: mira de dónde sopla en tu ruta del domingo en pedalmap.es (link en la bio) y cuéntame en comentarios si te toca de cara 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #viento #ciclismoderuta #ciclismoespaña #rutasenbici #trucosciclismo #grupeta #salidaenbici",
+   "tiktok": "Sal contra el viento, vuelve empujado 😎 ¿Te toca de cara el domingo? Míralo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #viento #trucos #rutasenbici"
+  }
+ ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "«¿Sabías que…?» con pegatina + título TOURMALET",
-  "ultima_duracion": "55 s",
-  "ultimo_movimiento": "20 planos claros (crema/rosa/cielo/menta), pegatinas, telegrama tecleado, mapa y perfil de pedalmap.es"
+  "ultima_apertura": "«¿Sabías que…?» con dos tarjetas «60 km» + «¿Mismo plan?»",
+  "ultima_duracion": "33 s",
+  "ultimo_movimiento": "13 planos claros, perfiles dibujados con contador, torres Eiffel apiladas, escalera con contador, buscador tecleado"
  },
  "programadas": [
   {
