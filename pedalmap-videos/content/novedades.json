@@ -1,0 +1,25 @@
+{
+ "_como_usar": "Las sesiones que despliegan la web añaden aquí cada novedad visible para el usuario cuando ya está en producción. La tarea de historias de Instagram lo lee cada día.",
+ "novedades": [
+  {
+   "fecha": "2026-12-05",
+   "titulo": "Planificador de demostración sin cuenta",
+   "url": "https://pedalmap.es/planificador-demo",
+   "para_quien": "cualquiera, sin registrarse",
+   "promo": false,
+   "desde": "2026-12-05",
+   "hasta": null,
+   "nota": "Cercedilla → Puerto de Navacerrada con mapa, desnivel y tiempo; «Calcular mi ruta» lleva al registro. PR #79"
+  },
+  {
+   "fecha": "2026-12-05",
+   "titulo": "Rutas, perfiles y Premium visibles sin cuenta",
+   "url": "https://pedalmap.es/explorar",
+   "para_quien": "cualquiera",
+   "promo": false,
+   "desde": "2026-12-05",
+   "hasta": null,
+   "nota": "PR #77"
+  }
+ ]
+}

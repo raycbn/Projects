@@ -53,23 +53,42 @@ Reglas:
 
 ## Historias de Instagram (diarias, desde el 6-dic-2026)
 Las hace la tarea «PedalMap: historias diarias de Instagram». Solo Instagram (@pedalmap.es), tipo STORY en Metricool.
-- **Mínimo 3 historias al día** a las **09:00, 14:00 y 21:30** (hora de Madrid), de temas que NO tienen que ver con el post del día.
-- **Además**, los días con reel o post: **1 historia extra 15 min después** de publicarse, anunciándolo
-  («Nuevo reel 👀», portada o un fotograma + «Lo tienes en el perfil»). Instagram no deja poner por API el sticker
-  de enlace ni compartir el reel en la historia: se indica con texto y flecha hacia el perfil.
+**Cada mañana deja preparadas las historias de MAÑANA y PASADO MAÑANA** (si un día falla, el siguiente ya está cubierto).
+Antes de crear, mira en Metricool lo que ya hay esos días y solo añade lo que falte (nunca duplicar).
+
+Horario de cada día:
+- **3 historias fijas** a las **09:00, 14:00 y 21:30**, de temas que NO tienen que ver con el post del día.
+- **Días con reel, post o carrusel: 3 historias MÁS** alrededor de la publicación (hora H):
+  1. **12:30 · aviso**: «Hoy a las H nuevo reel/post 👀 ¿Adivinas de qué va?» (con un detalle de la portada o una pista).
+  2. **H + 15 min · ya está**: portada o primer slide + «Nuevo reel/post 👀 — lo tienes en el perfil 👆».
+  3. **H + 2 h · reacción**: «¿Lo has visto? Puntúalo: 🔥 / 😐 / 😴» o una pregunta sobre el tema; si coincide con las 21:30,
+     esa fija pasa a las 22:45.
+- **Novedades de la web y promociones**: 1 historia al día a las **11:00** mientras dure la promo o durante 3 días si es una novedad
+  sin fecha de fin (ver «Novedades y promos» abajo).
+- Ninguna historia a menos de 30 min de otra; si chocan, la de menor prioridad se mueve 30 min (prioridad: publicación > promo > fijas).
+
+Contenido:
 - **Interactivas sin stickers** (la API no permite encuestas ni cuestionarios nativos): pedir respuesta por mensaje
-  con un emoji, «¿Esto o aquello?», «Adivina el puerto» con la solución en la historia siguiente, «Puntúa de 1 a 5»,
+  con un emoji, «¿Esto o aquello?», «Adivina el puerto» con la solución en la historia siguiente del mismo día, «Puntúa de 1 a 5»,
   «Etiqueta a tu grupeta». Las respuestas por mensaje directo dan mucho alcance.
-- Tipos para rotar (no repetir el mismo tipo dos veces seguidas en el día): encuesta por emoji; «Adivina el puerto»
-  (pregunta y, en la siguiente, la respuesta con sus datos); montaña o puerto famoso ilustrado con datos (km, % medio,
-  altitud, verificados); «¿Sabías que…?»; truco rápido; «esto o aquello»; plan del finde (viernes y sábado:
-  «¿Ya tienes ruta? Míralo en pedalmap.es»); fecha señalada (Navidad, Reyes, carreras…).
+- Tipos para rotar (no repetir el mismo tipo dos veces seguidas en el día): encuesta por emoji; «Adivina el puerto»;
+  montaña o puerto famoso ilustrado con datos (km, % medio, altitud, verificados con 2 fuentes); «¿Sabías que…?»; truco rápido;
+  «esto o aquello»; plan del finde (viernes y sábado: «¿Ya tienes ruta? Míralo en pedalmap.es»); fecha señalada (Navidad, Reyes, carreras…).
 - Fotos: nada de fotos de otros (derechos) ni fotos de IA realistas. Montañas y puertos **ilustrados** en el estilo
   del vídeo (perfil, silueta de la montaña, cumbre con bandera, nieve), con su nombre y datos reales.
-- **Tarjeta regalo de Navidad**: cuando en `pedalmap/docs/GROWTH_PLAN.md` la sesión S09 (página `/regalo`) esté marcada
-  `[x]` y pedalmap.es/regalo responda, meter 1 historia al día sobre la tarjeta regalo (además de las 3) hasta el 6 de enero:
-  «¿No sabes qué regalarle a tu ciclista? → pedalmap.es/regalo». Antes de eso, no anunciarla.
-- Como mucho 1 mención a pedalmap.es por historia y no en todas: que la mayoría sean de entretenimiento.
+- Las fijas mencionan pedalmap.es como mucho una vez al día: que sean sobre todo de entretenimiento.
+
+### Novedades y promos (ir de la mano con los despliegues de la web)
+La web se mejora en otras sesiones (plan de crecimiento y despliegues). Para enterarse, cada día la tarea de historias lee:
+1. `pedalmap-videos/content/novedades.json` → lo que las sesiones de la web apuntan al desplegar algo visible para el usuario
+   (título, URL, para quién, promo y fechas `desde`/`hasta`).
+2. `pedalmap/docs/GROWTH_PLAN.md` → sesiones marcadas `[x]` en los últimos 3 días.
+3. `git log` de master de los últimos 3 días (commits de la web `pedalmap/` que no sean de social ni de vídeos).
+Solo se anuncia lo que **ya está en producción** (la URL responde y se ve). Nunca se anuncia algo que aún no está.
+**Tarjeta regalo de invierno/Navidad**: en cuanto esté publicada (S08–S09 o entrada en novedades.json), 1 historia diaria a las 11:00
+hasta que se acabe la promo (`hasta` en novedades.json; si no hay fecha, hasta el 6 de enero, Reyes): «¿No sabes qué regalarle a tu
+ciclista? → pedalmap.es/regalo», variando el diseño y el gancho cada día.
+
 - Plantilla `templates/story.html` (1080x1920, deja libres ~250 px arriba y ~280 px abajo) y render con
   `templates/render_story.py`. Imágenes en `pedalmap/public/social/historias/h-AAAA-MM-DD-HHMM.jpg`; en Metricool se usa la URL
   raw de GitHub fijada al commit (https://raw.githubusercontent.com/raycbn/Projects/<commit>/pedalmap/public/social/historias/…),
