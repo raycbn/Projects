@@ -54,23 +54,19 @@ jobs:
 
   deploy:
     needs: test
-    # Bloqueado hasta reconciliar GitHub con el árbol local que está en producción (ver GROWTH_PLAN S01).
-    # Activar creando la variable de repositorio PEDALMAP_DEPLOY_ENABLED=true.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PEDALMAP_DEPLOY_ENABLED == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-      VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
-      VITE_PLAUSIBLE_DOMAIN: ${{ vars.VITE_PLAUSIBLE_DOMAIN }}
-      VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
-      VITE_GEOCODER_CONTACT_EMAIL: ${{ vars.VITE_GEOCODER_CONTACT_EMAIL }}
+      # Configuración web pública de Firebase (ya viaja en el bundle de pedalmap.es; no es un secreto).
+      VITE_FIREBASE_API_KEY: "AIzaSyBVm-ldZ499JHm0_mt6bQUKX7C-F1tP7gY"
+      VITE_FIREBASE_AUTH_DOMAIN: "pedalmap-79b3a.firebaseapp.com"
+      VITE_FIREBASE_PROJECT_ID: "pedalmap-79b3a"
+      VITE_FIREBASE_STORAGE_BUCKET: "pedalmap-79b3a.firebasestorage.app"
+      VITE_FIREBASE_MESSAGING_SENDER_ID: "1024592974606"
+      VITE_FIREBASE_APP_ID: "1:1024592974606:web:0707aff628062d501b7d5f"
+      VITE_FIREBASE_MEASUREMENT_ID: "G-893WH8KX8L"
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, fetch-depth: 0, submodules: true }
@@ -106,7 +102,7 @@ jobs:
         if: steps.changed.outputs.worker == 'true'
         working-directory: Projects/pedalmap/workers/api
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Falta el secret CLOUDFLARE_API_TOKEN: Worker no desplegado."; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Sin CLOUDFLARE_API_TOKEN: el Worker se despliega desde PCRAY con pedalmap/scripts/deploy-from-pc.ps1 -Target worker."; exit 0; fi
           npm ci --no-audit --no-fund
           npx wrangler deploy
           sleep 5
@@ -114,10 +110,11 @@ jobs:
 
       - name: Firestore Rules e índices · deploy
         if: steps.changed.outputs.rules == 'true'
+        continue-on-error: true  # si la service account no tiene rol de Rules, se despliegan desde PCRAY (scripts/deploy-from-pc.ps1)
         working-directory: Projects/pedalmap
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Falta FIREBASE_SERVICE_ACCOUNT: reglas no desplegadas."; exit 0; fi
-          npx -y firebase-tools@15.26.0 deploy --only firestore:rules,firestore:indexes,storage --project pedalmap-79b3a --non-interactive
+          npx -y firebase-tools@15.26.0 deploy --only firestore:rules,firestore:indexes --project pedalmap-79b3a --non-interactive
 
       - name: Web · build y deploy (preview → smoke → live)
         if: steps.changed.outputs.web == 'true'

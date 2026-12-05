@@ -10,7 +10,7 @@ Plan de crecimiento y monetización» (Claude Docs).
   (`E:\Projects\Projects`, rama `work/mandatory-auth-20261120`, base `a57f85c` + ~220 ficheros sin commit,
   desplegado el 22/11). `master` está en el código del 13/10 + vídeos + CI. Fuel local (`f564275`, 6 commits
   por delante de `main`) va como submódulo `pedalmap/fuel`.
-- **El deploy automático está bloqueado** hasta reconciliar (variable `PEDALMAP_DEPLOY_ENABLED`).
+- **Deploy automático activo desde el 5/12** (tras S01): cada merge a `master` publica la web por GitHub Actions (canal preview → smoke → live). El Worker y las Firestore Rules se despliegan desde PCRAY con `pedalmap/scripts/deploy-from-pc.ps1` (sesión de wrangler/firebase del PC, copia limpia de `origin/master` en `E:\Projects\_deploy`), porque GitHub no tiene token de Cloudflare.
 - **Registro obligatorio en todo** (planner, rutas compartidas, explorar, premium, perfiles, Fuel).
 - **Stripe live:** 6 clientes, 3 suscripciones activas (2 mensuales con promo, 1 anual), 2 canceladas
   (1 «unused», 1 pago fallido). Ninguna compra nueva desde finales de septiembre.
@@ -32,6 +32,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 3. Nunca: secretos en el repo, cargos reales, borrar/archivar precios de Stripe, cambiar precios
    publicados, relajar Firestore Rules fuera de lo que la sesión describe (y siempre con tests de reglas).
 4. Lo que dependa de algo no configurado va detrás de flag apagado.
+   Despliegue: la web sale sola al hacer merge. Si la sesión cambió `pedalmap/workers/api/**` o `pedalmap/firebase/firestore.rules`, al final despliega desde PCRAY con Desktop Commander: `powershell -NoProfile -ExecutionPolicy Bypass -File E:\Projects\_deploy\deploy-from-pc.ps1 -Target worker` (o `rules`). Si PCRAY no está en línea, anótalo como pendiente y avisa.
 5. Al terminar: `[x]`, fecha, PR y una línea de resultado; lo que necesite el usuario va a «Pendiente del usuario».
 6. **Bloqueo por reconciliación:** mientras S01 no esté hecha, ninguna otra sesión toca `pedalmap/`.
    Si faltan las ramas `sync/*`, la ejecución avisa al usuario y termina sin hacer nada más.
@@ -39,8 +40,6 @@ Plan de crecimiento y monetización» (Claude Docs).
 ## Pendiente del usuario
 
 - [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
-- [ ] Tras S03: variables `VITE_FIREBASE_*` (7), secret `CLOUDFLARE_API_TOKEN`, roles de la service account
-      (Hosting Admin + Rules Admin) y por último `PEDALMAP_DEPLOY_ENABLED=true`.
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
 - [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
@@ -51,7 +50,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] **S01** (sáb 5 dic) Reconciliar PedalMap: PR de `sync/prd-2026-11-22` a `master`. Conservar `pedalmap/public/social/**`, `pedalmap-videos/**` y `.github/**` de master. Submódulo `pedalmap/fuel` con `submodules: true` en el CI (quitar el checkout `PedalMapFuel`). Quitar `pedalmap/scripts/__pycache__/` y añadirlo a `.gitignore`. Web, Worker y reglas en verde. **No** activar deploy.
   - ✅ 5/12 · PR #74 · `pedalmap/` = árbol de PRD del 22/11 (submódulo Fuel en `f564275`); conservados social, vídeos, `.github`, `hosting_patch.py` (lo usa el workflow de estáticos) y los iconos/logo/OG del rebrand del 3/12 (más nuevos que PRD). Web 455 tests y Worker 312 en verde. Deploy sigue bloqueado.
 - [ ] **S02** (lun 7) Reconciliar Fuel: PR `sync/fuel-local-2026-12-05` (= `work/mandatory-auth-20261120` + 3 cambios locales) → `main` de SportFuel (comprobar deploy preview de Netlify), merge y actualizar el submódulo en Projects.
-- [ ] **S03** (mié 9) Release seguro: Playwright de humo sobre lo que saldrá en el primer deploy (roadbook, deshacer/rehacer, editor híbrido, POI), lista de comprobación y aviso al usuario para activar el deploy.
+- [ ] **S03** (mié 9) Humo de producción tras el primer deploy automático: Playwright contra pedalmap.es (portada, login, blog, POI, roadbook, deshacer/rehacer, editor híbrido) y corregir lo que falle.
 
 ### Bloque 1 · Que la gente pueda entrar
 - [ ] **S04** (vie 11) Puertas abiertas en lectura: `/route/:slug`, `/ciclista/:uid`, `/explorar`, `/premium` y portada de `/fuel` visibles sin cuenta. Calcular, guardar, exportar y navegar siguen pidiendo registro, con CTA contextual. Reglas: lectura pública solo de lo marcado público, con tests.
