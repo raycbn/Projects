@@ -4,6 +4,7 @@
  */
 import type { Env } from './types'
 import { sendMail } from './mail'
+import { isLifecycleEmailsEnabled } from './lifecycleEmails'
 
 type FirestoreDoc = {
   name?: string
@@ -167,6 +168,8 @@ export async function runRetentionNudges(env: Env): Promise<{
       ''
     const age = daysBetween(createdAt)
     if (age !== 2) continue
+    // S10: con los emails de ciclo de vida encendidos, «primera ruta» sale de runLifecycleCron.
+    if (isLifecycleEmailsEnabled(env)) continue
 
     const usage = mapField(fields, 'usage')
     const created =

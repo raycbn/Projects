@@ -652,5 +652,10 @@ service cloud.firestore {
     match /giftCheckoutSessions/{sessionId} {
       allow read, write: if false;
     }
+
+    // S10 · emails de ciclo de vida: registro de envíos (idempotencia), solo el Worker.
+    match /lifecycleEmails/{sendId} {
+      allow read, write: if false;
+    }
   }
 }

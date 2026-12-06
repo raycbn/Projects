@@ -45,6 +45,7 @@ import {
 import { runRetentionNudges } from './retentionCron'
 import { handleWeatherForecast } from './weatherForecast'
 import { handleSignupEvent } from './businessEvents'
+import { runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
 import { handleWeeklyMetrics } from './businessMetrics'
 import {
   assertFilterLimitAllowed,
@@ -423,6 +424,14 @@ export default {
         errorName: err instanceof Error ? err.name : 'UnknownError',
       })
     }
+    try {
+      const lifecycle = await runLifecycleCron(env)
+      console.log('[cron lifecycle]', JSON.stringify(lifecycle))
+    } catch (err) {
+      console.error('[cron lifecycle] failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      })
+    }
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -617,7 +626,12 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         const body = await request.json().catch(() => ({}))
-        return withCors(env, request, json(await handleSignupEvent(env, identity.uid, body)))
+        const signup = await handleSignupEvent(env, identity.uid, body)
+        // S10 · bienvenida: solo cuentas nuevas; lifecycleEmails evita duplicados.
+        if (signup.recorded || signup.reason === 'duplicate') {
+          await sendLifecycleEmail(env, { uid: identity.uid, kind: 'welcome' })
+        }
+        return withCors(env, request, json(signup))
       }
 
       if (path === '/me/entitlements' && request.method === 'GET') {

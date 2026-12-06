@@ -46,6 +46,8 @@ export interface Env {
   RESEND_API_KEY?: string
   /** Retention emails require explicit opt-in after a consent and copy review. */
   RETENTION_EMAILS_ENABLED?: string
+  /** S10 · emails de ciclo de vida (bienvenida, primera ruta, fin de prueba, win-back, pago fallido). */
+  LIFECYCLE_EMAILS_ENABLED?: string
   /** Optional From header, e.g. `PedalMap <aviso@pedalmap.es>`. */
   MAIL_FROM?: string
   /** Instagram Graph API (own PedalMap professional account). */

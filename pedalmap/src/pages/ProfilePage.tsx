@@ -70,6 +70,7 @@ export function ProfilePage() {
   const followAlertsEmail = profile?.notifications?.followAlertsEmail !== false
   const followAlertsPush = Boolean(profile?.notifications?.followAlertsPush)
   const activitiesPublic = Boolean(profile?.notifications?.activitiesPublic)
+  const lifecycleEmails = profile?.notifications?.lifecycleEmails !== false
 
   const displayName = useMemo(
     () =>
@@ -827,6 +828,45 @@ export function ProfilePage() {
                   <span className="block text-xs text-[var(--color-stone)]">
                     Permite marcar salidas como públicas en tu ficha de ciclista. Por defecto siguen
                     privadas.
+                  </span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={lifecycleEmails}
+                  disabled={alertsBusy}
+                  data-testid="lifecycle-emails-toggle"
+                  onChange={(e) => {
+                    if (!profile) return
+                    const next = e.target.checked
+                    setAlertsBusy(true)
+                    void updateNotifications({
+                      ...profile.notifications,
+                      windAlertsEnabled,
+                      windAlertsEmail,
+                      followAlertsEmail,
+                      followAlertsPush,
+                      activitiesPublic,
+                      lifecycleEmails: next,
+                    })
+                      .then(() =>
+                        setMessage(
+                          next
+                            ? 'Recibirás consejos y avisos de tu cuenta por email.'
+                            : 'No te enviaremos más consejos por email. Los avisos de pago fallido siguen llegando.',
+                        ),
+                      )
+                      .catch(() => setMessage('No se pudo guardar la preferencia.'))
+                      .finally(() => setAlertsBusy(false))
+                  }}
+                />
+                <span>
+                  Consejos y avisos de mi cuenta por email
+                  <span className="block text-xs text-[var(--color-stone)]">
+                    Bienvenida, ayuda con tu primera ruta y aviso antes de que acabe la prueba de
+                    Premium. El aviso de pago fallido llega siempre.
                   </span>
                 </span>
               </label>
