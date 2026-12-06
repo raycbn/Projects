@@ -132,6 +132,38 @@
    "tema": "Mándaselo al de tu grupeta que siempre llega tarde a la quedada",
    "metricool_id": 455860501,
    "imagen": "pedalmap/public/social/historias/h-2026-12-07-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "09:00",
+   "tipo": "truco_rapido",
+   "tema": "Truco de los de antes: periódico bajo el maillot en la bajada con frío (🗞️/🦺/😂)",
+   "metricool_id": 456117601,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-08-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo: 1 año de Premium (con Fuel), 39,99 € pago único → pedalmap.es/regalo (gancho: idea para Reyes, tarjeta amarilla con lazo)",
+   "metricool_id": 456117608,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-08-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Mont Ventoux (Provenza, ~21 km, mistral, cima lunar)",
+   "metricool_id": 456117618,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-08-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Mont Ventoux desde Bédoin (~21,5 km, 7,5 %, +1.600 m, 1.910 m; cima cerrada en invierno) · puntúa 1-5 tus ganas",
+   "metricool_id": 456117622,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-08-2130.jpg"
   }
  ]
 }
