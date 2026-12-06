@@ -6,7 +6,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 
 ## Punto de partida verificado (5/12/2026)
 
-- **Producción ≠ GitHub.** Hosting, Firestore Rules y Worker de PRD salen del árbol local del PC
+- **(Histórico; desde S01 producción = `master`, ver `docs/DEPLOY.md`.) Producción ≠ GitHub.** Hosting, Firestore Rules y Worker de PRD salen del árbol local del PC
   (`E:\Projects\Projects`, rama `work/mandatory-auth-20261120`, base `a57f85c` + ~220 ficheros sin commit,
   desplegado el 22/11). `master` está en el código del 13/10 + vídeos + CI. Fuel local (`f564275`, 6 commits
   por delante de `main`) va como submódulo `pedalmap/fuel`.
