@@ -48,6 +48,11 @@ export type AnalyticsEvent =
   | 'route_context_departure_opened'
   | 'route_context_departure_selected'
   | 'route_context_departure_constraint_changed'
+  | 'gift_page_viewed'
+  | 'gift_checkout_clicked'
+  | 'gift_code_shown'
+  | 'gift_redeem_submitted'
+  | 'gift_redeemed'
 
 type Payload = Record<string, string | number | boolean | undefined>
 

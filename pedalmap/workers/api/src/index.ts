@@ -4,7 +4,7 @@ import { handleOrsProxy } from './ors'
 import { handleValhallaProxy } from './valhalla'
 import { handleBikeRoute } from './bikeRoute'
 import { handleCheckout, handlePortal, handleWebhook, handleStripeReadiness } from './stripe'
-import { handleGiftCheckout, handleGiftCode, handleGiftRedeem } from './giftCards'
+import { handleGiftCheckout, handleGiftCode, handleGiftConfig, handleGiftRedeem } from './giftCards'
 import {
   handleWindAlertEmail,
   handleFollowAlertEmail,
@@ -724,7 +724,11 @@ export default {
         return withCors(env, request, await handlePortal(request, env))
       }
 
-      // S08 · tarjeta regalo (detrás de GIFT_CARDS_ENABLED).
+      // S08 · tarjeta regalo (detrás de GIFT_CARDS_ENABLED; S09 la enciende).
+      if (path === '/gift/config' && request.method === 'GET') {
+        return withCors(env, request, handleGiftConfig(env))
+      }
+
       if (path === '/gift/checkout' && request.method === 'POST') {
         const limited = await enforceRateLimit(request, { limit: 10, windowSec: 60, prefix: 'gift-checkout' })
         if (limited) return withCors(env, request, limited)

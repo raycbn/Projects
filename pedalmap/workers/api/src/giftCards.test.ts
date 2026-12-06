@@ -220,3 +220,60 @@ describe('tarjeta regalo · canje', () => {
     expect(mocks.writeUserPlan).not.toHaveBeenCalled()
   })
 })
+
+describe('tarjeta regalo · S09 (config y email)', () => {
+  it('la configuración pública dice si está a la venta y el precio', async () => {
+    const { handleGiftConfig } = await import('./giftCards')
+    const on = await handleGiftConfig(env).json()
+    expect(on).toMatchObject({ enabled: true, amountCents: 3999, currency: 'eur', durationDays: 365 })
+    const off = await handleGiftConfig({ ...env, GIFT_CARDS_ENABLED: 'false' }).json()
+    expect(off.enabled).toBe(false)
+  })
+
+  it('el email lleva el código, el enlace de canje y escapa el HTML', async () => {
+    const { giftCodeEmail } = await import('./giftCards')
+    const mail = giftCodeEmail({ to: 'a@b.es', code: 'PM-AAAA-BBBB-CCCC', appUrl: 'https://pedalmap.es/' })
+    expect(mail.subject).toContain('PM-AAAA-BBBB-CCCC')
+    expect(mail.text).toContain('https://pedalmap.es/premium?codigo=PM-AAAA-BBBB-CCCC#canjear')
+    expect(mail.text).toContain('12 meses')
+    expect(mail.html).toContain('PM-AAAA-BBBB-CCCC')
+    const evil = giftCodeEmail({ to: 'a@b.es', code: '<b>x</b>', appUrl: 'https://pedalmap.es' })
+    expect(evil.html).not.toContain('<b>x</b>')
+  })
+
+  it('envía el email solo cuando emite el código por primera vez', async () => {
+    const paid = {
+      id: 'cs_live_1',
+      mode: 'payment',
+      payment_status: 'paid',
+      metadata: { kind: 'gift_card', firebaseUid: 'u1' },
+      customer_details: { email: 'compra@b.es' },
+    }
+    const withMail = { ...env, RESEND_API_KEY: 're_test' }
+    fetchMock.mockImplementation(async (url: string) => res(200, { id: url.includes('resend') ? 'em_1' : undefined }))
+    await processGiftCheckoutSession(withMail, paid)
+    const mailCalls = fetchMock.mock.calls.filter(([u]) => String(u).includes('api.resend.com'))
+    expect(mailCalls).toHaveLength(1)
+    const payload = JSON.parse(String(mailCalls[0][1].body))
+    expect(payload.to).toEqual(['compra@b.es'])
+
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValueOnce(res(409)).mockResolvedValueOnce(res(409))
+    mocks.adminGetDocument.mockResolvedValue({ fields: { code: { stringValue: 'PM-AAAA-BBBB-CCCC' } } })
+    await processGiftCheckoutSession(withMail, paid)
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('api.resend.com'))).toHaveLength(0)
+  })
+
+  it('sin Resend configurado no falla y no envía nada', async () => {
+    fetchMock.mockResolvedValue(res(200))
+    const out = await processGiftCheckoutSession(env, {
+      id: 'cs_live_2',
+      mode: 'payment',
+      payment_status: 'paid',
+      metadata: { kind: 'gift_card' },
+      customer_email: 'x@y.es',
+    })
+    expect(out?.created).toBe(true)
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('resend'))).toBe(false)
+  })
+})
