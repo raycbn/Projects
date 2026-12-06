@@ -59,7 +59,7 @@ export function formatAmount(amountCents?: number, currency = 'eur'): string | n
 }
 
 const FOOTER_OPT_OUT = (appUrl: string) =>
-  `Si no quieres recibir estos correos, desactívalos en tu perfil: ${appUrl}/profile`
+  `Si no quieres recibir estos correos, desactívalos en tu perfil: ${appUrl}/perfil`
 
 /** Plantillas puras (texto plano; Resend genera el multipart). */
 export function lifecycleEmail(
