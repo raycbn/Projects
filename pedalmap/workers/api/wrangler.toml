@@ -47,8 +47,8 @@ MAIL_FROM = "PedalMap <aviso@pedalmap.es>"
 SOCIAL_SCHEDULE_ENABLED = "false"
 # S08–S09 · tarjeta regalo (Checkout pago único 39,99 € + canje). Encendida en S09 con la página /regalo.
 GIFT_CARDS_ENABLED = "true"
-# S10 · emails de ciclo de vida (Resend). Apagado hasta tener RESEND_API_KEY y revisar los textos.
-LIFECYCLE_EMAILS_ENABLED = "false"
+# S10 · emails de ciclo de vida (Resend). Encendido el 6/12; sin RESEND_API_KEY no sale ninguno.
+LIFECYCLE_EMAILS_ENABLED = "true"
 SOCIAL_CAMPAIGN_START = "2026-08-12"
 # PREMIUM_ALLOWLIST: Cloudflare secret (not committed). Includes brand + both
 # developer Auth emails. Rotate with:
