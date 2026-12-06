@@ -772,3 +772,25 @@ describe('Firestore Rules — S08 tarjeta regalo', () => {
     await assertFails(setDoc(doc(owner, 'subscriptions/cyclist-a'), { giftPremiumUntil: new Date('2099-01-01') }, { merge: true }))
   })
 })
+
+describe('Firestore Rules — S10 emails de ciclo de vida', () => {
+  it('lifecycleEmails no se puede leer ni escribir desde clientes', async () => {
+    await seed('lifecycleEmails/cyclist-a_welcome_once', { uid: 'cyclist-a', kind: 'welcome', key: 'once' })
+    const anon = testEnv.unauthenticatedContext().firestore()
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertFails(getDocFromServer(doc(anon, 'lifecycleEmails/cyclist-a_welcome_once')))
+    await assertFails(getDocFromServer(doc(owner, 'lifecycleEmails/cyclist-a_welcome_once')))
+    await assertFails(getDocs(collection(owner, 'lifecycleEmails')))
+    // Borrar su registro permitiría volver a recibir un correo ya enviado.
+    await assertFails(deleteDoc(doc(owner, 'lifecycleEmails/cyclist-a_welcome_once')))
+    await assertFails(setDoc(doc(owner, 'lifecycleEmails/cyclist-a_winback_sub_1'), { uid: 'cyclist-a' }))
+  })
+
+  it('el dueño puede darse de baja de los correos de ciclo de vida', async () => {
+    await seed('users/cyclist-a', { uid: 'cyclist-a', email: 'a@example.com', plan: 'free', notifications: { followAlertsEmail: true } })
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(
+      setDoc(doc(owner, 'users/cyclist-a'), { notifications: { followAlertsEmail: true, lifecycleEmails: false } }, { merge: true }),
+    )
+  })
+})

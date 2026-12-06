@@ -14,6 +14,7 @@ import {
 } from './firestore'
 import { activateGrupetaPack, deactivateGrupetaPack, GRUPETA_SEAT_LIMIT } from './grupetaPack'
 import { businessEventsFromStripe, invoiceAmountFromObject, recordBusinessEvents } from './businessEvents'
+import { lifecycleRequestsFromStripe, sendLifecycleEmail, sendLifecycleEmails } from './lifecycleEmails'
 import { isGiftCheckoutSession, isGiftPremiumActive, processGiftCheckoutSession } from './giftCards'
 
 /** Checkout and billing portal require a durable Firebase account, never a guest token. */
@@ -844,6 +845,23 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       event.type === 'invoice.payment_succeeded' ||
       event.type === 'invoice.payment_failed'
 
+    // S10 · aviso de fin de prueba (Stripe lo envía 3 días antes). Solo correo: no toca el plan.
+    if (event.type === 'customer.subscription.trial_will_end') {
+      const obj = event.data.object
+      const metadata = (obj.metadata || {}) as Record<string, unknown>
+      const uid = typeof metadata.firebaseUid === 'string' ? metadata.firebaseUid : undefined
+      if (uid) {
+        await sendLifecycleEmail(env, {
+          uid,
+          kind: 'trial_ending',
+          key: typeof obj.id === 'string' ? obj.id : event.id,
+          vars: { trialEnd: typeof obj.trial_end === 'number' ? obj.trial_end : null },
+        })
+      }
+      await markWebhookEventProcessed(env, event.id)
+      return json({ received: true, lifecycle: Boolean(uid) })
+    }
+
     if (!isSubscriptionEvent && !isInvoiceEvent) {
       // This event is intentionally ignored, but it is still a completed delivery.
       // Persist completion before returning 2xx so duplicate deliveries remain idempotent.
@@ -975,6 +993,24 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
         product: effectiveProduct,
         interval,
         ...invoiceAmountFromObject(event.type, obj),
+      }),
+    )
+
+    // S10 · emails de ciclo de vida (win-back, pago fallido). Best-effort e idempotentes.
+    const invoiceInfo = invoiceAmountFromObject(event.type, obj)
+    await sendLifecycleEmails(
+      env,
+      lifecycleRequestsFromStripe({
+        eventId: event.id,
+        eventType: event.type,
+        uid,
+        status,
+        previousStatus: currentSideStatus,
+        subscriptionId,
+        invoiceId: invoiceInfo.invoiceId,
+        amountCents: invoiceInfo.amountCents,
+        currency: invoiceInfo.currency,
+        ownerEmail,
       }),
     )
 

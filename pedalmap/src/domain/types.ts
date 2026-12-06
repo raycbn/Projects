@@ -221,6 +221,8 @@ export interface UserNotifications {
   followAlertsPush?: boolean
   /** Publish finished activities to your public profile (opt-in). */
   activitiesPublic?: boolean
+  /** S10 · emails de ciclo de vida (bienvenida, primera ruta, fin de prueba, win-back). Default on if unset. */
+  lifecycleEmails?: boolean
 }
 
 /** In-app / PWA inbox item (follows, etc.). */
