@@ -166,3 +166,46 @@ describe('evaluatePlan', () => {
     expect(result.shouldWritePlan).toBe(true)
   })
 })
+
+describe('evaluatePlan · tarjeta regalo (S08)', () => {
+  const now = Date.parse('2027-01-10T00:00:00Z')
+  const base = { allowlisted: false, stripeSubs: [], emailVerified: true, hasGrupetaSeat: false, nowMs: now }
+
+  it('un regalo vigente da Premium sin suscripción', () => {
+    const out = evaluatePlan({ ...base, sub: { giftPremiumUntil: '2027-12-24T00:00:00Z' } })
+    expect(out.plan).toBe('premium')
+    expect(out.giftPremium).toBe(true)
+    expect(out.shouldWritePlan).toBe(true)
+  })
+
+  it('un regalo caducado vuelve a Free', () => {
+    const out = evaluatePlan({ ...base, sub: { plan: 'premium', giftPremiumUntil: '2027-01-01T00:00:00Z' } })
+    expect(out.plan).toBe('free')
+    expect(out.giftPremium).toBeUndefined()
+  })
+
+  it('el regalo mantiene Premium aunque Stripe diga que la suscripción se canceló', () => {
+    const out = evaluatePlan({
+      ...base,
+      customerId: 'cus_1',
+      stripeLookupSucceeded: true,
+      stripeSubs: [{ id: 'sub_1', status: 'canceled', product: 'solo', hasTrialed: false }],
+      sub: { plan: 'premium', soloSubscriptionId: 'sub_1', soloStatus: 'active', giftPremiumUntil: '2027-06-01T00:00:00Z' },
+    })
+    expect(out.plan).toBe('premium')
+    expect(out.status).toBe('canceled')
+    expect(out.giftPremium).toBe(true)
+  })
+
+  it('con suscripción de pago no marca el Premium como regalo', () => {
+    const out = evaluatePlan({
+      ...base,
+      customerId: 'cus_1',
+      stripeLookupSucceeded: true,
+      stripeSubs: [{ id: 'sub_1', status: 'active', product: 'solo', hasTrialed: false }],
+      sub: { giftPremiumUntil: '2027-06-01T00:00:00Z' },
+    })
+    expect(out.plan).toBe('premium')
+    expect(out.giftPremium).toBeUndefined()
+  })
+})

@@ -25,6 +25,11 @@ const stripeMocks = vi.hoisted(() => ({
 vi.mock('./firebaseAuth', () => stripeMocks.firebaseAuth)
 vi.mock('./firestore', () => stripeMocks.firestore)
 vi.mock('./grupetaPack', () => stripeMocks.grupetaPack)
+const giftMocks = vi.hoisted(() => ({ processGiftCheckoutSession: vi.fn() }))
+vi.mock('./giftCards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./giftCards')>()),
+  processGiftCheckoutSession: giftMocks.processGiftCheckoutSession,
+}))
 
 async function signStripePayload(secret: string, payload: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -1981,5 +1986,78 @@ describe('Checkout and billing portal lifecycle', () => {
       code: 'portal_unavailable',
     })
     expect(JSON.stringify(body)).not.toContain(sensitiveProviderDetail)
+  })
+})
+
+describe('handleWebhook · tarjeta regalo (S08)', () => {
+  const env = { STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec', FIREBASE_PROJECT_ID: 'test' } as any
+
+  async function signed(event: unknown): Promise<Request> {
+    const payload = JSON.stringify(event)
+    const timestamp = Math.floor(Date.now() / 1000)
+    const signature = await signStripePayload('whsec', `${timestamp}.${payload}`)
+    return new Request('http://localhost/stripe/webhook', {
+      method: 'POST',
+      headers: { 'Stripe-Signature': `t=${timestamp},v1=${signature}` },
+      body: payload,
+    })
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    stripeMocks.firestore.claimWebhookEvent.mockResolvedValue('claimed')
+    stripeMocks.firestore.markWebhookEventProcessed.mockResolvedValue(undefined)
+    giftMocks.processGiftCheckoutSession.mockResolvedValue({ code: 'PM-AAAA-BBBB-CCCC', created: true })
+    ;(globalThis as any).fetch = vi.fn()
+  })
+
+  it('un Checkout de regalo emite el código y no toca suscripciones', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const object = { id: 'cs_live_gift', mode: 'payment', payment_status: 'paid', metadata: { kind: 'gift_card', firebaseUid: 'u1' } }
+    const res = await handleWebhook(await signed({ id: 'evt_gift', type: 'checkout.session.completed', data: { object } }), env)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ received: true, gift: true })
+    expect(giftMocks.processGiftCheckoutSession).toHaveBeenCalledWith(env, object, 'checkout.session.completed')
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).not.toHaveBeenCalled()
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(env, 'evt_gift')
+    expect((globalThis as any).fetch).not.toHaveBeenCalled()
+  })
+
+  it('un pago único ajeno se ignora sin bucle de reintentos', async () => {
+    const { handleWebhook } = await import('./stripe')
+    const object = { id: 'cs_live_other', mode: 'payment', payment_status: 'paid', metadata: {} }
+    const res = await handleWebhook(await signed({ id: 'evt_other', type: 'checkout.session.completed', data: { object } }), env)
+    expect(res.status).toBe(200)
+    expect(giftMocks.processGiftCheckoutSession).not.toHaveBeenCalled()
+    expect(stripeMocks.firestore.markWebhookEventProcessed).toHaveBeenCalledWith(env, 'evt_other')
+  })
+
+  it('si falla la emisión, Stripe reintenta (500 y sin marcar)', async () => {
+    const { handleWebhook } = await import('./stripe')
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    giftMocks.processGiftCheckoutSession.mockRejectedValueOnce(new Error('firestore down'))
+    const object = { id: 'cs_live_gift', mode: 'payment', payment_status: 'paid', metadata: { kind: 'gift_card' } }
+    const res = await handleWebhook(await signed({ id: 'evt_gift_fail', type: 'checkout.session.completed', data: { object } }), env)
+    expect(res.status).toBe(500)
+    expect(stripeMocks.firestore.markWebhookEventProcessed).not.toHaveBeenCalled()
+  })
+
+  it('una suscripción cancelada no quita Premium si hay regalo vigente', async () => {
+    const { handleWebhook } = await import('./stripe')
+    stripeMocks.firestore.readSubscriptionRecord.mockResolvedValue({
+      updateTime: 'u', soloSubscriptionId: 'sub_1', soloStatus: 'active', giftPremiumUntil: '2099-01-01T00:00:00Z',
+    })
+    stripeMocks.firestore.upsertSubscriptionAndPlan.mockResolvedValue(undefined)
+    ;(globalThis as any).fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ metadata: { firebaseUid: 'u1', product: 'solo' }, status: 'canceled' }),
+    })
+    const object = { id: 'sub_1', customer: 'cus_1', status: 'canceled', metadata: { firebaseUid: 'u1' } }
+    const res = await handleWebhook(await signed({ id: 'evt_del', type: 'customer.subscription.deleted', data: { object } }), env)
+    expect(res.status).toBe(200)
+    expect(stripeMocks.firestore.upsertSubscriptionAndPlan).toHaveBeenCalledWith(
+      env,
+      expect.objectContaining({ uid: 'u1', plan: 'premium', soloStatus: 'canceled' }),
+    )
   })
 })

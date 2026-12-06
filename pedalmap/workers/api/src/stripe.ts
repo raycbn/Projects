@@ -14,6 +14,7 @@ import {
 } from './firestore'
 import { activateGrupetaPack, deactivateGrupetaPack, GRUPETA_SEAT_LIMIT } from './grupetaPack'
 import { businessEventsFromStripe, invoiceAmountFromObject, recordBusinessEvents } from './businessEvents'
+import { isGiftCheckoutSession, isGiftPremiumActive, processGiftCheckoutSession } from './giftCards'
 
 /** Checkout and billing portal require a durable Firebase account, never a guest token. */
 function hasLiveStripeSecret(env: Env): boolean {
@@ -820,6 +821,19 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
   }
 
   try {
+    // S08 · tarjeta regalo: Checkout de pago único (mode=payment), nunca una suscripción.
+    if (
+      (event.type === 'checkout.session.completed' ||
+        event.type === 'checkout.session.async_payment_succeeded') &&
+      event.data.object.mode === 'payment'
+    ) {
+      if (isGiftCheckoutSession(event.data.object)) {
+        await processGiftCheckoutSession(env, event.data.object, event.type)
+      }
+      await markWebhookEventProcessed(env, event.id)
+      return json({ received: true, gift: isGiftCheckoutSession(event.data.object) })
+    }
+
     const isSubscriptionEvent =
       event.type === 'checkout.session.completed' ||
       event.type === 'customer.subscription.created' ||
@@ -904,7 +918,11 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     const nextSoloStatus = effectiveProduct === 'solo' ? status : prev?.soloStatus
     const nextGrupetaId = effectiveProduct === 'grupeta' ? subscriptionId : prev?.grupetaSubscriptionId
     const nextGrupetaStatus = effectiveProduct === 'grupeta' ? status : prev?.grupetaStatus
-    const eff = effectivePlanFromSides(nextSoloStatus, nextGrupetaStatus)
+    const sides = effectivePlanFromSides(nextSoloStatus, nextGrupetaStatus)
+    // A redeemed gift card keeps Premium after a subscription ends (S08).
+    const eff = sides.plan === 'free' && isGiftPremiumActive(prev?.giftPremiumUntil)
+      ? { ...sides, plan: 'premium' as const }
+      : sides
 
     await upsertSubscriptionAndPlan(env, {
       expectedExistingUpdateTime: prev?.updateTime ?? null,

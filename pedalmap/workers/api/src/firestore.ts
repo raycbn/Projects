@@ -1416,6 +1416,8 @@ export async function readSubscriptionRecord(
   grupetaSubscriptionId?: string
   grupetaStatus?: string
   annualTrialUsed?: boolean
+  /** S08: fin de Premium por tarjeta regalo (ISO). */
+  giftPremiumUntil?: string
 } | null> {
   const sa = parseServiceAccount(env)
   if (!sa) return null
@@ -1423,7 +1425,7 @@ export async function readSubscriptionRecord(
   const token = await getAccessToken(sa)
   const doc = await adminGetDocument(projectId, token, `subscriptions/${uid}`)
   if (!doc) return null
-  const fields = doc.fields as Record<string, { booleanValue?: boolean }> | undefined
+  const fields = doc.fields as Record<string, { booleanValue?: boolean; timestampValue?: string }> | undefined
   return {
     status: fieldString(doc, 'status') || undefined,
     plan: fieldString(doc, 'plan') || undefined,
@@ -1436,6 +1438,7 @@ export async function readSubscriptionRecord(
     grupetaSubscriptionId: fieldString(doc, 'grupetaSubscriptionId') || undefined,
     grupetaStatus: fieldString(doc, 'grupetaStatus') || undefined,
     annualTrialUsed: Boolean(fields?.annualTrialUsed?.booleanValue),
+    giftPremiumUntil: fields?.giftPremiumUntil?.timestampValue || undefined,
   }
 }
 
@@ -1494,6 +1497,10 @@ export async function revokePremiumUnlessProtected(
   if (soloPay || grupetaPay || legacyPay) {
     return
   }
+
+  // S08: a redeemed gift card keeps Premium until its end date.
+  const giftUntil = sub?.giftPremiumUntil ? Date.parse(sub.giftPremiumUntil) : NaN
+  if (Number.isFinite(giftUntil) && giftUntil > Date.now()) return
 
   await writeUserPlan(env, uid, 'free')
 }

@@ -1,0 +1,428 @@
+import type { Env } from './types'
+import { json, resolveAppUrl } from './types'
+import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
+import {
+  adminGetDocument,
+  fieldString,
+  getAccessToken,
+  parseServiceAccount,
+  writeUserPlan,
+} from './firestore'
+import { recordBusinessEvent } from './businessEvents'
+
+/**
+ * Tarjeta regalo de PedalMap Premium (S08, backend).
+ *
+ * - Compra: Stripe Checkout de pago único (39,99 €) con `price_data`; no crea
+ *   precios en Stripe ni toca los publicados.
+ * - Emisión: el webhook (o la consulta del comprador si el webhook llega tarde)
+ *   crea un código aleatorio `PM-XXXX-XXXX-XXXX` una sola vez por sesión de Checkout.
+ * - Canje: suma 365 días a `subscriptions/{uid}.giftPremiumUntil` (desde hoy o desde
+ *   la fecha fin actual si aún no ha vencido) y marca el código como usado, en una
+ *   única escritura atómica de Firestore.
+ * - Todo va detrás de `GIFT_CARDS_ENABLED=true` (apagado por defecto).
+ * - `giftCards` y `giftCheckoutSessions` solo los usa el Worker (reglas cerradas).
+ */
+
+export const GIFT_PRICE_CENTS = 3999
+export const GIFT_CURRENCY = 'eur'
+export const GIFT_DURATION_DAYS = 365
+export const GIFT_KIND = 'gift_card'
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Crockford base32 without I, L, O, U: easy to read aloud and to type. */
+const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+const CODE_RE = /^PM-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/
+
+export function isGiftCardsEnabled(env: Pick<Env, 'GIFT_CARDS_ENABLED'>): boolean {
+  return env.GIFT_CARDS_ENABLED?.trim().toLowerCase() === 'true'
+}
+
+/** 60 random bits formatted as PM-XXXX-XXXX-XXXX. */
+export function generateGiftCode(random: (bytes: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
+  const bytes = random(new Uint8Array(12))
+  const chars = [...bytes].map((b) => CODE_ALPHABET[b & 31])
+  return `PM-${chars.slice(0, 4).join('')}-${chars.slice(4, 8).join('')}-${chars.slice(8, 12).join('')}`
+}
+
+/** Accepts lowercase, spaces, missing dashes and the usual O/0, I/L/1 confusions. */
+export function normalizeGiftCode(input: unknown): string | null {
+  if (typeof input !== 'string') return null
+  let raw = input.toUpperCase().replace(/[\s-]/g, '')
+  if (raw.startsWith('PM')) raw = raw.slice(2)
+  raw = raw.replace(/O/g, '0').replace(/[IL]/g, '1')
+  if (raw.length !== 12) return null
+  const code = `PM-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`
+  return CODE_RE.test(code) ? code : null
+}
+
+export function isGiftPremiumActive(until: string | null | undefined, nowMs = Date.now()): boolean {
+  if (!until) return false
+  const ms = Date.parse(until)
+  return Number.isFinite(ms) && ms > nowMs
+}
+
+/** New end date: `days` after today, or after the current end date if it has not expired yet. */
+export function extendGiftPremiumUntil(
+  current: string | null | undefined,
+  nowMs = Date.now(),
+  days = GIFT_DURATION_DAYS,
+): string {
+  const currentMs = current ? Date.parse(current) : NaN
+  const base = Number.isFinite(currentMs) && currentMs > nowMs ? currentMs : nowMs
+  return new Date(base + days * DAY_MS).toISOString()
+}
+
+// --- Firestore (REST, service account) ----------------------------------------------
+
+type Ctx = { projectId: string; token: string }
+
+async function adminCtx(env: Env): Promise<Ctx | null> {
+  const sa = parseServiceAccount(env)
+  if (!sa) return null
+  return { projectId: sa.project_id || env.FIREBASE_PROJECT_ID, token: await getAccessToken(sa) }
+}
+
+function docsBase(ctx: Ctx): string {
+  return `https://firestore.googleapis.com/v1/projects/${ctx.projectId}/databases/(default)/documents`
+}
+
+function docName(ctx: Ctx, path: string): string {
+  return `projects/${ctx.projectId}/databases/(default)/documents/${path}`
+}
+
+async function createOnly(ctx: Ctx, path: string, fields: Record<string, unknown>): Promise<'created' | 'exists'> {
+  const res = await fetch(`${docsBase(ctx)}/${path}?currentDocument.exists=false`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields }),
+  })
+  if (res.ok) return 'created'
+  await res.text().catch(() => '')
+  if (res.status === 409 || res.status === 412) return 'exists'
+  throw new Error(`gift create failed: ${res.status}`)
+}
+
+export type GiftSessionInput = {
+  sessionId: string
+  buyerUid?: string
+  amountCents?: number
+  currency?: string
+}
+
+/**
+ * Idempotent: one code per Checkout session, whatever the number of webhook
+ * retries or buyer polls. The session index is written first and decides the code.
+ */
+export async function issueGiftCardForSession(
+  env: Env,
+  input: GiftSessionInput,
+  makeCode: () => string = () => generateGiftCode(),
+): Promise<{ code: string; created: boolean }> {
+  const ctx = await adminCtx(env)
+  if (!ctx) throw new Error('FIREBASE_SERVICE_ACCOUNT missing')
+  const now = new Date().toISOString()
+  const sessionPath = `giftCheckoutSessions/${encodeURIComponent(input.sessionId)}`
+  let code = makeCode()
+  const index = await createOnly(ctx, sessionPath, {
+    code: { stringValue: code },
+    createdAt: { timestampValue: now },
+  })
+  let created = index === 'created'
+  if (!created) {
+    const existing = await adminGetDocument(ctx.projectId, ctx.token, sessionPath)
+    const stored = fieldString(existing, 'code')
+    if (!stored) throw new Error('gift session index without code')
+    code = stored
+  }
+  const card = await createOnly(ctx, `giftCards/${code}`, {
+    code: { stringValue: code },
+    status: { stringValue: 'issued' },
+    checkoutSessionId: { stringValue: input.sessionId },
+    ...(input.buyerUid ? { buyerUid: { stringValue: input.buyerUid } } : {}),
+    amountCents: { integerValue: String(input.amountCents ?? GIFT_PRICE_CENTS) },
+    currency: { stringValue: input.currency ?? GIFT_CURRENCY },
+    durationDays: { integerValue: String(GIFT_DURATION_DAYS) },
+    createdAt: { timestampValue: now },
+  })
+  created = created && card === 'created'
+  return { code, created }
+}
+
+type GiftCardDoc = {
+  status: string
+  redeemedBy: string | null
+  durationDays: number
+  updateTime: string
+}
+
+async function readGiftCard(ctx: Ctx, code: string): Promise<GiftCardDoc | null> {
+  const doc = await adminGetDocument(ctx.projectId, ctx.token, `giftCards/${code}`)
+  if (!doc || typeof doc.updateTime !== 'string') return null
+  const fields = doc.fields as Record<string, { integerValue?: string }> | undefined
+  const days = Number(fields?.durationDays?.integerValue ?? GIFT_DURATION_DAYS)
+  return {
+    status: fieldString(doc, 'status') || 'issued',
+    redeemedBy: fieldString(doc, 'redeemedBy'),
+    durationDays: Number.isFinite(days) && days > 0 && days <= 3 * 366 ? days : GIFT_DURATION_DAYS,
+    updateTime: doc.updateTime,
+  }
+}
+
+export type RedeemResult =
+  | { ok: true; premiumUntil: string; alreadyRedeemed: boolean }
+  | { ok: false; code: 'gift_invalid' | 'gift_used' | 'gift_busy' }
+
+/** Atomic redeem: the card and the user's end date change together or not at all. */
+export async function redeemGiftCard(
+  env: Env,
+  uid: string,
+  code: string,
+  nowMs = Date.now(),
+): Promise<RedeemResult> {
+  const ctx = await adminCtx(env)
+  if (!ctx) throw new Error('FIREBASE_SERVICE_ACCOUNT missing')
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const card = await readGiftCard(ctx, code)
+    if (!card) return { ok: false, code: 'gift_invalid' }
+    const subPath = `subscriptions/${uid}`
+    const sub = await adminGetDocument(ctx.projectId, ctx.token, subPath)
+    const subFields = sub?.fields as Record<string, { timestampValue?: string }> | undefined
+    const currentUntil = subFields?.giftPremiumUntil?.timestampValue ?? null
+    if (card.status === 'redeemed') {
+      return card.redeemedBy === uid && currentUntil
+        ? { ok: true, premiumUntil: currentUntil, alreadyRedeemed: true }
+        : { ok: false, code: 'gift_used' }
+    }
+    const premiumUntil = extendGiftPremiumUntil(currentUntil, nowMs, card.durationDays)
+    const nowIso = new Date(nowMs).toISOString()
+    const res = await fetch(`${docsBase(ctx)}:commit`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        writes: [
+          {
+            update: {
+              name: docName(ctx, `giftCards/${code}`),
+              fields: {
+                status: { stringValue: 'redeemed' },
+                redeemedBy: { stringValue: uid },
+                redeemedAt: { timestampValue: nowIso },
+              },
+            },
+            updateMask: { fieldPaths: ['status', 'redeemedBy', 'redeemedAt'] },
+            currentDocument: { updateTime: card.updateTime },
+          },
+          {
+            update: {
+              name: docName(ctx, subPath),
+              fields: {
+                userId: { stringValue: uid },
+                giftPremiumUntil: { timestampValue: premiumUntil },
+                giftLastCode: { stringValue: code },
+                updatedAt: { timestampValue: nowIso },
+              },
+            },
+            updateMask: { fieldPaths: ['userId', 'giftPremiumUntil', 'giftLastCode', 'updatedAt'] },
+            currentDocument:
+              typeof sub?.updateTime === 'string' ? { updateTime: sub.updateTime } : { exists: false },
+          },
+        ],
+      }),
+    })
+    if (res.ok) {
+      await writeUserPlan(env, uid, 'premium')
+      return { ok: true, premiumUntil, alreadyRedeemed: false }
+    }
+    await res.text().catch(() => '')
+    if (res.status !== 409 && res.status !== 412 && res.status !== 400) {
+      throw new Error(`gift redeem commit failed: ${res.status}`)
+    }
+    // Precondition failed: someone touched the card or the subscription; re-read once.
+  }
+  return { ok: false, code: 'gift_busy' }
+}
+
+// --- Stripe ----------------------------------------------------------------------------
+
+function hasLiveStripeSecret(env: Env): boolean {
+  return env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_') === true
+}
+
+function disabledResponse(): Response {
+  return json({ error: 'La tarjeta regalo aún no está disponible.', code: 'gift_disabled' }, 404, {
+    'Cache-Control': 'no-store',
+  })
+}
+
+async function requireAccount(env: Env, request: Request): Promise<FirebaseIdentity | Response> {
+  try {
+    const identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
+    if (identity.isAnonymous) {
+      return json({ error: 'Se requiere una cuenta autenticada.', code: 'registration_required' }, 403)
+    }
+    return identity
+  } catch {
+    return json({ error: 'Inicia sesión para continuar.', code: 'auth_required' }, 401)
+  }
+}
+
+function isStripeCheckoutUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.origin === 'https://checkout.stripe.com' && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
+/** Checkout params for a one-off 39,99 € payment (pure, for tests). */
+export function giftCheckoutParams(input: { uid: string; email?: string | null; appUrl: string }): Record<string, string> {
+  return {
+    mode: 'payment',
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': GIFT_CURRENCY,
+    'line_items[0][price_data][unit_amount]': String(GIFT_PRICE_CENTS),
+    'line_items[0][price_data][product_data][name]': 'Tarjeta regalo PedalMap Premium · 1 año',
+    'line_items[0][price_data][product_data][description]':
+      'Un código para activar 12 meses de PedalMap Premium (incluye Fuel). Sin renovación automática.',
+    success_url: `${input.appUrl}/regalo?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${input.appUrl}/regalo?checkout=cancel`,
+    'metadata[kind]': GIFT_KIND,
+    'metadata[firebaseUid]': input.uid,
+    'metadata[durationDays]': String(GIFT_DURATION_DAYS),
+    'payment_intent_data[metadata][kind]': GIFT_KIND,
+    'payment_intent_data[metadata][firebaseUid]': input.uid,
+    ...(input.email ? { customer_email: input.email } : {}),
+    locale: 'es',
+  }
+}
+
+/** POST /gift/checkout → { url } */
+export async function handleGiftCheckout(request: Request, env: Env): Promise<Response> {
+  if (!isGiftCardsEnabled(env)) return disabledResponse()
+  const identity = await requireAccount(env, request)
+  if (identity instanceof Response) return identity
+  if (!hasLiveStripeSecret(env)) {
+    return json({ error: 'La facturación no está disponible temporalmente.', code: 'billing_unavailable' }, 503)
+  }
+  const params = giftCheckoutParams({ uid: identity.uid, email: identity.email, appUrl: resolveAppUrl(env, request) })
+  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams(params),
+  })
+  const session = (await res.json().catch(() => ({}))) as { id?: string; url?: string }
+  if (!res.ok || !session.id || !isStripeCheckoutUrl(session.url)) {
+    return json({ error: 'No se pudo iniciar el pago de la tarjeta regalo.', code: 'checkout_unavailable' }, 502)
+  }
+  return json({ url: session.url, amountCents: GIFT_PRICE_CENTS, currency: GIFT_CURRENCY })
+}
+
+type CheckoutSessionObject = {
+  id?: unknown
+  mode?: unknown
+  payment_status?: unknown
+  amount_total?: unknown
+  currency?: unknown
+  metadata?: unknown
+}
+
+export function isGiftCheckoutSession(obj: CheckoutSessionObject): boolean {
+  const metadata = (obj.metadata || {}) as Record<string, unknown>
+  return obj.mode === 'payment' && metadata.kind === GIFT_KIND
+}
+
+/**
+ * Webhook branch for checkout.session.completed / async_payment_succeeded of a
+ * gift. Issues only paid sessions; returns null when nothing had to be issued.
+ */
+export async function processGiftCheckoutSession(
+  env: Env,
+  obj: CheckoutSessionObject,
+  stripeEventType?: string,
+): Promise<{ code: string; created: boolean } | null> {
+  if (!isGiftCheckoutSession(obj) || typeof obj.id !== 'string') return null
+  if (obj.payment_status !== 'paid') return null
+  const metadata = (obj.metadata || {}) as Record<string, unknown>
+  const buyerUid = typeof metadata.firebaseUid === 'string' ? metadata.firebaseUid : undefined
+  const amountCents = typeof obj.amount_total === 'number' ? obj.amount_total : undefined
+  const currency = typeof obj.currency === 'string' ? obj.currency : undefined
+  const issued = await issueGiftCardForSession(env, { sessionId: obj.id, buyerUid, amountCents, currency })
+  if (buyerUid) {
+    await recordBusinessEvent(env, {
+      id: `stripe_${obj.id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120)}_gift_purchased`,
+      type: 'gift_purchased',
+      source: 'stripe',
+      uid: buyerUid,
+      product: 'gift',
+      amountCents,
+      currency,
+      stripeEventType,
+    })
+  }
+  return issued
+}
+
+/** GET /gift/code?session_id=cs_… → the buyer sees their code right after paying. */
+export async function handleGiftCode(request: Request, env: Env): Promise<Response> {
+  if (!isGiftCardsEnabled(env)) return disabledResponse()
+  const identity = await requireAccount(env, request)
+  if (identity instanceof Response) return identity
+  const sessionId = new URL(request.url).searchParams.get('session_id') ?? ''
+  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) {
+    return json({ error: 'Sesión de pago no válida.', code: 'gift_session_invalid' }, 400)
+  }
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+  })
+  const session = (await res.json().catch(() => ({}))) as CheckoutSessionObject
+  const metadata = (session.metadata || {}) as Record<string, unknown>
+  if (!res.ok || !isGiftCheckoutSession(session) || metadata.firebaseUid !== identity.uid) {
+    return json({ error: 'No encontramos esa compra.', code: 'gift_session_invalid' }, 404)
+  }
+  if (session.payment_status !== 'paid') {
+    return json({ ok: false, status: 'pending', code: 'gift_payment_pending' }, 202, { 'Cache-Control': 'no-store' })
+  }
+  const issued = await processGiftCheckoutSession(env, { ...session, id: sessionId })
+  if (!issued) return json({ error: 'No se pudo emitir el código.', code: 'gift_unavailable' }, 503)
+  return json(
+    { ok: true, giftCode: issued.code, durationDays: GIFT_DURATION_DAYS },
+    200,
+    { 'Cache-Control': 'no-store' },
+  )
+}
+
+/** POST /gift/redeem { code } → Premium until the new end date. */
+export async function handleGiftRedeem(request: Request, env: Env): Promise<Response> {
+  if (!isGiftCardsEnabled(env)) return disabledResponse()
+  const identity = await requireAccount(env, request)
+  if (identity instanceof Response) return identity
+  const body = (await request.json().catch(() => ({}))) as { code?: unknown }
+  const code = normalizeGiftCode(body.code)
+  if (!code) return json({ error: 'Ese código no es válido.', code: 'gift_invalid' }, 400)
+  const result = await redeemGiftCard(env, identity.uid, code)
+  if (!result.ok) {
+    const messages = {
+      gift_invalid: ['Ese código no existe.', 404],
+      gift_used: ['Ese código ya se ha usado.', 409],
+      gift_busy: ['No se pudo canjear ahora. Inténtalo de nuevo.', 409],
+    } as const
+    const [error, status] = messages[result.code]
+    return json({ error, code: result.code }, status)
+  }
+  if (!result.alreadyRedeemed) {
+    await recordBusinessEvent(env, {
+      id: `app_gift_${code.replace(/-/g, '')}_gift_redeemed`,
+      type: 'gift_redeemed',
+      source: 'app',
+      uid: identity.uid,
+      product: 'gift',
+    })
+  }
+  return json({ ok: true, plan: 'premium', premiumUntil: result.premiumUntil, alreadyRedeemed: result.alreadyRedeemed })
+}

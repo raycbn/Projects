@@ -20,6 +20,8 @@ export type BusinessEventType =
   | 'subscription_canceled'
   | 'payment_succeeded'
   | 'payment_failed'
+  | 'gift_purchased'
+  | 'gift_redeemed'
 
 export const BUSINESS_EVENT_TYPES: readonly BusinessEventType[] = [
   'signup',
@@ -30,6 +32,8 @@ export const BUSINESS_EVENT_TYPES: readonly BusinessEventType[] = [
   'subscription_canceled',
   'payment_succeeded',
   'payment_failed',
+  'gift_purchased',
+  'gift_redeemed',
 ]
 
 export type BusinessEvent = {

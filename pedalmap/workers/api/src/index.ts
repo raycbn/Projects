@@ -4,6 +4,7 @@ import { handleOrsProxy } from './ors'
 import { handleValhallaProxy } from './valhalla'
 import { handleBikeRoute } from './bikeRoute'
 import { handleCheckout, handlePortal, handleWebhook, handleStripeReadiness } from './stripe'
+import { handleGiftCheckout, handleGiftCode, handleGiftRedeem } from './giftCards'
 import {
   handleWindAlertEmail,
   handleFollowAlertEmail,
@@ -721,6 +722,26 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handlePortal(request, env))
+      }
+
+      // S08 · tarjeta regalo (detrás de GIFT_CARDS_ENABLED).
+      if (path === '/gift/checkout' && request.method === 'POST') {
+        const limited = await enforceRateLimit(request, { limit: 10, windowSec: 60, prefix: 'gift-checkout' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleGiftCheckout(request, env))
+      }
+
+      if (path === '/gift/code' && request.method === 'GET') {
+        const limited = await enforceRateLimit(request, { limit: 30, windowSec: 60, prefix: 'gift-code' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleGiftCode(request, env))
+      }
+
+      if (path === '/gift/redeem' && request.method === 'POST') {
+        // Codes carry 60 random bits; a tight limit makes guessing pointless anyway.
+        const limited = await enforceRateLimit(request, { limit: 5, windowSec: 60, prefix: 'gift-redeem' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleGiftRedeem(request, env))
       }
 
       if (path === '/stripe/webhook' && request.method === 'POST') {
