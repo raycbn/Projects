@@ -45,8 +45,8 @@ ALLOWED_ORIGINS = "https://pedalmap.es,https://www.pedalmap.es,https://pedalmap-
 MAIL_FROM = "PedalMap <aviso@pedalmap.es>"
 # Instagram schedule remains opt-in; enable only with valid credentials and an active campaign.
 SOCIAL_SCHEDULE_ENABLED = "false"
-# S08 · tarjeta regalo (Checkout pago único 39,99 € + canje). Encender cuando la página /regalo (S09) esté lista.
-GIFT_CARDS_ENABLED = "false"
+# S08–S09 · tarjeta regalo (Checkout pago único 39,99 € + canje). Encendida en S09 con la página /regalo.
+GIFT_CARDS_ENABLED = "true"
 SOCIAL_CAMPAIGN_START = "2026-08-12"
 # PREMIUM_ALLOWLIST: Cloudflare secret (not committed). Includes brand + both
 # developer Auth emails. Rotate with:

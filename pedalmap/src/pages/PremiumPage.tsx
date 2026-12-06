@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { GiftRedeemCard } from '@/components/gift/GiftRedeemCard'
+import { formatPremiumUntil } from '@/services/GiftService'
 import { authHref } from '@/lib/publicAccess'
 import { SignupCta } from '@/components/auth/SignupCta'
 import { Button } from '@/components/ui/Button'
@@ -28,6 +30,8 @@ export function PremiumPage() {
   const navigate = useNavigate()
   const signedIn = Boolean(user && !user.isAnonymous)
   const [params] = useSearchParams()
+  const location = useLocation()
+  const giftCodeParam = params.get('codigo') ?? ''
   const [busy, setBusy] = useState(false)
   const [syncingPlan, setSyncingPlan] = useState(false)
   const [message, setMessage] = useState<string | null>(() => {
@@ -161,6 +165,14 @@ export function PremiumPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, user, startedWithTrial])
+
+  useEffect(() => {
+    if (location.hash !== '#canjear') return
+    const id = window.setTimeout(() => {
+      document.getElementById('canjear')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    }, 50)
+    return () => window.clearTimeout(id)
+  }, [location.hash])
 
   async function startCheckout(interval: 'month' | 'year', product: 'solo' | 'grupeta' = 'solo') {
     if (!user || user.isAnonymous) {
@@ -454,6 +466,22 @@ export function PremiumPage() {
           </div>
         )}
       </section>
+
+      <GiftRedeemCard
+        className="mt-10"
+        signedIn={signedIn}
+        initialCode={giftCodeParam}
+        onRedeemed={(until) => {
+          setMessage(`Tarjeta regalo canjeada: Premium activo hasta el ${formatPremiumUntil(until)}.`)
+        }}
+      />
+      <p className="mt-4 text-sm text-[var(--color-stone)]">
+        ¿Buscas un regalo para alguien que sale en bici?{' '}
+        <Link to="/regalo" className="font-semibold text-[var(--color-forest)] underline">
+          Regala un año de Premium por 39,99 €
+        </Link>
+        .
+      </p>
 
       <Link to="/route-planner" className="mt-8 inline-block">
         <Button variant="ghost">Volver a crear ruta</Button>

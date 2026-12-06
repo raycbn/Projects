@@ -9,6 +9,7 @@ import {
   writeUserPlan,
 } from './firestore'
 import { recordBusinessEvent } from './businessEvents'
+import { sendMail, type MailMessage } from './mail'
 
 /**
  * Tarjeta regalo de PedalMap Premium (S08, backend).
@@ -20,7 +21,9 @@ import { recordBusinessEvent } from './businessEvents'
  * - Canje: suma 365 días a `subscriptions/{uid}.giftPremiumUntil` (desde hoy o desde
  *   la fecha fin actual si aún no ha vencido) y marca el código como usado, en una
  *   única escritura atómica de Firestore.
- * - Todo va detrás de `GIFT_CARDS_ENABLED=true` (apagado por defecto).
+ * - Todo va detrás de `GIFT_CARDS_ENABLED=true` (encendido en S09 junto a la página `/regalo`).
+ * - Email (S09): al emitir el código se envía al comprador con Resend si hay
+ *   `RESEND_API_KEY`; sin clave no pasa nada y el código se ve igualmente en `/regalo`.
  * - `giftCards` y `giftCheckoutSessions` solo los usa el Worker (reglas cerradas).
  */
 
@@ -330,6 +333,60 @@ type CheckoutSessionObject = {
   amount_total?: unknown
   currency?: unknown
   metadata?: unknown
+  customer_email?: unknown
+  customer_details?: unknown
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+}
+
+/** Email the buyer gets once the code exists (pure, for tests). */
+export function giftCodeEmail(input: { to: string; code: string; appUrl: string }): MailMessage {
+  const appUrl = (input.appUrl || 'https://pedalmap.es').replace(/\/+$/, '')
+  const redeemUrl = `${appUrl}/premium?codigo=${encodeURIComponent(input.code)}#canjear`
+  const text = [
+    '¡Gracias por regalar PedalMap Premium!',
+    '',
+    `Código: ${input.code}`,
+    '',
+    'Vale por 12 meses de PedalMap Premium (incluye Fuel), sin renovación automática.',
+    'Para canjearlo, la persona a la que se lo regalas entra en pedalmap.es, crea su cuenta gratis y lo pega en Premium → «Canjear tarjeta regalo»:',
+    redeemUrl,
+    '',
+    'Guarda este correo: el código solo se puede usar una vez.',
+    '',
+    '— PedalMap',
+  ].join('\n')
+  const code = escapeHtml(input.code)
+  const url = escapeHtml(redeemUrl)
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#1f3a2e">
+<div style="max-width:520px;margin:0 auto;padding:28px 20px">
+<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b4572a;margin:0">Tarjeta regalo</p>
+<h1 style="font-size:26px;margin:8px 0 12px">¡Gracias por regalar PedalMap Premium!</h1>
+<p style="font-size:15px;line-height:1.5;margin:0 0 18px">Vale por <strong>12 meses de PedalMap Premium</strong> (incluye Fuel), sin renovación automática.</p>
+<div style="background:#1f3a2e;color:#fff;border-radius:18px;padding:22px;text-align:center">
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7">Código</p>
+<p style="margin:0;font-size:26px;font-weight:bold;letter-spacing:.08em;font-family:'Courier New',monospace">${code}</p>
+</div>
+<p style="font-size:15px;line-height:1.5;margin:18px 0">Para canjearlo: entra en pedalmap.es, crea una cuenta gratis y pega el código en Premium → «Canjear tarjeta regalo».</p>
+<p style="margin:0 0 18px"><a href="${url}" style="display:inline-block;background:#b4572a;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:bold">Canjear el código</a></p>
+<p style="font-size:13px;color:#5b6b62;margin:0">Guarda este correo: el código solo se puede usar una vez.</p>
+</div></body></html>`
+  return {
+    to: input.to,
+    subject: `Tu tarjeta regalo de PedalMap Premium: ${input.code}`,
+    text,
+    html,
+  }
+}
+
+function buyerEmail(obj: CheckoutSessionObject): string | null {
+  const details = (obj.customer_details || {}) as Record<string, unknown>
+  const candidate = typeof details.email === 'string' ? details.email : obj.customer_email
+  if (typeof candidate !== 'string') return null
+  const email = candidate.trim()
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254 ? email : null
 }
 
 export function isGiftCheckoutSession(obj: CheckoutSessionObject): boolean {
@@ -353,6 +410,15 @@ export async function processGiftCheckoutSession(
   const amountCents = typeof obj.amount_total === 'number' ? obj.amount_total : undefined
   const currency = typeof obj.currency === 'string' ? obj.currency : undefined
   const issued = await issueGiftCardForSession(env, { sessionId: obj.id, buyerUid, amountCents, currency })
+  const to = buyerEmail(obj)
+  if (issued.created && to) {
+    // Only the call that issued the code sends it, so webhook retries never duplicate the email.
+    try {
+      await sendMail(env, giftCodeEmail({ to, code: issued.code, appUrl: env.APP_URL || 'https://pedalmap.es' }))
+    } catch {
+      console.warn('[gift] code email failed')
+    }
+  }
   if (buyerUid) {
     await recordBusinessEvent(env, {
       id: `stripe_${obj.id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120)}_gift_purchased`,
@@ -366,6 +432,20 @@ export async function processGiftCheckoutSession(
     })
   }
   return issued
+}
+
+/** GET /gift/config → public: is the gift card on sale, and for how much. */
+export function handleGiftConfig(env: Env): Response {
+  return json(
+    {
+      enabled: isGiftCardsEnabled(env),
+      amountCents: GIFT_PRICE_CENTS,
+      currency: GIFT_CURRENCY,
+      durationDays: GIFT_DURATION_DAYS,
+    },
+    200,
+    { 'Cache-Control': 'public, max-age=300' },
+  )
 }
 
 /** GET /gift/code?session_id=cs_… → the buyer sees their code right after paying. */

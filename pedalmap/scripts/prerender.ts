@@ -272,6 +272,22 @@ const pages: PageSpec[] = [
     }),
   },
   {
+    path: '/regalo',
+    title: 'Regala PedalMap Premium · Tarjeta regalo',
+    description:
+      'Regala un año de PedalMap Premium (incluye Fuel) por 39,99 €, pago único y sin renovación automática. El código llega al momento: perfecto para Reyes.',
+    heading: 'Regala un año de PedalMap Premium',
+    paragraphs: [
+      'Tarjeta regalo de PedalMap Premium: 12 meses de rutas ilimitadas, GPX a tu GPS, avisos de viento y Fuel por 39,99 €, pago único.',
+      'El código aparece al momento tras el pago y quien lo recibe lo canjea en PedalMap Premium con una cuenta gratis.',
+    ],
+    jsonLd: webPageJsonLd({
+      path: '/regalo',
+      name: 'Tarjeta regalo PedalMap Premium',
+      description: 'Tarjeta regalo de un año de PedalMap Premium',
+    }),
+  },
+  {
     path: '/route-planner',
     title: 'Planificador de rutas en bicicleta | PedalMap',
     description:
