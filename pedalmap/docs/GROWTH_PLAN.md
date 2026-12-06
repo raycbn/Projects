@@ -42,7 +42,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (opcional desde S07: MET Norway ya está en producción; con permiso, activar `WEATHER_OPEN_METEO_ENABLED=true`).
 - [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
-- [ ] Emails de ciclo de vida (S10): con `RESEND_API_KEY` puesto, revisar los textos de `workers/api/src/lifecycleEmails.ts` y cambiar `LIFECYCLE_EMAILS_ENABLED` a `"true"` en `wrangler.toml`.
+- [x] Emails de ciclo de vida (S10): `LIFECYCLE_EMAILS_ENABLED="true"` desde el 6/12. Empiezan a salir en cuanto el Worker tenga `RESEND_API_KEY` (línea de arriba).
 - [ ] Stripe (visto el 6/12 en S10): el webhook de producción `we_1UTj8fD9NwIvrlQEgQzEfFnS` está **desactivado** (status `disabled`). Reactivarlo en Stripe → Desarrolladores → Webhooks y añadir el evento `customer.subscription.trial_will_end` (aviso de fin de prueba). Sin él, las altas/bajas solo se sincronizan al abrir la app y el embudo de S06 no recibe eventos de Stripe.
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
