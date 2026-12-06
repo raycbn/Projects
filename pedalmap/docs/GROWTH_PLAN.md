@@ -43,7 +43,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (opcional desde S07: MET Norway ya está en producción; con permiso, activar `WEATHER_OPEN_METEO_ENABLED=true`).
 - [x] `RESEND_API_KEY` y `MAIL_FROM` ya estaban en el Worker (comprobado por el usuario el 6/12).
 - [x] Emails de ciclo de vida (S10): `LIFECYCLE_EMAILS_ENABLED="true"` desde el 6/12. Ya salen: el Worker tiene `RESEND_API_KEY`.
-- [ ] Stripe (visto el 6/12 en S10): el webhook de producción `we_1UTj8fD9NwIvrlQEgQzEfFnS` está **desactivado** (status `disabled`). Reactivarlo en Stripe → Desarrolladores → Webhooks y añadir el evento `customer.subscription.trial_will_end` (aviso de fin de prueba). Sin él, las altas/bajas solo se sincronizan al abrir la app y el embudo de S06 no recibe eventos de Stripe.
+- [x] Stripe: webhook de producción `we_1UTj8fD9NwIvrlQEgQzEfFnS` reactivado el 6/12 (estaba `disabled`), con `customer.subscription.trial_will_end` y `checkout.session.async_payment_succeeded` añadidos.
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
 
