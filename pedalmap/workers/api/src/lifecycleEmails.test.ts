@@ -71,6 +71,7 @@ describe('emails de ciclo de vida · plantillas', () => {
     for (const kind of LIFECYCLE_KINDS) {
       const text = lifecycleEmail(kind, { appUrl: 'https://pedalmap.es' }).text
       expect(text.includes('desactívalos en tu perfil')).toBe(kind !== 'payment_failed')
+      if (kind !== 'payment_failed') expect(text).toContain('https://pedalmap.es/perfil')
     }
   })
 
