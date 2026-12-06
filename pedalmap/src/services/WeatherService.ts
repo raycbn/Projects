@@ -12,7 +12,7 @@ import { isMeteoStampUpcoming, normalizeMeteoStamp } from '@/lib/weatherFormat'
 import { routingAuthHeaders } from '@/lib/routingAuth'
 
 export interface HourlyWeatherPoint {
-  time: string // ISO local-ish from Open-Meteo
+  time: string // hora local `YYYY-MM-DDTHH:MM` en la zona del pronóstico
   temperatureC: number
   precipitationMm: number
   windSpeedKmh: number
@@ -45,6 +45,25 @@ export interface RouteWeatherForecast {
   hours: HourlyWeatherPoint[]
   windows: RideWindowAdvice[]
   attribution: string
+  /** Enlace a la licencia/atribución del proveedor (S07). */
+  attributionUrl?: string
+  provider?: WeatherProviderId
+}
+
+/** Proveedores meteorológicos (S07): MET Norway por defecto; Open-Meteo solo con flag. */
+export type WeatherProviderId = 'met-norway' | 'open-meteo'
+
+export const DEFAULT_WEATHER_ATTRIBUTION = 'Datos de MET Norway (CC BY 4.0)'
+export const DEFAULT_WEATHER_ATTRIBUTION_URL = 'https://api.met.no/doc/License'
+
+/**
+ * Open-Meteo gratis no permite uso comercial: la llamada directa desde el
+ * navegador solo se usa con `VITE_WEATHER_OPEN_METEO=true` (apagado hasta
+ * tener permiso por escrito). MET Norway no admite llamadas desde el
+ * navegador, así que sin Worker no hay previsión.
+ */
+export function directOpenMeteoEnabled(): boolean {
+  return String(import.meta.env.VITE_WEATHER_OPEN_METEO ?? '').trim().toLowerCase() === 'true'
 }
 
 /** Daylight ride hours considered for recommendations. */
@@ -222,6 +241,7 @@ export class WeatherService {
               outboundRouteBearing(geometry) ?? dominantRouteBearing(geometry)
             return {
               ...data.forecast,
+              attribution: data.forecast.attribution || DEFAULT_WEATHER_ATTRIBUTION,
               routeBearingDeg,
               routeBearingLabel: routeBearingDeg == null ? null : bearingLabel(routeBearingDeg),
               windows: this.buildWindows(data.forecast.hours, routeBearingDeg, {
@@ -231,9 +251,14 @@ export class WeatherService {
             }
           }
         }
-      } catch {
-        // fallback to direct Open-Meteo
+      } catch (err) {
+        if ((err as { name?: string })?.name === 'AbortError') throw err
+        // sin Worker: solo cae a Open-Meteo directo si el flag lo permite
       }
+    }
+
+    if (!directOpenMeteoEnabled()) {
+      throw new Error('Previsión meteorológica no disponible')
     }
 
     const url = new URL(this.baseUrl)
@@ -296,6 +321,8 @@ export class WeatherService {
       hours,
       windows,
       attribution: 'Datos: Open-Meteo (CC BY 4.0)',
+      attributionUrl: 'https://open-meteo.com/',
+      provider: 'open-meteo',
     }
   }
 

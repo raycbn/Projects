@@ -1,14 +1,16 @@
 import type { Env } from './types'
 import { json } from './types'
+import { selectWeatherProvider, WeatherUpstreamError } from './weatherProviders'
 
-const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast'
-const USER_AGENT = 'PedalMap/1.0 (+https://pedalmap-79b3a.web.app; weather)'
+/** Respuestas buenas: 30 min en caché (MET pide respetar `Expires`, ~30 min). */
+const CACHE_OK = 'public, max-age=1800'
+/** Respuestas degradadas: 5 min, para no martillear al proveedor si falla. */
+const CACHE_DEGRADED = 'public, max-age=300'
 
-export async function handleWeatherForecast(request: Request, _env: Env): Promise<Response> {
+export async function handleWeatherForecast(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
   const lat = url.searchParams.get('lat')
   const lng = url.searchParams.get('lng')
-  const _forecastDays = Math.min(16, Math.max(1, Number(url.searchParams.get('forecast_days') ?? '7')))
 
   if (!lat || !lng) {
     return json({ error: 'lat and lng required' }, 400)
@@ -20,8 +22,12 @@ export async function handleWeatherForecast(request: Request, _env: Env): Promis
     return json({ error: 'invalid coordinates' }, 400)
   }
 
-  const upstreamDays = Math.min(16, Math.max(1, 7))
-  const cacheKey = `https://cache.pedalmap.internal/weather/${latNum.toFixed(2)},${lngNum.toFixed(2)},${upstreamDays}`
+  const provider = selectWeatherProvider(env)
+  // Siempre 7 días aguas arriba: una sola entrada de caché por punto.
+  const upstreamDays = 7
+  const latKey = Number(latNum.toFixed(2))
+  const lngKey = Number(lngNum.toFixed(2))
+  const cacheKey = `https://cache.pedalmap.internal/weather/${provider.id}/${latKey.toFixed(2)},${lngKey.toFixed(2)},${upstreamDays}`
 
   let cached: Response | undefined
   try {
@@ -33,79 +39,40 @@ export async function handleWeatherForecast(request: Request, _env: Env): Promis
     return cached
   }
 
-  const apiUrl = new URL(OPEN_METEO)
-  apiUrl.searchParams.set('latitude', lat)
-  apiUrl.searchParams.set('longitude', lng)
-  apiUrl.searchParams.set(
-    'hourly',
-    ['temperature_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m'].join(','),
-  )
-  apiUrl.searchParams.set('forecast_days', String(upstreamDays))
-  apiUrl.searchParams.set('timezone', 'auto')
-  apiUrl.searchParams.set('wind_speed_unit', 'kmh')
-
-  let data: {
-    latitude?: number
-    longitude?: number
-    timezone?: string
-    hourly?: {
-      time?: string[]
-      temperature_2m?: number[]
-      precipitation?: number[]
-      wind_speed_10m?: number[]
-      wind_direction_10m?: number[]
-      wind_gusts_10m?: number[]
-    }
-  }
-
-  try {
-    const res = await fetch(apiUrl.toString(), {
-      headers: { 'User-Agent': USER_AGENT },
-    })
-
-    if (!res.ok) {
-      const reason = `upstream_${res.status}`
-      const body = json({ forecast: null, degraded: true, reason }, 200)
-      try { await caches.default.put(cacheKey, body.clone()) } catch { /* cache non-fatal */ }
-      return body
-    }
-
-    try {
-      data = await res.json()
-    } catch {
-      const body = json({ forecast: null, degraded: true, reason: 'upstream_invalid_json' }, 200)
-      try { await caches.default.put(cacheKey, body.clone()) } catch { /* cache non-fatal */ }
-      return body
-    }
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : 'upstream_network_error'
-    const body = json({ forecast: null, degraded: true, reason }, 200)
+  const store = async (body: Response): Promise<Response> => {
     try { await caches.default.put(cacheKey, body.clone()) } catch { /* cache non-fatal */ }
     return body
   }
 
-  const times = data.hourly?.time ?? []
-  const hours = times.map((time, i) => ({
-    time,
-    temperatureC: Number(data.hourly?.temperature_2m?.[i] ?? 0),
-    precipitationMm: Number(data.hourly?.precipitation?.[i] ?? 0),
-    windSpeedKmh: Number(data.hourly?.wind_speed_10m?.[i] ?? 0),
-    windDirectionDeg: Number(data.hourly?.wind_direction_10m?.[i] ?? 0),
-    windGustsKmh: Number(data.hourly?.wind_gusts_10m?.[i] ?? 0),
-  }))
-
-  const forecast = {
-    latitude: data.latitude ?? latNum,
-    longitude: data.longitude ?? lngNum,
-    timezone: data.timezone ?? 'UTC',
-    routeBearingDeg: null,
-    routeBearingLabel: null,
-    hours,
-    windows: [],
-    attribution: 'Datos: Open-Meteo (CC BY 4.0)',
+  let result
+  try {
+    result = await provider.fetchForecast(latKey, lngKey, upstreamDays)
+  } catch (err) {
+    const reason =
+      err instanceof WeatherUpstreamError
+        ? err.reason
+        : err instanceof Error
+          ? err.message
+          : 'upstream_network_error'
+    return store(
+      json({ forecast: null, degraded: true, reason, provider: provider.id }, 200, {
+        'Cache-Control': CACHE_DEGRADED,
+      }),
+    )
   }
 
-  const body = json({ forecast }, 200)
-  try { await caches.default.put(cacheKey, body.clone()) } catch { /* cache non-fatal */ }
-  return body
+  const forecast = {
+    latitude: result.latitude,
+    longitude: result.longitude,
+    timezone: result.timezone,
+    routeBearingDeg: null,
+    routeBearingLabel: null,
+    hours: result.hours,
+    windows: [],
+    attribution: provider.attribution,
+    attributionUrl: provider.attributionUrl,
+    provider: provider.id,
+  }
+
+  return store(json({ forecast }, 200, { 'Cache-Control': CACHE_OK }))
 }

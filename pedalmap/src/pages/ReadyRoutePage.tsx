@@ -466,7 +466,7 @@ export function ReadyRoutePage() {
           routeBearingLabel: null,
           hours: weatherTimeline.hours,
           windows: [],
-          attribution: 'Datos: Open-Meteo (CC BY 4.0)',
+          attribution: weatherTimeline.provider,
         },
         draft.stats,
         {},

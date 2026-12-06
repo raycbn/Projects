@@ -52,7 +52,7 @@ export function PrivacyPage() {
           <li>Firebase (Google) — Auth, Firestore, Hosting.</li>
           <li>Cloudflare Workers — proxy de routing y webhooks Stripe.</li>
           <li>OpenRouteService / HeiGIT — cálculo de rutas (coordenadas del trayecto).</li>
-          <li>Open-Meteo — viento/meteo por punto de la ruta.</li>
+          <li>MET Norway (Instituto Meteorológico de Noruega), a través de nuestro servidor — viento/meteo por punto de la ruta (solo coordenadas aproximadas, sin datos de la cuenta).</li>
           <li>Stripe — pagos Premium (suscripción mensual/anual).</li>
         </ul>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Conservación y derechos</h2>

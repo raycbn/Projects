@@ -340,3 +340,69 @@ describe('WeatherService.forecastForRoute worker path', () => {
     expect(Array.isArray(result.windows)).toBe(true)
   })
 })
+
+describe('WeatherService · proveedor con licencia (S07)', () => {
+  const geometry = {
+    type: 'LineString' as const,
+    coordinates: [
+      [-3.66, 40.38] as [number, number],
+      [-3.64, 40.4] as [number, number],
+    ],
+  }
+
+  it('sin flag no llama a Open-Meteo directo si el Worker falla', async () => {
+    vi.unstubAllEnvs()
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 502 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
+
+    await expect(new WeatherService().forecastForRoute(geometry)).rejects.toThrow(
+      'Previsión meteorológica no disponible',
+    )
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]))
+    expect(urls.some((u) => u.includes('open-meteo'))).toBe(false)
+  })
+
+  it('con VITE_WEATHER_OPEN_METEO=true sí cae a Open-Meteo directo', async () => {
+    vi.stubEnv('VITE_WEATHER_OPEN_METEO', 'true')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 502 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ timezone: 'Europe/Madrid', hourly: { time: [] } }), { status: 200 }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
+
+    const result = await new WeatherService().forecastForRoute(geometry)
+    expect(String(fetchMock.mock.calls[1][0])).toContain('api.open-meteo.com')
+    expect(result.provider).toBe('open-meteo')
+    vi.unstubAllEnvs()
+  })
+
+  it('usa la atribución de MET Norway que manda el Worker', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          forecast: {
+            latitude: 40.38,
+            longitude: -3.66,
+            timezone: 'Europe/Madrid',
+            hours: [],
+            windows: [],
+            attribution: 'Datos de MET Norway (CC BY 4.0)',
+            attributionUrl: 'https://api.met.no/doc/License',
+            provider: 'met-norway',
+          },
+        }),
+        { status: 200 },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    vi.mocked(routingAuthHeaders).mockResolvedValue({ Authorization: 'Bearer fake' })
+
+    const result = await new WeatherService().forecastForRoute(geometry)
+    expect(result.attribution).toBe('Datos de MET Norway (CC BY 4.0)')
+    expect(result.provider).toBe('met-norway')
+  })
+})

@@ -5,6 +5,7 @@ import {
   type HourlyWeatherPoint,
   type RideWindowAdvice,
   type RouteWeatherForecast,
+  DEFAULT_WEATHER_ATTRIBUTION_URL,
 } from '@/services/WeatherService'
 import { track } from '@/lib/analytics'
 import {
@@ -97,7 +98,7 @@ export function RouteWeatherPanel({
       .catch((err) => {
         if (controller.signal.aborted) return
         console.error('[weather]', err)
-        setError('No se pudo cargar el viento/meteo (Open-Meteo).')
+        setError('No se pudo cargar la previsión de viento y meteo.')
         onForecast?.(null)
       })
       .finally(() => {
@@ -277,7 +278,16 @@ export function RouteWeatherPanel({
             })}
           </ul>
 
-          <p className="text-[10px] text-[var(--color-stone)]">{forecast.attribution}</p>
+          <p className="text-[10px] text-[var(--color-stone)]">
+            <a
+              href={forecast.attributionUrl ?? DEFAULT_WEATHER_ATTRIBUTION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              {forecast.attribution}
+            </a>
+          </p>
         </>
       )}
     </section>
