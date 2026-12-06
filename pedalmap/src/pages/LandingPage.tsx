@@ -273,7 +273,7 @@ export function LandingPage() {
               ],
               [
                 'Viento y elevación',
-                'Open-Meteo sobre la línea y perfil de desnivel sincronizado con el mapa.',
+                'Previsión de MET Norway sobre la línea y perfil de desnivel sincronizado con el mapa.',
               ],
               [
                 'Guardar y compartir',

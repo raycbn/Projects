@@ -1,3 +1,4 @@
+import { DEFAULT_WEATHER_ATTRIBUTION, type WeatherProviderId } from '@/services/WeatherService'
 import type { HourlyWeatherPoint, RouteWeatherForecast } from '@/services/WeatherService'
 import type { RouteGeometry, RouteStats } from '@/domain/types'
 import {
@@ -29,7 +30,7 @@ export interface RouteWeatherPoint {
   windGustsKmh: number
   windGustAvailable: boolean
   relativeWind: 'cara' | 'lateral' | 'cola'
-  source: 'open-meteo'
+  source: WeatherProviderId
   forecastIssuedAt: string
 }
 
@@ -139,7 +140,7 @@ export function buildWeatherTimeline(
       points: [],
       degraded: true,
       reason: 'no_geometry',
-      provider: forecast.attribution || 'Open-Meteo',
+      provider: forecast.attribution || DEFAULT_WEATHER_ATTRIBUTION,
       forecastIssuedAt: new Date().toISOString(),
       hours: forecast.hours,
       timezone: forecast.timezone,
@@ -152,7 +153,7 @@ export function buildWeatherTimeline(
       points: [],
       degraded: true,
       reason: 'no_forecast',
-      provider: forecast.attribution || 'Open-Meteo',
+      provider: forecast.attribution || DEFAULT_WEATHER_ATTRIBUTION,
       forecastIssuedAt: new Date().toISOString(),
       hours: forecast.hours,
       timezone: forecast.timezone,
@@ -161,6 +162,7 @@ export function buildWeatherTimeline(
   }
 
   const timeZone = forecast.timezone || 'UTC'
+  const source: WeatherProviderId = forecast.provider ?? 'met-norway'
   const points: RouteWeatherPoint[] = samples.map((sample) => {
     const arrival = new Date(startTime.getTime() + estimatedArrivalMinutes(sample.distanceMeters, stats.distanceMeters, stats.estimatedDurationSeconds) * 60_000)
     const arrivalLocalStamp = nowWallClockInZone(timeZone, arrival)
@@ -181,7 +183,7 @@ export function buildWeatherTimeline(
         windGustsKmh: 0,
         windGustAvailable: false,
         relativeWind: 'lateral',
-        source: 'open-meteo',
+        source,
         forecastIssuedAt: new Date().toISOString(),
       }
     }
@@ -203,7 +205,7 @@ export function buildWeatherTimeline(
         routeBearingAtDistance(coords, cumulative, sample.distanceMeters),
         hour.windDirectionDeg,
       ),
-      source: 'open-meteo',
+      source,
       forecastIssuedAt: new Date().toISOString(),
     }
   })
@@ -211,7 +213,7 @@ export function buildWeatherTimeline(
   return {
     points,
     degraded: false,
-    provider: forecast.attribution || 'Open-Meteo',
+    provider: forecast.attribution || DEFAULT_WEATHER_ATTRIBUTION,
     forecastIssuedAt: new Date().toISOString(),
     hours: forecast.hours,
     timezone: forecast.timezone,

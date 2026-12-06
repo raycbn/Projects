@@ -40,7 +40,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 ## Pendiente del usuario
 
 - [x] Árbol local subido a GitHub (5/12): `sync/prd-2026-11-22` (Projects, commit 6702af0), `work/mandatory-auth-20261120` y `sync/fuel-local-2026-12-05` (SportFuel; esta última con 3 cambios sin commit de Fuel). Desde ahora se trabaja solo en GitHub.
-- [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (S07 deja la alternativa lista).
+- [ ] Pedir a Open-Meteo autorización comercial gratuita por escrito (opcional desde S07: MET Norway ya está en producción; con permiso, activar `WEATHER_OPEN_METEO_ENABLED=true`).
 - [ ] `RESEND_API_KEY` y `MAIL_FROM` en el Worker si no están (S09–S10).
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
@@ -59,7 +59,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] **S06** (mié 16) Embudo medible: `businessEvents` desde el webhook de Stripe y el registro, `reason` en `paywall_shown`, y un resumen semanal en `docs/metrics/`. — Hecha el 5/12 (PR #82): el webhook de Stripe y el registro (`POST /me/signup-event`, solo cuentas nuevas) escriben `businessEvents` idempotentes y sin datos personales; `paywall_shown` siempre lleva `reason` y `surface`; el workflow «PedalMap · métricas semanales» escribe cada lunes `docs/metrics/AAAA-Www.md` leyendo el Worker con OIDC de GitHub (sin secretos nuevos). Reglas: `businessEvents` cerrado a clientes, con test.
 
 ### Bloque 2 · Cumplimiento
-- [ ] **S07** (vie 18) Meteorología con licencia: interfaz de proveedor + proveedor con uso comercial gratuito permitido (MET Norway o AEMET OpenData, verificar términos) con atribución. Open-Meteo detrás de flag hasta tener permiso.
+- [x] **S07** (vie 18) Meteorología con licencia: interfaz de proveedor + proveedor con uso comercial gratuito permitido (MET Norway o AEMET OpenData, verificar términos) con atribución. Open-Meteo detrás de flag hasta tener permiso. — Hecha el 6/12 (PR #83): el Worker usa por defecto MET Norway (Locationforecast 2.0, NLOD 2.0 / CC BY 4.0, uso comercial gratuito con atribución; User-Agent identificado, 2 decimales y caché de 30 min) detrás de una interfaz `WeatherProvider`; la serie UTC/6 h se pasa a horas locales. La web muestra «Datos de MET Norway (CC BY 4.0)» con enlace a la licencia y ya no llama a Open-Meteo desde el navegador. Open-Meteo solo vuelve con `WEATHER_OPEN_METEO_ENABLED=true` (Worker) o `VITE_WEATHER_OPEN_METEO=true` (web), ambos apagados.
 
 ### Bloque 3 · Ingresos
 - [ ] **S08** (lun 21) Tarjeta regalo (backend): fecha fin de Premium, Checkout pago único 39,99 € con `price_data`, webhook con código, canje.

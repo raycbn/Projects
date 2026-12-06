@@ -1,4 +1,6 @@
 export interface Env {
+  /** S07: 'true' vuelve a Open-Meteo (solo con permiso comercial por escrito). Por defecto, MET Norway. */
+  WEATHER_OPEN_METEO_ENABLED?: string
   ORS_API_KEY: string
   STRIPE_SECRET_KEY: string
   STRIPE_WEBHOOK_SECRET?: string
