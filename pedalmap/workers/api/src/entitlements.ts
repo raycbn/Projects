@@ -24,7 +24,7 @@ import { evaluatePlan, type EvaluatePlanInput } from './entitlementRules'
 
 const FREE_MAX_SAVED = 5
 
-export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'free'
+export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'gift_card' | 'free'
 
 export interface EffectivePlanResolution {
   plan: 'free' | 'premium'
@@ -40,6 +40,8 @@ export interface EffectivePlanResolution {
   cachedPlan: string | null
   cachedSoloStatus: string | null
   stripeStatuses: string[]
+  /** S08: fin de Premium por tarjeta regalo (ISO), si hay. */
+  giftPremiumUntil?: string | null
 }
 export async function resolveEffectivePlan(
   env: Env,
@@ -137,7 +139,9 @@ export async function resolveEffectivePlan(
   )
   const planSource: EffectivePlanSource = evaluated.plan === 'free'
     ? 'free'
-    : stripeLookupSucceeded && hasPayingStripeSubscription
+    : evaluated.giftPremium
+      ? 'gift_card'
+      : stripeLookupSucceeded && hasPayingStripeSubscription
       ? 'stripe_subscription'
       : 'cached_subscription'
   const sourceDetails = {
@@ -151,6 +155,7 @@ export async function resolveEffectivePlan(
     cachedSoloStatus: sub?.soloStatus ?? null,
     stripeStatuses: stripeSubs.map((item) => item.status),
     stripeLookupError,
+    giftPremiumUntil: sub?.giftPremiumUntil ?? null,
   }
 
   // Reconcile downgrade: Firestore said premium but no paying source.
@@ -205,6 +210,7 @@ export async function handleSyncPlan(
     cachedPlan: resolution.cachedPlan,
     cachedSoloStatus: resolution.cachedSoloStatus,
     stripeStatuses: resolution.stripeStatuses,
+    premiumUntil: resolution.giftPremiumUntil ?? null,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,
@@ -245,6 +251,7 @@ export async function handleEntitlements(
     cachedPlan: resolution.cachedPlan,
     cachedSoloStatus: resolution.cachedSoloStatus,
     stripeStatuses: resolution.stripeStatuses,
+    premiumUntil: resolution.giftPremiumUntil ?? null,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,

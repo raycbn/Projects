@@ -750,3 +750,25 @@ describe('Firestore Rules — S06 embudo de negocio', () => {
     await assertFails(setDoc(doc(owner, 'businessEvents/fake'), { type: 'payment_succeeded', amountCents: 1 }))
   })
 })
+
+describe('Firestore Rules — S08 tarjeta regalo', () => {
+  it('giftCards y giftCheckoutSessions no se pueden leer ni escribir desde clientes', async () => {
+    await seed('giftCards/PM-ABCD-EFGH-JKMN', { code: 'PM-ABCD-EFGH-JKMN', status: 'issued', buyerUid: 'cyclist-a' })
+    await seed('giftCheckoutSessions/cs_live_123', { code: 'PM-ABCD-EFGH-JKMN' })
+    const anon = testEnv.unauthenticatedContext().firestore()
+    const buyer = registeredContext('cyclist-a').firestore()
+    await assertFails(getDocFromServer(doc(anon, 'giftCards/PM-ABCD-EFGH-JKMN')))
+    await assertFails(getDocFromServer(doc(buyer, 'giftCards/PM-ABCD-EFGH-JKMN')))
+    await assertFails(getDocs(collection(buyer, 'giftCards')))
+    await assertFails(getDocFromServer(doc(buyer, 'giftCheckoutSessions/cs_live_123')))
+    await assertFails(setDoc(doc(buyer, 'giftCards/PM-0000-0000-0000'), { status: 'issued' }))
+    await assertFails(setDoc(doc(buyer, 'giftCards/PM-ABCD-EFGH-JKMN'), { status: 'redeemed', redeemedBy: 'cyclist-a' }))
+  })
+
+  it('el dueño no puede alargarse la fecha fin de Premium del regalo', async () => {
+    await seed('subscriptions/cyclist-a', { userId: 'cyclist-a', plan: 'free', status: 'canceled' })
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(getDocFromServer(doc(owner, 'subscriptions/cyclist-a')))
+    await assertFails(setDoc(doc(owner, 'subscriptions/cyclist-a'), { giftPremiumUntil: new Date('2099-01-01') }, { merge: true }))
+  })
+})

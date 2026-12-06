@@ -62,7 +62,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] **S07** (vie 18) Meteorología con licencia: interfaz de proveedor + proveedor con uso comercial gratuito permitido (MET Norway o AEMET OpenData, verificar términos) con atribución. Open-Meteo detrás de flag hasta tener permiso. — Hecha el 6/12 (PR #83): el Worker usa por defecto MET Norway (Locationforecast 2.0, NLOD 2.0 / CC BY 4.0, uso comercial gratuito con atribución; User-Agent identificado, 2 decimales y caché de 30 min) detrás de una interfaz `WeatherProvider`; la serie UTC/6 h se pasa a horas locales. La web muestra «Datos de MET Norway (CC BY 4.0)» con enlace a la licencia y ya no llama a Open-Meteo desde el navegador. Open-Meteo solo vuelve con `WEATHER_OPEN_METEO_ENABLED=true` (Worker) o `VITE_WEATHER_OPEN_METEO=true` (web), ambos apagados.
 
 ### Bloque 3 · Ingresos
-- [ ] **S08** (lun 21) Tarjeta regalo (backend): fecha fin de Premium, Checkout pago único 39,99 € con `price_data`, webhook con código, canje.
+- [x] **S08** (lun 21) Tarjeta regalo (backend): fecha fin de Premium, Checkout pago único 39,99 € con `price_data`, webhook con código, canje. — Hecha el 6/12 (PR #84), detrás de `GIFT_CARDS_ENABLED` (apagado): `POST /gift/checkout` (pago único 39,99 € con `price_data`), el webhook emite un código `PM-XXXX-XXXX-XXXX` una vez por sesión (`giftCards` + `giftCheckoutSessions`, reglas cerradas con tests), `GET /gift/code` para que el comprador lo vea, y `POST /gift/redeem` suma 365 días a `subscriptions/{uid}.giftPremiumUntil` en una escritura atómica. El plan efectivo respeta esa fecha fin (una cancelación no quita Premium antes) y `/me/entitlements` devuelve `premiumUntil`. Eventos `gift_purchased` y `gift_redeemed`. S09 enciende el flag.
 - [ ] **S09** (mié 23) Tarjeta regalo (página `/regalo`, canje en `/premium`, email). Pensado para Reyes.
 - [ ] **S10** (vie 25) Emails de ciclo de vida (Resend, nivel gratuito): bienvenida, primera ruta, fin de prueba, win-back de cancelados y aviso de pago fallido.
 - [ ] **S11** (lun 28) Precios y paywall contextual: «ahorra 33 %», «Premium incluye Fuel», mensajes con el valor concreto de la ruta y códigos promo en Grupeta.
@@ -103,3 +103,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-05 · v2 del plan tras revisar el PC (producción = árbol local), Stripe live y el backlog del 22/11.
 - 2026-12-05 · S01 · Reconciliación GitHub ↔ PRD desde `sync/prd-2026-11-22`; CI usa el submódulo `pedalmap/fuel`. PR #74.
 - 2026-12-05 · S02 · Fuel reconciliado: `sync/fuel-local-2026-12-05` → SportFuel `main` (#7, deploy preview OK); submódulo actualizado. PR #75.
+- 2026-12-06 · S08 · Tarjeta regalo (backend) detrás de `GIFT_CARDS_ENABLED`. PR #84.

@@ -10,6 +10,8 @@ export interface SubRecord {
   grupetaSubscriptionId?: string
   grupetaStatus?: string
   annualTrialUsed?: boolean
+  /** S08: fin de Premium por tarjeta regalo (ISO). */
+  giftPremiumUntil?: string
 }
 
 export interface StripeSubSummary {
@@ -32,6 +34,8 @@ export interface EvaluatePlanInput {
   emailVerified: boolean
   hasGrupetaSeat: boolean
   annualTrialUsed?: boolean
+  /** Reloj inyectable para tests (ms). */
+  nowMs?: number
 }
 
 export interface EvaluatePlanResult {
@@ -48,13 +52,39 @@ export interface EvaluatePlanResult {
   annualTrialUsed: boolean
   /** Clear a Stripe customer ID after Stripe definitively reports that it does not exist. */
   clearStripeCustomerId?: boolean
+  /** True when Premium comes only from a redeemed gift card (no paying subscription). */
+  giftPremium?: boolean
 }
 
 function isPayingStatus(status?: string): boolean {
   return status === 'active' || status === 'trialing' || status === 'past_due'
 }
 
+function giftActive(until: string | undefined, nowMs: number): boolean {
+  if (!until) return false
+  const ms = Date.parse(until)
+  return Number.isFinite(ms) && ms > nowMs
+}
+
+/**
+ * Plan efectivo: suscripción de Stripe (o allowlist) y, encima, la tarjeta regalo (S08).
+ * Un regalo vigente nunca baja a nadie: solo convierte un «free» en «premium» hasta su fecha fin.
+ */
 export function evaluatePlan(input: EvaluatePlanInput): EvaluatePlanResult {
+  const base = evaluateSubscriptionPlan(input)
+  if (base.plan === 'premium' || !giftActive(input.sub?.giftPremiumUntil, input.nowMs ?? Date.now())) {
+    return base
+  }
+  return {
+    ...base,
+    plan: 'premium',
+    shouldWritePlan: true,
+    shouldUpsert: base.shouldUpsert,
+    giftPremium: true,
+  }
+}
+
+function evaluateSubscriptionPlan(input: EvaluatePlanInput): EvaluatePlanResult {
   if (input.allowlisted) {
     return {
       plan: 'premium',
