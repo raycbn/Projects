@@ -49,6 +49,10 @@ Reglas:
 - Cierre con pregunta o reto para comentar + la mención a pedalmap.es descrita arriba.
 - Variar apertura, duración y movimiento entre piezas (la voz NO cambia). Apuntarlo en `content/queue.json` → `variacion`.
 - Etiqueta de contenido IA activada en los vídeos con voz.
+- **Fórmula viral (obligatoria desde el 7-dic-2026): leer `content/virales.md` antes de escribir cada guion o carrusel.**
+  Gancho en segunda persona («Esto le pasa a tu ___», «Si tu grupeta ___, no es casualidad»), un destinatario claro
+  para enviarlo, CTA de envío con persona concreta, subtítulos cinéticos de 1–3 palabras con la palabra clave en caja
+  de color y cifras gigantes. Tirar primero de su banco de ideas (marcar ✅ al usar).
 
 
 ## Historias de Instagram (diarias, desde el 6-dic-2026)
@@ -137,7 +141,9 @@ La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool
      (no usar `autoAddMusic` en vídeos), `videoThumbnailUrl` con un fotograma del gancho.
      YouTube: `youtubeData {type: "short", title, madeForKids: false, isAiGeneratedContent: true, category: "SPORTS"}`.
    - Carrusel: instagram POST + tiktok (fotos) con `autoAddMusic: true`.
-   - Texto: Instagram 2–3 líneas + pregunta + «Guárdalo / Mándaselo a tu grupeta» + 8 hashtags; TikTok una línea + 4 hashtags.
+   - Texto (ver `content/virales.md`): Instagram = gancho con 1 emoji + 1–2 líneas con un dato extra + CTA de envío con
+     persona concreta («Mándaselo al de tu grupeta que siempre dice “es llano”») + pregunta de elección fácil + «Link en la bio»
+     + 4–5 hashtags; TikTok una línea + 4 hashtags.
 6. **Cerrar.** Actualizar `content/queue.json`, commit + push (sin `work/`), y resumen corto al usuario.
 
 ## Cosas que solo puede hacer el usuario
