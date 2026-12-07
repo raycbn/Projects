@@ -41,7 +41,7 @@ export const landingFaqs: FaqItem[] = [
   },
   {
     q: '¿Qué es el Pack Grupeta?',
-    a: 'Es un pack de 4 plazas Premium (tú + 3 compañeros) a 14,99 €/mes o 119,99 €/año (con 7 días de prueba en el anual). Tras pagar, el titular asigna los emails en Premium. No es un descuento sobre Premium individual: son plazas compartidas. Detalle en pedalmap.es/premium#grupeta.',
+    a: 'Es un pack de 4 plazas Premium (tú + 3 compañeros) a 14,99 €/mes o 119,99 €/año (con 7 días de prueba en el anual). Admite códigos promocionales en el pago. Tras pagar, el titular asigna los emails en Premium. No es un descuento sobre Premium individual: son plazas compartidas. Detalle en pedalmap.es/premium#grupeta.',
   },
   {
     q: '¿PedalMap es una alternativa a Komoot?',

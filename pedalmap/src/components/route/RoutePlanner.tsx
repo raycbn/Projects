@@ -387,7 +387,7 @@ export function RoutePlanner() {
 
   return (
     <>
-      {paywallReason && <PremiumCard reason={paywallReason} onClose={clearPaywall} />}
+      {paywallReason && <PremiumCard reason={paywallReason} onClose={clearPaywall} route={draft?.stats} />}
 
       {user?.isAnonymous &&
         !paywallReason &&

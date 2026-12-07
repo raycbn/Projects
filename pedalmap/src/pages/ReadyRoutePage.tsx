@@ -1321,7 +1321,7 @@ export function ReadyRoutePage() {
         onAuthenticated={() => setAuthSheetOpen(false)}
       />
 
-      {paywallReason && <PremiumCard reason={paywallReason} onClose={clearPaywall} />}
+      {paywallReason && <PremiumCard reason={paywallReason} onClose={clearPaywall} route={draft?.stats ?? plannerDraft?.stats} />}
     </main>
   )
 }

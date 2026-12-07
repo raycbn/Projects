@@ -1494,6 +1494,38 @@ describe('Checkout and billing portal lifecycle', () => {
     )
   })
 
+  it('S11 · acepta códigos promocionales en Premium individual y en el Pack Grupeta', async () => {
+    const { handleCheckout, checkoutAllowsPromotionCodes } = await import('./stripe')
+    expect(checkoutAllowsPromotionCodes('solo')).toBe(true)
+    expect(checkoutAllowsPromotionCodes('grupeta')).toBe(true)
+    expect(checkoutAllowsPromotionCodes('gift')).toBe(false)
+    for (const product of ['solo', 'grupeta'] as const) {
+      const requests: Array<{ url: string; init?: RequestInit }> = []
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input)
+        requests.push({ url, init })
+        if (url.includes('/customers/search?query=')) return stripeResponse({ data: [] })
+        if (url.endsWith('/customers') && init?.method === 'POST') return stripeResponse({ id: 'cus_promo' })
+        if (url.includes('/subscriptions?customer=')) return stripeResponse({ data: [] })
+        if (url.endsWith('/checkout/sessions') && init?.method === 'POST') {
+          return stripeResponse({
+            id: `cs_promo_${product}`,
+            status: 'open',
+            url: `https://checkout.stripe.com/cs_promo_${product}`,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+          })
+        }
+        return stripeResponse({})
+      }) as typeof globalThis.fetch
+      const res = await handleCheckout(checkoutRequest({ interval: 'month', product }), checkoutEnv)
+      expect(res.status).toBe(200)
+      const sessionCreate = requests.find(({ url, init }) => url.endsWith('/checkout/sessions') && init?.method === 'POST')
+      const params = new URLSearchParams(String(sessionCreate?.init?.body ?? ''))
+      expect(params.get('allow_promotion_codes')).toBe('true')
+      expect(params.get('line_items[0][price]')).toBe(product === 'solo' ? 'price_solo_month' : 'price_group_month')
+    }
+  })
+
   it('does not offer the annual trial again when the stored account flag is set', async () => {
     const { handleCheckout } = await import('./stripe')
     stripeMocks.firestore.readSubscriptionCustomerId.mockResolvedValue('cus_existing')

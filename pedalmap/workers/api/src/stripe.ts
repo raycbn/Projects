@@ -104,6 +104,14 @@ function isPedalMapBillingWebhookEndpoint(value: {
 }
 
 /** Read-only readiness check; never creates customers, sessions, or payments. */
+/**
+ * S11 · Los códigos promocionales de Stripe se aceptan en Premium individual y en el
+ * Pack Grupeta (antes solo en individual). Los precios publicados no cambian.
+ */
+export function checkoutAllowsPromotionCodes(product: string): boolean {
+  return product === 'solo' || product === 'grupeta'
+}
+
 export async function handleStripeReadiness(env: Env): Promise<Response> {
   const secret = env.STRIPE_SECRET_KEY?.trim() ?? ''
   const mode = secret.startsWith('sk_live_')
@@ -555,7 +563,7 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
       'subscription_data[metadata][product]': product,
       'subscription_data[metadata][seatLimit]':
         product === 'grupeta' ? String(GRUPETA_SEAT_LIMIT) : '1',
-      allow_promotion_codes: product === 'solo' ? 'true' : 'false',
+      allow_promotion_codes: checkoutAllowsPromotionCodes(product) ? 'true' : 'false',
       ...(trialDays ? { 'subscription_data[trial_period_days]': trialDays } : {}),
     }, `pedalmap-checkout-${identity.uid}-${product}-${interval}`)
 
