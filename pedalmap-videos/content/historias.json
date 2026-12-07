@@ -164,6 +164,62 @@
    "tema": "Solución: Mont Ventoux desde Bédoin (~21,5 km, 7,5 %, +1.600 m, 1.910 m; cima cerrada en invierno) · puntúa 1-5 tus ganas",
    "metricool_id": 456117622,
    "imagen": "pedalmap/public/social/historias/h-2026-12-08-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "09:00",
+   "tipo": "puerto_ilustrado",
+   "tema": "Sa Calobra (Mallorca): ~10 km, ~7 %, Nus de sa Corbata 270°; pros entrenan allí en invierno · 💪/😱",
+   "metricool_id": 457279208,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: regalo de última hora sin envíos, llega al móvil; móvil con tarjeta, fondo azul)",
+   "metricool_id": 457279224,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso post 19:30 viento (pista: 🌬️ + 😎, volver a casa sin sufrir)",
+   "metricool_id": 457279237,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "14:00",
+   "tipo": "esto_o_aquello",
+   "tema": "3 °C a las 9: ¿salgo igual con tres capas o rodillo en el salón? 🥶/🏠",
+   "metricool_id": 457279251,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "19:45",
+   "tipo": "ya_esta",
+   "tema": "Ya está: post «Sal contra el viento, vuelve empujado» (imagen del post)",
+   "metricool_id": 457279260,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-1945.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "21:30",
+   "tipo": "reaccion",
+   "tema": "¿Qué miras antes de salir? viento / lluvia / nada 🌬️/🌧️/🤷",
+   "metricool_id": 457279269,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "22:45",
+   "tipo": "puntua_1_5",
+   "tema": "Salida de Navidad con la grupeta y gorro de Papá Noel: puntúa tus ganas de 1 a 5",
+   "metricool_id": 457279279,
+   "imagen": "pedalmap/public/social/historias/h-2026-12-09-2245.jpg"
   }
  ]
 }
