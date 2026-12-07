@@ -18,11 +18,12 @@ import {
   GRUPETA_PRICE_YEAR,
   GRUPETA_SEAT_LIMIT,
 } from '@/domain/types'
+import { GRUPETA_ANNUAL_SAVINGS, SOLO_ANNUAL_SAVINGS } from '@/lib/paywallValue'
 
 export function PremiumPage() {
   usePageMeta({
     title: 'PedalMap Premium',
-    description: `Rutas ilimitadas, GPX a tu GPS y Objetivo avanzado. Prueba ${ANNUAL_TRIAL_DAYS} días con el plan anual · 39,99 €/año o 4,99 €/mes. Pack Grupeta: 4 plazas.`,
+    description: `Rutas ilimitadas, GPX a tu GPS, Objetivo avanzado y Fuel incluido. Prueba ${ANNUAL_TRIAL_DAYS} días con el plan anual · 39,99 €/año (ahorra ${SOLO_ANNUAL_SAVINGS} %) o 4,99 €/mes. Pack Grupeta: 4 plazas.`,
     path: '/premium',
   })
 
@@ -312,9 +313,21 @@ export function PremiumPage() {
             <li>Objetivo ilimitado</li>
             <li>Filtros sin techo</li>
             <li>Avisos de viento en todas tus rutas</li>
+            <li>
+              <Link to="/fuel" className="underline decoration-white/30 underline-offset-2 hover:decoration-white">
+                Fuel incluido
+              </Link>
+              : plan de comida y bebida para cada salida
+            </li>
           </ul>
           <p className="mt-5 text-sm text-white/65">
-            {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego 39,99 €/año
+            {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego 39,99 €/año{' '}
+            <span
+              className="ml-1 inline-block rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-panel)]"
+              data-testid="solo-annual-savings"
+            >
+              Ahorra {SOLO_ANNUAL_SAVINGS} %
+            </span>
           </p>
           <p className="mt-1 text-xs text-white/45">o 4,99 €/mes sin prueba</p>
           <div className="mt-4 space-y-2">
@@ -368,11 +381,18 @@ export function PremiumPage() {
           <li>{GRUPETA_SEAT_LIMIT} plazas Premium (tú + {GRUPETA_MEMBER_SEATS})</li>
           <li>Asignas los emails después del pago</li>
           <li>Mismas ventajas: GPX, Objetivo, filtros, viento</li>
-          <li>Sin cupones · precio fijo del pack</li>
+          <li>Fuel incluido para las {GRUPETA_SEAT_LIMIT} plazas</li>
+          <li>¿Tienes un código promocional? Lo introduces en el pago</li>
           <li>Hecho en España</li>
         </ul>
         <p className="mt-5 text-sm text-white/65">
-          {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego {GRUPETA_PRICE_YEAR} €/año
+          {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego {GRUPETA_PRICE_YEAR} €/año{' '}
+          <span
+            className="ml-1 inline-block rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-panel)]"
+            data-testid="grupeta-annual-savings"
+          >
+            Ahorra {GRUPETA_ANNUAL_SAVINGS} %
+          </span>
         </p>
         <p className="mt-1 text-xs text-white/45">
           o {GRUPETA_PRICE_MONTH} €/mes sin prueba

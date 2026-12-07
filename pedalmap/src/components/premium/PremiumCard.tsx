@@ -3,11 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { track } from '@/lib/analytics'
 import { FREE_TRIALS } from '@/domain/types'
 import { useAuth } from '@/app/AuthContext'
-
-interface PremiumCardProps {
-  reason?: string | null
-  onClose?: () => void
-}
+import { paywallPriceLine, routeValueMessage, type RouteValueInput } from '@/lib/paywallValue'
 
 const COPY: Record<string, { title: string; body: string }> = {
   free_circular_limit: {
@@ -63,9 +59,11 @@ const COPY: Record<string, { title: string; body: string }> = {
 interface PremiumCardProps {
   reason?: string | null
   onClose?: () => void
+  /** S11: ruta que el ciclista tiene delante, para hablar de su valor concreto. */
+  route?: RouteValueInput
 }
 
-export function PremiumCard({ reason, onClose }: PremiumCardProps) {
+export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
   const key = reason || 'default'
   const copy = COPY[key] || {
     title: 'Has llegado a un límite Free',
@@ -79,6 +77,7 @@ export function PremiumCard({ reason, onClose }: PremiumCardProps) {
     reason === 'guest_identity_limit_reached' ||
     reason === 'guest_limit' ||
     isCircularGuestWall
+  const valueLine = isAnonymousWall ? '' : routeValueMessage(reason, route)
 
   return (
     <div
@@ -95,6 +94,14 @@ export function PremiumCard({ reason, onClose }: PremiumCardProps) {
           {copy.title}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-white/70">{copy.body}</p>
+        {valueLine && (
+          <p
+            className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm leading-relaxed text-white/90"
+            data-testid="paywall-route-value"
+          >
+            {valueLine}
+          </p>
+        )}
 
         {/* Body content */}
         {isAnonymousWall ? (
@@ -128,21 +135,27 @@ export function PremiumCard({ reason, onClose }: PremiumCardProps) {
             </div>
           </>
         ) : (
-          <ul className="mt-5 space-y-2 text-sm text-white/80">
-            {[
-              'Rutas y guardados ilimitados',
-              'GPX ilimitado a tu GPS',
-              'Objetivo ilimitado',
-              'Más de 2 filtros a la vez',
-              'Avisos de viento en todas tus rutas',
-              'Pack Grupeta: 4 Premium (14,99 €/mes · 119,99 €/año)',
-            ].map((item) => (
-              <li key={item} className="flex gap-2">
-                <span className="text-[var(--color-signal)]" aria-hidden>·</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-5 space-y-2 text-sm text-white/80">
+              {[
+                'Rutas y guardados ilimitados',
+                'GPX ilimitado a tu GPS',
+                'Objetivo ilimitado',
+                'Más de 2 filtros a la vez',
+                'Avisos de viento en todas tus rutas',
+                'Fuel incluido: plan de comida y bebida para cada salida',
+                'Pack Grupeta: 4 Premium (14,99 €/mes · 119,99 €/año, ahorra 33 %)',
+              ].map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span className="text-[var(--color-signal)]" aria-hidden>·</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs font-medium text-white/60" data-testid="paywall-price">
+              {paywallPriceLine()}
+            </p>
+          </>
         )}
 
         <div className="mt-6 flex flex-wrap gap-2">
