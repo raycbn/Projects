@@ -2,6 +2,33 @@
 
 Todo lo que pide Play Console, listo para copiar. Paquete: `com.pedalmap.app`.
 
+## 0. Alta de la cuenta de desarrollador (personal)
+
+https://play.google.com/console/signup — con tu cuenta de Google personal.
+
+| Campo | Qué poner |
+|---|---|
+| Tipo de cuenta | **Personal** («Para ti») |
+| Nombre de desarrollador (público) | **PedalMap** |
+| Perfil de pagos: nombre y dirección legal | Los tuyos reales (se verifican con tu DNI). **Ojo:** al tener suscripciones, Google muestra en la ficha tu nombre legal y tu **dirección completa** |
+| Email de contacto (privado, Google → tú) | Tu Gmail personal |
+| Email de desarrollador (público) | soporte@pedalmap.es si recibes ese correo (lo verifican con un código); si no, tu Gmail |
+| Teléfono (privado, verificado por SMS) | Tu móvil |
+| Web | https://pedalmap.es |
+| ¿Experiencia con Android / cuántas apps? | Poca / 1 |
+| ¿Vas a ganar dinero? | Sí, con suscripciones en la app |
+
+Después: pagar los 25 $, verificar identidad (foto del DNI) y, si lo pide, verificar un
+móvil Android con la app «Google Play Console».
+
+### Crear la app
+Inicio → **Crear app**: nombre `PedalMap: rutas en bici`, idioma Español (España), **App**,
+**Gratis**, aceptar las declaraciones. Luego rellenar las secciones 1–3 de este documento.
+
+### Cuenta para los revisores de Google
+Crea en la app una cuenta con email y contraseña usando un alias de tu Gmail, p. ej.
+`tugmail+revisionplay@gmail.com`, y ponla en Contenido de la app → **Acceso a la app**.
+
 ## 1. Ficha principal (es-ES)
 
 **Nombre de la app** (máx. 30): `PedalMap: rutas en bici`
