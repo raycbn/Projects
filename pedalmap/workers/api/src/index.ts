@@ -1,3 +1,4 @@
+import { handleAccountDelete } from './accountDeletion'
 import type { Env } from './types'
 import { corsHeaders, json } from './types'
 import { handleOrsProxy } from './ors'
@@ -726,6 +727,20 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handleCheckout(request, env))
+      }
+
+      // Google Play exige poder borrar la cuenta desde la app y desde la web.
+      if (path === '/account/delete' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 3,
+          windowSec: 300,
+          prefix: 'account-delete',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleAccountDelete(request, env, identity.uid))
       }
 
       if (path === '/stripe/portal' && request.method === 'POST') {

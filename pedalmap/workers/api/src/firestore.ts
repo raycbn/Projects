@@ -38,12 +38,15 @@ function base64url(data: ArrayBuffer | string): string {
   return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-export async function getAccessToken(sa: ServiceAccount): Promise<string> {
+export async function getAccessToken(
+  sa: ServiceAccount,
+  scope = 'https://www.googleapis.com/auth/datastore',
+): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const header = { alg: 'RS256', typ: 'JWT' }
   const claim = {
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/datastore',
+    scope,
     aud: sa.token_uri || 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,

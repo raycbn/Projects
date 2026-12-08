@@ -9,6 +9,7 @@ import { track } from '@/lib/analytics'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuth } from '@/app/AuthContext'
 import { stripeService } from '@/services/StripeService'
+import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
 import { grupetaService, type GrupetaPackView } from '@/services/GrupetaService'
 import { fetchServerEntitlements, syncServerPlan } from '@/lib/planSync'
 import {
@@ -30,6 +31,7 @@ export function PremiumPage() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const signedIn = Boolean(user && !user.isAnonymous)
+  const purchasesEnabled = canPurchaseInApp()
   const [params] = useSearchParams()
   const location = useLocation()
   const giftCodeParam = params.get('codigo') ?? ''
@@ -320,6 +322,8 @@ export function PremiumPage() {
               : plan de comida y bebida para cada salida
             </li>
           </ul>
+          {purchasesEnabled ? (
+            <>
           <p className="mt-5 text-sm text-white/65">
             {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego 39,99 €/año{' '}
             <span
@@ -357,6 +361,12 @@ export function PremiumPage() {
               </Button>
             )}
           </div>
+            </>
+          ) : (
+            <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85" data-testid="native-purchase-notice">
+              {IN_APP_PURCHASE_UNAVAILABLE}
+            </p>
+          )}
         </div>
       </div>
 
@@ -385,6 +395,8 @@ export function PremiumPage() {
           <li>¿Tienes un código promocional? Lo introduces en el pago</li>
           <li>Hecho en España</li>
         </ul>
+        {purchasesEnabled ? (
+          <>
         <p className="mt-5 text-sm text-white/65">
           {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego {GRUPETA_PRICE_YEAR} €/año{' '}
           <span
@@ -397,8 +409,13 @@ export function PremiumPage() {
         <p className="mt-1 text-xs text-white/45">
           o {GRUPETA_PRICE_MONTH} €/mes sin prueba
         </p>
+          </>
+        ) : null}
 
         {!isPackOwner && !isPackMember ? (
+          !purchasesEnabled ? (
+            <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">{IN_APP_PURCHASE_UNAVAILABLE}</p>
+          ) : (
           <div className="mt-4 space-y-2">
             <Button
               className="w-full"
@@ -421,20 +438,23 @@ export function PremiumPage() {
               </p>
             ) : null}
           </div>
+          )
         ) : isPackMember ? (
           <div className="mt-5 space-y-2">
             <p className="text-sm text-white/85">
               Formas parte de un Pack Grupeta activo. Disfrutas Premium gracias a tu grupeta.
             </p>
+            {purchasesEnabled ? (
             <Button
-              type="button"
-              variant="ghost"
-              className="w-full !border-white/30 !text-white"
-              disabled={busy}
-              onClick={() => void openPortal()}
-            >
-              Portal de facturación
-            </Button>
+                type="button"
+                variant="ghost"
+                className="w-full !border-white/30 !text-white"
+                disabled={busy}
+                onClick={() => void openPortal()}
+              >
+                Portal de facturación
+              </Button>
+            ) : null}
           </div>
         ) : (
           <div className="mt-5 space-y-3">
@@ -473,15 +493,17 @@ export function PremiumPage() {
               >
                 {seatsBusy ? 'Guardando…' : 'Guardar plazas'}
               </Button>
+              {purchasesEnabled ? (
               <Button
-                type="button"
-                variant="ghost"
-                className="w-full !border-white/30 !text-white"
-                disabled={busy}
-                onClick={() => void openPortal()}
-              >
-                Portal de facturación
-              </Button>
+                  type="button"
+                  variant="ghost"
+                  className="w-full !border-white/30 !text-white"
+                  disabled={busy}
+                  onClick={() => void openPortal()}
+                >
+                  Portal de facturación
+                </Button>
+              ) : null}
             </div>
           </div>
         )}
@@ -495,6 +517,7 @@ export function PremiumPage() {
           setMessage(`Tarjeta regalo canjeada: Premium activo hasta el ${formatPremiumUntil(until)}.`)
         }}
       />
+      {purchasesEnabled ? (
       <p className="mt-4 text-sm text-[var(--color-stone)]">
         ¿Buscas un regalo para alguien que sale en bici?{' '}
         <Link to="/regalo" className="font-semibold text-[var(--color-forest)] underline">
@@ -502,6 +525,7 @@ export function PremiumPage() {
         </Link>
         .
       </p>
+      ) : null}
 
       <Link to="/route-planner" className="mt-8 inline-block">
         <Button variant="ghost">Volver a crear ruta</Button>

@@ -1,0 +1,129 @@
+name: PedalMap · app Android (Google Play)
+
+# Genera el AAB de PedalMap para Google Play.
+# - PR que toca Android: build de comprobación (sin firmar) + tests JVM.
+# - Manual (Actions → Run workflow): AAB firmado y, si hay credenciales de Play,
+#   subida al canal elegido (internal / alpha = prueba cerrada / production).
+#
+# Secretos del repositorio:
+#   ANDROID_KEYSTORE_BASE64   keystore de subida (.jks) en base64
+#   ANDROID_KEYSTORE_PASSWORD contraseña del keystore
+#   ANDROID_KEY_ALIAS         alias de la clave (p. ej. pedalmap)
+#   ANDROID_KEY_PASSWORD      contraseña de la clave
+#   PLAY_SERVICE_ACCOUNT_JSON (opcional) cuenta de servicio con acceso a Play Console
+on:
+  pull_request:
+    paths: ["pedalmap/android/**", "pedalmap/capacitor.config.ts", ".github/workflows/pedalmap-android.yml"]
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Canal de Play"
+        type: choice
+        options: [internal, alpha, production]
+        default: alpha
+      status:
+        description: "Estado de la versión (draft si la app aún no está publicada)"
+        type: choice
+        options: [draft, completed]
+        default: draft
+
+concurrency:
+  group: pedalmap-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      VITE_FIREBASE_API_KEY: "AIzaSyBVm-ldZ499JHm0_mt6bQUKX7C-F1tP7gY"
+      VITE_FIREBASE_AUTH_DOMAIN: "pedalmap-79b3a.firebaseapp.com"
+      VITE_FIREBASE_PROJECT_ID: "pedalmap-79b3a"
+      VITE_FIREBASE_STORAGE_BUCKET: "pedalmap-79b3a.firebasestorage.app"
+      VITE_FIREBASE_MESSAGING_SENDER_ID: "1024592974606"
+      VITE_FIREBASE_APP_ID: "1:1024592974606:web:0707aff628062d501b7d5f"
+      VITE_FIREBASE_MEASUREMENT_ID: "G-893WH8KX8L"
+      VITE_ROUTING_PROVIDER: composite
+      VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      # versionCode creciente y único por ejecución (el 1 se usó en builds locales).
+      VERSION_CODE: ${{ github.run_number }}0
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects, submodules: true }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Projects/pedalmap/package-lock.json
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      - uses: android-actions/setup-android@v3
+
+      - name: Web · build de producción
+        working-directory: Projects/pedalmap
+        run: |
+          npm ci --no-audit --no-fund
+          bash scripts/build-production.sh
+
+      - name: Capacitor · sync Android
+        working-directory: Projects/pedalmap
+        run: npx cap sync android
+
+      - name: Firma · keystore de subida
+        id: signing
+        working-directory: Projects/pedalmap/android
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el AAB sale SIN firmar (válido solo como comprobación)."
+            echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > key.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Android · tests JVM y AAB
+        working-directory: Projects/pedalmap/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest bundleRelease \
+            -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+          ls -l app/build/outputs/bundle/release/
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+
+      - name: Firma · comprobar
+        if: steps.signing.outputs.signed == 'true'
+        working-directory: Projects/pedalmap/android
+        run: |
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tail -1
+          keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | grep -E "SHA256:" | sed 's/^/Huella de la clave de subida → /'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pedalmap-${{ env.VERSION_NAME }}-${{ steps.signing.outputs.signed == 'true' && 'signed' || 'unsigned' }}
+          path: Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Google Play · subir
+        if: github.event_name == 'workflow_dispatch' && steps.signing.outputs.signed == 'true' && env.PLAY_SERVICE_ACCOUNT_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.pedalmap.app
+          releaseFiles: Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          releaseName: ${{ env.VERSION_NAME }}
+
+      - name: Limpieza de secretos
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" Projects/pedalmap/android/key.properties

@@ -1,0 +1,29 @@
+name: PedalMap · capturas para Google Play
+
+# Hace las capturas de la ficha de Play (1080x1920) desde pedalmap.es y las deja como artefacto.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["pedalmap/scripts/play-screenshots.mjs", ".github/workflows/pedalmap-play-screenshots.yml"]
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Projects/pedalmap/package-lock.json
+      - name: Capturas
+        working-directory: Projects/pedalmap
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node scripts/play-screenshots.mjs https://pedalmap.es store/play/screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-screenshots
+          path: Projects/pedalmap/store/play/screenshots/

@@ -10,6 +10,8 @@ export interface Env {
   /** Optional server-only HMAC key for pseudonymizing anonymous guest quota markers. */
   GUEST_QUOTA_HMAC_SECRET?: string
   FIREBASE_PROJECT_ID: string
+  /** Optional: bucket de Storage (por defecto <project>.firebasestorage.app). */
+  FIREBASE_STORAGE_BUCKET?: string
   STRIPE_PRICE_MONTHLY: string
   STRIPE_PRICE_YEARLY: string
   /** Pack Grupeta 4 seats — 14,99 €/mes */
