@@ -8,6 +8,7 @@ import { track } from '@/lib/analytics'
 import { authHref } from '@/lib/publicAccess'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { giftService, type GiftConfig } from '@/services/GiftService'
+import { printPage } from '@/lib/printPage'
 
 const POLL_DELAYS_MS = [0, 1500, 2500, 4000, 6000, 8000]
 
@@ -193,7 +194,7 @@ export function RegaloPage() {
                   type="button"
                   variant="ghost"
                   className="!border-white/30 !text-white"
-                  onClick={() => window.print()}
+                  onClick={() => void printPage('Tarjeta regalo PedalMap')}
                 >
                   Imprimir
                 </Button>

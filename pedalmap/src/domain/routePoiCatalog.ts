@@ -277,10 +277,82 @@ export function buildRoutePoisAlongRoute(
     }
   }
 
-  return [...unique.values()]
-    .sort((a, b) =>
-      a.distanceAlongRouteMeters - b.distanceAlongRouteMeters ||
-      a.distanceFromRouteMeters - b.distanceFromRouteMeters,
-    )
-    .slice(0, maxResults)
+  return spreadPoisAlongRoute([...unique.values()], maxResults, cumulative.at(-1) ?? 0)
+}
+
+/** Categorías más útiles en ruta primero cuando un tramo tiene más puntos de los que caben. */
+const CATEGORY_PRIORITY: Record<RoutePoiCategory, number> = {
+  water: 0,
+  food: 1,
+  bike_service: 2,
+  viewpoint: 3,
+  rail_station: 4,
+}
+
+/**
+ * Elige como mucho `maxResults` puntos repartidos por TODA la ruta, no los primeros.
+ * Divide la ruta en tramos iguales y va cogiendo por turnos un punto de cada tramo
+ * (variando la categoría y empezando por el más cercano a la ruta), de modo que una
+ * salida urbana con cientos de bares en el primer kilómetro no oculta las fuentes
+ * del resto del recorrido. Devuelve los puntos ordenados por distancia en ruta.
+ */
+export function spreadPoisAlongRoute(
+  pois: RoutePoi[],
+  maxResults: number,
+  routeLengthMeters?: number,
+): RoutePoi[] {
+  if (maxResults <= 0 || !pois.length) return []
+  const byAlong = (a: RoutePoi, b: RoutePoi) =>
+    a.distanceAlongRouteMeters - b.distanceAlongRouteMeters ||
+    a.distanceFromRouteMeters - b.distanceFromRouteMeters
+  if (pois.length <= maxResults) return pois.slice().sort(byAlong)
+
+  const length = Math.max(
+    1,
+    routeLengthMeters && routeLengthMeters > 0
+      ? routeLengthMeters
+      : Math.max(...pois.map((poi) => poi.distanceAlongRouteMeters)),
+  )
+  const bucketCount = Math.max(1, Math.min(maxResults, Math.ceil(length / 1000)))
+  const bucketSize = length / bucketCount
+
+  // Cada tramo: una cola por categoría, ordenada por cercanía a la ruta.
+  const buckets: RoutePoi[][][] = Array.from({ length: bucketCount }, () => [])
+  const grouped = new Map<string, RoutePoi[]>()
+  for (const poi of pois) {
+    const index = Math.min(bucketCount - 1, Math.max(0, Math.floor(poi.distanceAlongRouteMeters / bucketSize)))
+    const key = `${index}:${poi.category}`
+    const list = grouped.get(key)
+    if (list) list.push(poi)
+    else grouped.set(key, [poi])
+  }
+  for (const [key, list] of grouped) {
+    const index = Number(key.split(':')[0])
+    list.sort((a, b) => a.distanceFromRouteMeters - b.distanceFromRouteMeters || a.distanceAlongRouteMeters - b.distanceAlongRouteMeters)
+    buckets[index].push(list)
+  }
+  for (const bucket of buckets) {
+    bucket.sort((a, b) => CATEGORY_PRIORITY[a[0].category] - CATEGORY_PRIORITY[b[0].category])
+  }
+
+  const picked: RoutePoi[] = []
+  const cursor = buckets.map(() => 0)
+  let progress = true
+  while (picked.length < maxResults && progress) {
+    progress = false
+    for (let i = 0; i < bucketCount && picked.length < maxResults; i += 1) {
+      const queues = buckets[i]
+      for (let tries = 0; tries < queues.length; tries += 1) {
+        const queue = queues[cursor[i] % queues.length]
+        cursor[i] += 1
+        const next = queue.shift()
+        if (next) {
+          picked.push(next)
+          progress = true
+          break
+        }
+      }
+    }
+  }
+  return picked.sort(byAlong)
 }

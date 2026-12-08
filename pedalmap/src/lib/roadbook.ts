@@ -1,6 +1,6 @@
 import type { RouteDraft } from '@/domain/types'
 import type { RoutePoi } from '@/domain/routePoiCatalog'
-import { ROUTE_POI_CATEGORY_LABELS } from '@/domain/routePoiCatalog'
+import { ROUTE_POI_CATEGORY_LABELS, spreadPoisAlongRoute } from '@/domain/routePoiCatalog'
 import { analyseRouteClimbs } from '@/domain/climbAnalysis'
 
 export interface RoadbookWaypoint {
@@ -108,7 +108,7 @@ export function buildRoadbookModel(route: RouteDraft, pois: RoutePoi[]): Roadboo
     )
     .sort((a, b) => a.distanceAlongRouteMeters - b.distanceAlongRouteMeters)
 
-  const points = orderedPoints.slice(0, MAX_PRINTED_POINTS).map((poi) => ({
+  const points = spreadPoisAlongRoute(orderedPoints, MAX_PRINTED_POINTS).map((poi) => ({
     id: poi.id,
     name: poi.name?.trim() || poi.label,
     categoryLabel: ROUTE_POI_CATEGORY_LABELS[poi.category],

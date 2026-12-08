@@ -14,6 +14,7 @@ import com.getcapacitor.BridgeActivity;
 import com.pedalmap.app.plugins.DocumentPickerPlugin;
 import com.pedalmap.app.plugins.GoogleSignInPlugin;
 import com.pedalmap.app.plugins.LocalNotificationPlugin;
+import com.pedalmap.app.plugins.NativePrintPlugin;
 import com.pedalmap.app.plugins.PlayBillingPlugin;
 import com.pedalmap.app.plugins.RouteSharePlugin;
 
@@ -54,7 +55,8 @@ public class MainActivity extends BridgeActivity {
       DocumentPickerPlugin.class,
       LocalNotificationPlugin.class,
       PlayBillingPlugin.class,
-      RouteSharePlugin.class
+      RouteSharePlugin.class,
+      NativePrintPlugin.class
     ));
 
     super.onCreate(savedInstanceState);

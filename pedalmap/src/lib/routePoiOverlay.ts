@@ -1,14 +1,12 @@
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import type { RoutePoi } from '@/domain/routePoiCatalog'
+import { spreadPoisAlongRoute } from '@/domain/routePoiCatalog'
 
 export function buildRoutePoiOverlay(
   pois: RoutePoi[],
   maxVisible = 100,
 ): FeatureCollection {
-  const features: Feature<Point>[] = pois
-    .slice()
-    .sort((a, b) => a.distanceAlongRouteMeters - b.distanceAlongRouteMeters)
-    .slice(0, Math.max(0, maxVisible))
+  const features: Feature<Point>[] = spreadPoisAlongRoute(pois, Math.max(0, maxVisible))
     .map((poi, index) => ({
       type: 'Feature',
       properties: {

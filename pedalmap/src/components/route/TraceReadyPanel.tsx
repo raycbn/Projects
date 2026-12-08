@@ -33,6 +33,7 @@ import { alertService } from '@/services/AlertService'
 import type { RouteDraft } from '@/domain/types'
 import type { HourlyWeatherPoint, RideWindowAdvice } from '@/services/WeatherService'
 import type { FeatureCollection } from 'geojson'
+import { ShareMenuButton } from '@/components/route/ShareMenuButton'
 
 type Props = {
   draft: RouteDraft
@@ -346,18 +347,12 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       <Button className="w-full !py-3 text-base" onClick={() => setRideOpen(true)}>
         Salir a rodar
       </Button>
-      <div className="grid grid-cols-3 gap-2">
-        <Button variant="secondary" disabled={shareBusy} onClick={() => void handleShare()}>
-          {shareBusy ? '…' : 'Compartir'}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={storyBusy}
-          aria-label="Story de Instagram"
-          onClick={() => void handleStory()}
-        >
-          {storyBusy ? '…' : 'Story'}
-        </Button>
+      <div className="grid grid-cols-2 gap-2">
+            <ShareMenuButton
+              busy={shareBusy || storyBusy}
+              onShareLink={() => void handleShare()}
+              onShareStory={() => void handleStory()}
+            />
         <Button variant="ghost" disabled={saveBusy} onClick={() => void handleSave()}>
           {saveBusy ? '…' : savedRouteId ? 'Actualizar' : 'Guardar'}
         </Button>
