@@ -55,8 +55,8 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Stripe: webhook de producción `we_1UTj8fD9NwIvrlQEgQzEfFnS` reactivado el 6/12 (estaba `disabled`), con `customer.subscription.trial_will_end` y `checkout.session.async_payment_succeeded` añadidos.
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [x] Android/Play reabierto (8/12): cuenta personal, ficha, contenido, suscripciones y tarjeta regalo en Play; AAB 1.0.12 en la prueba cerrada «Alpha» (España), grupo `pedalmap-probadores@googlegroups.com`.
-- [ ] Pulsar «Enviar cambios a revisión» en Play Console → Resumen de publicación (la prueba cerrada no arranca hasta entonces).
-- [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario y redes desde el 11/12). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
+- [x] Prueba cerrada «Alpha» aprobada por Google y activa el 8/12/2026 (versión 1.0.12). Desde ya, las AAB nuevas van con `status=completed`.
+- [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
 
 ## Sesiones
 
