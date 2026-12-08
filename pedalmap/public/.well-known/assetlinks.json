@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pedalmap.app",
+      "sha256_cert_fingerprints": [
+        "FC:2A:CC:17:D2:2C:73:E2:66:00:8A:D9:EE:76:56:2C:DB:00:71:0C:45:2B:7F:AB:7D:3E:32:24:B2:D0:CF:C5",
+        "62:80:14:43:F3:48:F7:F1:8C:C5:E6:09:89:96:71:EE:05:F3:86:8F:11:AA:A3:0D:29:4E:0C:2A:EB:EA:73:C9",
+        "83:8F:0C:3E:89:0E:85:98:8D:E3:59:48:6A:52:BA:F7:F2:F3:B9:BD:23:A3:FA:EB:98:8E:9F:27:6B:69:C7:63",
+        "C4:C1:9D:33:8F:FE:98:78:F8:45:21:A0:B7:5C:44:D8:E9:F6:65:7D:B2:04:64:BA:78:7A:BC:67:CE:A6:63:3D"
+      ]
+    }
+  }
+]
