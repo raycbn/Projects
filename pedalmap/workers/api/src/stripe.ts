@@ -1,4 +1,5 @@
 import type { Env } from './types'
+import { hasLiveStripeSecret, stripeKeyMode } from './stripeKey'
 import { json, resolveAppUrl } from './types'
 import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
 import {
@@ -18,9 +19,6 @@ import { lifecycleRequestsFromStripe, sendLifecycleEmail, sendLifecycleEmails } 
 import { isGiftCheckoutSession, isGiftPremiumActive, processGiftCheckoutSession } from './giftCards'
 
 /** Checkout and billing portal require a durable Firebase account, never a guest token. */
-function hasLiveStripeSecret(env: Env): boolean {
-  return env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_') === true
-}
 
 function billingUnavailableResponse(): Response {
   return json(
@@ -114,11 +112,7 @@ export function checkoutAllowsPromotionCodes(product: string): boolean {
 
 export async function handleStripeReadiness(env: Env): Promise<Response> {
   const secret = env.STRIPE_SECRET_KEY?.trim() ?? ''
-  const mode = secret.startsWith('sk_live_')
-    ? 'live'
-    : secret.startsWith('sk_test_')
-      ? 'test'
-      : 'unknown'
+  const mode = stripeKeyMode(env)
   const webhookSecretConfigured = Boolean(env.STRIPE_WEBHOOK_SECRET?.trim())
   const priceIds = [
     ['soloMonthly', env.STRIPE_PRICE_MONTHLY, 'month', 499],

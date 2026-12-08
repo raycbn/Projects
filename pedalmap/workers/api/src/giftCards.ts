@@ -1,4 +1,5 @@
 import type { Env } from './types'
+import { hasLiveStripeSecret } from './stripeKey'
 import { json, resolveAppUrl } from './types'
 import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
 import {
@@ -248,9 +249,6 @@ export async function redeemGiftCard(
 
 // --- Stripe ----------------------------------------------------------------------------
 
-function hasLiveStripeSecret(env: Env): boolean {
-  return env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_') === true
-}
 
 function disabledResponse(): Response {
   return json({ error: 'La tarjeta regalo aún no está disponible.', code: 'gift_disabled' }, 404, {
