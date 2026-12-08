@@ -275,7 +275,7 @@ describe('campaña beta Android', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('no envía fuera de la ventana de la campaña', async () => {
-    const out = await runAndroidBetaCampaign(env, new Date('2026-12-09T09:00:00Z'))
+    const out = await runAndroidBetaCampaign(env, new Date('2026-12-08T20:00:00Z'))
     expect(out.skipped).toBe('outside_window')
     expect(fetchMock).not.toHaveBeenCalled()
   })

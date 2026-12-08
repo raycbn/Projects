@@ -386,7 +386,7 @@ export async function runLifecycleCron(env: Env, now = new Date()): Promise<{ fi
 }
 
 /** Campaña de la beta Android: desde esta fecha y hasta el cierre de la beta. */
-export const ANDROID_BETA_EMAIL_FROM = '2026-12-11T08:00:00Z'
+export const ANDROID_BETA_EMAIL_FROM = '2026-12-09T07:00:00Z'
 export const ANDROID_BETA_EMAIL_UNTIL = '2027-03-31T23:59:59Z'
 /** Resend gratis: 100 correos al día; se deja margen para bienvenida y demás. */
 export const ANDROID_BETA_DAILY_CAP = 70
