@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { App as CapacitorApp } from '@capacitor/app'
 import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { BikeSelector } from '@/components/route/BikeSelector'
@@ -26,7 +27,11 @@ import { routeRepository } from '@/services/RouteRepository'
 import { grupetaService } from '@/services/GrupetaService'
 import { stripeService } from '@/services/StripeService'
 import { canPurchaseInApp } from '@/lib/storePolicy'
-import { isPlayBillingAvailable } from '@/services/PlayBillingService'
+import { isPlayBillingAvailable, PLAY_MANAGE_SUBSCRIPTION_URL } from '@/services/PlayBillingService'
+import { isNativeApp } from '@/lib/platform'
+import { getBikeModality } from '@/lib/bikeSurfaceProfile'
+import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
+import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
 import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection'
 import { doc, getDoc } from 'firebase/firestore'
 import { getDb } from '@/lib/firebase'
@@ -67,6 +72,25 @@ export function ProfilePage() {
   const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null)
   const [billingPortalBusy, setBillingPortalBusy] = useState(false)
   const [ownsGrupetaPack, setOwnsGrupetaPack] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab: 'actividad' | 'ajustes' = searchParams.get('tab') === 'ajustes' ? 'ajustes' : 'actividad'
+  const setTab = (next: 'actividad' | 'ajustes') =>
+    setSearchParams(next === 'ajustes' ? { tab: 'ajustes' } : {}, { replace: true })
+
+  useEffect(() => {
+    if (!message) return
+    const t = setTimeout(() => setMessage(null), 4500)
+    return () => clearTimeout(t)
+  }, [message])
+
+  useEffect(() => {
+    if (!isNativeApp()) return
+    void CapacitorApp.getInfo()
+      .then((info) => setAppVersion(info.version))
+      .catch(() => undefined)
+  }, [])
 
   const windAlertsEnabled = Boolean(profile?.notifications?.windAlertsEnabled)
   const windAlertsEmail = Boolean(profile?.notifications?.windAlertsEmail)
@@ -338,596 +362,640 @@ export function ProfilePage() {
     }
   }
 
+  async function saveNotificationPatch(
+    patch: Partial<NonNullable<typeof profile>['notifications']>,
+    okMessage: string,
+  ) {
+    if (!profile) return
+    setAlertsBusy(true)
+    try {
+      await updateNotifications({
+        ...profile.notifications,
+        windAlertsEnabled,
+        windAlertsEmail,
+        followAlertsEmail,
+        followAlertsPush,
+        activitiesPublic,
+        lifecycleEmails,
+        ...patch,
+      })
+      setMessage(okMessage)
+    } catch {
+      setMessage('No se pudo guardar la preferencia.')
+    } finally {
+      setAlertsBusy(false)
+    }
+  }
+
+  async function handleShareProfile() {
+    if (!user) return
+    const url = `${window.location.origin}/ciclista/${user.uid}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${displayName} en PedalMap`, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setMessage('Enlace de tu perfil copiado.')
+    } catch {
+      // Compartir cancelado: nada que hacer.
+    }
+  }
+
+  const planLabel = trialing ? 'Prueba Premium' : profile?.plan === 'premium' ? 'Premium' : 'Free'
+  const isPremium = trialing || profile?.plan === 'premium'
+  const native = isNativeApp()
+  const registered = Boolean(user && !user.isAnonymous)
+  const memberSince = profile?.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+    : null
+
+  if (!user) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-12 pb-24">
+        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Perfil</h1>
+        <p className="mt-4 text-[var(--color-stone)]">Aún no has iniciado sesión.</p>
+        <Link to="/login" className="mt-4 inline-block">
+          <Button>Entrar</Button>
+        </Link>
+      </main>
+    )
+  }
+
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 pb-24">
-      <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Perfil</h1>
-      {!user ? (
-        <div className="mt-4">
-          <p className="text-[var(--color-stone)]">Aún no has iniciado sesión.</p>
-          <Link to="/login" className="mt-4 inline-block">
-            <Button>Entrar</Button>
-          </Link>
+    <main className="mx-auto max-w-2xl px-4 pb-28 pt-4 sm:pt-8">
+      <h1 className="sr-only">Perfil</h1>
+
+      {/* Cabecera */}
+      <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[var(--color-fog)]">
+        <div className="relative h-32 overflow-hidden bg-[radial-gradient(120%_140%_at_0%_0%,var(--color-moss),var(--color-forest)_55%,var(--color-ink))] sm:h-40">
+          {coverPoints.length >= 2 ? (
+            <div className="absolute inset-0 flex items-center justify-center opacity-80">
+              <RouteThumb
+                points={coverPoints}
+                width={360}
+                height={120}
+                stroke="var(--color-signal)"
+                className="h-full w-full max-w-none"
+              />
+            </div>
+          ) : null}
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_40%,rgba(7,21,16,0.45))]" />
+          <span
+            className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
+              isPremium
+                ? 'bg-[var(--color-signal)] text-[var(--color-ink)]'
+                : 'bg-white/20 text-white backdrop-blur'
+            }`}
+          >
+            {planLabel}
+          </span>
         </div>
-      ) : (
-        <div className="mt-6 space-y-5">
-          {/* Athlete hero */}
-          <section className="overflow-hidden rounded-3xl bg-white/80 ring-1 ring-[var(--color-fog)]">
-            <div className="relative h-28 overflow-hidden bg-[linear-gradient(135deg,var(--color-forest),var(--color-trail))] sm:h-32">
-              {coverPoints.length >= 2 ? (
-                <div className="absolute inset-0 flex items-center justify-center opacity-90">
-                  <RouteThumb
-                    points={coverPoints}
-                    width={360}
-                    height={120}
-                    stroke="rgba(255,255,255,0.85)"
-                    className="h-full w-full max-w-none"
-                  />
-                </div>
-              ) : null}
-              <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(7,21,16,0.35))]" />
-            </div>
-            <div className="relative px-5 pb-5 pt-0">
-              <div className="-mt-10 flex items-end gap-4">
-                {photoURL ? (
-                  <img
-                    src={photoURL}
-                    alt=""
-                    className="h-20 w-20 rounded-full object-cover ring-4 ring-white"
-                  />
-                ) : (
-                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-mist)] font-display text-2xl font-bold text-[var(--color-forest)] ring-4 ring-white">
-                    {displayName.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1 pb-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate font-display text-2xl font-extrabold text-[var(--color-forest)]">
-                      {displayName}
-                    </h2>
-                    <span className="rounded-full bg-[var(--color-mist)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-forest)]">
-                      {trialing ? 'Trial' : profile?.plan === 'premium' ? 'Premium' : 'Free'}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate text-sm text-[var(--color-stone)]">
-                    {profile?.email || (user.isAnonymous ? 'Sesión de invitado' : '—')}
-                  </p>
-                </div>
+
+        <div className="px-5 pb-5">
+          <div className="relative z-10 -mt-12 flex items-end justify-between gap-3">
+            {photoURL ? (
+              <img
+                src={photoURL}
+                alt=""
+                className="h-24 w-24 rounded-full object-cover shadow-md ring-4 ring-white"
+              />
+            ) : (
+              <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--color-mist)] font-display text-3xl font-extrabold text-[var(--color-forest)] shadow-md ring-4 ring-white">
+                {displayName.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            {registered ? (
+              <div className="flex gap-2 pb-1">
+                <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
+                  {editing ? 'Cerrar' : 'Editar perfil'}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void handleShareProfile()} aria-label="Compartir mi perfil">
+                  Compartir
+                </Button>
               </div>
+            ) : null}
+          </div>
 
-              {trialing ? (
-                <p className="mt-3 rounded-2xl bg-[var(--color-mist)] px-3 py-2 text-sm text-[var(--color-forest)]">
-                  Prueba Premium activa
-                  {trialEnd
-                    ? ` · hasta ${new Date(trialEnd).toLocaleDateString('es-ES')}`
-                    : ` · ${ANNUAL_TRIAL_DAYS} días en el plan anual`}
-                  . Gestiona en{' '}
-                  <Link to="/premium" className="font-semibold text-[var(--color-trail)]">
-                    Premium
-                  </Link>
-                  .
-                </p>
-              ) : null}
+          <div className="mt-3">
+            <p className="font-display text-2xl font-extrabold leading-tight text-[var(--color-forest)]">
+              {displayName}
+            </p>
+            <p className="mt-0.5 text-sm text-[var(--color-stone)]">
+              {[
+                publicProfile?.city ? `📍 ${publicProfile.city}` : null,
+                getBikeModality(profile?.bikePreferences.bikeType ?? bikeType).label,
+                memberSince ? `en PedalMap desde ${memberSince}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || (user.isAnonymous ? 'Sesión de invitado' : '')}
+            </p>
+            {publicProfile?.bio && !editing ? (
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--color-forest)]">
+                {publicProfile.bio}
+              </p>
+            ) : null}
+          </div>
 
-              {subscriptionStatus === 'past_due' || subscriptionStatus === 'unpaid' ? (
-                <div
-                  role="alert"
-                  className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          {registered ? (
+            <Link
+              to={`/ciclista/${user.uid}`}
+              className="mt-4 grid grid-cols-3 divide-x divide-[var(--color-fog)] rounded-2xl bg-[var(--color-mist)]/70 py-3 text-center transition hover:bg-[var(--color-mist)]"
+              aria-label="Ver mi perfil público"
+            >
+              <Counter value={publicProfile?.followersCount ?? 0} label="Seguidores" />
+              <Counter value={publicProfile?.followingCount ?? 0} label="Siguiendo" />
+              <Counter
+                value={publicProfile?.routesPublicCount ?? routes.filter((r) => r.isPublic).length}
+                label="Rutas públicas"
+              />
+            </Link>
+          ) : null}
+
+          {editing && registered ? (
+            <div className="mt-4 space-y-3 rounded-2xl bg-[var(--color-mist)]/50 p-4 ring-1 ring-[var(--color-fog)]">
+              <label className="block">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Bio pública</span>
+                <textarea
+                  value={bioDraft}
+                  onChange={(e) => setBioDraft(e.target.value.slice(0, 280))}
+                  rows={3}
+                  placeholder="Cómo ruedas: zona, bici, objetivos…"
+                  className="mt-1 w-full rounded-xl border-0 bg-white px-3 py-2 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
+                />
+                <span className="block text-right text-xs text-[var(--color-stone)]">{bioDraft.length}/280</span>
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Ciudad</span>
+                <input
+                  type="text"
+                  value={cityDraft}
+                  onChange={(e) => setCityDraft(e.target.value.slice(0, 40))}
+                  placeholder="Madrid, Barcelona…"
+                  className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
+                />
+              </label>
+              <p className="text-xs text-[var(--color-stone)]">
+                El nombre y la foto vienen de tu cuenta de acceso (Google o email).
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={bioSaving}
+                  onClick={() => void handleSaveBio().then(() => setEditing(false))}
                 >
-                  <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
-                  <p className="mt-1">
-                    Revisa tu método de pago para evitar una interrupción de Premium.
-                  </p>
-                  {canPurchaseInApp() ? (
-                  <Button
-                      type="button"
-                      variant="secondary"
-                      className="mt-3"
-                      disabled={billingPortalBusy}
-                      onClick={() => void handleOpenBillingPortal()}
-                    >
-                      {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
+                  {bioSaving ? 'Guardando…' : 'Guardar'}
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
-              {!user.isAnonymous ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                    <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                      {publicProfile?.followersCount ?? 0}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                      Seguidores
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                    <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                      {publicProfile?.followingCount ?? 0}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                      Siguiendo
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                    <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                      {publicProfile?.routesPublicCount ?? routes.filter((r) => r.isPublic).length}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                      Rutas
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-
-              {!user.isAnonymous ? (
-                <div className="mt-4 space-y-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                    Bio pública
-                  </label>
-                  <textarea
-                    value={bioDraft}
-                    onChange={(e) => setBioDraft(e.target.value.slice(0, 280))}
-                    rows={2}
-                    placeholder="Cómo ruedas: zona, bici, objetivos…"
-                    className="w-full rounded-2xl border-0 bg-[var(--color-mist)]/50 px-3 py-2 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
-                  />
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                    Ciudad
-                  </label>
-                  <input
-                    type="text"
-                    value={cityDraft}
-                    onChange={(e) => setCityDraft(e.target.value.slice(0, 40))}
-                    placeholder="Madrid, Barcelona…"
-                    className="min-h-11 w-full rounded-2xl border-0 bg-[var(--color-mist)]/50 px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-[var(--color-stone)]">{bioDraft.length}/280</p>
-                    <Button type="button" variant="secondary" disabled={bioSaving} onClick={() => void handleSaveBio()}>
-                      {bioSaving ? 'Guardando…' : 'Guardar perfil'}
-                    </Button>
-                  </div>
-                  <Link
-                    to={`/ciclista/${user.uid}`}
-                    className="inline-flex text-sm font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
-                  >
-                    Ver mi perfil público →
-                  </Link>
-                </div>
+          {subscriptionStatus === 'past_due' || subscriptionStatus === 'unpaid' ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+            >
+              <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
+              <p className="mt-1">Revisa tu método de pago para evitar una interrupción de Premium.</p>
+              {canPurchaseInApp() ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="mt-3"
+                  disabled={billingPortalBusy}
+                  onClick={() => void handleOpenBillingPortal()}
+                >
+                  {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
+                </Button>
               ) : null}
             </div>
-          </section>
-
-          {/* Week + year + heatmap + compact milestones — one composition */}
-          {!user.isAnonymous ? (
-            <section className="space-y-4 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Actividad
-                </h2>
-                <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
-                  Ver todo
-                </Link>
-              </div>
-              {statsLoading ? (
-                <p className="text-sm text-[var(--color-stone)]">Cargando estadísticas…</p>
-              ) : (
-                <>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                      Esta semana
-                    </p>
-                    <p className="mt-1 text-sm text-[var(--color-forest)]">
-                      <span className="font-semibold">{weekStats.rides}</span> salidas ·{' '}
-                      {formatDistance(weekStats.distanceMeters)} ·{' '}
-                      {formatElevation(weekStats.elevationGainMeters)} ·{' '}
-                      {formatDuration(weekStats.movingSeconds)}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <Stat label="Año · salidas" value={String(yearStats.rides)} />
-                    <Stat label="Distancia" value={formatDistance(yearStats.distanceMeters)} />
-                    <Stat label="Desnivel" value={formatElevation(yearStats.elevationGainMeters)} />
-                    <Stat label="Tiempo" value={formatDuration(yearStats.movingSeconds)} />
-                  </div>
-                  <ActivityHeatmap days={heatDays} className="mt-1" />
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                      Hitos
-                    </p>
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {milestones.map((m) => (
-                        <li
-                          key={m.id}
-                          title={m.hint}
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            m.unlocked
-                              ? 'bg-[var(--color-mist)] text-[var(--color-forest)]'
-                              : 'text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]'
-                          }`}
-                        >
-                          {m.unlocked ? '✓ ' : ''}
-                          {m.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              )}
-            </section>
           ) : null}
+        </div>
+      </section>
 
-          {ownsGrupetaPack ? (
-            <section className="space-y-2 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Pack Grupeta</h2>
-              <p className="text-sm text-[var(--color-stone)]">
-                Eres el titular: asigna hasta 3 emails de tu grupeta.
-              </p>
-              <Link to="/premium#grupeta">
-                <Button type="button" variant="secondary">
-                  Gestionar Pack Grupeta
-                </Button>
-              </Link>
-            </section>
-          ) : !user.isAnonymous && profile?.plan !== 'premium' && (canPurchaseInApp() || isPlayBillingAvailable()) ? (
-            <section className="space-y-2 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Pack Grupeta</h2>
-              <p className="text-sm text-[var(--color-stone)]">
-                4 Premium por 14,99 €/mes o 119,99 €/año. Ideal para salir juntos.
-              </p>
-              <Link to="/premium#grupeta">
-                <Button type="button" variant="secondary">
-                  Ver Pack Grupeta
-                </Button>
-              </Link>
-            </section>
-          ) : null}
+      {/* Pestañas */}
+      <div
+        role="tablist"
+        aria-label="Secciones del perfil"
+        className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-20 mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-[var(--color-fog)] backdrop-blur"
+      >
+        {(
+          [
+            ['actividad', 'Actividad'],
+            ['ajustes', 'Ajustes'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`min-h-10 rounded-xl text-sm font-semibold transition ${
+              tab === id
+                ? 'bg-[var(--color-forest)] text-white shadow'
+                : 'text-[var(--color-stone)] hover:bg-[var(--color-mist)]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-          {/* Recent activities */}
-          {!user.isAnonymous ? (
-            <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Últimas salidas
-                </h2>
-                <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
-                  Rodadas
-                </Link>
-              </div>
-              {recentActivities.length === 0 ? (
-                <p className="text-sm text-[var(--color-stone)]">
-                  Aún no hay salidas. Graba en vivo o sincroniza tu GPS.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {recentActivities.map((activity) => {
-                    const pts = coordsFromTrack(activity.track)
-                    return (
-                      <li key={activity.id}>
-                        <Link
-                          to={`/actividades/${activity.id}`}
-                          className="flex items-center gap-3 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-3 transition hover:bg-[var(--color-mist)]"
-                        >
-                          {pts.length >= 2 ? (
-                            <RouteThumb points={pts} width={64} height={40} className="shrink-0 opacity-90" />
-                          ) : null}
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-[var(--color-forest)]">
-                              {activity.title}
-                            </p>
-                            <p className="text-xs text-[var(--color-stone)]">
-                              {formatDistance(activity.stats.distanceMeters)} ·{' '}
-                              {formatElevation(activity.stats.elevationGainMeters)} ·{' '}
-                              {formatDuration(activity.stats.movingTimeSeconds ?? activity.stats.durationSeconds)}
-                            </p>
-                          </div>
-                        </Link>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-              <Link to="/actividades/conectar" className="inline-flex text-sm font-semibold text-[var(--color-trail)]">
-                Conectar GPS →
+      {tab === 'actividad' ? (
+        <div className="mt-4 space-y-4" role="tabpanel" aria-label="Actividad">
+          {!registered ? (
+            <div className="rounded-3xl bg-white p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
+              Crea una cuenta para guardar tus salidas, ver tus estadísticas y seguir a otros ciclistas.
+              <Link to="/register" className="mt-3 block">
+                <Button>Crear cuenta gratis</Button>
               </Link>
-            </section>
-          ) : null}
+            </div>
+          ) : (
+            <>
+              <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Esta semana</h2>
+                  <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
+                    Ver salidas
+                  </Link>
+                </div>
+                {statsLoading ? (
+                  <div className="mt-3 grid grid-cols-4 gap-2" aria-busy="true">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className="h-16 animate-pulse rounded-2xl bg-[var(--color-mist)]" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-3 grid grid-cols-4 gap-2">
+                    <Stat icon="🚴" label="Salidas" value={String(weekStats.rides)} />
+                    <Stat icon="📏" label="Distancia" value={formatDistance(weekStats.distanceMeters)} />
+                    <Stat icon="⛰️" label="Desnivel" value={formatElevation(weekStats.elevationGainMeters)} />
+                    <Stat icon="⏱️" label="Tiempo" value={formatDuration(weekStats.movingSeconds)} />
+                  </div>
+                )}
 
-          {/* Recent routes */}
-          {!user.isAnonymous ? (
-            <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Mis rutas
-                </h2>
-                <Link to="/my-routes" className="text-sm font-semibold text-[var(--color-trail)]">
-                  Todas
-                </Link>
-              </div>
-              {recentRoutes.length === 0 ? (
-                <p className="text-sm text-[var(--color-stone)]">
-                  Todavía no has guardado rutas. Crea una y guárdala.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {recentRoutes.map((route) => (
-                    <li key={route.id}>
-                      <Link
-                        to={route.shareSlug ? `/route/${route.shareSlug}` : '/my-routes'}
-                        className="flex items-start justify-between gap-3 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-3 transition hover:bg-[var(--color-mist)]"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-[var(--color-forest)]">{route.title}</p>
-                          <p className="text-xs text-[var(--color-stone)]">
-                            {formatDistance(route.stats.distanceMeters)} ·{' '}
-                            {formatElevation(route.stats.elevationGainMeters)}
-                            {route.isPublic ? ' · Pública' : ''}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-xs font-semibold text-[var(--color-trail)]">Ver</span>
-                      </Link>
+                <h3 className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-stone)]">
+                  {new Date().getFullYear()}
+                </h3>
+                <div className="mt-2 grid grid-cols-4 gap-2">
+                  <Stat label="Salidas" value={String(yearStats.rides)} />
+                  <Stat label="Km" value={formatDistance(yearStats.distanceMeters)} />
+                  <Stat label="Desnivel" value={formatElevation(yearStats.elevationGainMeters)} />
+                  <Stat label="Tiempo" value={formatDuration(yearStats.movingSeconds)} />
+                </div>
+                <ActivityHeatmap days={heatDays} className="mt-4" />
+              </section>
+
+              <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Hitos</h2>
+                  <span className="text-xs font-semibold text-[var(--color-stone)]">
+                    {milestones.filter((m) => m.unlocked).length}/{milestones.length}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-mist)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--color-trail)]"
+                    style={{
+                      width: `${(milestones.filter((m) => m.unlocked).length / Math.max(1, milestones.length)) * 100}%`,
+                    }}
+                  />
+                </div>
+                <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {milestones.map((m) => (
+                    <li
+                      key={m.id}
+                      className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${
+                        m.unlocked
+                          ? 'bg-[var(--color-mist)] text-[var(--color-forest)]'
+                          : 'text-[var(--color-stone)] border border-dashed border-[var(--color-fog)]'
+                      }`}
+                    >
+                      <span aria-hidden className="text-base">{m.unlocked ? '🏅' : '🔒'}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-bold">{m.label}</span>
+                        {!m.unlocked ? <span className="block truncate text-[11px]">{m.hint}</span> : null}
+                      </span>
                     </li>
                   ))}
                 </ul>
-              )}
-              <Link to="/route-planner" className="inline-flex text-sm font-semibold text-[var(--color-trail)]">
-                Crear ruta →
-              </Link>
-            </section>
+              </section>
+
+              <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Últimas salidas</h2>
+                  <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
+                    Todas
+                  </Link>
+                </div>
+                {recentActivities.length === 0 ? (
+                  <EmptyState
+                    icon="🚴"
+                    text="Aún no hay salidas. Graba en vivo o conecta tu GPS para importarlas."
+                    action={{ to: '/actividades/conectar', label: 'Conectar GPS' }}
+                  />
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {recentActivities.map((activity) => {
+                      const pts = coordsFromTrack(activity.track)
+                      return (
+                        <li key={activity.id}>
+                          <Link
+                            to={`/actividades/${activity.id}`}
+                            className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)]"
+                          >
+                            <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-mist)]">
+                              {pts.length >= 2 ? <RouteThumb points={pts} width={64} height={48} /> : <span aria-hidden>🚴</span>}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">
+                                {activity.title}
+                              </span>
+                              <span className="block text-xs text-[var(--color-stone)]">
+                                {formatDistance(activity.stats.distanceMeters)} ·{' '}
+                                {formatElevation(activity.stats.elevationGainMeters)} ·{' '}
+                                {formatDuration(activity.stats.movingTimeSeconds ?? activity.stats.durationSeconds)}
+                              </span>
+                            </span>
+                            <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Mis rutas</h2>
+                  <Link to="/my-routes" className="text-sm font-semibold text-[var(--color-trail)]">
+                    Todas
+                  </Link>
+                </div>
+                {recentRoutes.length === 0 ? (
+                  <EmptyState
+                    icon="🗺️"
+                    text="Todavía no has guardado rutas."
+                    action={{ to: '/route-planner', label: 'Crear una ruta' }}
+                  />
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {recentRoutes.map((route) => {
+                      const pts = coordsFromGeometry(route.geometry)
+                      return (
+                        <li key={route.id}>
+                          <Link
+                            to={route.shareSlug ? `/route/${route.shareSlug}` : '/my-routes'}
+                            className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)]"
+                          >
+                            <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-mist)]">
+                              {pts.length >= 2 ? <RouteThumb points={pts} width={64} height={48} /> : <span aria-hidden>🗺️</span>}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">
+                                {route.title}
+                              </span>
+                              <span className="block text-xs text-[var(--color-stone)]">
+                                {formatDistance(route.stats.distanceMeters)} ·{' '}
+                                {formatElevation(route.stats.elevationGainMeters)}
+                                {route.isPublic ? ' · Pública' : ''}
+                              </span>
+                            </span>
+                            <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="mt-5 space-y-6" role="tabpanel" aria-label="Ajustes">
+          <SettingsGroup title="Suscripción" id="suscripcion">
+            <LinkRow
+              icon={isPremium ? '⭐' : '🚲'}
+              label={
+                trialing
+                  ? `Prueba Premium${trialEnd ? ` · hasta ${new Date(trialEnd).toLocaleDateString('es-ES')}` : ''}`
+                  : isPremium
+                    ? 'PedalMap Premium activo'
+                    : 'Plan Free'
+              }
+              hint={
+                isPremium
+                  ? 'Rutas ilimitadas, todas las alternativas y avisos de viento en todas tus rutas.'
+                  : `Pasa a Premium: ${ANNUAL_TRIAL_DAYS} días de prueba en el plan anual.`
+              }
+              to="/premium"
+            />
+            {isPremium && native && isPlayBillingAvailable() ? (
+              <LinkRow icon="🧾" label="Gestionar suscripción" hint="Cambiar o cancelar en Google Play" href={PLAY_MANAGE_SUBSCRIPTION_URL} />
+            ) : null}
+            {isPremium && !native && canPurchaseInApp() && subscriptionStatus ? (
+              <LinkRow
+                icon="🧾"
+                label={billingPortalBusy ? 'Abriendo portal…' : 'Facturas y método de pago'}
+                hint="Portal seguro de Stripe"
+                onClick={() => void handleOpenBillingPortal()}
+              />
+            ) : null}
+            {registered && (ownsGrupetaPack || (!isPremium && (canPurchaseInApp() || isPlayBillingAvailable()))) ? (
+              <LinkRow
+                icon="👥"
+                label={ownsGrupetaPack ? 'Gestionar Pack Grupeta' : 'Pack Grupeta'}
+                hint={ownsGrupetaPack ? 'Asigna hasta 3 emails de tu grupeta.' : '4 Premium por 14,99 €/mes o 119,99 €/año.'}
+                to="/premium#grupeta"
+              />
+            ) : null}
+            <LinkRow icon="🎁" label="Regalar Premium" hint="Tarjeta regalo de un año" to="/regalo" />
+          </SettingsGroup>
+
+          <SettingsGroup
+            title="Bici y rutas"
+            id="bici"
+            description="Se aplican al abrir el planificador. Puedes cambiarlas en cada ruta."
+          >
+            <div className="space-y-4 p-4">
+              <BikeSelector value={bikeType} onChange={setBikeType} />
+              <RoutePreferencesPanel
+                value={preferences}
+                onChange={setPreferences}
+                profile={profile}
+                onLimitReached={() =>
+                  setMessage('Free permite hasta 2 filtros a la vez. Quita uno o pasa a Premium.')
+                }
+              />
+              <Button disabled={saving} onClick={() => void handleSavePrefs()} className="w-full sm:w-auto">
+                {saving ? 'Guardando…' : 'Guardar preferencias'}
+              </Button>
+            </div>
+          </SettingsGroup>
+
+          {registered ? (
+            <SettingsGroup title="Notificaciones" id="notificaciones">
+              <ToggleRow
+                icon="🌬️"
+                label="Avisos de mejor ventana de viento"
+                hint={`En las rutas que marques en Mis rutas (próximas ${WIND_ALERT.maxHoursAhead} h). Free: ${FREE_TRIALS.windAlertRoutes} ruta · Premium: todas.`}
+                checked={windAlertsEnabled}
+                disabled={alertsBusy}
+                onChange={(next) => void setWindAlerts({ windAlertsEnabled: next })}
+              />
+              <ToggleRow
+                icon="✉️"
+                label="Avisos de viento también por email"
+                hint={`Desde ${BRAND_EMAILS.alerts}`}
+                checked={windAlertsEmail}
+                disabled={alertsBusy || !windAlertsEnabled}
+                onChange={(next) => void setWindAlerts({ windAlertsEnabled: true, windAlertsEmail: next })}
+              />
+              <ToggleRow
+                icon="👋"
+                label="Email cuando alguien me sigue"
+                checked={followAlertsEmail}
+                disabled={alertsBusy}
+                onChange={(next) => void setFollowAlerts({ followAlertsEmail: next })}
+              />
+              <ToggleRow
+                icon="🔔"
+                label={native ? 'Notificaciones en el móvil' : 'Notificaciones en la app instalada'}
+                hint={
+                  native
+                    ? 'Nuevos seguidores y avisos de tus rutas.'
+                    : 'Instala PedalMap (iPhone: Safari → Compartir → Añadir a pantalla de inicio; Android: Chrome → Instalar app) y acepta los avisos.'
+                }
+                checked={followAlertsPush}
+                disabled={alertsBusy}
+                onChange={(next) => void setFollowAlerts({ followAlertsPush: next })}
+              />
+              <ToggleRow
+                icon="💡"
+                label="Consejos y avisos de mi cuenta"
+                hint="Bienvenida, ayuda con tu primera ruta y aviso antes de que acabe la prueba. El aviso de pago fallido llega siempre."
+                checked={lifecycleEmails}
+                disabled={alertsBusy}
+                testId="lifecycle-emails-toggle"
+                onChange={(next) =>
+                  void saveNotificationPatch(
+                    { lifecycleEmails: next },
+                    next
+                      ? 'Recibirás consejos y avisos de tu cuenta por email.'
+                      : 'No te enviaremos más consejos por email. Los avisos de pago fallido siguen llegando.',
+                  )
+                }
+              />
+            </SettingsGroup>
           ) : null}
 
-          <div className="space-y-4 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-              Preferencias de bici
-            </h2>
-            <BikeSelector value={bikeType} onChange={setBikeType} />
-            <RoutePreferencesPanel
-              value={preferences}
-              onChange={setPreferences}
-              profile={profile}
-              onLimitReached={() =>
-                setMessage(
-                  `Free permite hasta 2 filtros a la vez. Quita uno o pasa a Premium.`,
-                )
-              }
-            />
-            <Button disabled={saving} onClick={() => void handleSavePrefs()}>
-              {saving ? 'Guardando…' : 'Guardar preferencias'}
-            </Button>
-            {message && <p className="text-sm text-[var(--color-trail)]">{message}</p>}
-          </div>
-
-          {!user.isAnonymous && (
-            <div className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                Avisos de viento
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--color-stone)]">
-                Te avisamos en Mis rutas cuando una ruta marcada tenga una ventana excelente
-                (próximas {WIND_ALERT.maxHoursAhead} h; al abrir la app). Free:{' '}
-                {FREE_TRIALS.windAlertRoutes} ruta · Premium: todas.
-              </p>
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={windAlertsEnabled}
-                  disabled={alertsBusy}
-                  onChange={(e) =>
-                    void setWindAlerts({ windAlertsEnabled: e.target.checked })
-                  }
-                />
-                <span>Activar avisos de mejor ventana</span>
-              </label>
-              <label
-                className={`flex items-start gap-3 text-sm ${
-                  windAlertsEnabled
-                    ? 'cursor-pointer text-[var(--color-forest)]'
-                    : 'cursor-not-allowed text-[var(--color-stone)]/70'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={windAlertsEmail}
-                  disabled={alertsBusy || !windAlertsEnabled}
-                  onChange={(e) =>
-                    void setWindAlerts({
-                      windAlertsEnabled: true,
-                      windAlertsEmail: e.target.checked,
-                    })
-                  }
-                />
-                <span>
-                  También por email
-                  <span className="block text-xs text-[var(--color-stone)]">
-                    Te llega desde {BRAND_EMAILS.alerts} al abrir Mis rutas si hay una ventana
-                    excelente.
+          {registered ? (
+            <SettingsGroup title="Privacidad" id="privacidad">
+              <ToggleRow
+                icon="🌍"
+                label="Permitir salidas públicas"
+                hint="Podrás marcar salidas como públicas en tu ficha de ciclista. Por defecto siguen privadas."
+                checked={activitiesPublic}
+                disabled={alertsBusy}
+                onChange={(next) =>
+                  void saveNotificationPatch(
+                    { activitiesPublic: next },
+                    next
+                      ? 'Las nuevas salidas pueden publicarse en tu perfil (márcalas en cada salida).'
+                      : 'Salidas públicas desactivadas por defecto.',
+                  )
+                }
+              />
+              <LinkRow icon="👤" label="Ver mi perfil público" hint="Así te ven los demás ciclistas" to={`/ciclista/${user.uid}`} />
+              <details className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-mist)]/60">
+                  <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-mist)] text-lg">
+                    🚫
                   </span>
-                </span>
-              </label>
-              <p className="text-xs text-[var(--color-stone)]">
-                Anual Premium incluye {ANNUAL_TRIAL_DAYS} días de prueba —{' '}
-                <Link to="/premium" className="font-semibold text-[var(--color-trail)] hover:underline">
-                  ver planes
-                </Link>
-                .
-              </p>
+                  <span className="flex-1 text-sm font-semibold text-[var(--color-forest)]">Ciclistas bloqueados</span>
+                  <span aria-hidden className="text-lg text-[var(--color-stone)] transition group-open:rotate-90">›</span>
+                </summary>
+                <BlockedUsersSettings uid={user.uid} onMessage={setMessage} />
+              </details>
+            </SettingsGroup>
+          ) : null}
+
+          {registered ? (
+            <SettingsGroup title="Conexiones" id="conexiones">
+              <LinkRow icon="⌚" label="Conectar GPS y Strava" hint="Importa tus salidas de Garmin, Wahoo, Strava…" to="/actividades/conectar" />
+            </SettingsGroup>
+          ) : null}
+
+          <SettingsGroup title="Ayuda y legal" id="ayuda">
+            <LinkRow icon="💬" label="Contactar con soporte" hint={BRAND_EMAILS.support} href={`mailto:${BRAND_EMAILS.support}`} />
+            <LinkRow icon="🔒" label="Privacidad" to="/privacidad" />
+            <LinkRow icon="📄" label="Términos de uso" to="/terminos" />
+            {!native ? <LinkRow icon="🍪" label="Cookies" to="/cookies" /> : null}
+          </SettingsGroup>
+
+          <SettingsGroup title="Cuenta" id="cuenta">
+            <div className="px-4 py-3 text-xs text-[var(--color-stone)]">
+              {profile?.email || (user.isAnonymous ? 'Sesión de invitado' : '')}
+              {appVersion ? ` · PedalMap ${appVersion}` : ''}
             </div>
-          )}
+            <LinkRow icon="↩️" label="Cerrar sesión" onClick={() => void logout()} trailing={<span />} />
+          </SettingsGroup>
 
-          {!user.isAnonymous && (
-            <div className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                Avisos de comunidad
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--color-stone)]">
-                Cuando alguien te sigue, te avisamos por correo. Si instalas la PWA y activas
-                notificaciones, también lo verás al abrir la app.
-              </p>
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={followAlertsEmail}
-                  disabled={alertsBusy}
-                  onChange={(e) =>
-                    void setFollowAlerts({ followAlertsEmail: e.target.checked })
-                  }
-                />
-                <span>
-                  Email cuando alguien me sigue
-                  <span className="block text-xs text-[var(--color-stone)]">
-                    Desde {BRAND_EMAILS.alerts}. Si no tienes la PWA, el correo incluye los pasos
-                    para instalarla.
-                  </span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={followAlertsPush}
-                  disabled={alertsBusy}
-                  onChange={(e) =>
-                    void setFollowAlerts({ followAlertsPush: e.target.checked })
-                  }
-                />
-                <span>
-                  Notificación en la app (PWA)
-                  <span className="block text-xs text-[var(--color-stone)]">
-                    iPhone: Safari → Compartir → Añadir a pantalla de inicio. Android: Chrome →
-                    Instalar app. Luego abre PedalMap desde el icono y acepta avisos.
-                  </span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={activitiesPublic}
-                  disabled={alertsBusy}
-                  onChange={(e) => {
-                    if (!profile) return
-                    setAlertsBusy(true)
-                    void updateNotifications({
-                      ...profile.notifications,
-                      windAlertsEnabled,
-                      windAlertsEmail,
-                      followAlertsEmail,
-                      followAlertsPush,
-                      activitiesPublic: e.target.checked,
-                    })
-                      .then(() => setMessage(
-                        e.target.checked
-                          ? 'Las nuevas salidas pueden publicarse en tu perfil (márcalas en cada salida).'
-                          : 'Salidas públicas desactivadas por defecto.',
-                      ))
-                      .catch(() => setMessage('No se pudo guardar la preferencia.'))
-                      .finally(() => setAlertsBusy(false))
-                  }}
-                />
-                <span>
-                  Actividad pública (opt-in)
-                  <span className="block text-xs text-[var(--color-stone)]">
-                    Permite marcar salidas como públicas en tu ficha de ciclista. Por defecto siguen
-                    privadas.
-                  </span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-forest)]">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={lifecycleEmails}
-                  disabled={alertsBusy}
-                  data-testid="lifecycle-emails-toggle"
-                  onChange={(e) => {
-                    if (!profile) return
-                    const next = e.target.checked
-                    setAlertsBusy(true)
-                    void updateNotifications({
-                      ...profile.notifications,
-                      windAlertsEnabled,
-                      windAlertsEmail,
-                      followAlertsEmail,
-                      followAlertsPush,
-                      activitiesPublic,
-                      lifecycleEmails: next,
-                    })
-                      .then(() =>
-                        setMessage(
-                          next
-                            ? 'Recibirás consejos y avisos de tu cuenta por email.'
-                            : 'No te enviaremos más consejos por email. Los avisos de pago fallido siguen llegando.',
-                        ),
-                      )
-                      .catch(() => setMessage('No se pudo guardar la preferencia.'))
-                      .finally(() => setAlertsBusy(false))
-                  }}
-                />
-                <span>
-                  Consejos y avisos de mi cuenta por email
-                  <span className="block text-xs text-[var(--color-stone)]">
-                    Bienvenida, ayuda con tu primera ruta y aviso antes de que acabe la prueba de
-                    Premium. El aviso de pago fallido llega siempre.
-                  </span>
-                </span>
-              </label>
-            </div>
-          )}
-
-          <div className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Atajos</h2>
-            <div className="flex flex-col gap-2 text-sm">
-              <Link
-                to="/actividades/conectar"
-                className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
-              >
-                Conectar GPS
-              </Link>
-              <Link
-                to="/explorar"
-                className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
-              >
-                Explorar
-              </Link>
-              {profile?.plan === 'premium' ? null : (
-                <Link
-                  to="/premium"
-                  className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
-                >
-                  Premium
-                </Link>
-              )}
-              <Link
-                to="/ruta"
-                className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
-              >
-                Última ruta lista
-              </Link>
-            </div>
-          </div>
-
-          <Button variant="ghost" onClick={() => void logout()}>
-            Cerrar sesión
-          </Button>
-
-          {user && !user.isAnonymous ? <DeleteAccountSection onDeleted={logout} /> : null}
+          {registered ? <DeleteAccountSection onDeleted={logout} /> : null}
         </div>
       )}
+
+      <Toast message={message} onClose={() => setMessage(null)} />
     </main>
   )
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, icon }: { label: string; value: string; icon?: string }) {
   return (
-    <div className="rounded-2xl bg-[var(--color-mist)]/70 px-3 py-3 text-center">
-      <p className="font-display text-lg font-bold text-[var(--color-forest)]">{value}</p>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
+    <div className="rounded-2xl bg-[var(--color-mist)]/70 px-1.5 py-2.5 text-center">
+      {icon ? <p aria-hidden className="text-sm leading-none">{icon}</p> : null}
+      <p className="mt-1 truncate font-display text-base font-bold text-[var(--color-forest)] sm:text-lg">{value}</p>
+      <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[var(--color-stone)] sm:text-[11px]">
         {label}
       </p>
+    </div>
+  )
+}
+
+function Counter({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="px-2">
+      <p className="font-display text-xl font-bold text-[var(--color-forest)]">{value}</p>
+      <p className="text-[11px] font-semibold text-[var(--color-stone)]">{label}</p>
+    </div>
+  )
+}
+
+function EmptyState({
+  icon,
+  text,
+  action,
+}: {
+  icon: string
+  text: string
+  action: { to: string; label: string }
+}) {
+  return (
+    <div className="mt-3 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--color-fog)] px-4 py-6 text-center">
+      <span aria-hidden className="text-2xl">{icon}</span>
+      <p className="text-sm text-[var(--color-stone)]">{text}</p>
+      <Link to={action.to}>
+        <Button size="sm" variant="secondary">
+          {action.label}
+        </Button>
+      </Link>
     </div>
   )
 }
