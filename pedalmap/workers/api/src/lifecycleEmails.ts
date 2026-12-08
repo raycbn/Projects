@@ -16,7 +16,7 @@ import type { Env } from './types'
 import { adminGetDocument, getAccessToken, parseServiceAccount } from './firestore'
 import { sendMail, type MailMessage } from './mail'
 
-export type LifecycleKind = 'welcome' | 'first_route' | 'trial_ending' | 'winback' | 'payment_failed'
+export type LifecycleKind = 'welcome' | 'first_route' | 'trial_ending' | 'winback' | 'payment_failed' | 'android_beta'
 
 export const LIFECYCLE_KINDS: readonly LifecycleKind[] = [
   'welcome',
@@ -24,6 +24,7 @@ export const LIFECYCLE_KINDS: readonly LifecycleKind[] = [
   'trial_ending',
   'winback',
   'payment_failed',
+  'android_beta',
 ]
 
 /** Correos que no se pueden desactivar porque informan del servicio contratado. */
@@ -135,6 +136,29 @@ export function lifecycleEmail(
           `Si te apetece volver a Premium, los planes están en ${app}/premium`,
           '',
           '¿Algo no te convenció? Responde a este correo y cuéntanoslo: lo leemos todo.',
+          ...sign,
+          '',
+          FOOTER_OPT_OUT(app),
+        ].join('\n'),
+      }
+    case 'android_beta':
+      return {
+        subject: '¿Tienes Android? Prueba la app de PedalMap y llévate 3 meses de Premium',
+        text: [
+          'Hola,',
+          '',
+          'La app de PedalMap para Android está casi lista. Antes de publicarla en Google Play, Google nos pide que un grupo de ciclistas la pruebe durante 14 días, y nos encantaría que fueras uno de ellos.',
+          '',
+          'Como agradecimiento, te regalamos 3 meses de PedalMap Premium: rutas y GPX ilimitados, avisos de viento en todas tus rutas y Fuel incluido.',
+          '',
+          'Apuntarte lleva 2 minutos:',
+          `1. Entra en ${app}/android-beta desde tu móvil Android.`,
+          '2. Únete al grupo de probadores y acepta la invitación de Google Play.',
+          '3. Instala PedalMap y entra con tu cuenta: los 3 meses de Premium se activan solos.',
+          '',
+          'Solo te pedimos que la uses como siempre y que no la desinstales durante 14 días. Si ves algo raro, responde a este correo.',
+          '',
+          'Las plazas con premio son limitadas. ¿Usas iPhone? Ignora este correo: te avisaremos cuando llegue la versión para iOS.',
           ...sign,
           '',
           FOOTER_OPT_OUT(app),
@@ -359,4 +383,59 @@ export async function runLifecycleCron(env: Env, now = new Date()): Promise<{ fi
     if ((await sendLifecycleEmail(env, { uid, kind: 'first_route' }, now)) === 'sent') firstRoute += 1
   }
   return { firstRoute }
+}
+
+/** Campaña de la beta Android: desde esta fecha y hasta el cierre de la beta. */
+export const ANDROID_BETA_EMAIL_FROM = '2026-12-11T08:00:00Z'
+export const ANDROID_BETA_EMAIL_UNTIL = '2027-03-31T23:59:59Z'
+/** Resend gratis: 100 correos al día; se deja margen para bienvenida y demás. */
+export const ANDROID_BETA_DAILY_CAP = 70
+
+/**
+ * Cron diario: invita a la beta Android a los usuarios (una vez cada uno, respetando la baja),
+ * en tandas para no pasar del cupo diario de Resend. Quien ya es probador no lo recibe.
+ */
+export async function runAndroidBetaCampaign(
+  env: Env,
+  now = new Date(),
+): Promise<{ sent: number; checked: number; skipped?: string }> {
+  const t = now.getTime()
+  if (t < Date.parse(ANDROID_BETA_EMAIL_FROM) || t > Date.parse(ANDROID_BETA_EMAIL_UNTIL)) {
+    return { sent: 0, checked: 0, skipped: 'outside_window' }
+  }
+  if (!isLifecycleEmailsEnabled(env)) return { sent: 0, checked: 0, skipped: 'lifecycle_emails_disabled' }
+  if (!env.RESEND_API_KEY?.trim()) return { sent: 0, checked: 0, skipped: 'resend_not_configured' }
+  const sa = parseServiceAccount(env)
+  if (!sa) return { sent: 0, checked: 0, skipped: 'no_service_account' }
+  const projectId = sa.project_id || env.FIREBASE_PROJECT_ID
+  const token = await getAccessToken(sa)
+  const base = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`
+  let sent = 0
+  let checked = 0
+  let pageToken = ''
+  for (let page = 0; page < 20 && sent < ANDROID_BETA_DAILY_CAP; page += 1) {
+    const qs = new URLSearchParams({ pageSize: '300', 'mask.fieldPaths': 'email' })
+    if (pageToken) qs.set('pageToken', pageToken)
+    const res = await fetch(`${base}/users?${qs}`, { headers: { Authorization: `Bearer ${token}` } })
+    if (!res.ok) {
+      await res.text().catch(() => '')
+      return { sent, checked, skipped: `list_${res.status}` }
+    }
+    const body = (await res.json()) as { documents?: Array<{ name?: string }>; nextPageToken?: string }
+    for (const doc of body.documents ?? []) {
+      if (sent >= ANDROID_BETA_DAILY_CAP) break
+      const uid = doc.name?.split('/').pop()
+      if (!uid) continue
+      checked += 1
+      // Ya enviado: el registro de idempotencia existe; no gastamos lectura del perfil ni cupo.
+      const done = await adminGetDocument(projectId, token, `lifecycleEmails/${lifecycleDocId(uid, 'android_beta')}`)
+      if (done) continue
+      const tester = await adminGetDocument(projectId, token, `betaTesters/${encodeURIComponent(uid)}`)
+      if (tester) continue
+      if ((await sendLifecycleEmail(env, { uid, kind: 'android_beta' }, now)) === 'sent') sent += 1
+    }
+    if (!body.nextPageToken) break
+    pageToken = body.nextPageToken
+  }
+  return { sent, checked }
 }
