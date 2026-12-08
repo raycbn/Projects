@@ -7,12 +7,14 @@ const base = (process.argv[2] || 'https://pedalmap.es').replace(/\/+$/, '')
 const out = process.argv[3] || 'store/play/screenshots'
 mkdirSync(out, { recursive: true })
 
+// NATIVE=1 simula la app de Android (Capacitor detecta window.androidBridge).
+const NATIVE = process.env.NATIVE === '1'
 const pages = [
   ['01-inicio', '/'],
   ['02-planificador', '/planificador-demo'],
   ['03-explorar', '/explorar'],
-  ['04-fuel', '/fuel'],
-  ['05-blog', '/blog'],
+  ['04-premium', '/premium'],
+  ['05-fuel', '/fuel'],
 ]
 
 const browser = await chromium.launch()
@@ -26,6 +28,12 @@ const context = await browser.newContext({
     'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
 })
 await context.addInitScript(() => localStorage.setItem('pedalmap_consent', 'rejected'))
+if (NATIVE) {
+  await context.addInitScript(() => {
+    window.androidBridge = { postMessage: () => {} }
+    document.documentElement.style.setProperty('--safe-area-inset-top', '24px')
+  })
+}
 const page = await context.newPage()
 for (const [name, path] of pages) {
   try {

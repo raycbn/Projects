@@ -1,0 +1,20 @@
+name: PedalMap · crear la suscripción en Google Play
+
+# Ejecutar a mano una vez creada la app en Play Console (con perfil de pagos) y
+# con la cuenta de servicio invitada. Es idempotente: no toca lo que ya existe.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Suscripción pedalmap_premium (mensual, anual + 7 días gratis)
+        working-directory: Projects/pedalmap
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/play-setup-products.mjs

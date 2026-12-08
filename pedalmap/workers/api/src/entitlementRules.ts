@@ -12,6 +12,8 @@ export interface SubRecord {
   annualTrialUsed?: boolean
   /** S08: fin de Premium por tarjeta regalo (ISO). */
   giftPremiumUntil?: string
+  /** Fin del periodo pagado de la suscripción de Google Play (ISO). */
+  playPremiumUntil?: string
 }
 
 export interface StripeSubSummary {
@@ -54,6 +56,8 @@ export interface EvaluatePlanResult {
   clearStripeCustomerId?: boolean
   /** True when Premium comes only from a redeemed gift card (no paying subscription). */
   giftPremium?: boolean
+  /** True when Premium comes from a Google Play subscription (no Stripe subscription). */
+  playPremium?: boolean
 }
 
 function isPayingStatus(status?: string): boolean {
@@ -72,15 +76,17 @@ function giftActive(until: string | undefined, nowMs: number): boolean {
  */
 export function evaluatePlan(input: EvaluatePlanInput): EvaluatePlanResult {
   const base = evaluateSubscriptionPlan(input)
-  if (base.plan === 'premium' || !giftActive(input.sub?.giftPremiumUntil, input.nowMs ?? Date.now())) {
-    return base
-  }
+  if (base.plan === 'premium') return base
+  const nowMs = input.nowMs ?? Date.now()
+  const play = giftActive(input.sub?.playPremiumUntil, nowMs)
+  const gift = giftActive(input.sub?.giftPremiumUntil, nowMs)
+  if (!play && !gift) return base
   return {
     ...base,
     plan: 'premium',
     shouldWritePlan: true,
     shouldUpsert: base.shouldUpsert,
-    giftPremium: true,
+    ...(play ? { playPremium: true } : { giftPremium: true }),
   }
 }
 

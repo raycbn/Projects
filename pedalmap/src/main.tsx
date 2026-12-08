@@ -16,15 +16,12 @@ createRoot(document.getElementById('root')!).render(
 
 // Native only: light status-bar icons on PedalMap's dark brand and dismiss the
 // splash screen once the first frame is painted. No-op on web (PWA).
+const IS_NATIVE = Capacitor.isNativePlatform()
+if (IS_NATIVE) document.documentElement.classList.add('native')
+
 if (Capacitor.getPlatform() === 'android') {
   void (async () => {
-    try {
-      const { StatusBar, StatusBarStyle } = await import('@capacitor/status-bar')
-      await StatusBar.setStyle({ style: StatusBarStyle.Light })
-      await StatusBar.setBackgroundColor({ color: '#0d3b2b' })
-    } catch {
-      /* status bar optional */
-    }
+    // La barra de estado la ajusta <NativeChrome /> según la pantalla.
     try {
       const { SplashScreen } = await import('@capacitor/splash-screen')
       await SplashScreen.hide()
@@ -36,7 +33,15 @@ if (Capacitor.getPlatform() === 'android') {
 
 const CANONICAL_HOSTS = new Set(['pedalmap.es', 'localhost', '127.0.0.1'])
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// En la app los ficheros vienen del propio APK: un service worker serviría
+// versiones viejas tras actualizar desde Play. Se desinstala si quedó alguno.
+if (IS_NATIVE && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.getRegistrations().then((regs) => {
+    for (const reg of regs) void reg.unregister()
+  })
+}
+
+if (!IS_NATIVE && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     // Never install a SW on legacy Firebase hosts — it would fight the apex redirect.
     if (!CANONICAL_HOSTS.has(location.hostname)) {

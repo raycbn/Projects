@@ -21,8 +21,9 @@ const config: CapacitorConfig = {
       launchAutoHide: false,
     },
     StatusBar: {
+      // Iconos oscuros sobre la cabecera clara (NativeChrome los cambia en Fuel).
       style: 'LIGHT',
-      backgroundColor: '#0d3b2b',
+      backgroundColor: '#f1f7f3',
     },
   },
 };

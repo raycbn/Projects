@@ -2,6 +2,33 @@
 
 Todo lo que pide Play Console, listo para copiar. Paquete: `com.pedalmap.app`.
 
+## 0. Alta de la cuenta de desarrollador (personal)
+
+https://play.google.com/console/signup — con tu cuenta de Google personal.
+
+| Campo | Qué poner |
+|---|---|
+| Tipo de cuenta | **Personal** («Para ti») |
+| Nombre de desarrollador (público) | **PedalMap** |
+| Perfil de pagos: nombre y dirección legal | Los tuyos reales (se verifican con tu DNI). **Ojo:** al tener suscripciones, Google muestra en la ficha tu nombre legal y tu **dirección completa** |
+| Email de contacto (privado, Google → tú) | Tu Gmail personal |
+| Email de desarrollador (público) | soporte@pedalmap.es si recibes ese correo (lo verifican con un código); si no, tu Gmail |
+| Teléfono (privado, verificado por SMS) | Tu móvil |
+| Web | https://pedalmap.es |
+| ¿Experiencia con Android / cuántas apps? | Poca / 1 |
+| ¿Vas a ganar dinero? | Sí, con suscripciones en la app |
+
+Después: pagar los 25 $, verificar identidad (foto del DNI) y, si lo pide, verificar un
+móvil Android con la app «Google Play Console».
+
+### Crear la app
+Inicio → **Crear app**: nombre `PedalMap: rutas en bici`, idioma Español (España), **App**,
+**Gratis**, aceptar las declaraciones. Luego rellenar las secciones 1–3 de este documento.
+
+### Cuenta para los revisores de Google
+Crea en la app una cuenta con email y contraseña usando un alias de tu Gmail, p. ej.
+`tugmail+revisionplay@gmail.com`, y ponla en Contenido de la app → **Acceso a la app**.
+
 ## 1. Ficha principal (es-ES)
 
 **Nombre de la app** (máx. 30): `PedalMap: rutas en bici`
@@ -82,11 +109,14 @@ Hecho en España por ciclistas. Web: pedalmap.es
 | Archivos · GPX | Sí | Opcional | Funcionalidad |
 | Actividad en la app · interacciones | Sí | Opcional (solo con consentimiento) | Analíticas |
 | Info de la app · registros de fallos | No | — | — |
-| Historial de compras | No en la app (Premium se contrata en la web) | — | — |
+| Historial de compras | Sí (estado de la suscripción de Google Play) | Opcional | Funcionalidad (activar Premium) |
 
-## 4. Precio y países
+## 4. Precio, países y suscripción
 
-- App **gratuita**. Sin compras dentro de la app de Android (ver `src/lib/storePolicy.ts`).
+- App **gratuita con compras en la app**: suscripción `pedalmap_premium` con planes base
+  `mensual` (4,99 €) y `anual` (39,99 €, con oferta `prueba-7-dias`). Solo España.
+- La crea el workflow «PedalMap · crear la suscripción en Google Play» (ver sección 8).
+- En Android no se ofrecen Stripe, tarjeta regalo ni Pack Grupeta (`src/lib/storePolicy.ts`).
 - Países: España (y si quieres, resto de la UE).
 
 ## 5. Prueba cerrada (obligatoria en cuentas personales nuevas)
@@ -113,3 +143,18 @@ Primera versión de PedalMap para Android: rutas en bici con desnivel, viento y 
 
 - **App Links**: copiar el SHA-256 de «Certificado de la clave de firma de apps» (Play Console → Integridad de la app) a `public/.well-known/assetlinks.json` para que los enlaces `pedalmap.es/ruta/...` abran la app.
 - **Subida automática**: crear una cuenta de servicio con acceso a Play Console y guardarla en el secreto `PLAY_SERVICE_ACCOUNT_JSON`; a partir de ahí el workflow «PedalMap · app Android» sube cada versión solo.
+
+## 8. Pagos con Google Play (una vez creada la app)
+
+1. **Perfil de pagos**: Play Console → Configuración → Perfil de pagos (cuenta de comerciante).
+2. **API**: en Google Cloud (proyecto `pedalmap-79b3a`) activar «Google Play Android Developer API».
+3. **Cuenta de servicio**: Play Console → Usuarios y permisos → Invitar al email de la cuenta de
+   servicio de Firebase (`firebase-adminsdk-…@pedalmap-79b3a.iam.gserviceaccount.com`) con permisos
+   «Ver datos financieros», «Gestionar pedidos y suscripciones» y «Publicar en canales de prueba».
+4. Ejecutar en GitHub Actions «PedalMap · crear la suscripción en Google Play».
+5. **Testers de pago**: Play Console → Configuración → Pruebas de licencias → añadir tu Gmail
+   (las compras de prueba no se cobran).
+6. (Opcional) **Notificaciones en tiempo real**: tema de Pub/Sub con suscripción push a
+   `https://pedalmap-api.broken-dietician.workers.dev/play/rtdn?token=<PLAY_RTDN_TOKEN>` y el
+   secreto `PLAY_RTDN_TOKEN` en el Worker. Sin esto también funciona: la app re-sincroniza al
+   abrirse y el cron diario refresca las renovaciones.

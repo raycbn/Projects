@@ -20,6 +20,10 @@ import { FuelGate } from '@/components/auth/FuelGate'
 import { PlannerGate } from '@/components/auth/PlannerGate'
 import { PlannerProvider } from '@/app/PlannerContext'
 import { AppShell } from '@/components/layout/AppShell'
+import { NativeChrome } from '@/components/native/NativeChrome'
+import { PlayBillingSync } from '@/components/native/PlayBillingSync'
+import { NativeTabBar } from '@/components/native/NativeTabBar'
+import { isNativeApp } from '@/lib/platform'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '@/pages/AuthPages'
@@ -202,6 +206,8 @@ export default function App() {
       <PlannerProvider>
         <BrowserRouter>
           <DeepLinkHandler />
+          <NativeChrome />
+          <PlayBillingSync />
           <GpxImportHandler />
           <AnalyticsListener />
           <Suspense fallback={<div role="status" className="px-4 py-12 text-center text-sm text-[var(--color-stone)]">Cargando PedalMap…</div>}>
@@ -255,7 +261,17 @@ export default function App() {
             </Route>
             <Route
               path="fuel/*"
-              element={<FuelGate><FuelEmbed /></FuelGate>}
+              element={
+                isNativeApp() ? (
+                  <div className="min-h-dvh bg-[#16241f] pt-[env(safe-area-inset-top,0px)]">
+                    <FuelGate><FuelEmbed /></FuelGate>
+                    <div aria-hidden className="h-[var(--native-tabbar-h)]" />
+                    <NativeTabBar />
+                  </div>
+                ) : (
+                  <FuelGate><FuelEmbed /></FuelGate>
+                )
+              }
             />
           </Routes>
           </Suspense>

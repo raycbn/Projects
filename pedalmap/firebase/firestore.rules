@@ -654,6 +654,11 @@ service cloud.firestore {
     }
 
     // S10 · emails de ciclo de vida: registro de envíos (idempotencia), solo el Worker.
+    /** Google Play: índice purchaseToken → uid (solo el Worker). */
+    match /playPurchases/{tokenKey} {
+      allow read, write: if false;
+    }
+
     match /lifecycleEmails/{sendId} {
       allow read, write: if false;
     }
