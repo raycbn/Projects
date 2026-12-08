@@ -220,6 +220,42 @@
    "tema": "Salida de Navidad con la grupeta y gorro de Papá Noel: puntúa tus ganas de 1 a 5",
    "metricool_id": 457279279,
    "imagen": "pedalmap/public/social/historias/h-2026-12-09-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "¿Qué se te congela antes en la bici? manos/pies/orejas/nariz 🖐️🦶👂👃 + tu truco contra el frío",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-10-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «que no sean otros calcetines»; calcetines tachados → tarjeta, fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-10-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "Tour 1903: etapa Nantes→París de 471 km (6 etapas, 2.428 km, de noche) · ¿tu salida más larga?",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-10-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "21:30",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Mándaselo al de tu grupeta que dice «yo solo un café» y acaba pidiendo de todo ☕🥐🍳🍊",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-10-2130.jpg"
   }
  ]
 }
