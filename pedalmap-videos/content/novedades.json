@@ -40,6 +40,16 @@
    "desde": "2026-12-07",
    "hasta": null,
    "nota": "S11, PR #89 (merge 7b55276). Solo cambia la presentación (insignias y muro de pago con los km/desnivel de tu ruta); los precios no cambian. La franja de 11:00 la ocupa la tarjeta regalo hasta Reyes; no se anuncia aparte."
+  },
+  {
+   "fecha": "2026-12-08",
+   "titulo": "Beta de la app Android: pruébala y llévate 3 meses de Premium",
+   "url": "https://pedalmap.es/android-beta",
+   "para_quien": "ciclistas con móvil Android",
+   "promo": true,
+   "desde": "2026-12-11",
+   "hasta": "2027-03-31",
+   "nota": "Necesitamos 12+ probadores 14 días para publicar en Google Play. Post+historia+TikTok del 11/12 ya programados en Publer. Correo automático desde el 11/12. PR #95, #96"
   }
  ]
 }

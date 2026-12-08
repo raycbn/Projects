@@ -48,7 +48,7 @@ import {
 import { runRetentionNudges } from './retentionCron'
 import { handleWeatherForecast } from './weatherForecast'
 import { handleSignupEvent } from './businessEvents'
-import { runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
+import { runAndroidBetaCampaign, runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
 import { handleWeeklyMetrics } from './businessMetrics'
 import {
   assertFilterLimitAllowed,
@@ -438,6 +438,14 @@ export default {
       console.log('[cron lifecycle]', JSON.stringify(lifecycle))
     } catch (err) {
       console.error('[cron lifecycle] failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      })
+    }
+    try {
+      const beta = await runAndroidBetaCampaign(env)
+      console.log('[cron android beta]', JSON.stringify(beta))
+    } catch (err) {
+      console.error('[cron android beta] failed', {
         errorName: err instanceof Error ? err.name : 'UnknownError',
       })
     }

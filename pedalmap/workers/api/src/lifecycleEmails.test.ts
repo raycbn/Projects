@@ -22,6 +22,7 @@ import {
   lifecycleEmail,
   lifecycleRequestsFromStripe,
   needsFirstRouteNudge,
+  runAndroidBetaCampaign,
   runLifecycleCron,
   sendLifecycleEmail,
 } from './lifecycleEmails'
@@ -261,5 +262,40 @@ describe('emails de ciclo de vida · cron «primera ruta»', () => {
     mocks.sendMail.mockResolvedValue({ sent: true })
     expect(await runLifecycleCron(env, now)).toEqual({ firstRoute: 1 })
     expect(fetchMock.mock.calls[1][0]).toContain('/lifecycleEmails/u-new_first_route_once')
+  })
+})
+
+describe('campaña beta Android', () => {
+  let fetchMock: ReturnType<typeof vi.fn>
+  beforeEach(() => {
+    vi.clearAllMocks()
+    fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('no envía fuera de la ventana de la campaña', async () => {
+    const out = await runAndroidBetaCampaign(env, new Date('2026-12-09T09:00:00Z'))
+    expect(out.skipped).toBe('outside_window')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('invita a cada usuario una vez y salta a quien ya es probador o ya lo recibió', async () => {
+    const list = { documents: [{ name: 'x/users/a' }, { name: 'x/users/b' }, { name: 'x/users/c' }] }
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes('/users?')) return res(200, list)
+      return res(200) // reserva de idempotencia
+    })
+    mocks.adminGetDocument.mockImplementation(async (_p: string, _t: string, path: string) => {
+      if (path.startsWith('lifecycleEmails/') && path.includes('b_android_beta')) return { fields: {} }
+      if (path === 'betaTesters/c') return { fields: {} }
+      if (path.startsWith('users/')) return { fields: { email: { stringValue: 'a@example.com' } } }
+      return null
+    })
+    mocks.sendMail.mockResolvedValue({ sent: true })
+    const out = await runAndroidBetaCampaign(env, new Date('2026-12-11T09:00:00Z'))
+    expect(out).toEqual({ sent: 1, checked: 3 })
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1)
+    expect(mocks.sendMail.mock.calls[0][1].subject).toContain('Android')
   })
 })
