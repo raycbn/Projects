@@ -2,9 +2,9 @@ import { Capacitor } from '@capacitor/core'
 
 /**
  * Google Play exige Google Play Billing para vender contenido digital dentro de
- * la app. En Android no se muestran Stripe (checkout, portal), la tarjeta regalo
- * ni el Pack Grupeta: Premium individual se compra con Google Play
- * (PlayPremiumPurchase). No se dirige al usuario a pagar fuera.
+ * la app. En Android no se muestra Stripe (checkout ni portal): Premium, el Pack
+ * Grupeta y la tarjeta regalo se compran con Google Play (PlayBillingService).
+ * No se dirige al usuario a pagar fuera.
  */
 export function canPurchaseInApp(): boolean {
   return !Capacitor.isNativePlatform()

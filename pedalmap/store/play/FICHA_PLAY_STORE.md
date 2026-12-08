@@ -113,10 +113,12 @@ Hecho en España por ciclistas. Web: pedalmap.es
 
 ## 4. Precio, países y suscripción
 
-- App **gratuita con compras en la app**: suscripción `pedalmap_premium` con planes base
-  `mensual` (4,99 €) y `anual` (39,99 €, con oferta `prueba-7-dias`). Solo España.
-- La crea el workflow «PedalMap · crear la suscripción en Google Play» (ver sección 8).
-- En Android no se ofrecen Stripe, tarjeta regalo ni Pack Grupeta (`src/lib/storePolicy.ts`).
+- App **gratuita con compras en la app** (solo España):
+  - `pedalmap_premium`: planes `mensual` 4,99 € y `anual` 39,99 € (oferta `prueba-7-dias`).
+  - `pedalmap_grupeta`: planes `mensual` 14,99 € y `anual` 119,99 € (oferta `prueba-7-dias`), 4 plazas.
+  - `pedalmap_regalo_anual`: compra única de 39,99 € que emite un código de 1 año.
+- Los crea el workflow «PedalMap · crear la suscripción en Google Play» (ver sección 8).
+- En Android no se usa Stripe (`src/lib/storePolicy.ts`).
 - Países: España (y si quieres, resto de la UE).
 
 ## 5. Prueba cerrada (obligatoria en cuentas personales nuevas)
@@ -147,9 +149,9 @@ Primera versión de PedalMap para Android: rutas en bici con desnivel, viento y 
 ## 8. Pagos con Google Play (una vez creada la app)
 
 1. **Perfil de pagos**: Play Console → Configuración → Perfil de pagos (cuenta de comerciante).
-2. **API**: en Google Cloud (proyecto `pedalmap-79b3a`) activar «Google Play Android Developer API».
+2. **API**: «Google Play Android Developer API» ya activada en Google Cloud (proyecto `pedalmap-79b3a`).
 3. **Cuenta de servicio**: Play Console → Usuarios y permisos → Invitar al email de la cuenta de
-   servicio de Firebase (`firebase-adminsdk-…@pedalmap-79b3a.iam.gserviceaccount.com`) con permisos
+   servicio de Firebase (`firebase-adminsdk-fbsvc@pedalmap-79b3a.iam.gserviceaccount.com`) con permisos
    «Ver datos financieros», «Gestionar pedidos y suscripciones» y «Publicar en canales de prueba».
 4. Ejecutar en GitHub Actions «PedalMap · crear la suscripción en Google Play».
 5. **Testers de pago**: Play Console → Configuración → Pruebas de licencias → añadir tu Gmail

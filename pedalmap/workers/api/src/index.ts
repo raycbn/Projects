@@ -1,5 +1,5 @@
 import { handleAccountDelete } from './accountDeletion'
-import { handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
+import { handlePlayGift, handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
 import type { Env } from './types'
 import { corsHeaders, json } from './types'
 import { handleOrsProxy } from './ors'
@@ -748,6 +748,19 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handlePlayVerify(request, env, identity.uid))
+      }
+
+      if (path === '/play/gift' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 10,
+          windowSec: 60,
+          prefix: 'play-gift',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handlePlayGift(request, env, identity.uid, identity.email ?? null))
       }
 
       if (path === '/play/rtdn' && request.method === 'POST') {

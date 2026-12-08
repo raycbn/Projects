@@ -14,11 +14,19 @@
  * Credenciales: PLAY_SERVICE_ACCOUNT o, si no existe, FIREBASE_SERVICE_ACCOUNT
  * (esa cuenta de servicio debe estar invitada en Play Console).
  */
-import { getAccessToken, writeUserPlan } from './firestore'
+import { adminGetDocument, fieldString, getAccessToken, writeUserPlan } from './firestore'
+import { activateGrupetaPack, deactivateGrupetaPack } from './grupetaPack'
+import { issueGiftCardForSession, giftCodeEmail, isGiftCardsEnabled, GIFT_DURATION_DAYS } from './giftCards'
+import { sendMail } from './mail'
 import { json, type Env } from './types'
 
 export const PLAY_PACKAGE_NAME = 'com.pedalmap.app'
 export const PLAY_PREMIUM_PRODUCT_ID = 'pedalmap_premium'
+/** Pack Grupeta: 4 plazas Premium (titular + 3). */
+export const PLAY_GRUPETA_PRODUCT_ID = 'pedalmap_grupeta'
+/** Tarjeta regalo: compra única (consumible) que emite un código de 1 año. */
+export const PLAY_GIFT_PRODUCT_ID = 'pedalmap_regalo_anual'
+const SUBSCRIPTION_PRODUCTS = new Set([PLAY_PREMIUM_PRODUCT_ID, PLAY_GRUPETA_PRODUCT_ID])
 const ANDROID_PUBLISHER_SCOPE = 'https://www.googleapis.com/auth/androidpublisher'
 const PUBLISHER_BASE = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PLAY_PACKAGE_NAME}`
 
@@ -92,7 +100,7 @@ function firestoreServiceAccount(env: Env): ServiceAccount | null {
 export function interpretSubscription(sub: PlaySubscriptionV2, nowMs = Date.now()): PlayVerification {
   const state = sub.subscriptionState || 'SUBSCRIPTION_STATE_UNSPECIFIED'
   const item = (sub.lineItems ?? [])
-    .filter((li) => li.productId === PLAY_PREMIUM_PRODUCT_ID)
+    .filter((li) => SUBSCRIPTION_PRODUCTS.has(li.productId || ''))
     .sort((a, b) => Date.parse(b.expiryTime || '') - Date.parse(a.expiryTime || ''))[0]
   const expiryMs = item?.expiryTime ? Date.parse(item.expiryTime) : NaN
   const entitled = ENTITLED_STATES.has(state) && Number.isFinite(expiryMs) && expiryMs > nowMs
@@ -134,11 +142,15 @@ async function acknowledge(env: Env, productId: string, purchaseToken: string): 
 }
 
 /** Deja de renovar la suscripción (al borrar la cuenta). Best effort. */
-export async function cancelPlaySubscription(env: Env, purchaseToken: string): Promise<boolean> {
+export async function cancelPlaySubscription(
+  env: Env,
+  purchaseToken: string,
+  productId = PLAY_PREMIUM_PRODUCT_ID,
+): Promise<boolean> {
   try {
     const token = await publisherToken(env)
     const res = await fetch(
-      `${PUBLISHER_BASE}/purchases/subscriptions/${PLAY_PREMIUM_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}:cancel`,
+      `${PUBLISHER_BASE}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:cancel`,
       { method: 'POST', headers: { Authorization: `Bearer ${token}` } },
     )
     return res.ok
@@ -202,6 +214,7 @@ async function persist(
             fields: {
               userId: { stringValue: uid },
               playPurchaseToken: { stringValue: purchaseToken },
+              playProductId: { stringValue: v.productId },
               playState: { stringValue: v.state },
               playBasePlanId: { stringValue: v.basePlanId || '' },
               playPremiumUntil: { timestampValue: until },
@@ -209,13 +222,27 @@ async function persist(
             },
           },
           updateMask: {
-            fieldPaths: ['userId', 'playPurchaseToken', 'playState', 'playBasePlanId', 'playPremiumUntil', 'updatedAt'],
+            fieldPaths: ['userId', 'playPurchaseToken', 'playProductId', 'playState', 'playBasePlanId', 'playPremiumUntil', 'updatedAt'],
           },
         },
       ],
     }),
   })
   if (!commit.ok) throw new PlayBillingError('No se pudo guardar la compra.', 'play_api_error', 502)
+  if (v.productId === PLAY_GRUPETA_PRODUCT_ID) {
+    // Mismo pack que con Stripe: plazas por email que da Premium a 3 compañeros.
+    if (v.entitled) {
+      const userDoc = await adminGetDocument(ctx.projectId, ctx.token, `users/${uid}`)
+      await activateGrupetaPack(env, {
+        ownerUid: uid,
+        ownerEmail: fieldString(userDoc, 'email'),
+        status: 'active',
+        interval: v.basePlanId === 'mensual' ? 'month' : 'year',
+      })
+    } else {
+      await deactivateGrupetaPack(env, uid, 'canceled')
+    }
+  }
   if (v.entitled) {
     await writeUserPlan(env, uid, 'premium')
   } else {
@@ -346,4 +373,74 @@ export async function handlePlayRtdn(request: Request, env: Env): Promise<Respon
     console.warn('[play rtdn] ignored', { errorName: err instanceof Error ? err.name : 'UnknownError' })
   }
   return json({ ok: true })
+}
+
+// --- Tarjeta regalo (compra única) ------------------------------------------------
+
+type PlayProductPurchase = {
+  purchaseState?: number
+  consumptionState?: number
+  orderId?: string
+  obfuscatedExternalAccountId?: string
+}
+
+/**
+ * Verifica la compra única del regalo, emite el código (idempotente por token),
+ * la consume para que se pueda volver a comprar y manda el código por email.
+ */
+export async function issuePlayGiftCard(
+  env: Env,
+  uid: string,
+  email: string | null,
+  purchaseToken: string,
+): Promise<{ code: string; created: boolean }> {
+  if (!isGiftCardsEnabled(env)) throw new PlayBillingError('La tarjeta regalo no está disponible.', 'not_configured', 404)
+  if (!purchaseToken || purchaseToken.length > 4096) throw new PlayBillingError('Compra no válida.', 'invalid_token')
+  const token = await publisherToken(env)
+  const url = `${PUBLISHER_BASE}/purchases/products/${PLAY_GIFT_PRODUCT_ID}/tokens/${encodeURIComponent(purchaseToken)}`
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+  if (res.status === 400 || res.status === 404 || res.status === 410) {
+    throw new PlayBillingError('La compra de Google Play no es válida.', 'invalid_token')
+  }
+  if (!res.ok) throw new PlayBillingError(`Google Play no responde (${res.status}).`, 'play_api_error', 502)
+  const purchase = (await res.json()) as PlayProductPurchase
+  if (purchase.purchaseState !== 0) {
+    throw new PlayBillingError('El pago aún no se ha completado.', 'invalid_token', 409)
+  }
+  const expected = await obfuscatedAccountIdFor(uid)
+  if (purchase.obfuscatedExternalAccountId && purchase.obfuscatedExternalAccountId !== expected) {
+    throw new PlayBillingError('Esta compra pertenece a otra cuenta de PedalMap.', 'account_mismatch', 403)
+  }
+  const issued = await issueGiftCardForSession(env, {
+    sessionId: `play_${await tokenKey(purchaseToken)}`,
+    buyerUid: uid,
+  })
+  if (purchase.consumptionState !== 1) {
+    const consume = await fetch(`${url}:consume`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+    if (!consume.ok) console.warn('[play gift] consume failed', { status: consume.status })
+  }
+  if (issued.created && email) {
+    try {
+      await sendMail(env, giftCodeEmail({ to: email, code: issued.code, appUrl: env.APP_URL || 'https://pedalmap.es' }))
+    } catch {
+      console.warn('[play gift] code email failed')
+    }
+  }
+  return issued
+}
+
+/** POST /play/gift — body { purchaseToken } → { giftCode }. */
+export async function handlePlayGift(request: Request, env: Env, uid: string, email: string | null): Promise<Response> {
+  let body: { purchaseToken?: unknown } = {}
+  try {
+    body = (await request.json()) as { purchaseToken?: unknown }
+  } catch {
+    /* vacío */
+  }
+  try {
+    const issued = await issuePlayGiftCard(env, uid, email, String(body.purchaseToken ?? ''))
+    return json({ ok: true, giftCode: issued.code, durationDays: GIFT_DURATION_DAYS }, 200, { 'Cache-Control': 'no-store' })
+  } catch (err) {
+    return errorResponse(err)
+  }
 }

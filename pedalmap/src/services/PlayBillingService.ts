@@ -4,6 +4,8 @@ import { track } from '@/lib/analytics'
 
 /** Suscripción de Play Console: producto y planes base (ver store/play/FICHA_PLAY_STORE.md). */
 export const PLAY_PRODUCT_ID = 'pedalmap_premium'
+export const PLAY_GRUPETA_PRODUCT_ID = 'pedalmap_grupeta'
+export const PLAY_GIFT_PRODUCT_ID = 'pedalmap_regalo_anual'
 export const PLAY_BASE_PLANS = { month: 'mensual', year: 'anual' } as const
 
 export type PlayPricingPhase = {
@@ -29,10 +31,12 @@ type PlayPurchase = {
   acknowledged: boolean
 }
 
+type ProductType = 'subs' | 'inapp'
+
 interface PlayBillingPlugin {
-  getProducts(opts: { productId: string }): Promise<{ offers: PlayOffer[] }>
-  purchase(opts: { offerToken: string; obfuscatedAccountId: string }): Promise<PlayPurchase>
-  restore(): Promise<{ purchases: PlayPurchase[] }>
+  getProducts(opts: { productId: string; productType?: ProductType }): Promise<{ offers: PlayOffer[] }>
+  purchase(opts: { productId: string; offerToken?: string; obfuscatedAccountId: string }): Promise<PlayPurchase>
+  restore(opts?: { productType?: ProductType }): Promise<{ purchases: PlayPurchase[] }>
 }
 
 const PlayBilling = registerPlugin<PlayBillingPlugin>('PlayBilling')
@@ -69,8 +73,8 @@ export function pickOffers(offers: PlayOffer[]): Partial<Record<'month' | 'year'
   return { month: pick(PLAY_BASE_PLANS.month), year: pick(PLAY_BASE_PLANS.year) }
 }
 
-export async function loadPlayOffers(): Promise<PlayOffer[]> {
-  const { offers } = await PlayBilling.getProducts({ productId: PLAY_PRODUCT_ID })
+export async function loadPlayOffers(productId: string = PLAY_PRODUCT_ID): Promise<PlayOffer[]> {
+  const { offers } = await PlayBilling.getProducts({ productId, productType: 'subs' })
   return offers
 }
 
@@ -92,8 +96,13 @@ async function verifyOnServer(purchaseToken: string): Promise<{ plan: 'premium' 
 export async function purchasePremium(offer: PlayOffer): Promise<{ plan: 'premium' | 'free' }> {
   const user = getFirebaseAuth().currentUser
   if (!user || user.isAnonymous) throw new Error('Crea una cuenta gratis para suscribirte.')
-  track('premium_clicked', { source: 'play_billing', interval: offer.basePlanId })
+  track('premium_clicked', {
+    source: 'play_billing',
+    interval: offer.basePlanId,
+    product: offer.productId === PLAY_GRUPETA_PRODUCT_ID ? 'grupeta' : 'solo',
+  })
   const purchase = await PlayBilling.purchase({
+    productId: offer.productId,
     offerToken: offer.offerToken,
     obfuscatedAccountId: await obfuscatedAccountId(user.uid),
   })
@@ -102,11 +111,12 @@ export async function purchasePremium(offer: PlayOffer): Promise<{ plan: 'premiu
 
 /** Reenvía al servidor las suscripciones activas del dispositivo (renovaciones, otro móvil…). */
 export async function restorePlayPurchases(): Promise<{ restored: number; premium: boolean }> {
-  const { purchases } = await PlayBilling.restore()
+  const { purchases } = await PlayBilling.restore({ productType: 'subs' })
   let restored = 0
   let premium = false
   for (const p of purchases) {
-    if (!p.products.includes(PLAY_PRODUCT_ID) || p.purchaseState !== 1) continue
+    const known = p.products.includes(PLAY_PRODUCT_ID) || p.products.includes(PLAY_GRUPETA_PRODUCT_ID)
+    if (!known || p.purchaseState !== 1) continue
     try {
       const r = await verifyOnServer(p.purchaseToken)
       restored += 1
@@ -120,3 +130,50 @@ export async function restorePlayPurchases(): Promise<{ restored: number; premiu
 
 export const PLAY_MANAGE_SUBSCRIPTION_URL =
   `https://play.google.com/store/account/subscriptions?sku=${PLAY_PRODUCT_ID}&package=com.pedalmap.app`
+
+// --- Tarjeta regalo (compra única) ---------------------------------------------
+
+export async function loadGiftOffer(): Promise<PlayOffer | null> {
+  const { offers } = await PlayBilling.getProducts({ productId: PLAY_GIFT_PRODUCT_ID, productType: 'inapp' })
+  return offers[0] ?? null
+}
+
+async function issueGiftOnServer(purchaseToken: string): Promise<string> {
+  const base = apiBase()
+  const user = getFirebaseAuth().currentUser
+  if (!base || !user) throw new Error('Inicia sesión para comprar el regalo.')
+  const res = await fetch(`${base}/play/gift`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${await user.getIdToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ purchaseToken }),
+  })
+  const data = (await res.json().catch(() => ({}))) as { error?: string; giftCode?: string }
+  if (!res.ok || !data.giftCode) throw new Error(data.error || 'No se pudo emitir el código.')
+  return data.giftCode
+}
+
+/** Compra el regalo con Google Play y devuelve el código para regalar. */
+export async function purchaseGiftCard(offer: PlayOffer): Promise<string> {
+  const user = getFirebaseAuth().currentUser
+  if (!user || user.isAnonymous) throw new Error('Crea una cuenta gratis para comprar el regalo.')
+  const purchase = await PlayBilling.purchase({
+    productId: offer.productId,
+    obfuscatedAccountId: await obfuscatedAccountId(user.uid),
+  })
+  return issueGiftOnServer(purchase.purchaseToken)
+}
+
+/** Regalos pagados que no llegaron a canjearse en el servidor (cierre de la app, sin red…). */
+export async function recoverPendingGiftCards(): Promise<string[]> {
+  const { purchases } = await PlayBilling.restore({ productType: 'inapp' })
+  const codes: string[] = []
+  for (const p of purchases) {
+    if (!p.products.includes(PLAY_GIFT_PRODUCT_ID) || p.purchaseState !== 1) continue
+    try {
+      codes.push(await issueGiftOnServer(p.purchaseToken))
+    } catch {
+      /* se reintenta en la próxima apertura */
+    }
+  }
+  return codes
+}

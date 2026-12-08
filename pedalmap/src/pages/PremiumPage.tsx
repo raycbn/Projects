@@ -11,7 +11,7 @@ import { useAuth } from '@/app/AuthContext'
 import { stripeService } from '@/services/StripeService'
 import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
 import { PlayPremiumPurchase } from '@/components/premium/PlayPremiumPurchase'
-import { isPlayBillingAvailable } from '@/services/PlayBillingService'
+import { isPlayBillingAvailable, PLAY_GRUPETA_PRODUCT_ID } from '@/services/PlayBillingService'
 import { grupetaService, type GrupetaPackView } from '@/services/GrupetaService'
 import { fetchServerEntitlements, syncServerPlan } from '@/lib/planSync'
 import {
@@ -418,7 +418,18 @@ export function PremiumPage() {
 
         {!isPackOwner && !isPackMember ? (
           !purchasesEnabled ? (
-            <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">El Pack Grupeta no está disponible en la app de Android.</p>
+            isPlayBillingAvailable() ? (
+              <PlayPremiumPurchase
+                signedIn={signedIn}
+                isPremium={isPremium}
+                onMessage={setMessage}
+                productId={PLAY_GRUPETA_PRODUCT_ID}
+                label="Pack"
+                onActivated={() => void grupetaService.getPack().then((r) => setPack(r.pack)).catch(() => null)}
+              />
+            ) : (
+              <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">El Pack Grupeta no está disponible en la app.</p>
+            )
           ) : (
           <div className="mt-4 space-y-2">
             <Button
@@ -521,7 +532,7 @@ export function PremiumPage() {
           setMessage(`Tarjeta regalo canjeada: Premium activo hasta el ${formatPremiumUntil(until)}.`)
         }}
       />
-      {purchasesEnabled ? (
+      {purchasesEnabled || isPlayBillingAvailable() ? (
       <p className="mt-4 text-sm text-[var(--color-stone)]">
         ¿Buscas un regalo para alguien que sale en bici?{' '}
         <Link to="/regalo" className="font-semibold text-[var(--color-forest)] underline">
