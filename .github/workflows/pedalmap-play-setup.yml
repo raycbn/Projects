@@ -4,6 +4,12 @@ name: PedalMap · crear la suscripción en Google Play
 # con la cuenta de servicio invitada. Es idempotente: no toca lo que ya existe.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "Qué configurar"
+        type: choice
+        options: [productos, ficha, todo]
+        default: todo
 
 jobs:
   setup:
@@ -17,4 +23,11 @@ jobs:
         working-directory: Projects/pedalmap
         env:
           PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        if: inputs.what != 'ficha'
         run: node scripts/play-setup-products.mjs
+      - name: Ficha de la tienda (textos, icono, gráfico, capturas)
+        if: inputs.what != 'productos'
+        working-directory: Projects/pedalmap
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/play-store-listing.mjs

@@ -41,7 +41,13 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   })
   const text = await res.text()
-  return { ok: res.ok, status: res.status, body: text ? JSON.parse(text) : {} }
+  let parsed = {}
+  try {
+    parsed = text ? JSON.parse(text) : {}
+  } catch {
+    parsed = { raw: text.slice(0, 200) }
+  }
+  return { ok: res.ok, status: res.status, body: parsed }
 }
 
 const eur = (units, nanos) => ({ currencyCode: 'EUR', units: String(units), nanos })
@@ -118,28 +124,34 @@ await ensureSubscription({
   yearly: eur(119, 990000000),
 })
 
-// Tarjeta regalo: producto de compra única (la app lo consume tras emitir el código).
+// Tarjeta regalo: producto de compra única (API nueva de productos únicos).
+// legacyCompatible para que la Billing Library y purchases.products lo traten como siempre.
 const GIFT = 'pedalmap_regalo_anual'
-const gift = await api('GET', `/inappproducts/${GIFT}`)
-if (gift.ok) {
-  console.log(`${GIFT}: ya existe.`)
-} else {
-  const r = await api('POST', `/inappproducts?autoConvertMissingPrices=true`, {
-    packageName: PKG,
-    sku: GIFT,
-    status: 'active',
-    purchaseType: 'managedUser',
-    defaultPrice: { priceMicros: '39990000', currency: 'EUR' },
-    defaultLanguage: 'es-ES',
-    listings: {
-      'es-ES': {
-        title: 'Tarjeta regalo · 1 año Premium',
-        description: 'Un código para regalar un año de PedalMap Premium.',
-      },
+const OPTION = 'compra'
+const gift = await api('PATCH', `/onetimeproducts/${GIFT}?allowMissing=true&${RV}&updateMask=listings,purchaseOptions`, {
+  packageName: PKG,
+  productId: GIFT,
+  listings: [
+    {
+      languageCode: 'es-ES',
+      title: 'Tarjeta regalo · 1 año Premium',
+      description: 'Un código para regalar un año de PedalMap Premium.',
     },
-  })
-  console.log(
-    `${GIFT}:`,
-    r.ok ? 'creado' : `${r.status} ${JSON.stringify(r.body).slice(0, 300)} → créalo a mano en Monetizar → Productos únicos`,
-  )
-}
+  ],
+  purchaseOptions: [
+    {
+      purchaseOptionId: OPTION,
+      buyOption: { legacyCompatible: true, multiQuantityEnabled: false },
+      regionalPricingAndAvailabilityConfigs: [
+        { regionCode: 'ES', price: eur(39, 990000000), availability: 'AVAILABLE' },
+      ],
+    },
+  ],
+})
+console.log(`${GIFT}:`, gift.ok ? 'creado/actualizado' : `${gift.status} ${JSON.stringify(gift.body).slice(0, 400)}`)
+const giftAct = await api('POST', `/oneTimeProducts/${GIFT}/purchaseOptions:batchUpdateStates`, {
+  requests: [{ activatePurchaseOptionRequest: { packageName: PKG, productId: GIFT, purchaseOptionId: OPTION } }],
+})
+console.log(`${GIFT} activación:`, giftAct.ok ? 'activo' : `${giftAct.status} ${JSON.stringify(giftAct.body).slice(0, 400)}`)
+const giftNow = await api('GET', `/onetimeproducts/${GIFT}`)
+console.log(`${GIFT} estado:`, JSON.stringify(giftNow.body?.purchaseOptions ?? giftNow.body).slice(0, 600))
