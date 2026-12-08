@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
+import { ReportBlockActions } from '@/components/community/ReportBlockActions'
 import { Button } from '@/components/ui/Button'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { activityRepository } from '@/services/ActivityRepository'
@@ -448,6 +449,16 @@ export function ActivityDetailPage() {
           <Button>Nueva salida GPS</Button>
         </Link>
       </div>
+      {!user || activity.userId !== user.uid ? (
+        <ReportBlockActions
+          className="mt-8 border-t border-[var(--color-fog)] pt-4"
+          targetType="activity"
+          targetId={activity.id}
+          ownerId={activity.userId}
+          returnTo={`/actividades/${activity.id}`}
+          onBlocked={() => navigate('/explorar')}
+        />
+      ) : null}
     </main>
   )
 }

@@ -13,6 +13,7 @@ import { stashReadyRoute } from '@/lib/readyRouteHandoff'
 import { useAuth } from '@/app/AuthContext'
 import { SignupCta } from '@/components/auth/SignupCta'
 import { authHref, isPermissionDenied } from '@/lib/publicAccess'
+import { ReportBlockActions } from '@/components/community/ReportBlockActions'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -176,6 +177,16 @@ export function SharedRoutePage() {
           action="guardar esta ruta, exportar el GPX o recalcularla"
         />
       )}
+      {route.userId ? (
+        <ReportBlockActions
+          className="mt-8 border-t border-[var(--color-fog)] pt-4"
+          targetType="route"
+          targetId={route.id}
+          ownerId={route.userId}
+          returnTo={`/route/${shareSlug}`}
+          onBlocked={() => navigate('/explorar')}
+        />
+      ) : null}
     </main>
   )
 }

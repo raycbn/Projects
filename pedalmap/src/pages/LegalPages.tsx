@@ -155,7 +155,13 @@ export function TermsPage() {
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Contenido</h2>
         <p>
           Las rutas públicas que compartas pueden verse en Explorar. No publiques datos personales de
-          terceros ni contenido ilegal.
+          terceros ni contenido ilegal. No toleramos el spam, el acoso, el odio, el contenido sexual
+          ni la suplantación de identidad.
+        </p>
+        <p>
+          Puedes denunciar cualquier perfil, ruta o actividad con el enlace «Denunciar» y bloquear a
+          un usuario para dejar de ver su contenido. Revisamos las denuncias en un plazo máximo de 48
+          horas y retiramos el contenido o suspendemos las cuentas que incumplan estas normas.
         </p>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Contacto</h2>
         <p>
