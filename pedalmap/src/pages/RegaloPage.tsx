@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
+import { isPlayBillingAvailable, loadGiftOffer, purchaseGiftCard } from '@/services/PlayBillingService'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/app/AuthContext'
 import { track } from '@/lib/analytics'
@@ -117,6 +118,29 @@ export function RegaloPage() {
     }
   }
 
+  const [playCode, setPlayCode] = useState<string | null>(null)
+
+  /** App de Android: el regalo se paga con Google Play (compra única). */
+  async function buyWithPlay() {
+    track('gift_checkout_clicked', { signedIn, source: 'play_billing' })
+    if (!signedIn) {
+      navigate(authHref('register', '/regalo'))
+      return
+    }
+    setBusy(true)
+    setMessage(null)
+    try {
+      const offer = await loadGiftOffer()
+      if (!offer) throw new Error('La tarjeta regalo no está disponible ahora mismo.')
+      setPlayCode(await purchaseGiftCard(offer))
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'El pago no se completó.'
+      if (!/cancelad/i.test(msg)) setMessage(msg)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function copyCode(code: string) {
     try {
       await navigator.clipboard.writeText(code)
@@ -189,6 +213,27 @@ export function RegaloPage() {
         </section>
       ) : null}
 
+      {playCode ? (
+        <section aria-live="polite" className="mt-8 rounded-[1.75rem] bg-[var(--color-panel)] p-6 text-white">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-signal)]">
+            ¡Gracias por tu compra!
+          </p>
+          <p className="mt-3 text-sm text-white/75">Este es el código para regalar:</p>
+          <p data-testid="gift-code" className="mt-2 select-all font-mono text-3xl font-bold tracking-wider text-white">
+            {playCode}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button type="button" onClick={() => void copyCode(playCode)}>
+              {copied ? 'Copiado' : 'Copiar código'}
+            </Button>
+          </div>
+          <p className="mt-4 text-sm text-white/75">
+            Se canjea en Premium → «Canjear tarjeta regalo», con una cuenta gratis. Solo se puede usar una
+            vez; también te lo enviamos por correo.
+          </p>
+        </section>
+      ) : null}
+
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="rounded-[1.75rem] bg-[var(--color-panel)] p-6 text-white">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-signal)]">
@@ -209,9 +254,15 @@ export function RegaloPage() {
                 Cargando…
               </Button>
             ) : !canPurchaseInApp() ? (
-              <p className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">
-                {IN_APP_PURCHASE_UNAVAILABLE.replace('Premium', 'la tarjeta regalo')}
-              </p>
+              enabled && isPlayBillingAvailable() ? (
+                <Button className="w-full" disabled={busy} onClick={() => void buyWithPlay()}>
+                  {busy ? 'Abriendo Google Play…' : signedIn ? 'Regalar con Google Play' : 'Crear cuenta y regalar'}
+                </Button>
+              ) : (
+                <p className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">
+                  {IN_APP_PURCHASE_UNAVAILABLE.replace('Premium', 'la tarjeta regalo')}
+                </p>
+              )
             ) : enabled ? (
               <Button className="w-full" disabled={busy} onClick={() => void buy()}>
                 {busy ? 'Abriendo el pago…' : signedIn ? `Regalar por ${price}` : `Crear cuenta y regalar · ${price}`}
@@ -221,7 +272,9 @@ export function RegaloPage() {
                 La tarjeta regalo estará disponible muy pronto.
               </p>
             )}
-            <p className="mt-2 text-xs text-white/50">Pago seguro con Stripe. Necesitas una cuenta gratis para comprar.</p>
+            <p className="mt-2 text-xs text-white/50">
+              {canPurchaseInApp() ? 'Pago seguro con Stripe.' : 'Pago con tu cuenta de Google Play.'} Necesitas una cuenta gratis para comprar.
+            </p>
           </div>
         </div>
 

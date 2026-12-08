@@ -26,6 +26,7 @@ import { routeRepository } from '@/services/RouteRepository'
 import { grupetaService } from '@/services/GrupetaService'
 import { stripeService } from '@/services/StripeService'
 import { canPurchaseInApp } from '@/lib/storePolicy'
+import { isPlayBillingAvailable } from '@/services/PlayBillingService'
 import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection'
 import { doc, getDoc } from 'firebase/firestore'
 import { getDb } from '@/lib/firebase'
@@ -569,7 +570,7 @@ export function ProfilePage() {
                 </Button>
               </Link>
             </section>
-          ) : !user.isAnonymous && profile?.plan !== 'premium' && canPurchaseInApp() ? (
+          ) : !user.isAnonymous && profile?.plan !== 'premium' && (canPurchaseInApp() || isPlayBillingAvailable()) ? (
             <section className="space-y-2 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
               <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Pack Grupeta</h2>
               <p className="text-sm text-[var(--color-stone)]">

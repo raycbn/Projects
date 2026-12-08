@@ -55,54 +55,91 @@ const basePlan = (basePlanId, period, price) => ({
   regionalConfigs: [{ regionCode: 'ES', newSubscriberAvailability: true, price }],
 })
 
-const existing = await api('GET', `/subscriptions/${PRODUCT}`)
-if (existing.ok) {
-  console.log('La suscripción ya existe; no se toca la configuración.')
-} else {
-  const created = await api('POST', `/subscriptions?productId=${PRODUCT}&${RV}`, {
+async function ensureSubscription({ productId, title, benefits, description, monthly, yearly }) {
+  const existing = await api('GET', `/subscriptions/${productId}`)
+  if (existing.ok) {
+    console.log(`${productId}: ya existe; no se toca su configuración.`)
+  } else {
+    const created = await api('POST', `/subscriptions?productId=${productId}&${RV}`, {
+      packageName: PKG,
+      productId,
+      listings: [{ languageCode: 'es-ES', title, benefits, description }],
+      basePlans: [basePlan('mensual', 'P1M', monthly), basePlan('anual', 'P1Y', yearly)],
+    })
+    if (!created.ok) throw new Error(`${productId}: ${created.status} ${JSON.stringify(created.body)}`)
+    console.log(`${productId}: creada.`)
+  }
+  for (const id of ['mensual', 'anual']) {
+    const r = await api('POST', `/subscriptions/${productId}/basePlans/${id}:activate`, {
+      packageName: PKG,
+      productId,
+      basePlanId: id,
+    })
+    console.log(`${productId}/${id}:`, r.ok ? 'activo' : `${r.status} ${JSON.stringify(r.body).slice(0, 200)}`)
+  }
+  const OFFER = 'prueba-7-dias'
+  const offer = await api('GET', `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}`)
+  if (!offer.ok) {
+    const r = await api('POST', `/subscriptions/${productId}/basePlans/anual/offers?offerId=${OFFER}&${RV}`, {
+      packageName: PKG,
+      productId,
+      basePlanId: 'anual',
+      offerId: OFFER,
+      phases: [{ recurrenceCount: 1, duration: 'P7D', regionalConfigs: [{ regionCode: 'ES', free: {} }] }],
+      targeting: { acquisitionRule: { scope: { anySubscriptionInApp: {} } } },
+      regionalConfigs: [{ regionCode: 'ES', newSubscriberAvailability: true }],
+    })
+    console.log(`${productId} oferta:`, r.ok ? 'creada' : `${r.status} ${JSON.stringify(r.body).slice(0, 300)}`)
+  }
+  const act = await api('POST', `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}:activate`, {
     packageName: PKG,
-    productId: PRODUCT,
-    listings: [
-      {
-        languageCode: 'es-ES',
-        title: 'PedalMap Premium',
-        benefits: ['Rutas y GPX ilimitados', 'Objetivo de desnivel ilimitado', 'Avisos de viento en todas tus rutas', 'Fuel incluido'],
-        description: 'Quita los límites de PedalMap y añade Fuel.',
-      },
-    ],
-    basePlans: [basePlan('mensual', 'P1M', eur(4, 990000000)), basePlan('anual', 'P1Y', eur(39, 990000000))],
-  })
-  if (!created.ok) throw new Error(`crear suscripción: ${created.status} ${JSON.stringify(created.body)}`)
-  console.log('Suscripción creada.')
-}
-
-for (const id of ['mensual', 'anual']) {
-  const r = await api('POST', `/subscriptions/${PRODUCT}/basePlans/${id}:activate`, {
-    packageName: PKG,
-    productId: PRODUCT,
-    basePlanId: id,
-  })
-  console.log(`plan ${id}:`, r.ok ? 'activo' : `${r.status} ${JSON.stringify(r.body).slice(0, 200)}`)
-}
-
-const OFFER = 'prueba-7-dias'
-const offer = await api('GET', `/subscriptions/${PRODUCT}/basePlans/anual/offers/${OFFER}`)
-if (!offer.ok) {
-  const r = await api('POST', `/subscriptions/${PRODUCT}/basePlans/anual/offers?offerId=${OFFER}&${RV}`, {
-    packageName: PKG,
-    productId: PRODUCT,
+    productId,
     basePlanId: 'anual',
     offerId: OFFER,
-    phases: [{ recurrenceCount: 1, duration: 'P7D', regionalConfigs: [{ regionCode: 'ES', free: {} }] }],
-    targeting: { acquisitionRule: { scope: { anySubscriptionInApp: {} } } },
-    regionalConfigs: [{ regionCode: 'ES', newSubscriberAvailability: true }],
   })
-  console.log('oferta de prueba:', r.ok ? 'creada' : `${r.status} ${JSON.stringify(r.body).slice(0, 300)}`)
+  console.log(`${productId} oferta:`, act.ok ? 'activa' : `${act.status} ${JSON.stringify(act.body).slice(0, 200)}`)
 }
-const act = await api('POST', `/subscriptions/${PRODUCT}/basePlans/anual/offers/${OFFER}:activate`, {
-  packageName: PKG,
+
+await ensureSubscription({
   productId: PRODUCT,
-  basePlanId: 'anual',
-  offerId: OFFER,
+  title: 'PedalMap Premium',
+  benefits: ['Rutas y GPX ilimitados', 'Objetivo de desnivel ilimitado', 'Avisos de viento en todas tus rutas', 'Fuel incluido'],
+  description: 'Quita los límites de PedalMap y añade Fuel.',
+  monthly: eur(4, 990000000),
+  yearly: eur(39, 990000000),
 })
-console.log('oferta de prueba:', act.ok ? 'activa' : `${act.status} ${JSON.stringify(act.body).slice(0, 200)}`)
+
+await ensureSubscription({
+  productId: 'pedalmap_grupeta',
+  title: 'PedalMap Pack Grupeta',
+  benefits: ['4 cuentas Premium', 'Tú + 3 compañeros', 'Fuel para las 4 plazas', 'Asignas los emails tú'],
+  description: 'Premium para ti y tres compañeros de grupeta.',
+  monthly: eur(14, 990000000),
+  yearly: eur(119, 990000000),
+})
+
+// Tarjeta regalo: producto de compra única (la app lo consume tras emitir el código).
+const GIFT = 'pedalmap_regalo_anual'
+const gift = await api('GET', `/inappproducts/${GIFT}`)
+if (gift.ok) {
+  console.log(`${GIFT}: ya existe.`)
+} else {
+  const r = await api('POST', `/inappproducts?autoConvertMissingPrices=true`, {
+    packageName: PKG,
+    sku: GIFT,
+    status: 'active',
+    purchaseType: 'managedUser',
+    defaultPrice: { priceMicros: '39990000', currency: 'EUR' },
+    defaultLanguage: 'es-ES',
+    listings: {
+      'es-ES': {
+        title: 'Tarjeta regalo · 1 año Premium',
+        description: 'Un código para regalar un año de PedalMap Premium.',
+      },
+    },
+  })
+  console.log(
+    `${GIFT}:`,
+    r.ok ? 'creado' : `${r.status} ${JSON.stringify(r.body).slice(0, 300)} → créalo a mano en Monetizar → Productos únicos`,
+  )
+}

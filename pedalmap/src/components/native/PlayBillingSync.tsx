@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useAuth } from '@/app/AuthContext'
 import { syncServerPlan } from '@/lib/planSync'
-import { isPlayBillingAvailable, restorePlayPurchases } from '@/services/PlayBillingService'
+import { isPlayBillingAvailable, recoverPendingGiftCards, restorePlayPurchases } from '@/services/PlayBillingService'
 
 /** Al abrir la app con sesión, reenvía las suscripciones de Play (renovaciones). */
 export function PlayBillingSync() {
@@ -13,6 +13,8 @@ export function PlayBillingSync() {
     void restorePlayPurchases()
       .then((r) => (r.restored > 0 ? syncServerPlan() : null))
       .catch(() => null)
+    // Los códigos recuperados ya llegan por email al comprador.
+    void recoverPendingGiftCards().catch(() => null)
   }, [user])
   return null
 }

@@ -204,15 +204,18 @@ async function readPlayToken(
   sa: NonNullable<ReturnType<typeof parseServiceAccount>>,
   projectId: string,
   uid: string,
-): Promise<string | null> {
+): Promise<{ token: string; productId?: string } | null> {
   try {
     const token = await getAccessToken(sa)
     const res = await fetch(`${firestoreBase(projectId)}/subscriptions/${encodeURIComponent(uid)}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) return null
-    const doc = (await res.json()) as { fields?: { playPurchaseToken?: { stringValue?: string } } }
-    return doc.fields?.playPurchaseToken?.stringValue || null
+    const doc = (await res.json()) as {
+      fields?: { playPurchaseToken?: { stringValue?: string }; playProductId?: { stringValue?: string } }
+    }
+    const playToken = doc.fields?.playPurchaseToken?.stringValue
+    return playToken ? { token: playToken, productId: doc.fields?.playProductId?.stringValue } : null
   } catch {
     return null
   }
@@ -225,8 +228,8 @@ export async function deleteUserAccount(env: Env, uid: string): Promise<AccountD
 
   const canceledSubscriptions = await cancelStripeSubscriptions(env, uid)
   // Google Play: deja de renovar (best effort; el usuario también la ve en Play Store).
-  const playToken = await readPlayToken(env, sa, projectId, uid)
-  if (playToken) await cancelPlaySubscription(env, playToken)
+  const play = await readPlayToken(env, sa, projectId, uid)
+  if (play) await cancelPlaySubscription(env, play.token, play.productId)
 
   const ctx: Ctx = {
     projectId,

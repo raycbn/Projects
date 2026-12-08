@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { syncServerPlan } from '@/lib/planSync'
 import {
   describeOffer,
+  PLAY_PRODUCT_ID,
   loadPlayOffers,
   pickOffers,
   PLAY_MANAGE_SUBSCRIPTION_URL,
@@ -20,29 +21,47 @@ function trialLabel(period: string): string {
   return `${n} ${unit} gratis`
 }
 
-type Props = { signedIn: boolean; isPremium: boolean; onMessage: (m: string) => void }
+type Props = {
+  signedIn: boolean
+  isPremium: boolean
+  onMessage: (m: string) => void
+  /** pedalmap_premium (individual) o pedalmap_grupeta (pack de 4). */
+  productId?: string
+  /** Texto del plan en los botones, p. ej. «Pack». */
+  label?: string
+  /** Tras activar (p. ej. recargar el pack Grupeta). */
+  onActivated?: () => void
+}
 
 /** Compra de Premium con Google Play (solo en la app de Android). */
-export function PlayPremiumPurchase({ signedIn, isPremium, onMessage }: Props) {
+export function PlayPremiumPurchase({
+  signedIn,
+  isPremium,
+  onMessage,
+  productId = PLAY_PRODUCT_ID,
+  label = '',
+  onActivated,
+}: Props) {
   const [offers, setOffers] = useState<Partial<Record<'month' | 'year', PlayOffer>> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    loadPlayOffers()
+    loadPlayOffers(productId)
       .then((list) => !cancelled && setOffers(pickOffers(list)))
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Google Play no está disponible.'))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [productId])
 
   async function buy(offer: PlayOffer) {
     setBusy(true)
     try {
       const r = await purchasePremium(offer)
       await syncServerPlan().catch(() => null)
+      onActivated?.()
       onMessage(r.plan === 'premium' ? '¡Premium activado! Gracias por apoyar PedalMap.' : 'Pago recibido; Premium se activará en unos minutos.')
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'El pago no se completó.'
@@ -102,7 +121,7 @@ export function PlayPremiumPurchase({ signedIn, isPremium, onMessage }: Props) {
       {mo ? <p className="text-xs text-white/45">o {mo.price}/mes</p> : null}
       {year ? (
         <Button className="w-full" disabled={busy || !signedIn} onClick={() => void buy(year)}>
-          {y?.trialPeriod ? `Probar ${trialLabel(y.trialPeriod)} · Anual` : `Anual ${y?.price}`}
+          {y?.trialPeriod ? `Probar ${trialLabel(y.trialPeriod)} · ${label ? `${label} anual` : 'Anual'}` : `${label ? `${label} anual` : 'Anual'} ${y?.price}`}
         </Button>
       ) : null}
       {month ? (
@@ -112,7 +131,7 @@ export function PlayPremiumPurchase({ signedIn, isPremium, onMessage }: Props) {
           disabled={busy || !signedIn}
           onClick={() => void buy(month)}
         >
-          Mensual {mo?.price}
+          {label ? `${label} mensual` : 'Mensual'} {mo?.price}
         </Button>
       ) : null}
       {!signedIn ? <p className="text-xs text-white/55">Crea una cuenta gratis para suscribirte.</p> : null}

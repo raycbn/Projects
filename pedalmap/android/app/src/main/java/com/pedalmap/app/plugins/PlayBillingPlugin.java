@@ -78,12 +78,16 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
     @PluginMethod
     public void getProducts(PluginCall call) {
         String productId = call.getString("productId", "pedalmap_premium");
+        // "subs" (suscripción) o "inapp" (compra única, p. ej. la tarjeta regalo).
+        String type = "inapp".equals(call.getString("productType", "subs"))
+            ? BillingClient.ProductType.INAPP
+            : BillingClient.ProductType.SUBS;
         whenReady(call, () -> {
             QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(
                     QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(productId)
-                        .setProductType(BillingClient.ProductType.SUBS)
+                        .setProductType(type)
                         .build()))
                 .build();
             billingClient.queryProductDetailsAsync(params, (result, queryResult) -> {
@@ -91,28 +95,45 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                     call.reject("No se pudieron cargar los planes (" + result.getResponseCode() + ")", "query_failed");
                     return;
                 }
-                cachedDetails.clear();
-                cachedDetails.addAll(queryResult.getProductDetailsList());
                 JSArray offers = new JSArray();
-                for (ProductDetails details : cachedDetails) {
+                for (ProductDetails details : queryResult.getProductDetailsList()) {
+                    cacheDetails(details);
                     List<ProductDetails.SubscriptionOfferDetails> list = details.getSubscriptionOfferDetails();
-                    if (list == null) continue;
-                    for (ProductDetails.SubscriptionOfferDetails offer : list) {
+                    if (list != null) {
+                        for (ProductDetails.SubscriptionOfferDetails offer : list) {
+                            JSObject o = new JSObject();
+                            o.put("productId", details.getProductId());
+                            o.put("basePlanId", offer.getBasePlanId());
+                            o.put("offerId", offer.getOfferId());
+                            o.put("offerToken", offer.getOfferToken());
+                            JSArray phases = new JSArray();
+                            for (ProductDetails.PricingPhase phase : offer.getPricingPhases().getPricingPhaseList()) {
+                                JSObject ph = new JSObject();
+                                ph.put("formattedPrice", phase.getFormattedPrice());
+                                ph.put("priceAmountMicros", phase.getPriceAmountMicros());
+                                ph.put("currency", phase.getPriceCurrencyCode());
+                                ph.put("billingPeriod", phase.getBillingPeriod());
+                                ph.put("recurrenceMode", phase.getRecurrenceMode());
+                                phases.put(ph);
+                            }
+                            o.put("pricingPhases", phases);
+                            offers.put(o);
+                        }
+                    }
+                    ProductDetails.OneTimePurchaseOfferDetails oneTime = details.getOneTimePurchaseOfferDetails();
+                    if (oneTime != null) {
                         JSObject o = new JSObject();
                         o.put("productId", details.getProductId());
-                        o.put("basePlanId", offer.getBasePlanId());
-                        o.put("offerId", offer.getOfferId());
-                        o.put("offerToken", offer.getOfferToken());
+                        o.put("basePlanId", "");
+                        o.put("offerToken", "");
                         JSArray phases = new JSArray();
-                        for (ProductDetails.PricingPhase phase : offer.getPricingPhases().getPricingPhaseList()) {
-                            JSObject p = new JSObject();
-                            p.put("formattedPrice", phase.getFormattedPrice());
-                            p.put("priceAmountMicros", phase.getPriceAmountMicros());
-                            p.put("currency", phase.getPriceCurrencyCode());
-                            p.put("billingPeriod", phase.getBillingPeriod());
-                            p.put("recurrenceMode", phase.getRecurrenceMode());
-                            phases.put(p);
-                        }
+                        JSObject ph = new JSObject();
+                        ph.put("formattedPrice", oneTime.getFormattedPrice());
+                        ph.put("priceAmountMicros", oneTime.getPriceAmountMicros());
+                        ph.put("currency", oneTime.getPriceCurrencyCode());
+                        ph.put("billingPeriod", "");
+                        ph.put("recurrenceMode", 0);
+                        phases.put(ph);
                         o.put("pricingPhases", phases);
                         offers.put(o);
                     }
@@ -124,36 +145,41 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
         });
     }
 
+    private void cacheDetails(ProductDetails details) {
+        for (int i = 0; i < cachedDetails.size(); i++) {
+            if (cachedDetails.get(i).getProductId().equals(details.getProductId())) {
+                cachedDetails.set(i, details);
+                return;
+            }
+        }
+        cachedDetails.add(details);
+    }
+
     @PluginMethod
     public void purchase(PluginCall call) {
-        String offerToken = call.getString("offerToken");
+        String productId = call.getString("productId");
+        String offerToken = call.getString("offerToken", "");
         String accountId = call.getString("obfuscatedAccountId");
-        if (offerToken == null || accountId == null) {
+        if (productId == null || accountId == null) {
             call.reject("Faltan datos de la compra", "bad_request");
             return;
         }
         ProductDetails selected = null;
         for (ProductDetails details : cachedDetails) {
-            List<ProductDetails.SubscriptionOfferDetails> list = details.getSubscriptionOfferDetails();
-            if (list == null) continue;
-            for (ProductDetails.SubscriptionOfferDetails offer : list) {
-                if (offerToken.equals(offer.getOfferToken())) selected = details;
-            }
+            if (productId.equals(details.getProductId())) selected = details;
         }
         if (selected == null) {
-            call.reject("Plan no encontrado; recarga los precios", "offer_not_found");
+            call.reject("Producto no encontrado; recarga los precios", "offer_not_found");
             return;
         }
-        final ProductDetails productDetails = selected;
+        BillingFlowParams.ProductDetailsParams.Builder item = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(selected);
+        if (offerToken != null && !offerToken.isEmpty()) item.setOfferToken(offerToken);
+        BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(Collections.singletonList(item.build()))
+            .setObfuscatedAccountId(accountId)
+            .build();
         whenReady(call, () -> {
-            BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(Collections.singletonList(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(productDetails)
-                        .setOfferToken(offerToken)
-                        .build()))
-                .setObfuscatedAccountId(accountId)
-                .build();
             pendingPurchaseCall = call;
             call.setKeepAlive(true);
             getActivity().runOnUiThread(() -> {
@@ -192,8 +218,11 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
 
     @PluginMethod
     public void restore(PluginCall call) {
+        String type = "inapp".equals(call.getString("productType", "subs"))
+            ? BillingClient.ProductType.INAPP
+            : BillingClient.ProductType.SUBS;
         whenReady(call, () -> billingClient.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
+            QueryPurchasesParams.newBuilder().setProductType(type).build(),
             (result, purchases) -> {
                 if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
                     call.reject("No se pudieron consultar las compras (" + result.getResponseCode() + ")", "query_failed");
