@@ -31,6 +31,7 @@ const OWN_SUBCOLLECTIONS = [
   'follows/{uid}/following',
   'follows/{uid}/followers',
   'notifications/{uid}/items',
+  'blocks/{uid}/users',
 ]
 
 /** Colecciones donde el uid va en un campo. */
@@ -42,6 +43,7 @@ const OWNED_BY_FIELD: Array<{ collection: string; field: string }> = [
   { collection: 'challenges', field: 'createdBy' },
   { collection: 'gpsConnections', field: 'uid' },
   { collection: 'playPurchases', field: 'uid' },
+  { collection: 'contentReports', field: 'reporterId' },
 ]
 
 export type AccountDeletionResult = {

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
+import { useBlockedUsers } from '@/hooks/useBlockedUsers'
+import { withoutBlocked } from '@/services/ModerationService'
 import { Button } from '@/components/ui/Button'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { communityService } from '@/services/CommunityService'
@@ -32,9 +34,9 @@ export function ExplorePage() {
 
   const { user, profile, firebaseReady } = useAuth()
   const [tab, setTab] = useState<Tab>('rutas')
-  const [routes, setRoutes] = useState<SavedRoute[]>([])
-  const [feed, setFeed] = useState<SavedRoute[]>([])
-  const [people, setPeople] = useState<PublicProfile[]>([])
+  const [routesRaw, setRoutes] = useState<SavedRoute[]>([])
+  const [feedRaw, setFeed] = useState<SavedRoute[]>([])
+  const [peopleRaw, setPeople] = useState<PublicProfile[]>([])
   const [followingIds, setFollowingIds] = useState<Set<string>>(new Set())
   const [followingProfiles, setFollowingProfiles] = useState<PublicProfile[]>([])
   const [authorNames, setAuthorNames] = useState<Record<string, string>>({})
@@ -47,9 +49,14 @@ export function ExplorePage() {
   const [peopleQuery, setPeopleQuery] = useState('')
   const [peoplePage, setPeoplePage] = useState(0)
   const [cheers, setCheers] = useState<Record<string, { count: number; cheered: boolean }>>({})
-  const [nearYou, setNearYou] = useState<PublicProfile[]>([])
+  const [nearYouRaw, setNearYou] = useState<PublicProfile[]>([])
   const [myCity, setMyCity] = useState<string | null>(null)
   const ready = firebaseReady && communityService.isConfigured()
+  const blocked = useBlockedUsers(user && !user.isAnonymous ? user.uid : null)
+  const routes = useMemo(() => withoutBlocked(routesRaw, blocked, (r) => r.userId), [routesRaw, blocked])
+  const feed = useMemo(() => withoutBlocked(feedRaw, blocked, (r) => r.userId), [feedRaw, blocked])
+  const people = useMemo(() => withoutBlocked(peopleRaw, blocked, (p) => p.uid), [peopleRaw, blocked])
+  const nearYou = useMemo(() => withoutBlocked(nearYouRaw, blocked, (p) => p.uid), [nearYouRaw, blocked])
   const signedIn = Boolean(user && !user.isAnonymous)
 
   const refreshFollowing = useCallback(async () => {

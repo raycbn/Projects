@@ -794,3 +794,43 @@ describe('Firestore Rules — S10 emails de ciclo de vida', () => {
     )
   })
 })
+
+describe('Firestore Rules — denuncias y bloqueos (UGC)', () => {
+  const report = (over: Record<string, unknown> = {}) => ({
+    reporterId: 'cyclist-a',
+    targetType: 'route',
+    targetId: 'route-1',
+    targetOwnerId: 'cyclist-b',
+    reason: 'spam',
+    details: '',
+    status: 'open',
+    createdAt: serverTimestamp(),
+    ...over,
+  })
+
+  it('una cuenta puede denunciar contenido ajeno pero nadie puede leer las denuncias', async () => {
+    const a = registeredContext('cyclist-a').firestore()
+    const anon = testEnv.unauthenticatedContext().firestore()
+    await assertSucceeds(setDoc(doc(a, 'contentReports/r1'), report()))
+    await assertFails(getDocFromServer(doc(a, 'contentReports/r1')))
+    await assertFails(getDocs(collection(a, 'contentReports')))
+    await assertFails(setDoc(doc(anon, 'contentReports/r2'), report()))
+    await assertFails(setDoc(doc(a, 'contentReports/r3'), report({ reporterId: 'cyclist-b' })))
+    await assertFails(setDoc(doc(a, 'contentReports/r4'), report({ reason: 'whatever' })))
+    await assertFails(setDoc(doc(a, 'contentReports/r5'), report({ status: 'resolved' })))
+    await assertFails(setDoc(doc(a, 'contentReports/r6'), report({ targetOwnerId: 'cyclist-a' })))
+    await assertFails(setDoc(doc(a, 'contentReports/r7'), report({ extra: true })))
+  })
+
+  it('solo el dueño gestiona su lista de bloqueados', async () => {
+    const a = registeredContext('cyclist-a').firestore()
+    const b = registeredContext('cyclist-b').firestore()
+    const blockDoc = { blockedUid: 'cyclist-b', createdAt: serverTimestamp() }
+    await assertSucceeds(setDoc(doc(a, 'blocks/cyclist-a/users/cyclist-b'), blockDoc))
+    await assertSucceeds(getDocs(collection(a, 'blocks/cyclist-a/users')))
+    await assertFails(getDocs(collection(b, 'blocks/cyclist-a/users')))
+    await assertFails(setDoc(doc(b, 'blocks/cyclist-a/users/cyclist-c'), { blockedUid: 'cyclist-c', createdAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(a, 'blocks/cyclist-a/users/cyclist-a'), { blockedUid: 'cyclist-a', createdAt: serverTimestamp() }))
+    await assertSucceeds(deleteDoc(doc(a, 'blocks/cyclist-a/users/cyclist-b')))
+  })
+})

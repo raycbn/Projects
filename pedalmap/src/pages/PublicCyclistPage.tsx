@@ -6,6 +6,8 @@ import { SignupCta } from '@/components/auth/SignupCta'
 import { authHref, isPermissionDenied } from '@/lib/publicAccess'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useBlockedUsers } from '@/hooks/useBlockedUsers'
+import { ReportBlockActions } from '@/components/community/ReportBlockActions'
 import { communityService } from '@/services/CommunityService'
 import { routeRepository } from '@/services/RouteRepository'
 import { activityRepository } from '@/services/ActivityRepository'
@@ -31,6 +33,8 @@ export function PublicCyclistPage() {
   const ready = firebaseReady && communityService.isConfigured()
   const signedIn = Boolean(user && !user.isAnonymous)
   const isSelf = Boolean(user && uid && user.uid === uid)
+  const blocked = useBlockedUsers(signedIn ? user?.uid : null)
+  const isBlocked = !isSelf && blocked.has(uid)
 
   const name = useMemo(
     () => resolvePublicDisplayName(person?.displayName, null) || 'Ciclista',
@@ -209,7 +213,7 @@ export function PublicCyclistPage() {
                   {person.city ? (
                     <p className="mt-0.5 text-xs font-semibold text-[var(--color-trail)]">{person.city}</p>
                   ) : null}
-                  {person.bio ? (
+                  {person.bio && !isBlocked ? (
                     <p className="mt-1 text-sm text-[var(--color-stone)]">{person.bio}</p>
                   ) : null}
                 </div>
@@ -249,6 +253,10 @@ export function PublicCyclistPage() {
                       Editar mi perfil
                     </Button>
                   </Link>
+                ) : isBlocked ? (
+                  <span className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-mist)] px-4 text-sm font-semibold text-[var(--color-stone)]">
+                    Usuario bloqueado
+                  </span>
                 ) : following ? (
                   <>
                     <span className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-mist)] px-4 text-sm font-semibold text-[var(--color-forest)]">
@@ -273,10 +281,27 @@ export function PublicCyclistPage() {
                   onClose={() => setShowSignupCta(false)}
                 />
               ) : null}
+              {!isSelf ? (
+                <ReportBlockActions
+                  className="mt-4"
+                  targetType="user"
+                  targetId={uid}
+                  ownerId={uid}
+                  ownerName={name}
+                  returnTo={`/ciclista/${uid}`}
+                  onBlocked={() => setFollowing(false)}
+                />
+              ) : null}
             </div>
           </section>
 
-          {activities.length > 0 ? (
+          {isBlocked ? (
+            <p className="rounded-3xl bg-white/80 p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
+              Has bloqueado a este usuario: no ves sus rutas ni sus actividades.
+            </p>
+          ) : null}
+
+          {!isBlocked && activities.length > 0 ? (
             <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
               <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
                 Salidas públicas
@@ -313,6 +338,7 @@ export function PublicCyclistPage() {
             </section>
           ) : null}
 
+          {!isBlocked ? (
           <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
             <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
               Rutas públicas
@@ -349,6 +375,7 @@ export function PublicCyclistPage() {
               </ul>
             )}
           </section>
+          ) : null}
         </div>
       )}
     </main>
