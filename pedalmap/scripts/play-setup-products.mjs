@@ -41,7 +41,13 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   })
   const text = await res.text()
-  return { ok: res.ok, status: res.status, body: text ? JSON.parse(text) : {} }
+  let parsed = {}
+  try {
+    parsed = text ? JSON.parse(text) : {}
+  } catch {
+    parsed = { raw: text.slice(0, 200) }
+  }
+  return { ok: res.ok, status: res.status, body: parsed }
 }
 
 const eur = (units, nanos) => ({ currencyCode: 'EUR', units: String(units), nanos })
@@ -122,7 +128,7 @@ await ensureSubscription({
 // legacyCompatible para que la Billing Library y purchases.products lo traten como siempre.
 const GIFT = 'pedalmap_regalo_anual'
 const OPTION = 'compra'
-const gift = await api('PATCH', `/oneTimeProducts/${GIFT}?allowMissing=true&${RV}&updateMask=listings,purchaseOptions`, {
+const gift = await api('PATCH', `/onetimeproducts/${GIFT}?allowMissing=true&${RV}&updateMask=listings,purchaseOptions`, {
   packageName: PKG,
   productId: GIFT,
   listings: [
@@ -143,7 +149,7 @@ const gift = await api('PATCH', `/oneTimeProducts/${GIFT}?allowMissing=true&${RV
   ],
 })
 console.log(`${GIFT}:`, gift.ok ? 'creado/actualizado' : `${gift.status} ${JSON.stringify(gift.body).slice(0, 400)}`)
-const giftAct = await api('POST', `/oneTimeProducts/${GIFT}/purchaseOptions:batchUpdateStates`, {
+const giftAct = await api('POST', `/onetimeproducts/${GIFT}/purchaseOptions:batchUpdateStates`, {
   requests: [{ activatePurchaseOptionRequest: { packageName: PKG, productId: GIFT, purchaseOptionId: OPTION } }],
 })
 console.log(`${GIFT} activación:`, giftAct.ok ? 'activo' : `${giftAct.status} ${JSON.stringify(giftAct.body).slice(0, 400)}`)
