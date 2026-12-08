@@ -74,7 +74,10 @@ jobs:
 
       - name: Capacitor · sync Android
         working-directory: Projects/pedalmap
-        run: npx cap sync android
+        run: |
+          # dist/social son vídeos y zips para redes (~90 MB) que la app no usa: fuera del AAB.
+          rm -rf dist/social
+          npx cap sync android
 
       - name: Firma · keystore de subida
         id: signing
