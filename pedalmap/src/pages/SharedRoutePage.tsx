@@ -4,7 +4,7 @@ import { RouteSummary } from '@/components/route/RouteSummary'
 import { ElevationChart } from '@/components/route/ElevationChart'
 import { Button } from '@/components/ui/Button'
 import type { BikeType, SavedRoute } from '@/domain/types'
-import { formatDistance, formatElevation } from '@/lib/stats'
+import { formatDistance, formatElevation, formatPlannedElevation } from '@/lib/stats'
 import { routeRepository } from '@/services/RouteRepository'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { usePageMeta } from '@/hooks/usePageMeta'
@@ -115,7 +115,7 @@ export function SharedRoutePage() {
       )}
       <p className="mt-2 text-sm text-[var(--color-stone)]">
         {formatDistance(route.stats.distanceMeters)} ·{' '}
-        {formatElevation(route.stats.elevationGainMeters)} · {bikeLabel(route.bikeType)}
+        {formatPlannedElevation(route.stats.elevationGainMeters)} · {bikeLabel(route.bikeType)}
       </p>
       <div className="mt-6 h-[50vh] overflow-hidden rounded-3xl ring-1 ring-[var(--color-fog)]">
         <Suspense fallback={<div className="flex h-full items-center justify-center">Cargando mapa…</div>}>

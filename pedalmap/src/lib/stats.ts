@@ -10,6 +10,19 @@ const EARTH_RADIUS_M = 6371000
  */
 export const CYCLING_ELEVATION_THRESHOLD_M = 3
 
+/**
+ * Planned routes use a 30 m DEM, which has more stair-step noise than a
+ * barometer. 5 m sits between barometer devices (~2–3 m) and Strava's DEM
+ * cut (10 m): on Cercedilla→Navacerrada it lands within ~1 % of the net climb.
+ */
+export const DEM_ELEVATION_THRESHOLD_M = 5
+
+/** Threshold by sample spacing: dense GPS keeps 3 m, DEM-spaced profiles 5 m. */
+export function elevationThresholdFor(profile: ElevationPoint[]): number {
+  const spacing = medianSampleSpacingMeters(profile)
+  return spacing > GPS_DENSE_SAMPLE_SPACING_M ? DEM_ELEVATION_THRESHOLD_M : CYCLING_ELEVATION_THRESHOLD_M
+}
+
 /** Moving-average window (samples) to damp DEM stair-steps before gain. */
 export const CYCLING_ELEVATION_SMOOTH_WINDOW = 5
 
@@ -166,7 +179,7 @@ export function normalizeCyclingElevationProfile(profile: ElevationPoint[]): Ele
  */
 export function computeElevationStats(
   profile: ElevationPoint[],
-  thresholdMeters = CYCLING_ELEVATION_THRESHOLD_M,
+  thresholdMeters?: number,
 ): {
   gain: number
   loss: number
@@ -176,6 +189,7 @@ export function computeElevationStats(
 } {
   const sanitized = normalizeCyclingElevationProfile(profile)
   const cleaned = smoothElevationProfile(sanitized)
+  thresholdMeters ??= elevationThresholdFor(sanitized)
   if (cleaned.length === 0) {
     return { gain: 0, loss: 0, significantClimbs: 0 }
   }
@@ -330,6 +344,11 @@ export function formatDistance(meters: number, locale = 'es-ES'): string {
 export function formatElevation(meters: number, locale = 'es-ES'): string {
   const sign = meters >= 0 ? '+' : ''
   return `${sign}${Math.round(meters).toLocaleString(locale)} m`
+}
+
+/** Planned (map/DEM) climb: an estimate, shown as «≈ +700 m». */
+export function formatPlannedElevation(meters: number, locale = 'es-ES'): string {
+  return `≈ ${formatElevation(meters, locale)}`
 }
 
 export function formatDuration(seconds: number, localeMode: 'short' | 'live' = 'short'): string {

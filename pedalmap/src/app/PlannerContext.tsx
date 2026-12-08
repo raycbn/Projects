@@ -22,6 +22,7 @@ import type {
   RouteType,
   Waypoint,
 } from '@/domain/types'
+import { approximatePlaceName, CURRENT_LOCATION_LABEL, isCurrentLocationLabel, nearPlaceLabel } from '@/lib/approximatePlace'
 import { RoutingError } from '@/domain/types'
 import { routeService } from '@/services/RouteService'
 import { track } from '@/lib/analytics'
@@ -1013,7 +1014,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
                 return [
                   {
                     id: 'start',
-                    name: 'Estoy aquí',
+                    name: CURRENT_LOCATION_LABEL,
                     position,
                     order: 0,
                     kind: 'start' as const,
@@ -1028,6 +1029,22 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
                   : prev,
               )
               resolve()
+              // Nombre aproximado (barrio/pueblo) para títulos y rutas compartidas,
+              // sin calle ni número por privacidad.
+              void approximatePlaceName(position).then((label) => {
+                if (!label) return
+                const rename = (prev: Waypoint[]) =>
+                  prev.map((w) =>
+                    w.kind === 'start' &&
+                    isCurrentLocationLabel(w.name) &&
+                    w.position.lat === position.lat &&
+                    w.position.lng === position.lng
+                      ? { ...w, name: nearPlaceLabel(label) }
+                      : w,
+                  )
+                setWaypoints(rename)
+                setEditDraft((prev) => (prev ? { ...prev, waypoints: rename(prev.waypoints) } : prev))
+              })
             },
             () => {
               setErrorMessage('No pudimos obtener tu ubicación. Revisa permisos de GPS.')

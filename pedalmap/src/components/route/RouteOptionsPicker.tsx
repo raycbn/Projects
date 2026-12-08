@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import type { RouteAlternative } from '@/domain/types'
-import { formatDistance, formatElevation } from '@/lib/stats'
+import { formatDistance, formatPlannedElevation } from '@/lib/stats'
 import { isRouteOptionPremiumLocked } from '@/lib/routeOptionAccess'
 import { hasSurfaceData } from '@/lib/bikeSurfaceProfile'
 
@@ -67,7 +67,7 @@ export function RouteOptionsPicker({
             </span>
             <span className="mt-0.5 block font-medium opacity-80">
               {formatDistance(opt.stats.distanceMeters)} ·{' '}
-              {formatElevation(opt.stats.elevationGainMeters)}
+              {formatPlannedElevation(opt.stats.elevationGainMeters)}
               {score != null ? ` · aptitud ${Math.round(score)}` : ''}
               {locked ? ' · desbloquear' : ''}
             </span>

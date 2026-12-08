@@ -10,7 +10,9 @@ import type {
 } from '@/domain/types'
 import { RoutingError } from '@/domain/types'
 import { rankRouteOptions } from '@/lib/routeOptions'
+import { approximatePlaceName, isCurrentLocationLabel } from '@/lib/approximatePlace'
 import { shortPlaceNameForTitle } from '@/lib/shortPlaceName'
+import { applySteepnessToStats } from '@/lib/steepness'
 
 export interface CalculateRouteInput {
   waypoints: Waypoint[]
@@ -56,10 +58,17 @@ export class RouteService {
     }
 
     const result: RoutingResult = await this.provider.calculateRoute(parsed.data)
-    const startName = sorted[0]?.name ? shortPlaceNameForTitle(sorted[0].name) : undefined
-    const endName = sorted[sorted.length - 1]?.name
-      ? shortPlaceNameForTitle(sorted[sorted.length - 1].name)
-      : undefined
+    const titleName = async (w: Waypoint | undefined): Promise<string | undefined> => {
+      if (!w?.name) return undefined
+      if (isCurrentLocationLabel(w.name)) {
+        // Nunca «Circular desde Estoy aquí»: zona aproximada o nada.
+        const approx = input.title ? null : await approximatePlaceName(w.position, { timeoutMs: 2500 })
+        return approx ? shortPlaceNameForTitle(approx) : undefined
+      }
+      return shortPlaceNameForTitle(w.name)
+    }
+    const startName = await titleName(sorted[0])
+    const endName = await titleName(sorted[sorted.length - 1])
     const title =
       input.title ||
       (input.routeType === 'circular'
@@ -76,7 +85,7 @@ export class RouteService {
       {
         geometry: result.geometry,
         elevationProfile: result.elevationProfile,
-        stats: result.stats,
+        stats: applySteepnessToStats(result.stats, result.elevationProfile, input.bikeType),
         instructions: result.rawInstructions,
         maneuvers: result.rawManeuvers,
         surfaceEdges: result.surfaceEdges,
@@ -88,7 +97,7 @@ export class RouteService {
       ...(result.alternatives ?? []).map((alt) => ({
         geometry: alt.geometry,
         elevationProfile: alt.elevationProfile,
-        stats: alt.stats,
+        stats: applySteepnessToStats(alt.stats, alt.elevationProfile, input.bikeType),
         instructions: alt.rawInstructions ?? result.rawInstructions,
         maneuvers: alt.rawManeuvers ?? result.rawManeuvers,
         surfaceEdges: alt.surfaceEdges ?? result.surfaceEdges,
