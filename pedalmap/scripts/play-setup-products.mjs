@@ -149,7 +149,9 @@ const gift = await api('PATCH', `/onetimeproducts/${GIFT}?allowMissing=true&${RV
   ],
 })
 console.log(`${GIFT}:`, gift.ok ? 'creado/actualizado' : `${gift.status} ${JSON.stringify(gift.body).slice(0, 400)}`)
-const giftAct = await api('POST', `/onetimeproducts/${GIFT}/purchaseOptions:batchUpdateStates`, {
+const giftAct = await api('POST', `/oneTimeProducts/${GIFT}/purchaseOptions:batchUpdateStates`, {
   requests: [{ activatePurchaseOptionRequest: { packageName: PKG, productId: GIFT, purchaseOptionId: OPTION } }],
 })
 console.log(`${GIFT} activación:`, giftAct.ok ? 'activo' : `${giftAct.status} ${JSON.stringify(giftAct.body).slice(0, 400)}`)
+const giftNow = await api('GET', `/onetimeproducts/${GIFT}`)
+console.log(`${GIFT} estado:`, JSON.stringify(giftNow.body?.purchaseOptions ?? giftNow.body).slice(0, 600))
