@@ -15,6 +15,8 @@ import {
   writeMap3dPreference,
 } from '@/lib/map3d'
 import { CYCLE_NETWORK_ATTRIBUTION, CYCLE_NETWORK_TILE_URL } from '@/lib/mapOverlays'
+import { POI_CATEGORY_STYLE, drawPoiIcon, poiIconId } from '@/lib/poiStyle'
+import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
 
 /**
  * Vite bundles MapLibre into a chunk, so its relative worker URL breaks
@@ -227,6 +229,44 @@ function setCycleNetworkVisible(map: Map, visible: boolean) {
 }
 
 /** Shared marker layers for the route's static OSM POIs. */
+
+const POI_LAYERS = ['water-sources-icons', 'water-sources-circles']
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+}
+
+function formatKm(meters: unknown): string {
+  const m = Number(meters)
+  if (!Number.isFinite(m)) return ''
+  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`
+}
+
+/** Detalle de un punto de interés al tocarlo en el mapa. */
+export function poiPopupHtml(props: Record<string, unknown>, lngLat: { lng: number; lat: number }): string {
+  const category = String(props.category ?? '') as keyof typeof POI_CATEGORY_STYLE
+  const style = POI_CATEGORY_STYLE[category]
+  const name = escapeHtml(props.name || props.label)
+  const label = escapeHtml(props.label)
+  const along = formatKm(props.distanceAlongRouteMeters)
+  const from = formatKm(props.distanceFromRouteMeters)
+  const osm = typeof props.osmUrl === 'string' && props.osmUrl.startsWith('https://www.openstreetmap.org/') ? props.osmUrl : ''
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${lngLat.lat.toFixed(6)},${lngLat.lng.toFixed(6)}&travelmode=bicycling`
+  return `<div class="pm-poi-popup" style="min-width:190px;font-family:inherit">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="display:inline-flex;width:26px;height:26px;border-radius:999px;align-items:center;justify-content:center;background:${style?.color ?? '#475569'};font-size:14px">${style?.emoji ?? '📍'}</span>
+      <div><div style="font-weight:700;color:#0d3b2b;font-size:14px;line-height:1.2">${name}</div>
+      <div style="font-size:11px;color:#5b6b63">${label}</div></div>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:#33433b">A ${along} del inicio · ${from} fuera del trazado</div>
+    <div style="margin-top:8px;display:flex;gap:10px;font-size:12px;font-weight:600">
+      <a href="${directions}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">Cómo llegar</a>
+      ${osm ? `<a href="${escapeHtml(osm)}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">Ver en OpenStreetMap</a>` : ''}
+    </div>
+    <div style="margin-top:6px;font-size:10px;color:#7a8a82">Datos © OpenStreetMap. Horarios y potabilidad sin verificar.</div>
+  </div>`
+}
+
 function ensureWaterLayers(map: Map) {
   if (!map.getSource('water-sources')) {
     map.addSource('water-sources', {
@@ -246,9 +286,9 @@ function ensureWaterLayers(map: Map) {
           ['linear'],
           ['zoom'],
           10,
-          5,
+          10,
           14,
-          8,
+          16,
         ],
         'circle-color': [
           'match',
@@ -260,9 +300,30 @@ function ensureWaterLayers(map: Map) {
           'rail_station', '#475569',
           '#3b82f6',
         ],
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#ffffff',
-        'circle-opacity': 0.9,
+        // Las categorías se ven con el icono (water-sources-icons); el círculo
+        // queda como zona táctil más amplia para abrir los detalles.
+        'circle-stroke-width': 0,
+        'circle-opacity': 0,
+      },
+    })
+  }
+
+  for (const category of ROUTE_POI_CATEGORIES) {
+    const id = poiIconId(category)
+    if (map.hasImage(id)) continue
+    const icon = drawPoiIcon(category, 2)
+    if (icon) map.addImage(id, icon, { pixelRatio: 2 })
+  }
+  if (!map.getLayer('water-sources-icons')) {
+    map.addLayer({
+      id: 'water-sources-icons',
+      type: 'symbol',
+      source: 'water-sources',
+      layout: {
+        'icon-image': ['concat', 'poi-', ['get', 'category']],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 13, 0.95, 16, 1.1],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
       },
     })
   }
@@ -302,7 +363,7 @@ function applyWaterOverlay(map: Map, overlay: FeatureCollection | null | undefin
 
 function setWaterLayersVisible(map: Map, visible: boolean) {
   const value = visible ? 'visible' : 'none'
-  for (const id of ['water-sources-circles', 'water-sources-labels']) {
+  for (const id of ['water-sources-circles', 'water-sources-icons', 'water-sources-labels']) {
     if (map.getLayer(id)) {
       map.setLayoutProperty(id, 'visibility', value)
     }
@@ -442,6 +503,9 @@ function raiseRouteOverlayLayers(map: Map) {
     'route-wind-arrowheads',
     'route-wind-arrows',
     'route-wind-labels',
+    'water-sources-circles',
+    'water-sources-icons',
+    'water-sources-labels',
   ]) {
     if (map.getLayer(id)) {
       try {
@@ -1129,9 +1193,32 @@ export function MapView({
       ro = new ResizeObserver(() => resize())
       ro.observe(container)
 
+      let poiPopup: maplibregl.Popup | null = null
       map.on('click', (e: MapMouseEvent) => {
+        // Tocar un punto de interés abre sus detalles y NO añade un punto de ruta.
+        const layers = POI_LAYERS.filter((id) => map?.getLayer(id))
+        const hit = layers.length
+          ? map?.queryRenderedFeatures(e.point, { layers })?.find((f) => f.properties?.kind === 'route_poi')
+          : undefined
+        if (hit && map) {
+          const coords = (hit.geometry as Point).coordinates as [number, number]
+          poiPopup?.remove()
+          poiPopup = new maplibregl.Popup({ closeButton: true, maxWidth: '280px', offset: 14 })
+            .setLngLat(coords)
+            .setHTML(poiPopupHtml(hit.properties ?? {}, { lng: coords[0], lat: coords[1] }))
+            .addTo(map)
+          return
+        }
         onMapClickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng })
       })
+      for (const id of POI_LAYERS) {
+        map.on('mouseenter', id, () => {
+          if (map) map.getCanvas().style.cursor = 'pointer'
+        })
+        map.on('mouseleave', id, () => {
+          if (map) map.getCanvas().style.cursor = ''
+        })
+      }
 
       mapRef.current = map
     })
