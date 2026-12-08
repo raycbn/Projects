@@ -559,12 +559,16 @@ async function enrichTrip(
         // stand-in for a Strava-style "popular with cyclists" signal.
         'edge.bicycle_network',
       ]
-      for (const body of traceAttributesRequests(coordinates, costing, attributes)) {
+      // El Valhalla público limita peticiones por segundo: con 2–3 opciones de ruta
+      // en paralelo algunas fallaban y llegaban sin firme. Reintento con espera.
+      const [walk, snap] = traceAttributesRequests(coordinates, costing, attributes)
+      for (const [body, waitMs] of [[walk, 0], [walk, 900], [snap, 1800]] as const) {
+        if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs))
         try {
           const res = (await valhallaPost(env, 'trace_attributes', body)) as { edges?: unknown[] }
           if (Array.isArray(res?.edges) && res.edges.length) return res
         } catch {
-          // probamos el siguiente método
+          // siguiente intento
         }
       }
       return { edges: [] }
