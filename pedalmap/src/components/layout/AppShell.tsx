@@ -6,6 +6,7 @@ import { CookieBanner } from '@/components/legal/CookieBanner'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
 import { isNativeApp } from '@/lib/platform'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
+import { AndroidBetaBanner } from '@/components/native/AndroidBetaBanner'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   clsx(
@@ -93,6 +94,7 @@ export function AppShell() {
         </div>
       </header>
 
+      <AndroidBetaBanner />
       <Outlet />
 
       {native && !isPlanner && !isNav && !isReadyRoute ? (

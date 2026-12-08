@@ -1,3 +1,4 @@
+import { handleBetaClaim } from './betaProgram'
 import { handleAccountDelete } from './accountDeletion'
 import { handlePlayGift, handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
 import type { Env } from './types'
@@ -806,6 +807,12 @@ export default {
         const limited = await enforceRateLimit(request, { limit: 30, windowSec: 60, prefix: 'gift-code' })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handleGiftCode(request, env))
+      }
+
+      if (path === '/beta/claim' && request.method === 'POST') {
+        const limited = await enforceRateLimit(request, { limit: 5, windowSec: 60, prefix: 'beta-claim' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleBetaClaim(request, env))
       }
 
       if (path === '/gift/redeem' && request.method === 'POST') {

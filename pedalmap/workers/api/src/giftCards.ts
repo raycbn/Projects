@@ -78,19 +78,19 @@ export function extendGiftPremiumUntil(
 
 // --- Firestore (REST, service account) ----------------------------------------------
 
-type Ctx = { projectId: string; token: string }
+export type Ctx = { projectId: string; token: string }
 
-async function adminCtx(env: Env): Promise<Ctx | null> {
+export async function adminCtx(env: Env): Promise<Ctx | null> {
   const sa = parseServiceAccount(env)
   if (!sa) return null
   return { projectId: sa.project_id || env.FIREBASE_PROJECT_ID, token: await getAccessToken(sa) }
 }
 
-function docsBase(ctx: Ctx): string {
+export function docsBase(ctx: Ctx): string {
   return `https://firestore.googleapis.com/v1/projects/${ctx.projectId}/databases/(default)/documents`
 }
 
-function docName(ctx: Ctx, path: string): string {
+export function docName(ctx: Ctx, path: string): string {
   return `projects/${ctx.projectId}/databases/(default)/documents/${path}`
 }
 
@@ -258,7 +258,7 @@ function disabledResponse(): Response {
   })
 }
 
-async function requireAccount(env: Env, request: Request): Promise<FirebaseIdentity | Response> {
+export async function requireAccount(env: Env, request: Request): Promise<FirebaseIdentity | Response> {
   try {
     const identity = await verifyFirebaseIdToken(env, request.headers.get('Authorization'))
     if (identity.isAnonymous) {

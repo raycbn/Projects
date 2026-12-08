@@ -54,6 +54,8 @@ export type AnalyticsEvent =
   | 'gift_code_shown'
   | 'gift_redeem_submitted'
   | 'gift_redeemed'
+  | 'android_beta_step'
+  | 'android_beta_banner'
 
 type Payload = Record<string, string | number | boolean | undefined>
 

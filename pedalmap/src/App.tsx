@@ -22,6 +22,7 @@ import { PlannerProvider } from '@/app/PlannerContext'
 import { AppShell } from '@/components/layout/AppShell'
 import { NativeChrome } from '@/components/native/NativeChrome'
 import { PlayBillingSync } from '@/components/native/PlayBillingSync'
+import { AndroidBetaReward } from '@/components/native/AndroidBetaReward'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { isNativeApp } from '@/lib/platform'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
@@ -41,6 +42,7 @@ const ReadyRoutePage = lazy(() => import('@/pages/ReadyRoutePage').then((m) => (
 const MyRoutesPage = lazy(() => import('@/pages/MyRoutesPage').then((m) => ({ default: m.MyRoutesPage })))
 const SorteoPage = lazy(() => import('@/pages/SorteoPage').then((m) => ({ default: m.SorteoPage })))
 const AuthBridgePage = lazy(() => import('@/pages/AuthBridgePage').then((m) => ({ default: m.AuthBridgePage })))
+const AndroidBetaPage = lazy(() => import('@/pages/AndroidBetaPage').then((m) => ({ default: m.AndroidBetaPage })))
 const RegaloPage = lazy(() => import('@/pages/RegaloPage').then((m) => ({ default: m.RegaloPage })))
 const PremiumPage = lazy(() => import('@/pages/PremiumPage').then((m) => ({ default: m.PremiumPage })))
 const SharedRoutePage = lazy(() => import('@/pages/SharedRoutePage').then((m) => ({ default: m.SharedRoutePage })))
@@ -208,6 +210,7 @@ export default function App() {
           <DeepLinkHandler />
           <NativeChrome />
           <PlayBillingSync />
+          <AndroidBetaReward />
           <GpxImportHandler />
           <AnalyticsListener />
           <Suspense fallback={<div role="status" className="px-4 py-12 text-center text-sm text-[var(--color-stone)]">Cargando PedalMap…</div>}>
@@ -238,6 +241,7 @@ export default function App() {
               <Route path="blog/:slug" element={<BlogPostPage />} />
               <Route path="premium" element={<PremiumPage />} />
               <Route path="regalo" element={<RegaloPage />} />
+              <Route path="android-beta" element={<AndroidBetaPage />} />
               <Route path="perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="ciclista/:uid" element={<PublicCyclistPage />} />
               <Route path="login" element={<LoginPage />} />

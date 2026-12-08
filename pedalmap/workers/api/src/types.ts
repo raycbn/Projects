@@ -104,7 +104,7 @@ export function corsHeaders(env: Env, request: Request): HeadersInit {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Allow-Headers':
-      'Content-Type, Authorization, Stripe-Signature, X-PedalMap-Ops-Token',
+      'Content-Type, Authorization, Stripe-Signature, X-PedalMap-Ops-Token, X-PedalMap-Platform',
     'Access-Control-Max-Age': '86400',
   }
 }

@@ -23,7 +23,7 @@ const LIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing', 'past_due', 'u
 export const ACCOUNT_DELETE_CONFIRMATION = 'ELIMINAR'
 
 /** Documentos con id = uid. */
-const OWN_DOCUMENTS = ['users', 'publicProfiles', 'subscriptions', 'stravaConnections']
+const OWN_DOCUMENTS = ['users', 'publicProfiles', 'subscriptions', 'stravaConnections', 'betaTesters']
 
 /** Subcolecciones colgando de un documento con id = uid. */
 const OWN_SUBCOLLECTIONS = [
