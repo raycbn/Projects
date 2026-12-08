@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/app/AuthContext'
 import { track } from '@/lib/analytics'
@@ -207,6 +208,10 @@ export function RegaloPage() {
               <Button className="w-full" disabled>
                 Cargando…
               </Button>
+            ) : !canPurchaseInApp() ? (
+              <p className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">
+                {IN_APP_PURCHASE_UNAVAILABLE.replace('Premium', 'la tarjeta regalo')}
+              </p>
             ) : enabled ? (
               <Button className="w-full" disabled={busy} onClick={() => void buy()}>
                 {busy ? 'Abriendo el pago…' : signedIn ? `Regalar por ${price}` : `Crear cuenta y regalar · ${price}`}

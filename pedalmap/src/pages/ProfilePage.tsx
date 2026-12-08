@@ -25,6 +25,8 @@ import { activityRepository } from '@/services/ActivityRepository'
 import { routeRepository } from '@/services/RouteRepository'
 import { grupetaService } from '@/services/GrupetaService'
 import { stripeService } from '@/services/StripeService'
+import { canPurchaseInApp } from '@/lib/storePolicy'
+import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection'
 import { doc, getDoc } from 'firebase/firestore'
 import { getDb } from '@/lib/firebase'
 import {
@@ -414,15 +416,17 @@ export function ProfilePage() {
                   <p className="mt-1">
                     Revisa tu método de pago para evitar una interrupción de Premium.
                   </p>
+                  {canPurchaseInApp() ? (
                   <Button
-                    type="button"
-                    variant="secondary"
-                    className="mt-3"
-                    disabled={billingPortalBusy}
-                    onClick={() => void handleOpenBillingPortal()}
-                  >
-                    {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
-                  </Button>
+                      type="button"
+                      variant="secondary"
+                      className="mt-3"
+                      disabled={billingPortalBusy}
+                      onClick={() => void handleOpenBillingPortal()}
+                    >
+                      {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -565,7 +569,7 @@ export function ProfilePage() {
                 </Button>
               </Link>
             </section>
-          ) : !user.isAnonymous && profile?.plan !== 'premium' ? (
+          ) : !user.isAnonymous && profile?.plan !== 'premium' && canPurchaseInApp() ? (
             <section className="space-y-2 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
               <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Pack Grupeta</h2>
               <p className="text-sm text-[var(--color-stone)]">
@@ -908,6 +912,8 @@ export function ProfilePage() {
           <Button variant="ghost" onClick={() => void logout()}>
             Cerrar sesión
           </Button>
+
+          {user && !user.isAnonymous ? <DeleteAccountSection onDeleted={logout} /> : null}
         </div>
       )}
     </main>

@@ -25,6 +25,7 @@ const staticEntries: Entry[] = [
   { loc: 'https://pedalmap.es/privacidad', changefreq: 'yearly', priority: '0.3' },
   { loc: 'https://pedalmap.es/cookies', changefreq: 'yearly', priority: '0.3' },
   { loc: 'https://pedalmap.es/terminos', changefreq: 'yearly', priority: '0.3' },
+  { loc: 'https://pedalmap.es/eliminar-cuenta', changefreq: 'yearly', priority: '0.2' },
 ]
 
 const seoEntries: Entry[] = seoPages.map((page) => ({

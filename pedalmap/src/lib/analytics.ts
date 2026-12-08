@@ -9,6 +9,7 @@ export type AnalyticsEvent =
   | 'weather_forecast_loaded'
   | 'paywall_shown'
   | 'premium_clicked'
+  | 'account_deleted'
   | 'premium_activated'
   | 'signup_started'
   | 'signup_completed'

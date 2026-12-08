@@ -23,7 +23,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '@/pages/AuthPages'
-import { PrivacyPage, CookiesPage, TermsPage } from '@/pages/LegalPages'
+import { PrivacyPage, CookiesPage, TermsPage, DeleteAccountInfoPage } from '@/pages/LegalPages'
 import { SeoContentPage } from '@/pages/SeoContentPage'
 import { seoPages } from '@/content/seoPages'
 
@@ -241,6 +241,7 @@ export default function App() {
               <Route path="forgot-password" element={<ForgotPasswordPage />} />
               <Route path="route/:shareSlug" element={<SharedRoutePage />} />
               <Route path="privacidad" element={<PrivacyPage />} />
+              <Route path="eliminar-cuenta" element={<DeleteAccountInfoPage />} />
               <Route path="cookies" element={<CookiesPage />} />
               <Route path="terminos" element={<TermsPage />} />
               {seoPages.map((content) => (

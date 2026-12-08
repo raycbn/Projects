@@ -358,6 +358,22 @@ const pages: PageSpec[] = [
     }),
   },
   {
+    path: '/eliminar-cuenta',
+    title: 'Eliminar tu cuenta | PedalMap',
+    description: 'Cómo eliminar tu cuenta de PedalMap y todos tus datos, desde la web o la app de Android.',
+    heading: 'Eliminar tu cuenta de PedalMap',
+    paragraphs: [
+      'Inicia sesión, ve a Perfil, baja hasta «Eliminar cuenta», escribe ELIMINAR y confirma.',
+      'Se borran tu cuenta, rutas, actividades, favoritos, perfil, conexiones y GPX; Premium se cancela al momento.',
+      'Si no puedes entrar, escribe a soporte@pedalmap.es desde el email de tu cuenta y lo borramos en 30 días como máximo.',
+    ],
+    jsonLd: webPageJsonLd({
+      path: '/eliminar-cuenta',
+      name: 'Eliminar cuenta',
+      description: 'Eliminar cuenta PedalMap',
+    }),
+  },
+  {
     path: '/sorteo',
     title: '50 Premium × 3 meses | PedalMap',
     description:
