@@ -8,6 +8,7 @@ import {
   type RoutePoi,
   type RoutePoiCategory,
 } from '@/domain/routePoiCatalog'
+import { POI_CATEGORY_STYLE } from '@/lib/poiStyle'
 
 type Filter = 'all' | RoutePoiCategory
 
@@ -23,13 +24,9 @@ interface RoutePoiPanelProps {
   className?: string
 }
 
-const CATEGORY_ICONS: Record<RoutePoiCategory, string> = {
-  water: '💧',
-  food: '☕',
-  bike_service: '🚲',
-  viewpoint: '⛰️',
-  rail_station: '🚉',
-}
+const CATEGORY_ICONS: Record<RoutePoiCategory, string> = Object.fromEntries(
+  Object.entries(POI_CATEGORY_STYLE).map(([k, v]) => [k, v.emoji]),
+) as Record<RoutePoiCategory, string>
 
 export function RoutePoiPanel({
   pois,
@@ -143,7 +140,14 @@ export function RoutePoiPanel({
               active={filter === category}
               onClick={() => { setFilter(category); setPage(0) }}
             >
-              {CATEGORY_ICONS[category]} {ROUTE_POI_CATEGORY_LABELS[category]} ({count})
+              <span
+                aria-hidden="true"
+                className="mr-1 inline-flex size-5 items-center justify-center rounded-full text-[11px] ring-2 ring-white"
+                style={{ backgroundColor: POI_CATEGORY_STYLE[category].color }}
+              >
+                {CATEGORY_ICONS[category]}
+              </span>
+              {ROUTE_POI_CATEGORY_LABELS[category]} ({count})
             </FilterButton>
           )
         })}
