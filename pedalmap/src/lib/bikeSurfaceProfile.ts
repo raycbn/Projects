@@ -496,7 +496,7 @@ export function primaryOrsProfile(
 /** Soft target score when searching for the best route for a bike profile (not a hard reject). */
 export const PROFILE_MIN_SCORE = 90
 
-function labelFromScore(score: number): SuitabilityLabel {
+export function scoreLabel(score: number): SuitabilityLabel {
   if (score >= 90) return 'excelente'
   if (score >= 75) return 'buena'
   if (score >= 55) return 'aceptable'
@@ -679,7 +679,7 @@ export function scoreSurfaceSuitability(
     notes.unshift(`Óptima para ${modality.label}: ${score}/100.`)
   }
 
-  return { score, label: labelFromScore(score), notes, bikeType }
+  return { score, label: scoreLabel(score), notes, bikeType }
 }
 
 function waytypeIdFromLabel(label: string): number | undefined {

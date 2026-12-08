@@ -3,8 +3,7 @@ import {
   difficultyLabel,
   formatDistance,
   formatDuration,
-  formatElevation,
-} from '@/lib/stats'
+  formatElevation, formatPlannedElevation } from '@/lib/stats'
 import { SurfaceBreakdown } from '@/components/route/SurfaceBreakdown'
 
 interface RouteSummaryProps {
@@ -43,7 +42,7 @@ export function RouteSummary({ stats, compact }: RouteSummaryProps) {
               Desnivel +
             </dt>
             <dd className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
-              {formatElevation(stats.elevationGainMeters)}
+              {formatPlannedElevation(stats.elevationGainMeters)}
             </dd>
           </div>
           <div>

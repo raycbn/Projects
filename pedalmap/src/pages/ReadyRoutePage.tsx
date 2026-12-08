@@ -47,7 +47,7 @@ import {
 import { alertService } from '@/services/AlertService'
 import { showRouteReadyNotification } from '@/lib/localNotification'
 import { authService } from '@/services/AuthService'
-import { formatDistance, formatElevation } from '@/lib/stats'
+import { formatDistance, formatElevation, formatPlannedElevation } from '@/lib/stats'
 import {
   formatWeatherHourCaption,
   formatWeatherWindowCaption,
@@ -929,7 +929,7 @@ export function ReadyRoutePage() {
           <h1 className="route-title mt-1">{draft.title || 'Tu ruta'}</h1>
           <p className="mt-2 text-[var(--color-stone)]">
             {formatDistance(draft.stats.distanceMeters)} ·{' '}
-            {formatElevation(draft.stats.elevationGainMeters)} · {bikeLabel(draft.bikeType)}
+            {formatPlannedElevation(draft.stats.elevationGainMeters)} · {bikeLabel(draft.bikeType)}
           </p>
           {(draft.routeSegments?.filter((segment) => segment.mode === 'manual').length ?? 0) > 0 && (
             <div className="mt-3 rounded-2xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-3 text-sm leading-relaxed text-[#9a3412]" role="note">

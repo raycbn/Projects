@@ -7,6 +7,9 @@ export function shortPlaceNameForTitle(raw: string | null | undefined): string {
   if (!input) return 'Lugar'
 
   if (/^estoy aqu[ií]/i.test(input)) return 'Estoy aquí'
+  // «Cerca de Chamberí, Madrid» (salida con «Estoy aquí») → «Chamberí»
+  const near = input.match(/^cerca de\s+(.+)$/i)
+  if (near) return shortPlaceNameForTitle(near[1])
 
   const parts = input
     .split(',')

@@ -414,3 +414,23 @@ describe('trace_attributes de la ruta completa', () => {
     expect(reqs[1]).toMatchObject({ shape_match: 'map_snap' })
   })
 })
+
+describe('elevation gain and off-road variants', () => {
+  it('counts gentle climbs that per-sample thresholds would miss', async () => {
+    const { hysteresisGainMeters } = await import('./bikeRoute')
+    // 6 % climb sampled every 30 m (1.8 m per step) for 3 km = 180 m.
+    const profile = Array.from({ length: 101 }, (_, i) => ({ elevationMeters: 800 + i * 1.8 }))
+    expect(hysteresisGainMeters(profile)).toBeGreaterThan(170)
+    expect(hysteresisGainMeters(profile)).toBeLessThanOrEqual(180)
+  })
+
+  it('MTB top-ups push to trails, never to an extra asphalt option', async () => {
+    const { topUpVariants, flatVariant } = await import('./bikeRoute')
+    const mtb = { bicycle_type: 'Mountain', avoid_bad_surfaces: 0.05, use_roads: 0.18, use_hills: 0.62 }
+    expect(topUpVariants(mtb)).not.toContain('roads')
+    expect(flatVariant(mtb).use_roads).toBe(0.18)
+    expect(Number(flatVariant(mtb).use_hills)).toBeLessThan(0.62)
+    const road = { bicycle_type: 'Road', avoid_bad_surfaces: 1, use_roads: 0.55, use_hills: 0.12 }
+    expect(topUpVariants(road)[0]).toBe('roads')
+  })
+})

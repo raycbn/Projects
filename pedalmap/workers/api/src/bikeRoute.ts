@@ -433,7 +433,38 @@ type TripJson = {
 }
 
 const ROUTE_ELEVATION_INTERVAL_M = 30
-const CYCLING_ELEVATION_THRESHOLD_M = 3
+/** DEM (30 m) profiles: same hysteresis threshold as the app (src/lib/stats.ts). */
+const CYCLING_ELEVATION_THRESHOLD_M = 5
+
+/**
+ * Positive gain with hysteresis: the anchor moves only when the change since
+ * the last committed point exceeds the threshold. Counting per-sample deltas
+ * ≥ threshold instead would ignore every climb gentler than ~threshold/30 m
+ * (≈16 % with 5 m), badly undercounting real routes.
+ */
+export function hysteresisGainMeters(
+  profile: Array<{ elevationMeters: number }>,
+  thresholdMeters = CYCLING_ELEVATION_THRESHOLD_M,
+): number {
+  let gain = 0
+  let anchor: number | undefined
+  for (const p of profile) {
+    const e = p.elevationMeters
+    if (!Number.isFinite(e)) continue
+    if (anchor === undefined) {
+      anchor = e
+      continue
+    }
+    const d = e - anchor
+    if (d >= thresholdMeters) {
+      gain += d
+      anchor = e
+    } else if (d <= -thresholdMeters) {
+      anchor = e
+    }
+  }
+  return gain
+}
 
 /**
  * Build a continuous elevation profile from Valhalla leg.elevation arrays.
@@ -744,7 +775,7 @@ function mergeUniqueRoutes(routes: EnrichedRoute[], max = 3): EnrichedRoute[] {
 
 function costingVariant(
   base: Record<string, number | string>,
-  tweak: 'roads' | 'hills' | 'mixed',
+  tweak: 'roads' | 'hills' | 'mixed' | 'trails',
 ): Record<string, number | string> {
   const next = { ...base }
   const num = (key: string, fallback: number) =>
@@ -753,6 +784,11 @@ function costingVariant(
     next.use_roads = Math.min(1, num('use_roads', 0.5) + 0.28)
     next.use_hills = Math.max(0, num('use_hills', 0.2) - 0.08)
     next.avoid_bad_surfaces = Math.min(1, num('avoid_bad_surfaces', 0.5) + 0.15)
+  } else if (tweak === 'trails') {
+    // Off-road bikes: push harder onto tracks/paths instead of adding a road option.
+    next.use_roads = Math.max(0.02, num('use_roads', 0.5) - 0.14)
+    next.avoid_bad_surfaces = 0
+    next.use_living_streets = 0.2
   } else if (tweak === 'hills') {
     next.use_hills = Math.min(1, num('use_hills', 0.2) + 0.35)
     next.use_roads = Math.max(0.1, num('use_roads', 0.5) - 0.12)
@@ -762,6 +798,24 @@ function costingVariant(
     next.use_hills = Math.min(1, num('use_hills', 0.2) + 0.12)
   }
   return next
+}
+
+/** Off-road profiles never get an «extra asphalt» alternative. */
+export function topUpVariants(
+  costing: Record<string, number | string>,
+): Array<'roads' | 'mixed' | 'hills' | 'trails'> {
+  const offRoad =
+    (costing.bicycle_type === 'Mountain' || costing.bicycle_type === 'Cross') &&
+    Number(costing.avoid_bad_surfaces) < 0.5
+  return offRoad ? ['trails', 'mixed', 'hills'] : ['roads', 'mixed', 'hills']
+}
+
+/** Less climbing without turning an MTB/gravel loop into a road loop. */
+export function flatVariant(costing: Record<string, number | string>): Record<string, number | string> {
+  if (topUpVariants(costing)[0] === 'trails') {
+    return { ...costing, use_hills: Math.max(0, Number(costing.use_hills ?? 0.5) - 0.35) }
+  }
+  return costingVariant(costing, 'roads')
 }
 
 async function topUpWithCostingVariants(
@@ -775,7 +829,7 @@ async function topUpWithCostingVariants(
   let unique = mergeUniqueRoutes(seed, 3)
   if (unique.length >= 3) return unique
 
-  const variants: Array<'roads' | 'mixed' | 'hills'> = ['roads', 'mixed', 'hills']
+  const variants = topUpVariants(costing)
   if (parallel) {
     const settled = await Promise.allSettled(
       variants.map((v) => routeLocationsImpl(env, locations, costingVariant(costing, v), language)),
@@ -995,7 +1049,7 @@ export async function handleBikeRoute(
 
         const elevPerKm = targetElevationGainMeters / (distance / 1000)
         const hills = costingVariant(costing, 'hills')
-        const flat = costingVariant(costing, 'roads')
+        const flat = flatVariant(costing)
 
         if (elevPerKm < 8) {
           base.push(
@@ -1050,13 +1104,7 @@ export async function handleBikeRoute(
           let elevErr = 0
           let elevationGainMeters = 0
           if (wantElev && targetElevationGainMeters) {
-            let gain = 0
-            for (let p = 1; p < candidate.elevationProfile.length; p += 1) {
-              const d =
-                candidate.elevationProfile[p].elevationMeters -
-                candidate.elevationProfile[p - 1].elevationMeters
-              if (d >= CYCLING_ELEVATION_THRESHOLD_M) gain += d
-            }
+            const gain = hysteresisGainMeters(candidate.elevationProfile)
             elevationGainMeters = gain
             elevErr =
               Math.abs(gain - targetElevationGainMeters) /
@@ -1096,7 +1144,7 @@ export async function handleBikeRoute(
         }> = []
 
         if (needLessElev) {
-          const flat = costingVariant(costing, 'roads')
+          const flat = flatVariant(costing)
           extra.push(
             { bearing: (seed * 47 + 45) % 360, legFactor: 6.0, costing: flat },
             { bearing: (seed * 47 + 135) % 360, legFactor: 6.5, costing: flat },
