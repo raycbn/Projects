@@ -59,6 +59,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "com.google.android.gms:play-services-auth:21.2.0"
+    // Google Play Billing (Premium en la app). La 7 deja de aceptarse en Play el 31-ago-2026.
+    implementation "com.android.billingclient:billing:8.3.0"
     implementation "com.google.firebase:firebase-auth:23.2.0"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"

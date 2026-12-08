@@ -24,7 +24,7 @@ import { evaluatePlan, type EvaluatePlanInput } from './entitlementRules'
 
 const FREE_MAX_SAVED = 5
 
-export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'gift_card' | 'free'
+export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'gift_card' | 'play_subscription' | 'free'
 
 export interface EffectivePlanResolution {
   plan: 'free' | 'premium'
@@ -139,7 +139,9 @@ export async function resolveEffectivePlan(
   )
   const planSource: EffectivePlanSource = evaluated.plan === 'free'
     ? 'free'
-    : evaluated.giftPremium
+    : evaluated.playPremium
+      ? 'play_subscription'
+      : evaluated.giftPremium
       ? 'gift_card'
       : stripeLookupSucceeded && hasPayingStripeSubscription
       ? 'stripe_subscription'

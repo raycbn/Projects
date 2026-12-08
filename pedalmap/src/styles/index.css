@@ -36,6 +36,7 @@
   :root {
     --header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
     --tabbar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --native-tabbar-h: calc(4rem + env(safe-area-inset-bottom, 0px));
     color: var(--color-ink);
     background-color: var(--color-mist);
     font-family: var(--font-sans);
@@ -354,4 +355,18 @@
     color: #111 !important;
     overflow-wrap: anywhere;
   }
+}
+
+/* App Android (Capacitor): comportamiento de app, no de web. */
+html.native {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+html.native body {
+  -webkit-touch-callout: none;
+}
+html.native .native-tabbar,
+html.native .native-tabbar * {
+  user-select: none;
+  -webkit-user-select: none;
 }

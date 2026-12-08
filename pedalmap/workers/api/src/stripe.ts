@@ -946,7 +946,8 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
     const nextGrupetaStatus = effectiveProduct === 'grupeta' ? status : prev?.grupetaStatus
     const sides = effectivePlanFromSides(nextSoloStatus, nextGrupetaStatus)
     // A redeemed gift card keeps Premium after a subscription ends (S08).
-    const eff = sides.plan === 'free' && isGiftPremiumActive(prev?.giftPremiumUntil)
+    const eff = sides.plan === 'free' &&
+      (isGiftPremiumActive(prev?.giftPremiumUntil) || isGiftPremiumActive(prev?.playPremiumUntil))
       ? { ...sides, plan: 'premium' as const }
       : sides
 

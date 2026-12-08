@@ -10,7 +10,8 @@ name: PedalMap · app Android (Google Play)
 #   ANDROID_KEYSTORE_PASSWORD contraseña del keystore
 #   ANDROID_KEY_ALIAS         alias de la clave (p. ej. pedalmap)
 #   ANDROID_KEY_PASSWORD      contraseña de la clave
-#   PLAY_SERVICE_ACCOUNT_JSON (opcional) cuenta de servicio con acceso a Play Console
+#   PLAY_SERVICE_ACCOUNT_JSON (opcional) cuenta de servicio con acceso a Play Console;
+#                             si falta se usa FIREBASE_SERVICE_ACCOUNT
 on:
   pull_request:
     paths: ["pedalmap/android/**", "pedalmap/capacitor.config.ts", ".github/workflows/pedalmap-android.yml"]
@@ -48,7 +49,8 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      # Por defecto, la misma cuenta de servicio de Firebase (invitada en Play Console).
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
       # versionCode creciente y único por ejecución (el 1 se usó en builds locales).
       VERSION_CODE: ${{ github.run_number }}0
       VERSION_NAME: 1.0.${{ github.run_number }}
@@ -122,7 +124,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && steps.signing.outputs.signed == 'true' && env.PLAY_SERVICE_ACCOUNT_JSON != ''
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJsonPlainText: ${{ env.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.pedalmap.app
           releaseFiles: Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track }}

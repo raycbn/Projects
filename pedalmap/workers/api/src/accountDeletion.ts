@@ -15,6 +15,7 @@
  */
 import { getAccessToken, parseServiceAccount } from './firestore'
 import { findCustomerByFirebaseUid, listCustomerSubscriptions } from './stripe'
+import { cancelPlaySubscription } from './playBilling'
 import { json, type Env } from './types'
 
 const CLOUD_PLATFORM_SCOPE = 'https://www.googleapis.com/auth/cloud-platform'
@@ -40,6 +41,7 @@ const OWNED_BY_FIELD: Array<{ collection: string; field: string }> = [
   { collection: 'segments', field: 'createdBy' },
   { collection: 'challenges', field: 'createdBy' },
   { collection: 'gpsConnections', field: 'uid' },
+  { collection: 'playPurchases', field: 'uid' },
 ]
 
 export type AccountDeletionResult = {
@@ -197,12 +199,34 @@ async function cancelStripeSubscriptions(env: Env, uid: string): Promise<number>
   return canceled
 }
 
+async function readPlayToken(
+  env: Env,
+  sa: NonNullable<ReturnType<typeof parseServiceAccount>>,
+  projectId: string,
+  uid: string,
+): Promise<string | null> {
+  try {
+    const token = await getAccessToken(sa)
+    const res = await fetch(`${firestoreBase(projectId)}/subscriptions/${encodeURIComponent(uid)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!res.ok) return null
+    const doc = (await res.json()) as { fields?: { playPurchaseToken?: { stringValue?: string } } }
+    return doc.fields?.playPurchaseToken?.stringValue || null
+  } catch {
+    return null
+  }
+}
+
 export async function deleteUserAccount(env: Env, uid: string): Promise<AccountDeletionResult> {
   const sa = parseServiceAccount(env)
   if (!sa) throw new AccountDeletionError('Servicio no configurado.', 'not_configured')
   const projectId = sa.project_id || env.FIREBASE_PROJECT_ID
 
   const canceledSubscriptions = await cancelStripeSubscriptions(env, uid)
+  // Google Play: deja de renovar (best effort; el usuario también la ve en Play Store).
+  const playToken = await readPlayToken(env, sa, projectId, uid)
+  if (playToken) await cancelPlaySubscription(env, playToken)
 
   const ctx: Ctx = {
     projectId,

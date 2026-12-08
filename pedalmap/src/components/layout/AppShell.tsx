@@ -4,6 +4,8 @@ import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { CookieBanner } from '@/components/legal/CookieBanner'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
+import { isNativeApp } from '@/lib/platform'
+import { NativeTabBar } from '@/components/native/NativeTabBar'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   clsx(
@@ -22,6 +24,7 @@ export function AppShell() {
   const isNav = pathname.startsWith('/navegacion')
   const hideTabbar = isPlanner || isReadyRoute || isNav
   const wash = !isPlanner && !isReadyRoute && !isNav
+  const native = isNativeApp()
 
   return (
     <div className={clsx('min-h-dvh', wash && 'page-wash')}>
@@ -59,7 +62,15 @@ export function AppShell() {
             </a>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
-            {user && !user.isAnonymous ? (
+            {native ? (
+              user && !user.isAnonymous ? null : (
+                <Link to="/login">
+                  <Button variant="secondary" size="sm" className="!min-h-10">
+                    Entrar
+                  </Button>
+                </Link>
+              )
+            ) : user && !user.isAnonymous ? (
               <>
                 <Link
                   to="/perfil"
@@ -84,7 +95,21 @@ export function AppShell() {
 
       <Outlet />
 
-      {!isPlanner && !isNav && !isReadyRoute && (
+      {native && !isPlanner && !isNav && !isReadyRoute ? (
+        <footer className="px-4 pb-[calc(var(--native-tabbar-h)+1rem)] pt-6 text-xs text-[var(--color-stone)]">
+          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2" aria-label="Legal">
+            <Link to="/privacidad">Privacidad</Link>
+            <Link to="/terminos">Términos</Link>
+            <Link to="/eliminar-cuenta">Eliminar cuenta</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}>
+              Privacidad de analítica
+            </button>
+            <a href={`mailto:${BRAND_EMAILS.hello}`}>Contacto</a>
+          </nav>
+        </footer>
+      ) : null}
+
+      {!native && !isPlanner && !isNav && !isReadyRoute && (
         <footer className="border-t border-[var(--color-fog)] bg-[color-mix(in_oklab,var(--color-mist)_70%,white)] px-4 py-8 pb-24 md:pb-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-[var(--color-stone)] md:flex-row md:items-center md:justify-between">
             <div>
@@ -162,7 +187,9 @@ export function AppShell() {
 
       <CookieBanner showFloatingSettings={hideTabbar} />
 
-      {!hideTabbar && (
+      {native && !hideTabbar ? <NativeTabBar /> : null}
+
+      {!native && !hideTabbar && (
         <nav
           className="fixed inset-x-0 bottom-0 z-40 grid h-[var(--tabbar-h)] grid-cols-7 border-t border-[var(--color-fog)] bg-white/95 px-0.5 safe-pb md:hidden"
           aria-label="Móvil"

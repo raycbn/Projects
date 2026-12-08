@@ -1421,6 +1421,8 @@ export async function readSubscriptionRecord(
   annualTrialUsed?: boolean
   /** S08: fin de Premium por tarjeta regalo (ISO). */
   giftPremiumUntil?: string
+  /** Fin del periodo pagado en Google Play (ISO). */
+  playPremiumUntil?: string
 } | null> {
   const sa = parseServiceAccount(env)
   if (!sa) return null
@@ -1442,6 +1444,7 @@ export async function readSubscriptionRecord(
     grupetaStatus: fieldString(doc, 'grupetaStatus') || undefined,
     annualTrialUsed: Boolean(fields?.annualTrialUsed?.booleanValue),
     giftPremiumUntil: fields?.giftPremiumUntil?.timestampValue || undefined,
+    playPremiumUntil: fields?.playPremiumUntil?.timestampValue || undefined,
   }
 }
 
@@ -1504,6 +1507,9 @@ export async function revokePremiumUnlessProtected(
   // S08: a redeemed gift card keeps Premium until its end date.
   const giftUntil = sub?.giftPremiumUntil ? Date.parse(sub.giftPremiumUntil) : NaN
   if (Number.isFinite(giftUntil) && giftUntil > Date.now()) return
+  // Google Play: el periodo pagado (o de gracia) sigue dando Premium.
+  const playUntil = sub?.playPremiumUntil ? Date.parse(sub.playPremiumUntil) : NaN
+  if (Number.isFinite(playUntil) && playUntil > Date.now()) return
 
   await writeUserPlan(env, uid, 'free')
 }

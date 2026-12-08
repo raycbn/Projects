@@ -14,6 +14,7 @@ import com.getcapacitor.BridgeActivity;
 import com.pedalmap.app.plugins.DocumentPickerPlugin;
 import com.pedalmap.app.plugins.GoogleSignInPlugin;
 import com.pedalmap.app.plugins.LocalNotificationPlugin;
+import com.pedalmap.app.plugins.PlayBillingPlugin;
 import com.pedalmap.app.plugins.RouteSharePlugin;
 
 import java.io.IOException;
@@ -52,6 +53,7 @@ public class MainActivity extends BridgeActivity {
       GoogleSignInPlugin.class,
       DocumentPickerPlugin.class,
       LocalNotificationPlugin.class,
+      PlayBillingPlugin.class,
       RouteSharePlugin.class
     ));
 
@@ -72,9 +74,21 @@ public class MainActivity extends BridgeActivity {
             webView.goBack();
             return;
           }
-          // No in-app history: navigate to home SPA instead of finishing
+          // Sin historial: en Inicio, comportamiento Android estándar (la app pasa a
+          // segundo plano conservando su estado). En otra pantalla (p. ej. tras abrir
+          // un enlace), se vuelve a Inicio por el router sin recargar la app.
+          String url = webView.getUrl();
+          String path = url != null ? Uri.parse(url).getPath() : null;
+          if (path == null || path.isEmpty() || "/".equals(path)) {
+            Log.d(TAG, "[back] action=background");
+            moveTaskToBack(true);
+            return;
+          }
           Log.d(TAG, "[back] action=home");
-          webView.loadUrl("https://localhost/");
+          webView.evaluateJavascript(
+            "window.history.replaceState(null,'','/');window.dispatchEvent(new PopStateEvent('popstate'));",
+            null
+          );
           return;
         }
         Log.d(TAG, "[back] action=default (no bridge/webview)");

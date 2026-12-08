@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getConsent, setConsent, type ConsentValue } from '@/lib/consent'
+import { isNativeApp } from '@/lib/platform'
 
 type CookieBannerProps = {
   /** Show a compact, persistent settings entry on full-screen app routes without a footer. */
@@ -52,7 +53,9 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
 
   const bottomClass = hideTabbar
     ? 'bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:bottom-4'
-    : 'bottom-[calc(var(--tabbar-h)+0.5rem)] md:bottom-4'
+    : isNativeApp()
+      ? 'bottom-[calc(var(--native-tabbar-h)+0.5rem)]'
+      : 'bottom-[calc(var(--tabbar-h)+0.5rem)] md:bottom-4'
 
   return (
     <>

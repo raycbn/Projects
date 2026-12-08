@@ -12,6 +12,10 @@ export interface Env {
   FIREBASE_PROJECT_ID: string
   /** Optional: bucket de Storage (por defecto <project>.firebasestorage.app). */
   FIREBASE_STORAGE_BUCKET?: string
+  /** Opcional: cuenta de servicio con acceso a Play Console (si no, se usa FIREBASE_SERVICE_ACCOUNT). */
+  PLAY_SERVICE_ACCOUNT?: string
+  /** Secreto en la URL de push de Pub/Sub para /play/rtdn. */
+  PLAY_RTDN_TOKEN?: string
   STRIPE_PRICE_MONTHLY: string
   STRIPE_PRICE_YEARLY: string
   /** Pack Grupeta 4 seats — 14,99 €/mes */

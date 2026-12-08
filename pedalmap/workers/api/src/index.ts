@@ -1,4 +1,5 @@
 import { handleAccountDelete } from './accountDeletion'
+import { handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
 import type { Env } from './types'
 import { corsHeaders, json } from './types'
 import { handleOrsProxy } from './ors'
@@ -398,6 +399,12 @@ export function isSocialScheduleEnabled(env: Env): boolean {
 export default {
   async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     try {
+      const play = await refreshExpiringPlayPurchases(env)
+      console.log('[cron play]', JSON.stringify(play))
+    } catch (err) {
+      console.error('[cron play] failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
+    }
+    try {
       const deleted = await cleanupExpiredGuestIdentityMarkers(env, 100)
       console.log('[cron guest marker cleanup]', JSON.stringify({ deleted }))
     } catch (err) {
@@ -727,6 +734,24 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handleCheckout(request, env))
+      }
+
+      // Google Play Billing: la app envía el purchaseToken tras comprar o al abrirse.
+      if (path === '/play/verify' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 20,
+          windowSec: 60,
+          prefix: 'play-verify',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handlePlayVerify(request, env, identity.uid))
+      }
+
+      if (path === '/play/rtdn' && request.method === 'POST') {
+        return handlePlayRtdn(request, env)
       }
 
       // Google Play exige poder borrar la cuenta desde la app y desde la web.

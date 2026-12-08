@@ -10,6 +10,8 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuth } from '@/app/AuthContext'
 import { stripeService } from '@/services/StripeService'
 import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
+import { PlayPremiumPurchase } from '@/components/premium/PlayPremiumPurchase'
+import { isPlayBillingAvailable } from '@/services/PlayBillingService'
 import { grupetaService, type GrupetaPackView } from '@/services/GrupetaService'
 import { fetchServerEntitlements, syncServerPlan } from '@/lib/planSync'
 import {
@@ -362,6 +364,8 @@ export function PremiumPage() {
             )}
           </div>
             </>
+          ) : isPlayBillingAvailable() ? (
+            <PlayPremiumPurchase signedIn={signedIn} isPremium={isPremium} onMessage={setMessage} />
           ) : (
             <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85" data-testid="native-purchase-notice">
               {IN_APP_PURCHASE_UNAVAILABLE}
@@ -414,7 +418,7 @@ export function PremiumPage() {
 
         {!isPackOwner && !isPackMember ? (
           !purchasesEnabled ? (
-            <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">{IN_APP_PURCHASE_UNAVAILABLE}</p>
+            <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">El Pack Grupeta no está disponible en la app de Android.</p>
           ) : (
           <div className="mt-4 space-y-2">
             <Button

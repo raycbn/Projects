@@ -33,7 +33,7 @@ export function PrivacyPage() {
             mediante hash y lo vincula al UID anónimo y al mes UTC. El marcador no guarda la IP en
             claro y no se utiliza para publicidad.
           </li>
-          <li>Datos de facturación vía Stripe (nosotros no almacenamos números de tarjeta).</li>
+          <li>Datos de facturación vía Stripe o Google Play (nosotros no almacenamos números de tarjeta).</li>
         </ul>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Finalidad y base legal</h2>
         <p>
@@ -61,7 +61,8 @@ export function PrivacyPage() {
           <li>Cloudflare Workers — proxy de routing y webhooks Stripe.</li>
           <li>OpenRouteService / HeiGIT — cálculo de rutas (coordenadas del trayecto).</li>
           <li>MET Norway (Instituto Meteorológico de Noruega), a través de nuestro servidor — viento/meteo por punto de la ruta (solo coordenadas aproximadas, sin datos de la cuenta).</li>
-          <li>Stripe — pagos Premium (suscripción mensual/anual).</li>
+          <li>Stripe — pagos Premium en la web (suscripción mensual/anual).</li>
+          <li>Google Play — pagos Premium en la app de Android (Google trata el pago; nosotros solo recibimos el estado de la suscripción).</li>
         </ul>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Conservación y derechos</h2>
         <p>
@@ -134,8 +135,9 @@ export function TermsPage() {
         </p>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Servicio</h2>
         <p>
-          PedalMap puede evolucionar con funciones nuevas. Premium se cobra vía Stripe según el plan
-          que elijas (mensual o anual). Puedes cancelar desde el portal de cliente.
+          PedalMap puede evolucionar con funciones nuevas. Premium se cobra según el plan que elijas
+          (mensual o anual): en la web vía Stripe, y lo cancelas desde el portal de cliente; en la
+          app de Android vía Google Play, y lo cancelas en Play Store → Pagos y suscripciones.
         </p>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Uso responsable</h2>
         <p>
@@ -204,7 +206,10 @@ export function DeleteAccountInfoPage() {
           <li>Rutas guardadas y compartidas, actividades, favoritos, seguidores y notificaciones.</li>
           <li>Perfil público, preferencias y conexiones con GPS o Strava.</li>
           <li>Ficheros GPX que hayas subido.</li>
-          <li>Si tienes Premium, la suscripción se cancela al momento y no se vuelve a cobrar.</li>
+          <li>
+            Si tienes Premium, la suscripción se cancela al momento y no se vuelve a cobrar (si la
+            contrataste en Google Play, compruébalo también en Play Store → Suscripciones).
+          </li>
         </ul>
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Qué se conserva</h2>
         <p>

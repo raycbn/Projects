@@ -2,10 +2,9 @@ import { Capacitor } from '@capacitor/core'
 
 /**
  * Google Play exige Google Play Billing para vender contenido digital dentro de
- * la app. Mientras PedalMap cobre con Stripe, la app de Android no muestra
- * botones de compra, precios de pago ni el portal de facturación: quien ya es
- * Premium lo sigue disfrutando, pero la contratación solo se ofrece en la web.
- * (Tampoco se puede dirigir al usuario a pagar fuera, por eso el aviso es neutro.)
+ * la app. En Android no se muestran Stripe (checkout, portal), la tarjeta regalo
+ * ni el Pack Grupeta: Premium individual se compra con Google Play
+ * (PlayPremiumPurchase). No se dirige al usuario a pagar fuera.
  */
 export function canPurchaseInApp(): boolean {
   return !Capacitor.isNativePlatform()
