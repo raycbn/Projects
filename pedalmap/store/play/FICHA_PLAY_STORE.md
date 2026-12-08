@@ -149,9 +149,9 @@ Primera versión de PedalMap para Android: rutas en bici con desnivel, viento y 
 ## 8. Pagos con Google Play (una vez creada la app)
 
 1. **Perfil de pagos**: Play Console → Configuración → Perfil de pagos (cuenta de comerciante).
-2. **API**: en Google Cloud (proyecto `pedalmap-79b3a`) activar «Google Play Android Developer API».
+2. **API**: «Google Play Android Developer API» ya activada en Google Cloud (proyecto `pedalmap-79b3a`).
 3. **Cuenta de servicio**: Play Console → Usuarios y permisos → Invitar al email de la cuenta de
-   servicio de Firebase (`firebase-adminsdk-…@pedalmap-79b3a.iam.gserviceaccount.com`) con permisos
+   servicio de Firebase (`firebase-adminsdk-fbsvc@pedalmap-79b3a.iam.gserviceaccount.com`) con permisos
    «Ver datos financieros», «Gestionar pedidos y suscripciones» y «Publicar en canales de prueba».
 4. Ejecutar en GitHub Actions «PedalMap · crear la suscripción en Google Play».
 5. **Testers de pago**: Play Console → Configuración → Pruebas de licencias → añadir tu Gmail
