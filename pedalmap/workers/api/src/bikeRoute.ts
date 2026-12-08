@@ -239,6 +239,66 @@ function sampleEvenly(coords: [number, number][], maxPoints: number): [number, n
   return out
 }
 
+
+/** Polyline (precision 6, as Valhalla) for exact trace_attributes edge walks. */
+export function encodePolyline6(coords: [number, number][]): string {
+  const factor = 1e6
+  let lastLat = 0
+  let lastLng = 0
+  let out = ''
+  const push = (value: number) => {
+    let v = value < 0 ? ~(value << 1) : value << 1
+    while (v >= 0x20) {
+      out += String.fromCharCode((0x20 | (v & 0x1f)) + 63)
+      v >>= 5
+    }
+    out += String.fromCharCode(v + 63)
+  }
+  for (const [lng, lat] of coords) {
+    const ilat = Math.round(lat * factor)
+    const ilng = Math.round(lng * factor)
+    push(ilat - lastLat)
+    push(ilng - lastLng)
+    lastLat = ilat
+    lastLng = ilng
+  }
+  return out
+}
+
+/** Max points sent to trace_attributes (public Valhalla accepts up to 16k). */
+const TRACE_MAX_POINTS = 6000
+
+/**
+ * Surface/way attributes for the route that Valhalla itself just produced.
+ * The old call sent ~90 points spaced hundreds of metres apart with map_snap, which
+ * the public Valhalla often rejects on long routes → no edges → «0 % pavimento,
+ * 0 % tierra» and a bogus 40 % suitability. Now the full route shape goes as a
+ * polyline with walk_or_snap (exact edge walk; falls back to map matching), and a
+ * denser sample only if that fails.
+ */
+export function traceAttributesRequests(
+  coordinates: [number, number][],
+  costing: unknown,
+  attributes: string[],
+): Array<Record<string, unknown>> {
+  const full =
+    coordinates.length > TRACE_MAX_POINTS ? sampleEvenly(coordinates, TRACE_MAX_POINTS) : coordinates
+  const base = {
+    costing: 'bicycle',
+    costing_options: { bicycle: costing },
+    filters: { action: 'include', attributes },
+  }
+  const fallbackCount = Math.min(full.length, Math.max(200, Math.min(1500, Math.round(full.length / 2))))
+  return [
+    { ...base, encoded_polyline: encodePolyline6(full), shape_match: 'walk_or_snap' },
+    {
+      ...base,
+      shape: sampleEvenly(full, fallbackCount).map(([lng, lat]) => ({ lat, lon: lng })),
+      shape_match: 'map_snap',
+    },
+  ]
+}
+
 function pointAtDistance(
   coords: [number, number][],
   targetMeters: number,
@@ -488,25 +548,31 @@ async function enrichTrip(
   const needHeightFallback = elevationProfile.length < 8
 
   const [attrs, height] = await Promise.all([
-    valhallaPost(env, 'trace_attributes', {
-      shape: sampled.map(([lng, lat]) => ({ lat, lon: lng })),
-      shape_match: 'map_snap',
-      costing: 'bicycle',
-      costing_options: { bicycle: costing },
-      filters: {
-        action: 'include',
-        attributes: [
-          'edge.length',
-          'edge.surface',
-          'edge.road_class',
-          'edge.use',
-          'edge.cycle_lane',
-          // OSM signed cycle network (icn/ncn/rcn/lcn bitmask) — free public-data
-          // stand-in for a Strava-style "popular with cyclists" signal.
-          'edge.bicycle_network',
-        ],
-      },
-    }).catch(() => ({ edges: [] })),
+    (async () => {
+      const attributes = [
+        'edge.length',
+        'edge.surface',
+        'edge.road_class',
+        'edge.use',
+        'edge.cycle_lane',
+        // OSM signed cycle network (icn/ncn/rcn/lcn bitmask) — free public-data
+        // stand-in for a Strava-style "popular with cyclists" signal.
+        'edge.bicycle_network',
+      ]
+      // El Valhalla público limita peticiones por segundo: con 2–3 opciones de ruta
+      // en paralelo algunas fallaban y llegaban sin firme. Reintento con espera.
+      const [walk, snap] = traceAttributesRequests(coordinates, costing, attributes)
+      for (const [body, waitMs] of [[walk, 0], [walk, 900], [snap, 1800]] as const) {
+        if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs))
+        try {
+          const res = (await valhallaPost(env, 'trace_attributes', body)) as { edges?: unknown[] }
+          if (Array.isArray(res?.edges) && res.edges.length) return res
+        } catch {
+          // siguiente intento
+        }
+      }
+      return { edges: [] }
+    })(),
     needHeightFallback
       ? valhallaPost(env, 'height', {
           range: true,

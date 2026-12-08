@@ -58,6 +58,7 @@ import { bearingLabel, windRelativePhrase } from '@/lib/wind'
 import { track } from '@/lib/analytics'
 import { applySelectedOption, ensureRouteOptions } from '@/lib/routeOptions'
 import { openFuelStandaloneWindow, canShowFuelCta, isFuelEmbeddedApp } from '@/lib/fuel'
+import { ShareMenuButton } from '@/components/route/ShareMenuButton'
 import { mintCustomTokenFromIdToken } from '@/lib/authBridge'
 import { isRouteOptionPremiumLocked } from '@/lib/routeOptionAccess'
 import { routeService } from '@/services/RouteService'
@@ -1045,18 +1046,12 @@ export function ReadyRoutePage() {
               </Button>
             )
           })()}
-          <div className="grid grid-cols-3 gap-2">
-            <Button variant="secondary" disabled={shareBusy} onClick={() => void handleShare()}>
-              {shareBusy ? '…' : 'Compartir'}
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={storyBusy}
-              aria-label="Story de Instagram"
-              onClick={() => void handleStory()}
-            >
-              {storyBusy ? '…' : 'Story'}
-            </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <ShareMenuButton
+              busy={shareBusy || storyBusy}
+              onShareLink={() => void handleShare()}
+              onShareStory={() => void handleStory()}
+            />
             <Button variant="ghost" disabled={saveBusy} onClick={() => void handleSave()}>
               {saveBusy ? '…' : packet?.savedRouteId ? 'Actualizar' : 'Guardar'}
             </Button>

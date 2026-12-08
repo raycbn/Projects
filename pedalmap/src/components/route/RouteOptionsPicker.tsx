@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import type { RouteAlternative } from '@/domain/types'
 import { formatDistance, formatElevation } from '@/lib/stats'
 import { isRouteOptionPremiumLocked } from '@/lib/routeOptionAccess'
+import { hasSurfaceData } from '@/lib/bikeSurfaceProfile'
 
 type Props = {
   options: RouteAlternative[]
@@ -39,7 +40,7 @@ export function RouteOptionsPicker({
       {options.map((opt, index) => {
         const active = activeId === opt.id
         const locked = isRouteOptionPremiumLocked(opt, isPremium, index)
-        const score = opt.stats.surfaceStats?.suitability?.score
+        const score = hasSurfaceData(opt.stats.surfaceStats) ? opt.stats.surfaceStats?.suitability?.score : undefined
         return (
           <button
             key={opt.id}

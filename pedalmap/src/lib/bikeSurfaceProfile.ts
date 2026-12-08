@@ -531,6 +531,14 @@ function wayShare(
  * Score 0–100 how well ORS surface/waytype extras fit the bike modality.
  * Used to rank candidate routes; PROFILE_MIN_SCORE is a soft “óptima” band.
  */
+/** true cuando hay datos de superficie suficientes para opinar (≥ 40 % del recorrido conocido). */
+export function hasSurfaceData(stats: SurfaceStats | undefined): boolean {
+  if (!stats) return false
+  if (!stats.surfaces?.length && !stats.waytypes?.length) return false
+  const unknown = stats.unknownPercent
+  return !(typeof unknown === 'number' && unknown >= 60)
+}
+
 export function scoreSurfaceSuitability(
   bikeType: BikeType,
   surfaceStats: SurfaceStats | undefined,

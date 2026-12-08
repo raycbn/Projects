@@ -4,6 +4,7 @@ import type { RoutePoi } from '@/domain/routePoiCatalog'
 import { Button } from '@/components/ui/Button'
 import { formatDistance, formatElevation } from '@/lib/stats'
 import { buildRoadbookModel } from '@/lib/roadbook'
+import { printPage } from '@/lib/printPage'
 
 interface RouteRoadbookProps {
   route: RouteDraft
@@ -80,7 +81,7 @@ export function RouteRoadbook({
           <p className="text-xs text-[var(--color-stone)]">
             Usa «Guardar como PDF» en el diálogo de impresión del navegador.
           </p>
-          <Button size="sm" onClick={() => window.print()} disabled={loadingPois}>
+          <Button size="sm" onClick={() => void printPage(`Roadbook ${model.title}`)} disabled={loadingPois}>
             {loadingPois ? 'Cargando puntos…' : 'Imprimir / Guardar PDF'}
           </Button>
         </div>

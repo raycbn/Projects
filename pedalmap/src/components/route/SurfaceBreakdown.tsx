@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { SurfaceStats } from '@/domain/types'
 import { formatDistance } from '@/lib/stats'
-import { getBikeModality, PROFILE_MIN_SCORE } from '@/lib/bikeSurfaceProfile'
+import { getBikeModality, hasSurfaceData, PROFILE_MIN_SCORE } from '@/lib/bikeSurfaceProfile'
 import clsx from 'clsx'
 
 interface SurfaceBreakdownProps {
@@ -108,7 +108,8 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
   const [detailOpen, setDetailOpen] = useState(false)
   const surfaces = surfaceStats.surfaces ?? []
   const waytypes = surfaceStats.waytypes ?? []
-  const suitability = surfaceStats.suitability
+  const knownSurface = hasSurfaceData(surfaceStats)
+  const suitability = knownSurface ? surfaceStats.suitability : undefined
   const paved = Math.max(0, Math.min(100, surfaceStats.pavedPercent ?? 0))
   const unpaved = Math.max(0, Math.min(100, surfaceStats.unpavedPercent ?? 0))
   const unknown = Math.max(0, Math.min(100, surfaceStats.unknownPercent ?? 0))
@@ -150,6 +151,13 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
           </div>
         </div>
       )}
+
+      {!knownSurface ? (
+        <p className="rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-xs leading-relaxed text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
+          OpenStreetMap no tiene datos de firme suficientes para este recorrido, así que no podemos
+          valorar su idoneidad. Mira el mapa o pulsa «Actualizar» para recalcular.
+        </p>
+      ) : null}
 
       <div>
         <div className="mb-2 flex items-end justify-between gap-2">

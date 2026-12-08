@@ -397,3 +397,20 @@ describe('handleBikeRoute circular objective', () => {
     }
   })
 })
+
+describe('trace_attributes de la ruta completa', () => {
+  it('codifica la ruta en polyline6 y pide edge walk antes que map matching', async () => {
+    const { encodePolyline6, traceAttributesRequests } = await import('./bikeRoute')
+    // Ejemplo de la documentación de Google (precisión 5) escalado a 6.
+    const coords: [number, number][] = [
+      [-120.2, 38.5],
+      [-120.95, 40.7],
+      [-126.453, 43.252],
+    ]
+    const encoded = encodePolyline6(coords)
+    expect(encoded).toBe('_izlhA~rlgdF_{geC~ywl@_kwzCn`{nI')
+    const reqs = traceAttributesRequests(coords, { bicycle_type: 'Mountain' }, ['edge.surface'])
+    expect(reqs[0]).toMatchObject({ encoded_polyline: encoded, shape_match: 'walk_or_snap', costing: 'bicycle' })
+    expect(reqs[1]).toMatchObject({ shape_match: 'map_snap' })
+  })
+})

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { RouteGeometry } from '@/domain/types'
 import {
   buildRoutePoisAlongRoute,
+  spreadPoisAlongRoute,
+  type RoutePoi,
   type RoutePoiCatalogRecord,
 } from '@/domain/routePoiCatalog'
 
@@ -124,5 +126,38 @@ describe('buildRoutePoisAlongRoute', () => {
     expect(result.length).toBeGreaterThan(0)
     expect(result.length).toBeLessThanOrEqual(300)
     expect(elapsedMs).toBeLessThan(5000)
+  })
+})
+
+describe('spreadPoisAlongRoute', () => {
+  const poi = (id: string, along: number, category: RoutePoi['category'] = 'food', from = 50): RoutePoi =>
+    ({
+      id,
+      category,
+      label: id,
+      osmUrl: 'https://www.openstreetmap.org/node/1',
+      position: { lat: 0, lng: 0 },
+      distanceAlongRouteMeters: along,
+      distanceFromRouteMeters: from,
+    }) as RoutePoi
+
+  it('reparte los puntos por toda la ruta aunque el inicio tenga cientos', () => {
+    const start = Array.from({ length: 400 }, (_, i) => poi(`bar${i}`, i))
+    const later = [poi('fuente20', 20_000, 'water'), poi('bar30', 30_000), poi('mirador34', 34_000, 'viewpoint')]
+    const out = spreadPoisAlongRoute([...start, ...later], 20, 35_000)
+    expect(out).toHaveLength(20)
+    expect(out.map((p) => p.id)).toEqual(expect.arrayContaining(['fuente20', 'bar30', 'mirador34']))
+    // ordenados por distancia en ruta
+    expect(out.map((p) => p.distanceAlongRouteMeters)).toEqual([...out.map((p) => p.distanceAlongRouteMeters)].sort((a, b) => a - b))
+  })
+
+  it('prefiere agua y variedad dentro de un tramo saturado', () => {
+    const many = Array.from({ length: 50 }, (_, i) => poi(`bar${i}`, 100 + i))
+    const out = spreadPoisAlongRoute([...many, poi('fuente', 500, 'water', 300)], 2, 900)
+    expect(out.map((p) => p.category)).toContain('water')
+  })
+
+  it('devuelve todos si caben', () => {
+    expect(spreadPoisAlongRoute([poi('a', 5), poi('b', 1)], 10).map((p) => p.id)).toEqual(['b', 'a'])
   })
 })
