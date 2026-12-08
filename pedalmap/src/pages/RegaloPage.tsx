@@ -273,6 +273,11 @@ export function RegaloPage() {
                 La tarjeta regalo estará disponible muy pronto.
               </p>
             )}
+            {message ? (
+              <p role="alert" className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[var(--color-forest)]">
+                {message}
+              </p>
+            ) : null}
             <p className="mt-2 text-xs text-white/50">
               {canPurchaseInApp() ? 'Pago seguro con Stripe.' : 'Pago con tu cuenta de Google Play.'} Necesitas una cuenta gratis para comprar.
             </p>
@@ -309,11 +314,6 @@ export function RegaloPage() {
         </Link>
         .
       </p>
-      {message ? (
-        <p role="status" className="mt-6 rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-sm text-[var(--color-forest)]">
-          {message}
-        </p>
-      ) : null}
     </main>
   )
 }
