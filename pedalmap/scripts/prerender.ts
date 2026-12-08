@@ -358,6 +358,22 @@ const pages: PageSpec[] = [
     }),
   },
   {
+    path: '/android-beta',
+    title: 'Prueba la app Android de PedalMap y llévate 3 meses de Premium',
+    description:
+      'Buscamos ciclistas con Android para probar la app de PedalMap antes de su lanzamiento en Google Play. Premio: 3 meses de Premium gratis.',
+    heading: 'Prueba la app de PedalMap antes que nadie',
+    paragraphs: [
+      'Únete al grupo de probadores, acepta la invitación de Google Play e instala PedalMap con tu cuenta.',
+      'Úsala durante 14 días como siempre y llévate 3 meses de PedalMap Premium gratis. Hasta el 31 de marzo de 2027.',
+    ],
+    jsonLd: webPageJsonLd({
+      path: '/android-beta',
+      name: 'Beta Android',
+      description: 'Beta de la app Android de PedalMap',
+    }),
+  },
+  {
     path: '/eliminar-cuenta',
     title: 'Eliminar tu cuenta | PedalMap',
     description: 'Cómo eliminar tu cuenta de PedalMap y todos tus datos, desde la web o la app de Android.',

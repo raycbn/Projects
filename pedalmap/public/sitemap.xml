@@ -7,6 +7,7 @@
   <url><loc>https://pedalmap.es/privacidad</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://pedalmap.es/cookies</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://pedalmap.es/terminos</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://pedalmap.es/android-beta</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://pedalmap.es/eliminar-cuenta</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://pedalmap.es/que-es-pedalmap</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pedalmap.es/crear-ruta-bicicleta</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
