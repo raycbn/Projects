@@ -179,6 +179,16 @@ test.describe('pedalmap.es · humo de producción', () => {
     expect(res.status()).toBe(200)
   })
 
+  // Alarma: sin clave real de Stripe o sin secreto del webhook no se puede pagar en la web
+  // (alta de Premium, tarjeta regalo, portal de facturas) y los avisos de Stripe fallan.
+  test('Facturación con Stripe disponible', async ({ request }) => {
+    const res = await request.get(`${API_URL}/health/billing`)
+    test.skip(res.status() === 404, 'El Worker aún no tiene /health/billing')
+    expect(res.status()).toBe(200)
+    const body = (await res.json()) as { ok?: boolean }
+    expect(body.ok, 'Facturación NO disponible: revisa STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET en Cloudflare').toBe(true)
+  })
+
   test('SEO básico: robots, sitemap y una landing prerenderizada', async ({ request }) => {
     expect((await request.get('/robots.txt')).status()).toBe(200)
     const sitemap = await request.get('/sitemap.xml')
