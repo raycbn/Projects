@@ -20,6 +20,7 @@ import { handleMintCustomToken } from './customToken'
 import { handleEntitlements, handleClaimGpx, handleSyncPlan } from './entitlements'
 import { handleGetGrupetaPack, handleSetGrupetaSeats } from './grupetaPack'
 import { handleReconcile } from './reconcile'
+import { billingHealth } from './stripeKey'
 import {
   handleStravaDisconnect,
   handleStravaImportActivity,
@@ -496,6 +497,13 @@ export default {
             stack: 'cloudflare-workers',
           }),
         )
+      }
+
+      if (path === '/health/billing' && request.method === 'GET') {
+        // Public yes/no for the production smoke alarm: no key mode, prices or ids.
+        const limited = await enforceRateLimit(request, { limit: 20, windowSec: 60, prefix: 'health-billing' })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, json(billingHealth(env), 200, { 'Cache-Control': 'no-store' }))
       }
 
       if (path === '/health/stripe' && request.method === 'GET') {

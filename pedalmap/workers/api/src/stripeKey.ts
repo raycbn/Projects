@@ -14,3 +14,13 @@ export function stripeKeyMode(env: Pick<Env, 'STRIPE_SECRET_KEY'>): 'live' | 'te
 export function hasLiveStripeSecret(env: Pick<Env, 'STRIPE_SECRET_KEY'>): boolean {
   return stripeKeyMode(env) === 'live'
 }
+
+/**
+ * Public billing health: only whether web payments can work (live key and
+ * webhook secret present). Never exposes which key, prices or ids.
+ */
+export function billingHealth(
+  env: Pick<Env, 'STRIPE_SECRET_KEY' | 'STRIPE_WEBHOOK_SECRET'>,
+): { ok: boolean } {
+  return { ok: hasLiveStripeSecret(env) && Boolean(env.STRIPE_WEBHOOK_SECRET?.trim()) }
+}
