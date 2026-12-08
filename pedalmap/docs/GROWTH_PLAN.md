@@ -1,7 +1,7 @@
 # Plan de crecimiento — ejecución por sesiones (v2, 5/12/2026)
 
 **Fuente de verdad del avance.** La tarea programada (lunes, miércoles y viernes ~9:48 Madrid) toma la
-**primera sesión sin marcar**, la implementa y la marca aquí. Documento estratégico: «PedalMap + Fuel —
+**primera sesión sin marcar** (web `SNN` o Android `ANN`, intercaladas), la implementa y la marca aquí. Documento estratégico: «PedalMap + Fuel —
 Plan de crecimiento y monetización» (Claude Docs).
 
 ## Punto de partida verificado (5/12/2026)
@@ -20,7 +20,9 @@ Plan de crecimiento y monetización» (Claude Docs).
 ## Restricciones (del backlog del 22/11, mandan sobre este plan)
 
 - Coste incremental **0 €**: nada de Blaze, Stadia/VPS, KV/Durable Objects ni APIs de pago.
-- Alcance **web/PWA**. App nativa, offline, Health y Play Store aparcados salvo que el usuario los reabra.
+- Alcance **web/PWA + app Android** (Capacitor, `com.pedalmap.app`, Google Play; reabierta por el usuario el 8/12/2026).
+  Offline nativo, Health e iOS siguen aparcados salvo que el usuario los reabra. Lo gratuito de Google
+  (FCM, Crashlytics, Play Integrity en su cupo gratis, Pub/Sub en su nivel gratis) está permitido.
 - Licencias: Open-Meteo gratis no permite uso comercial (P0); OSM/ODbL con atribución; no usar datos de
   Strava de terceros; no presentar estimaciones como mediciones ni inferencias como «seguro/legal».
 
@@ -34,6 +36,13 @@ Plan de crecimiento y monetización» (Claude Docs).
 4. Lo que dependa de algo no configurado va detrás de flag apagado.
    Despliegue: la web sale sola al hacer merge. El Worker también sale solo. Solo si el paso «Firestore Rules» del workflow falla, despliega las reglas desde PCRAY con Desktop Commander: `powershell -NoProfile -ExecutionPolicy Bypass -File E:\Projects\_deploy\deploy-from-pc.ps1 -Target rules`.
 5. Al terminar: `[x]`, fecha, PR y una línea de resultado; lo que necesite el usuario va a «Pendiente del usuario».
+7. **Android en cada sesión.** La app empaqueta la web (Capacitor), así que todo cambio visible de la web llega
+   a la app solo con una AAB nueva. Tras el merge de cualquier sesión que toque `pedalmap/src`, `pedalmap/public`
+   o `pedalmap/android`, lanza el workflow «PedalMap · app Android (Google Play)» en `master` con `track=alpha`:
+   `status=draft` mientras la prueba cerrada no esté aprobada por Google, `status=completed` en cuanto lo esté
+   (va a revisión sola). Si hace falta un clic del usuario en Play Console, va a «Pendiente del usuario» y se
+   le avisa. Sesiones `ANN`: rama `growth/aNN-<tema>`; prueban con `npx cap sync android` y el workflow de
+   Android en el PR.
 6. **Bloqueo por reconciliación:** mientras S01 no esté hecha, ninguna otra sesión toca `pedalmap/`.
    Si faltan las ramas `sync/*`, la ejecución avisa al usuario y termina sin hacer nada más.
 
@@ -45,7 +54,9 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Emails de ciclo de vida (S10): `LIFECYCLE_EMAILS_ENABLED="true"` desde el 6/12. Ya salen: el Worker tiene `RESEND_API_KEY`.
 - [x] Stripe: webhook de producción `we_1UTj8fD9NwIvrlQEgQzEfFnS` reactivado el 6/12 (estaba `disabled`), con `customer.subscription.trial_will_end` y `checkout.session.async_payment_succeeded` añadidos.
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
-- [ ] Decidir si se reabre Android/Play (AAB listo; falta fingerprint de App Signing para assetlinks).
+- [x] Android/Play reabierto (8/12): cuenta personal, ficha, contenido, suscripciones y tarjeta regalo en Play; AAB 1.0.12 en la prueba cerrada «Alpha» (España), grupo `pedalmap-probadores@googlegroups.com`.
+- [x] Prueba cerrada «Alpha» aprobada por Google y activa el 8/12/2026 (versión 1.0.12). Desde ya, las AAB nuevas van con `status=completed`.
+- [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
 
 ## Sesiones
 
@@ -68,17 +79,25 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] **S09** (mié 23) Tarjeta regalo (página `/regalo`, canje en `/premium`, email). Pensado para Reyes. — Hecha el 6/12 (PR #85): `/regalo` pública (39,99 €, pago único; sin cuenta pasa por el registro y vuelve), tras pagar muestra el código con copiar/imprimir; `/premium` tiene «Canjear tarjeta regalo» (`#canjear`, admite `?codigo=`) y muestra la fecha fin. El Worker envía el código por email al comprador una sola vez (Resend; sin `RESEND_API_KEY` no envía y el código sigue en `/regalo`) y expone `GET /gift/config`. `GIFT_CARDS_ENABLED` encendido. `/regalo` en sitemap y prerender.
 - [x] **S10** (vie 25) Emails de ciclo de vida (Resend, nivel gratuito): bienvenida, primera ruta, fin de prueba, win-back de cancelados y aviso de pago fallido. — Hecha el 6/12 (PR #86), detrás de `LIFECYCLE_EMAILS_ENABLED` (apagado): bienvenida al registrarse (`/me/signup-event`, solo cuentas nuevas), «primera ruta» por el cron diario a quien lleva 2 días sin rutas, fin de prueba con `customer.subscription.trial_will_end`, win-back al cancelarse una suscripción de pago y aviso de pago fallido una vez por factura. Cada envío reserva `lifecycleEmails/{uid}_{tipo}_{clave}` (create-only, sin email; reglas cerradas con test), así que reintentos no duplican. Baja en Perfil («Consejos y avisos de mi cuenta por email», `notifications.lifecycleEmails`); el de pago fallido llega siempre.
 - [x] **S11** (lun 28) Precios y paywall contextual: «ahorra 33 %», «Premium incluye Fuel», mensajes con el valor concreto de la ruta y códigos promo en Grupeta. — Hecha el 7/12 (PR #89): el muro de Premium habla de la ruta que tienes delante (km y desnivel reales según el motivo: GPX, guardadas, 3.ª opción, viento, límites) y muestra «39,99 €/año (ahorra 33 %) o 4,99 €/mes · Premium incluye Fuel»; `/premium` lleva insignias «Ahorra 33 %» (individual y Grupeta) y «Fuel incluido»; el Checkout del Pack Grupeta admite códigos promocionales (`allow_promotion_codes`). El % se calcula de los precios publicados, que no cambian.
+- [ ] **A01** App Links: `assetlinks.json` con el SHA-256 del certificado de App Signing de Play (Play Console → Integridad de la app; si no se puede leer por API, abrirlo en el navegador del usuario) además del de subida; `autoVerify` para `pedalmap.es` en `/route/*`, `/ciclista/*`, `/actividades/*`, `/regalo`, `/premium`; test del manifest.
 - [ ] **S12** (mié 30) Prueba inversa de 14 días al registrarse, detrás de flag.
 
 ### Bloque 4 · SEO con lo que ya tenéis (0 €)
 - [ ] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
+- [ ] **A02** Calidad Android: R8/minify con reglas para Capacitor y Billing, subida del archivo de desofuscación con la AAB, Firebase Crashlytics (gratis) y revisión de Android vitals.
+- [ ] **A03** Notificaciones push nativas (FCM, gratis): nuevo seguidor, Cheers y avisos de viento de rutas guardadas; permiso Android 13+ pedido en contexto y preferencia en Perfil. Detrás de flag hasta probarlo en la prueba cerrada.
 - [ ] **S14** (lun 4) Páginas de avituallamiento por provincia desde el catálogo POI (agua, comida, tiendas), con atribución ODbL y sin certificar apertura ni potabilidad.
+- [ ] **A04** Grabación de salidas fiable: servicio en primer plano con notificación (pausar/terminar), GPS en segundo plano, permisos explicados y recuperación si Android mata la app; declaración de ubicación en segundo plano en Play si hace falta (al usuario).
 - [ ] **S15** (mié 6) Catálogo curado de 30 puertos con nombre y coordenadas verificados, perfil con `climbAnalysis` y enlace a Fuel.
+- [ ] **A05** Pagos de Play de punta a punta: compras de prueba con testers de licencia (Premium, Grupeta, regalo, cancelación, renovación), RTDN por Pub/Sub (nivel gratis) al Worker y alerta si una compra no se verifica.
 - [ ] **S16** (vie 8) Provincia × tipo de bici con rutas reales (mínimo 3 por página).
+- [ ] **A06** Play Integrity (cupo gratis) en `/beta/claim`, `/play/verify` y `/play/gift`; atajos de app (nueva ruta, grabar salida) y abrir GPX/TCX desde otras apps.
 - [ ] **S17** (lun 11) Dividir bundle (MapView ~1,08 MB) y Core Web Vitals.
+- [ ] **A07** Paso a producción (solo si la prueba cerrada ya cumple 12 testers × 14 días; si no, saltar a la siguiente y reintentar en la próxima ejecución): respuestas del formulario de acceso a producción en `store/play/`, notas de versión, lanzamiento por fases (20 % → 100 %) y aviso al usuario para enviarlo.
 - [ ] **S18** (mié 13) Herramientas GPX: invertir, recortar, TCX y round-trip de tramos híbridos.
 
 ### Bloque 5 · Viralidad
+- [ ] **A08** Tras producción: valoraciones dentro de la app (In-App Review), banner «Descárgala en Google Play» en la web para Android, enlace en emails y ficha de Play con capturas renovadas.
 - [ ] **S19** (vie 15) Share card y GPX con enlace corto y UTM.
 - [ ] **S20** (lun 18) Referidos: backend con límites antiabuso.
 - [ ] **S21** (mié 20) Referidos: UI.
@@ -96,7 +115,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 
 ## Aparcado (reabrir solo si el usuario lo pide)
 
-Routing de pago (Stadia/VPS) · Firebase Blaze · Google Play / App Links · mapas offline nativos ·
+Routing de pago (Stadia/VPS) · Firebase Blaze · iOS / App Store · mapas offline nativos ·
 Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · asistente IA de pago.
 
 ## Registro
@@ -107,3 +126,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-05 · S02 · Fuel reconciliado: `sync/fuel-local-2026-12-05` → SportFuel `main` (#7, deploy preview OK); submódulo actualizado. PR #75.
 - 2026-12-06 · S08 · Tarjeta regalo (backend) detrás de `GIFT_CARDS_ENABLED`. PR #84.
 - 2026-12-07 · S11 · Precios y paywall contextual; códigos promo en Grupeta. PR #89.
+- 2026-12-08 · App Android reabierta por el usuario: sesiones A01–A08 intercaladas en el plan y regla 7 (AAB nueva tras cada sesión). Beta Android (#95) y correo de la beta (#96).
