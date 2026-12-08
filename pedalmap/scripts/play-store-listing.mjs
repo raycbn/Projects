@@ -70,7 +70,9 @@ const edit = await call('POST', `${API}/edits`, ...json({}))
 const E = `${API}/edits/${edit.id}`
 console.log('edit', edit.id)
 
-await call('PATCH', `${E}/details`, ...json({ defaultLanguage: LANG, contactEmail: 'soporte@pedalmap.es', contactWebsite: 'https://pedalmap.es' }))
+if (process.env.PLAY_LISTING_DETAILS === '1') {
+  await call('PATCH', `${E}/details`, ...json({ defaultLanguage: LANG, contactEmail: 'soporte@pedalmap.es', contactWebsite: 'https://pedalmap.es' }))
+}
 await call('PUT', `${E}/listings/${LANG}`, ...json(listing))
 console.log('textos ok')
 
@@ -86,5 +88,11 @@ await replaceImages('featureGraphic', [`${DIR}/feature-graphic-1024x500.png`])
 const shots = readdirSync(`${DIR}/screenshots`).filter((f) => f.endsWith('.png')).sort().map((f) => `${DIR}/screenshots/${f}`)
 await replaceImages('phoneScreenshots', shots)
 
-await call('POST', `${E}:commit`)
+try {
+  await call('POST', `${E}:commit`)
+} catch (err) {
+  // Apps sin publicar: Play puede exigir no enviar a revisión al confirmar.
+  console.warn(String(err))
+  await call('POST', `${E}:commit?changesNotSentForReview=true`)
+}
 console.log('ficha publicada en Play Console (borrador de la app)')
