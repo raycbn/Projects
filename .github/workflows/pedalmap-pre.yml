@@ -18,6 +18,7 @@ env:
   VITE_ROUTING_PROVIDER: composite
   VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
   VITE_PEDALMAP_STAGE: pre
+  VITE_ROUTE_POI_ORIGIN: https://pedalmap.es
 
 permissions:
   contents: write
@@ -85,6 +86,8 @@ jobs:
           rm -f key.properties "$RUNNER_TEMP/upload.jks"
           cd ..
           rm -rf dist && mv "$RUNNER_TEMP/web" dist
+          # Pre-producción sin vídeos ni catálogo de POIs (se leen de producción): ocupa pocos MB en Hosting.
+          rm -rf dist/social dist/data/route-pois
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/PedalMap-PRE.apk"
       - name: Publicar la app de prueba (GitHub, versión «pedalmap-pre»)
         working-directory: Projects

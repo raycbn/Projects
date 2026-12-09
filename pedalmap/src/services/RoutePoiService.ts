@@ -46,6 +46,9 @@ const NATIVE_DATA_ORIGIN = 'https://pedalmap.es'
 function poiDataUrl(path: string): string {
   const clean = path.replace(/^\/+/, '')
   if (isNativeApp()) return `${NATIVE_DATA_ORIGIN}/${clean}`
+  // Pre-producción: el catálogo se lee de producción para no duplicar cientos de MB en Hosting.
+  const origin = String(import.meta.env.VITE_ROUTE_POI_ORIGIN || '').replace(/\/+$/, '')
+  if (origin) return `${origin}/${clean}`
   return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${clean}`
 }
 const DATA_ROOT = 'data/route-pois/'
