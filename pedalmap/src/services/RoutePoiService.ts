@@ -2,6 +2,7 @@ import type { RouteGeometry } from '@/domain/types'
 import type { RoutePoi, RoutePoiCatalogRecord } from '@/domain/routePoiCatalog'
 import { buildRoutePoisAlongRoute } from '@/domain/routePoiCatalog'
 import { routingAuthHeaders } from '@/lib/routingAuth'
+import { isNativeApp } from '@/lib/platform'
 import { buildRoutePoiQuery, runOverpass, toLiveRecords } from '@/domain/routePoiLive'
 
 interface RoutePoiRegion {
@@ -37,7 +38,17 @@ export interface RoutePoiResult {
   reason?: string
 }
 
-const DATA_ROOT = `${import.meta.env.BASE_URL}data/route-pois/`
+/**
+ * The catalogue (~240 MB, 55 regions) is not packed into the Android app: the app
+ * downloads only the regions a route crosses from pedalmap.es, like the web does.
+ */
+const NATIVE_DATA_ORIGIN = 'https://pedalmap.es'
+function poiDataUrl(path: string): string {
+  const clean = path.replace(/^\/+/, '')
+  if (isNativeApp()) return `${NATIVE_DATA_ORIGIN}/${clean}`
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${clean}`
+}
+const DATA_ROOT = 'data/route-pois/'
 const API_URL = (import.meta.env.VITE_PEDALMAP_API_URL || '').replace(/\/+$/, '')
 /** Points sent to the live POI lookup (Worker caps at 160). */
 const LIVE_MAX_POINTS = 150
@@ -116,7 +127,7 @@ export class RoutePoiService {
 
   private getManifest(): Promise<RoutePoiManifest> {
     if (!this.manifestPromise) {
-      this.manifestPromise = fetch(`${DATA_ROOT}manifest.json`, {
+      this.manifestPromise = fetch(poiDataUrl(`${DATA_ROOT}manifest.json`), {
         headers: { Accept: 'application/json' },
         cache: 'force-cache',
       }).then(async (response) => {
@@ -138,7 +149,7 @@ export class RoutePoiService {
     const cached = this.regionCache.get(region.id)
     if (cached) return cached
 
-    const request = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}${region.url}`, {
+    const request = fetch(poiDataUrl(region.url), {
       headers: { Accept: 'application/json' },
       cache: 'force-cache',
     }).then(async (response) => {
