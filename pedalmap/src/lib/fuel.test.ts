@@ -140,7 +140,7 @@ describe('buildFuelUrl', () => {
   it('fallback without token omits custom token fragment', () => {
     const url = buildFuelUrl({ distanceKm: 50, durationMinutes: 120 })
     expect(url).not.toContain('#pm_ct=')
-    expect(url).toBe('https://fuel.pedalmap.es/planner?source=pedalmap&sport=cycling&distanceKm=50&durationMinutes=120')
+    expect(url).toBe('https://fuel.pedalmap.es/planner?source=pedalmap&sport=cycling&distanceKm=50&durationMinutes=120&lang=es')
   })
 })
 

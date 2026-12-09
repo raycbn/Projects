@@ -49,6 +49,12 @@ export function setLocale(locale: Locale): void {
   }
   apply(locale)
   for (const fn of listeners) fn()
+  // Fuel (embebido en /fuel) escucha este evento para cambiar de idioma a la vez.
+  try {
+    window.dispatchEvent(new CustomEvent('pm-locale-change', { detail: locale }))
+  } catch {
+    /* sin window (tests de nodo) */
+  }
 }
 
 function subscribe(fn: () => void): () => void {

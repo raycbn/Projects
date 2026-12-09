@@ -1,3 +1,4 @@
+import { getLocale } from '@/i18n/i18n'
 const FUEL_BASE_URL = 'https://fuel.pedalmap.es/planner'
 
 import type { User } from 'firebase/auth'
@@ -112,6 +113,7 @@ export function buildFuelUrl(context: FuelRouteContext, customToken?: string | n
     params.set('goal', context.goal.trim())
   }
 
+  params.set('lang', getLocale())
   const base = `${FUEL_BASE_URL}?${params.toString()}`
   if (!customToken) return base
   return `${base}#pm_ct=${encodeURIComponent(customToken)}`
