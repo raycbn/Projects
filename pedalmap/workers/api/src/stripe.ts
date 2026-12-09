@@ -1,3 +1,5 @@
+import { createCheckoutSessionWithLocalCurrency } from './stripeCheckout'
+import { normalizeEmailLocale } from './emailLocale'
 import type { Env } from './types'
 import { hasLiveStripeSecret, stripeKeyMode } from './stripeKey'
 import { json, resolveAppUrl } from './types'
@@ -374,6 +376,7 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
   const payload = (await request.json().catch(() => ({}))) as {
     interval?: string
     product?: string
+    locale?: string
   }
   const interval = payload.interval === 'year' ? 'year' : 'month'
   const product: CheckoutProduct = payload.product === 'grupeta' ? 'grupeta' : 'solo'
@@ -543,7 +546,7 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
   if (trialDays) successQs.set('trial', '1')
   if (product === 'grupeta') successQs.set('pack', 'grupeta')
 
-  const sessionRes = await stripeForm(env, 'checkout/sessions', {
+  const sessionRes = await createCheckoutSessionWithLocalCurrency(env, {
       mode: 'subscription',
       customer: customerId,
       'line_items[0][price]': priceId,
@@ -558,6 +561,10 @@ export async function handleCheckout(request: Request, env: Env): Promise<Respon
       'subscription_data[metadata][seatLimit]':
         product === 'grupeta' ? String(GRUPETA_SEAT_LIMIT) : '1',
       allow_promotion_codes: checkoutAllowsPromotionCodes(product) ? 'true' : 'false',
+      // Precio en la moneda local del comprador (Stripe convierte y asume el cambio).
+      'adaptive_pricing[enabled]': 'true',
+      // Stripe Checkout no tiene catalán: es el idioma más cercano.
+      locale: normalizeEmailLocale(payload.locale) === 'ca' ? 'es' : normalizeEmailLocale(payload.locale),
       ...(trialDays ? { 'subscription_data[trial_period_days]': trialDays } : {}),
     }, `pedalmap-checkout-${identity.uid}-${product}-${interval}`)
 

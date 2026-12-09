@@ -1471,7 +1471,7 @@ describe('Checkout and billing portal lifecycle', () => {
       'Idempotency-Key': 'pedalmap-customer-uid_checkout_test',
     })
     expect(sessionCreate?.init?.headers).toMatchObject({
-      'Idempotency-Key': 'pedalmap-checkout-uid_checkout_test-solo-year',
+      'Idempotency-Key': 'pedalmap-checkout-uid_checkout_test-solo-year-lc',
     })
     const sessionParams = new URLSearchParams(String(sessionCreate?.init?.body ?? ''))
     expect(sessionParams.get('subscription_data[trial_period_days]')).toBe('7')
@@ -2091,5 +2091,27 @@ describe('handleWebhook · tarjeta regalo (S08)', () => {
       env,
       expect.objectContaining({ uid: 'u1', plan: 'premium', soloStatus: 'canceled' }),
     )
+  })
+})
+
+describe('Checkout en moneda local', () => {
+  it('pide adaptive_pricing y, si Stripe lo rechaza, repite sin él', async () => {
+    const { createCheckoutSessionWithLocalCurrency } = await import('./stripeCheckout')
+    const bodies: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: { body: URLSearchParams }) => {
+      bodies.push(String(init.body))
+      return bodies.length === 1
+        ? new Response(JSON.stringify({ error: { param: 'adaptive_pricing' } }), { status: 400 })
+        : new Response(JSON.stringify({ id: 'cs_1' }), { status: 200 })
+    }))
+    const res = await createCheckoutSessionWithLocalCurrency(
+      { STRIPE_SECRET_KEY: 'sk_test' } as never,
+      { mode: 'subscription', 'adaptive_pricing[enabled]': 'true' },
+      'k',
+    )
+    expect(res.ok).toBe(true)
+    expect(bodies[0]).toContain('adaptive_pricing')
+    expect(bodies[1]).not.toContain('adaptive_pricing')
+    vi.unstubAllGlobals()
   })
 })

@@ -1,7 +1,7 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import { apiErrorMessage } from '@/i18n/apiError'
-import { t } from '@/i18n/i18n'
+import { getLocale, t } from '@/i18n/i18n'
 
 export type CheckoutInterval = 'month' | 'year'
 export type CheckoutProduct = 'solo' | 'grupeta'
@@ -60,7 +60,7 @@ export class StripeService {
     const response = await fetch(`${apiBase()}/stripe/checkout`, {
       method: 'POST',
       headers: await authHeader(),
-      body: JSON.stringify({ interval, product }),
+      body: JSON.stringify({ interval, product, locale: getLocale() }),
     })
     const data = (await response.json()) as { url?: string; error?: string }
     if (!response.ok) {

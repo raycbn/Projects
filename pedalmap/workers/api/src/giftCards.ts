@@ -1,3 +1,4 @@
+import { createCheckoutSessionWithLocalCurrency } from './stripeCheckout'
 import { normalizeEmailLocale, type EmailLocale } from './emailLocale'
 import type { Env } from './types'
 import { hasLiveStripeSecret } from './stripeKey'
@@ -300,6 +301,8 @@ export function giftCheckoutParams(input: { uid: string; email?: string | null; 
     ...(input.email ? { customer_email: input.email } : {}),
     // Stripe Checkout no tiene catalán: es el idioma más cercano.
     locale: normalizeEmailLocale(input.locale) === 'ca' ? 'es' : normalizeEmailLocale(input.locale),
+    // Precio en la moneda local del comprador (Stripe convierte y asume el cambio).
+    'adaptive_pricing[enabled]': 'true',
   }
 }
 
@@ -318,14 +321,7 @@ export async function handleGiftCheckout(request: Request, env: Env): Promise<Re
     appUrl: resolveAppUrl(env, request),
     locale: typeof reqBody.locale === 'string' ? reqBody.locale : undefined,
   })
-  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams(params),
-  })
+  const res = await createCheckoutSessionWithLocalCurrency(env, params)
   const session = (await res.json().catch(() => ({}))) as { id?: string; url?: string }
   if (!res.ok || !session.id || !isStripeCheckoutUrl(session.url)) {
     return json({ error: 'No se pudo iniciar el pago de la tarjeta regalo.', code: 'checkout_unavailable' }, 502)
