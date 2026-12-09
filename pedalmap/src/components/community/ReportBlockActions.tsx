@@ -11,6 +11,8 @@ import {
   type ReportReason,
   type ReportTargetType,
 } from '@/services/ModerationService'
+import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 type Props = {
   targetType: ReportTargetType
@@ -25,14 +27,10 @@ type Props = {
   className?: string
 }
 
-const TARGET_LABEL: Record<ReportTargetType, string> = {
-  user: 'este perfil',
-  route: 'esta ruta',
-  activity: 'esta actividad',
-}
 
 /** Enlaces «Denunciar» y «Bloquear» para contenido de otros usuarios. */
 export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, returnTo, onBlocked, className }: Props) {
+  const { t } = useT()
   const { user } = useAuth()
   const signedIn = Boolean(user && !user.isAnonymous)
   const blocked = useBlockedUsers(signedIn ? user?.uid : null)
@@ -45,7 +43,8 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
 
   if (user && user.uid === ownerId) return null
   const isBlocked = blocked.has(ownerId)
-  const who = ownerName?.trim() || 'este usuario'
+  const who = ownerName?.trim() || t('moderation.thisUser')
+  const reportLabel = t(`moderation.report.${targetType}` as MessageKey)
 
   function open(kind: 'report' | 'block') {
     setError(null)
@@ -74,9 +73,9 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
         details,
       })
       close()
-      setStatus('Gracias. Revisaremos la denuncia en un plazo máximo de 48 horas.')
+      setStatus(t('moderation.thanks'))
     } catch {
-      setError('No se pudo enviar la denuncia. Inténtalo de nuevo.')
+      setError(t('moderation.reportError'))
     } finally {
       setBusy(false)
     }
@@ -90,7 +89,7 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
       if (isBlocked) {
         await moderationService.unblock(user.uid, ownerId)
         close()
-        setStatus(`Has desbloqueado a ${who}.`)
+        setStatus(t('moderation.unblocked', { who }))
       } else {
         await moderationService.block(user.uid, ownerId)
         try {
@@ -99,11 +98,11 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
           // El bloqueo ya oculta su contenido; dejar de seguir es secundario.
         }
         close()
-        setStatus(`Has bloqueado a ${who}. Ya no verás su contenido.`)
+        setStatus(t('moderation.blocked', { who }))
         onBlocked?.()
       }
     } catch {
-      setError('No se pudo completar. Inténtalo de nuevo.')
+      setError(t('moderation.error'))
     } finally {
       setBusy(false)
     }
@@ -113,10 +112,10 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
     <div className={className}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[var(--color-stone)]">
         <button type="button" className="underline-offset-2 hover:underline" onClick={() => open('report')}>
-          Denunciar {TARGET_LABEL[targetType]}
+          {reportLabel}
         </button>
         <button type="button" className="underline-offset-2 hover:underline" onClick={() => open('block')}>
-          {isBlocked ? `Desbloquear a ${who}` : `Bloquear a ${who}`}
+          {isBlocked ? t('moderation.unblockWho', { who }) : t('moderation.blockWho', { who })}
         </button>
       </div>
       {status ? (
@@ -139,31 +138,31 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
             {dialog === 'login' ? (
               <>
                 <h2 id="moderation-title" className="font-display text-xl font-extrabold text-[var(--color-forest)]">
-                  Inicia sesión para continuar
+                  {t('moderation.loginTitle')}
                 </h2>
                 <p className="mt-2 text-sm text-[var(--color-stone)]">
-                  Necesitas una cuenta para denunciar contenido o bloquear usuarios.
+                  {t('moderation.loginBody')}
                 </p>
                 <div className="mt-4 flex gap-2">
                   <Link
                     to={authHref('login', returnTo)}
                     className="inline-flex min-h-10 items-center rounded-xl bg-[var(--color-signal)] px-4 text-sm font-semibold text-[var(--color-ink)]"
                   >
-                    Entrar
+                    {t('auth.signIn')}
                   </Link>
                   <Button variant="ghost" onClick={close}>
-                    Cancelar
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </>
             ) : dialog === 'report' ? (
               <>
                 <h2 id="moderation-title" className="font-display text-xl font-extrabold text-[var(--color-forest)]">
-                  Denunciar {TARGET_LABEL[targetType]}
+                  {reportLabel}
                 </h2>
-                <p className="mt-1 text-sm text-[var(--color-stone)]">¿Qué ocurre? Lo revisamos en 48 horas como máximo.</p>
+                <p className="mt-1 text-sm text-[var(--color-stone)]">{t('moderation.what')}</p>
                 <fieldset className="mt-4 space-y-2">
-                  <legend className="sr-only">Motivo</legend>
+                  <legend className="sr-only">{t('moderation.reason')}</legend>
                   {REPORT_REASONS.map((r) => (
                     <label
                       key={r.id}
@@ -176,12 +175,12 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
                         checked={reason === r.id}
                         onChange={() => setReason(r.id)}
                       />
-                      <span className="text-sm text-[var(--color-ink)]">{r.label}</span>
+                      <span className="text-sm text-[var(--color-ink)]">{t(`moderation.r.${r.id}` as MessageKey)}</span>
                     </label>
                   ))}
                 </fieldset>
                 <label className="mt-3 block text-sm font-semibold text-[var(--color-forest)]">
-                  Detalles (opcional)
+                  {t('moderation.details')}
                   <textarea
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
@@ -193,30 +192,30 @@ export function ReportBlockActions({ targetType, targetId, ownerId, ownerName, r
                 {error ? <p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p> : null}
                 <div className="mt-4 flex gap-2">
                   <Button variant="danger" disabled={!reason || busy} onClick={() => void sendReport()}>
-                    {busy ? 'Enviando…' : 'Enviar denuncia'}
+                    {busy ? t('moderation.sending') : t('moderation.send')}
                   </Button>
                   <Button variant="ghost" disabled={busy} onClick={close}>
-                    Cancelar
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </>
             ) : (
               <>
                 <h2 id="moderation-title" className="font-display text-xl font-extrabold text-[var(--color-forest)]">
-                  {isBlocked ? `¿Desbloquear a ${who}?` : `¿Bloquear a ${who}?`}
+                  {isBlocked ? t('moderation.unblockQ', { who }) : t('moderation.blockQ', { who })}
                 </h2>
                 <p className="mt-2 text-sm text-[var(--color-stone)]">
                   {isBlocked
-                    ? 'Volverás a ver sus rutas, actividades y perfil.'
-                    : 'Dejarás de ver sus rutas, actividades y perfil en Explorar, y dejarás de seguirle. No se le avisa.'}
+                    ? t('moderation.unblockBody')
+                    : t('moderation.blockBody')}
                 </p>
                 {error ? <p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p> : null}
                 <div className="mt-4 flex gap-2">
                   <Button variant={isBlocked ? 'secondary' : 'danger'} disabled={busy} onClick={() => void toggleBlock()}>
-                    {busy ? '…' : isBlocked ? 'Desbloquear' : 'Bloquear'}
+                    {busy ? '…' : isBlocked ? t('moderation.unblock') : t('moderation.block')}
                   </Button>
                   <Button variant="ghost" disabled={busy} onClick={close}>
-                    Cancelar
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </>

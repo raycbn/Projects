@@ -21,8 +21,10 @@ import { ProfileHero, type FollowListKind } from '@/components/profile/ProfileHe
 import { FollowListSheet } from '@/components/profile/FollowListSheet'
 import { profileMediaService, profilePhoto } from '@/services/ProfileMediaService'
 import type { Activity, PublicProfile, SavedRoute } from '@/domain/types'
+import { useT } from '@/i18n/i18n'
 
 export function PublicCyclistPage() {
+  const { t } = useT()
   const { uid = '' } = useParams()
   const { user, profile, firebaseReady } = useAuth()
   const [person, setPerson] = useState<PublicProfile | null>(null)
@@ -43,13 +45,13 @@ export function PublicCyclistPage() {
   const isBlocked = !isSelf && blocked.has(uid)
 
   const name = useMemo(
-    () => resolvePublicDisplayName(person?.displayName, null) || 'Ciclista',
-    [person?.displayName],
+    () => resolvePublicDisplayName(person?.displayName, null) || t('explore.cyclist'),
+    [person?.displayName, t],
   )
 
   usePageMeta({
     title: `${name} | PedalMap`,
-    description: `Perfil público de ${name} en PedalMap.`,
+    description: t('cyclist.metaDesc', { name }),
     path: uid ? `/ciclista/${uid}` : '/explorar',
   })
 
@@ -112,7 +114,7 @@ export function PublicCyclistPage() {
         resolvePublicDisplayName(
           profile?.displayName ?? user.displayName,
           user.email ?? profile?.email,
-        ) || 'Un ciclista'
+        ) || t('explore.aCyclist')
       await communityService.upsertPublicProfile({
         uid: user.uid,
         displayName: profile?.displayName ?? user.displayName,
@@ -133,10 +135,10 @@ export function PublicCyclistPage() {
         })
         .catch(() => undefined)
       void alertService.notifyFollow(uid, followerName)
-      setMessage('Ahora sigues a este ciclista.')
+      setMessage(t('explore.nowFollowing'))
     } catch (error) {
       console.error('[ciclista] follow', error)
-      setMessage('No se pudo seguir. Inténtalo de nuevo.')
+      setMessage(t('explore.followError'))
     } finally {
       setBusy(false)
     }
@@ -154,10 +156,10 @@ export function PublicCyclistPage() {
           ? { ...prev, followersCount: Math.max(0, (prev.followersCount || 1) - 1) }
           : prev,
       )
-      setMessage('Dejaste de seguir a este ciclista.')
+      setMessage(t('explore.unfollowed'))
     } catch (error) {
       console.error('[ciclista] unfollow', error)
-      setMessage('No se pudo dejar de seguir.')
+      setMessage(t('explore.unfollowError'))
     } finally {
       setBusy(false)
     }
@@ -176,7 +178,7 @@ export function PublicCyclistPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pb-28 pt-4 sm:pt-8">
       <Link to="/explorar" className="inline-flex min-h-10 items-center text-sm font-semibold text-[var(--color-trail)]">
-        ← Explorar
+        ← {t('landing.explore')}
       </Link>
 
       {loading ? (
@@ -187,10 +189,10 @@ export function PublicCyclistPage() {
       ) : !person || person.isPublic === false ? (
         <div className="mt-3 rounded-3xl bg-white p-6 text-center ring-1 ring-[var(--color-fog)]">
           <p aria-hidden className="text-3xl">🚲</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold text-[var(--color-forest)]">Perfil no disponible</h1>
-          <p className="mt-1 text-sm text-[var(--color-stone)]">Este ciclista aún no tiene perfil público o no existe.</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[var(--color-forest)]">{t('cyclist.unavailable')}</h1>
+          <p className="mt-1 text-sm text-[var(--color-stone)]">{t('cyclist.unavailableBody')}</p>
           <Link to="/explorar" className="mt-4 inline-block">
-            <Button variant="secondary">Buscar ciclistas</Button>
+            <Button variant="secondary">{t('cyclist.find')}</Button>
           </Link>
         </div>
       ) : (
@@ -223,20 +225,20 @@ export function PublicCyclistPage() {
               isSelf ? (
                 <Link to="/perfil">
                   <Button size="sm" variant="ghost">
-                    Editar perfil
+                    {t('cyclist.edit')}
                   </Button>
                 </Link>
               ) : isBlocked ? (
                 <span className="inline-flex min-h-9 items-center rounded-xl bg-[var(--color-mist)] px-3 text-sm font-semibold text-[var(--color-stone)]">
-                  Bloqueado
+                  {t('cyclist.blockedBadge')}
                 </span>
               ) : following ? (
                 <Button size="sm" variant="ghost" disabled={!signedIn || busy} onClick={() => void handleUnfollow()}>
-                  {busy ? '…' : 'Siguiendo ✓'}
+                  {busy ? '…' : `${t('explore.following')} ✓`}
                 </Button>
               ) : (
                 <Button size="sm" disabled={busy} onClick={() => void handleFollow()}>
-                  {busy ? '…' : 'Seguir'}
+                  {busy ? '…' : t('explore.follow')}
                 </Button>
               )
             }
@@ -246,7 +248,7 @@ export function PublicCyclistPage() {
               <SignupCta
                 className="mt-3"
                 source="cyclist"
-                action={`seguir a ${name} y ver sus nuevas rutas`}
+                action={t('cyclist.cta', { name })}
                 onClose={() => setShowSignupCta(false)}
               />
             ) : null}
@@ -282,13 +284,13 @@ export function PublicCyclistPage() {
 
           {isBlocked ? (
             <p className="rounded-3xl bg-white p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
-              Has bloqueado a este usuario: no ves sus rutas ni sus actividades.
+              {t('cyclist.blockedBody')}
             </p>
           ) : null}
 
           {!isBlocked && activities.length > 0 ? (
             <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Salidas públicas</h2>
+              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('cyclist.publicRides')}</h2>
               <ul className="mt-3 space-y-2">
                 {activities.map((activity) => {
                   const pts = coordsFromTrack(activity.track)
@@ -319,11 +321,11 @@ export function PublicCyclistPage() {
 
           {!isBlocked ? (
             <section id="rutas-publicas" className="scroll-mt-20 rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Rutas públicas</h2>
+              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('cyclist.publicRoutes')}</h2>
               {routes.length === 0 ? (
                 <div className="mt-3 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--color-fog)] px-4 py-6 text-center">
                   <span aria-hidden className="text-2xl">🗺️</span>
-                  <p className="text-sm text-[var(--color-stone)]">Todavía no ha publicado rutas.</p>
+                  <p className="text-sm text-[var(--color-stone)]">{t('cyclist.noRoutes')}</p>
                 </div>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -346,7 +348,7 @@ export function PublicCyclistPage() {
                               {displayRouteTitle(route.title)}
                             </span>
                             <span className="block text-xs text-[var(--color-stone)]">
-                              {featured ? '📌 Destacada · ' : ''}
+                              {featured ? `📌 ${t('cyclist.featured')} · ` : ''}
                               {formatDistance(route.stats.distanceMeters)} · {formatElevation(route.stats.elevationGainMeters)}
                             </span>
                           </span>

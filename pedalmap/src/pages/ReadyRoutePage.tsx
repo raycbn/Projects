@@ -72,6 +72,9 @@ import type { RouteDraft } from '@/domain/types'
 import type { HourlyWeatherPoint, RideWindowAdvice } from '@/services/WeatherService'
 import type { BestDepartureResult } from '@/domain/routeBestDeparture'
 import type { RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
+import { t as tNow } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
+import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -80,15 +83,11 @@ const MapView = lazy(() =>
 function bikeLabel(bike: RouteDraft['bikeType']): string {
   switch (bike) {
     case 'road':
-      return 'Carretera'
     case 'mtb':
-      return 'MTB'
     case 'gravel':
-      return 'Gravel'
     case 'urban':
-      return 'Urbana'
     case 'ebike':
-      return 'E-bike'
+      return tNow(`bike.${bike}.label`)
     default:
       return bike
   }
@@ -111,6 +110,7 @@ function normalizeDraftGeometry(draft: RouteDraft): RouteDraft {
 }
 
 export function ReadyRoutePage() {
+  const { t } = useT()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -197,10 +197,10 @@ export function ReadyRoutePage() {
   }
 
   usePageMeta({
-    title: draft ? `${draft.title || 'Ruta lista'} | PedalMap` : 'Ruta lista | PedalMap',
+    title: `${draft?.title || t('readyPage.title')} | PedalMap`,
     description: draft
       ? `${formatDistance(draft.stats.distanceMeters)} · ${formatElevation(draft.stats.elevationGainMeters)}`
-      : 'Tu ruta lista para salir, guardar o compartir.',
+      : t('readyPage.metaDesc'),
     path: '/ruta',
     noindex: true,
   })
@@ -220,7 +220,7 @@ export function ReadyRoutePage() {
       .then((route) => {
         if (cancelled) return
         if (!route) {
-          setLoadError('No encontramos esa ruta guardada.')
+          setLoadError(tNow('readyPage.notFound'))
           setRouteLoading(false)
           return
         }
@@ -238,7 +238,7 @@ export function ReadyRoutePage() {
       .catch((err) => {
         console.error('[ready-route] load', err)
         if (!cancelled) {
-          setLoadError('No se pudo cargar la ruta.')
+          setLoadError(tNow('shared.loadError'))
           setRouteLoading(false)
         }
       })
@@ -303,10 +303,10 @@ export function ReadyRoutePage() {
 
   const windCaption = useMemo(() => {
     if (selectedWindHour) {
-      return `${formatWeatherHourCaption(selectedWindHour.time)} · ${selectedWindHour.windSpeedKmh} km/h ${bearingLabel(selectedWindHour.windDirectionDeg)}`
+      return `${formatWeatherHourCaption(selectedWindHour.time)} · ${selectedWindHour.windSpeedKmh} km/h ${dataLabel(bearingLabel(selectedWindHour.windDirectionDeg))}`
     }
     if (selectedWindWindow) {
-      return `${formatWeatherWindowCaption(selectedWindWindow.startHour, selectedWindWindow.endHour)} · ${selectedWindWindow.windSpeedKmh} km/h ${selectedWindWindow.windDirLabel} (${windRelativePhrase(selectedWindWindow.relative)})`
+      return `${formatWeatherWindowCaption(selectedWindWindow.startHour, selectedWindWindow.endHour)} · ${selectedWindWindow.windSpeedKmh} km/h ${dataLabel(selectedWindWindow.windDirLabel)} (${dataLabel(windRelativePhrase(selectedWindWindow.relative))})`
     }
     return null
   }, [selectedWindHour, selectedWindWindow])
@@ -494,7 +494,7 @@ export function ReadyRoutePage() {
   function stashForRide() {
     if (!draft) return
     stashGpsRoute({
-      title: draft.title || 'Salida PedalMap',
+      title: draft.title || t('readyPage.defaultRide'),
       bikeType: draft.bikeType,
       geometry: draft.geometry,
       instructions: draft.instructions,
@@ -516,11 +516,11 @@ export function ReadyRoutePage() {
       draft.type === 'circular'
     if (!can) return
     if ((draft.waypoints?.length ?? 0) < (draft.type === 'circular' ? 1 : 2)) {
-      flashMessage('Faltan puntos para buscar otras opciones.')
+      flashMessage(t('readyPage.missingPoints'))
       return
     }
     setOptionsBusy(true)
-    flashMessage('Buscando otras opciones…')
+    flashMessage(t('readyPage.searchingOptions'))
     try {
       const result = await routeService.calculate({
         waypoints: draft.waypoints,
@@ -535,7 +535,7 @@ export function ReadyRoutePage() {
       })
       const withOpts = ensureRouteOptions(result)
       if ((withOpts.routeOptions?.length ?? 0) < 2) {
-        flashMessage('En esta zona solo encontramos un camino claro.')
+        flashMessage(t('readyPage.oneOption'))
         return
       }
       const next = {
@@ -546,13 +546,13 @@ export function ReadyRoutePage() {
       stashReadyRoute(next)
       handoffEpochRef.current = readyRouteEpoch()
       setPacket(next)
-      flashMessage(`Listo · ${withOpts.routeOptions!.length} opciones`)
+      flashMessage(t('readyPage.optionsReady', { n: withOpts.routeOptions!.length }))
       window.setTimeout(() => {
         optionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
       }, 80)
     } catch (error) {
       console.error('[ready-route] refresh options', error)
-      flashMessage('No se pudieron cargar otras opciones. Inténtalo de nuevo.')
+      flashMessage(t('readyPage.optionsError'))
     } finally {
       setOptionsBusy(false)
     }
@@ -578,7 +578,7 @@ export function ReadyRoutePage() {
       return
     }
     if (!firebaseReady || !routeRepository.isConfigured()) {
-      flashMessage('Firebase no está configurado.')
+      flashMessage(t('ready.firebaseMissing'))
       return
     }
     setSaveBusy(true)
@@ -602,7 +602,7 @@ export function ReadyRoutePage() {
           : draft
       if (packet?.savedRouteId) {
         await routeRepository.update(packet.savedRouteId, user.uid, draftToSave)
-        flashMessage('Ruta actualizada en Mis rutas.')
+        flashMessage(t('ready.updated'))
         setPostSaveHint('explore')
       } else {
         const saved = await routeRepository.save(user.uid, draftToSave, { isPublic: false })
@@ -618,8 +618,8 @@ export function ReadyRoutePage() {
         setPacket(next)
         flashMessage(
           draftToSave.bestWindWindow
-            ? `Guardada · mejor ventana ${draftToSave.bestWindWindow.caption}`
-            : 'Ruta guardada en Mis rutas.',
+            ? t('ready.savedBestWindow', { caption: draftToSave.bestWindWindow.caption })
+            : t('ready.saved'),
         )
         setPostSaveHint('wind')
       }
@@ -645,7 +645,7 @@ export function ReadyRoutePage() {
         showPaywall('save_limit')
         return
       }
-      flashMessage('No se pudo guardar la ruta.')
+      flashMessage(t('ready.saveError'))
     } finally {
       setSaveBusy(false)
     }
@@ -657,7 +657,7 @@ export function ReadyRoutePage() {
   ): Promise<string | null> {
     if (!draft) return null
     if (!user || user.isAnonymous || !firebaseReady || !routeRepository.isConfigured()) {
-      flashMessage('Inicia sesión con una cuenta real para publicar.')
+      flashMessage(t('ready.signInToPublish'))
       return null
     }
     const published = await routeRepository.publishForShare(user.uid, draft, {
@@ -678,13 +678,13 @@ export function ReadyRoutePage() {
       const result = await shareRouteCard(draft, url, { waWindow })
       flashMessage(
         result === 'whatsapp' || result === 'shared'
-          ? `WhatsApp listo · ${url}`
+          ? t('ready.whatsappReady', { url })
           : result === 'copied'
-            ? `Mensaje copiado · enlace abierto si el navegador lo permite · ${url}`
-            : `Enlace: ${url}`,
+            ? t('ready.messageCopied', { url })
+            : t('ready.link', { url }),
       )
     } else {
-      flashMessage(`Publicada en Explorar · ${url}`)
+      flashMessage(t('readyPage.published', { url }))
       setPostSaveHint(null)
     }
     track('route_shared', { via: 'ready_route', public: true, share_after: shareAfter })
@@ -699,7 +699,7 @@ export function ReadyRoutePage() {
     // Open WhatsApp tab in the same user-gesture turn (before await publish).
     const waWindow = opts?.afterAuth ? null : openWhatsAppPlaceholder()
     setShareBusy(true)
-    flashMessage('Publicando ruta…')
+    flashMessage(t('ready.publishing'))
     try {
       const url = await publishPublic(true, waWindow)
       if (!url) closeWhatsAppPlaceholder(waWindow)
@@ -714,8 +714,8 @@ export function ReadyRoutePage() {
       }
       flashMessage(
         msg
-          ? `No se pudo publicar (${msg.replace(/^(save_failed:|worker_publish:)/, '')}).`
-          : 'No se pudo compartir la ruta.',
+          ? t('readyPage.publishError', { reason: msg.replace(/^(save_failed:|worker_publish:)/, '') })
+          : t('ready.shareError'),
       )
     } finally {
       setShareBusy(false)
@@ -729,7 +729,7 @@ export function ReadyRoutePage() {
       return
     }
     setStoryBusy(true)
-    flashMessage('Preparando Story…')
+    flashMessage(t('ready.preparingStory'))
     try {
       let url = packet?.shareSlug
         ? getPublicRouteUrl(packet.shareSlug)
@@ -741,8 +741,8 @@ export function ReadyRoutePage() {
       const result = await shareRouteStory(draft, url)
       flashMessage(
         result === 'shared'
-          ? 'Story lista · Instagram → tu historia. El enlace está copiado para la pegatina.'
-          : 'Imagen descargada · Instagram → tu historia y pega el enlace (ya está copiado).',
+          ? t('ready.storyReady')
+          : t('ready.storyDownloaded'),
       )
       track('route_shared', {
         via: 'instagram_story',
@@ -757,7 +757,7 @@ export function ReadyRoutePage() {
         flashMessage('Has alcanzado el límite de rutas guardadas en Free.')
         return
       }
-      flashMessage('No se pudo crear la Story.')
+      flashMessage(t('ready.storyError'))
     } finally {
       setStoryBusy(false)
     }
@@ -777,7 +777,7 @@ export function ReadyRoutePage() {
       await publishPublic(false)
     } catch (error) {
       console.error('[ready-route] publish', error)
-      flashMessage('No se pudo publicar en Explorar.')
+      flashMessage(t('readyPage.exploreError'))
     } finally {
       setPublishBusy(false)
     }
@@ -785,7 +785,7 @@ export function ReadyRoutePage() {
 
   async function handleMakePrivate() {
     if (!packet?.savedRouteId || !user || user.isAnonymous) {
-      flashMessage('Guarda la ruta antes de cambiar la visibilidad.')
+      flashMessage(t('readyPage.saveFirstVisibility'))
       return
     }
     setPublishBusy(true)
@@ -799,11 +799,11 @@ export function ReadyRoutePage() {
       stashReadyRoute(next)
       handoffEpochRef.current = readyRouteEpoch()
       setPacket(next)
-      flashMessage('Ruta privada · ya no aparece en Explorar ni en tu perfil público.')
+      flashMessage(t('readyPage.nowPrivate'))
       track('route_shared', { via: 'ready_route', public: false })
     } catch (error) {
       console.error('[ready-route] private', error)
-      flashMessage('No se pudo hacer privada.')
+      flashMessage(t('readyPage.privateError'))
     } finally {
       setPublishBusy(false)
     }
@@ -811,7 +811,7 @@ export function ReadyRoutePage() {
 
   async function handleEnableWindWatch() {
     if (!user || user.isAnonymous || !packet?.savedRouteId) {
-      flashMessage('Guarda la ruta primero para activar el aviso de viento.')
+      flashMessage(t('readyPage.saveFirstWind'))
       return
     }
     setWindWatchBusy(true)
@@ -825,11 +825,11 @@ export function ReadyRoutePage() {
       }
       await routeRepository.setWindAlertEnabled(packet.savedRouteId, user.uid, true)
       setPostSaveHint(null)
-      flashMessage('Vigilancia de viento activa · te avisamos si hay buena ventana.')
+      flashMessage(t('readyPage.windOn'))
       track('wind_alert_opt_in', { via: 'ready_route_save', email: true })
     } catch (error) {
       console.error('[ready-route] wind watch', error)
-      flashMessage('No se pudo activar el aviso. Prueba en Perfil → avisos de viento.')
+      flashMessage(t('readyPage.windError'))
     } finally {
       setWindWatchBusy(false)
     }
@@ -839,11 +839,11 @@ export function ReadyRoutePage() {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 pb-28 text-center">
         <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Ruta no disponible
+          {t('shared.unavailable')}
         </h1>
         <p className="mt-3 text-[var(--color-stone)]">{loadError}</p>
         <Link to="/my-routes" className="mt-8 inline-block">
-          <Button>Mis rutas</Button>
+          <Button>{t('nav.myRoutes')}</Button>
         </Link>
       </main>
     )
@@ -857,7 +857,7 @@ export function ReadyRoutePage() {
   if (packetMismatch || (routeIdParam && !draft && !loadError)) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 pb-28 text-center">
-        <p className="animate-pulse-soft text-[var(--color-stone)]">Cargando ruta…</p>
+        <p className="animate-pulse-soft text-[var(--color-stone)]">{t('shared.loading')}</p>
       </main>
     )
   }
@@ -866,13 +866,13 @@ export function ReadyRoutePage() {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 pb-28 text-center">
         <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Aún no hay ruta lista
+          {t('readyPage.none')}
         </h1>
         <p className="mt-3 text-[var(--color-stone)]">
-          Calcula una ruta en el planificador y volverás aquí para salir, guardar o compartir.
+          {t('readyPage.noneBody')}
         </p>
         <Link to="/route-planner" className="mt-8 inline-block">
-          <Button>Crear ruta</Button>
+          <Button>{t('nav.createRoute')}</Button>
         </Link>
       </main>
     )
@@ -885,7 +885,7 @@ export function ReadyRoutePage() {
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center text-sm text-[var(--color-stone)]">
-              Cargando mapa…
+              {t('shared.loadingMap')}
             </div>
           }
         >
@@ -906,7 +906,7 @@ export function ReadyRoutePage() {
         </Suspense>
         {windLoading && !windOverlay?.features?.length ? (
           <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow-sm ring-1 ring-[var(--color-fog)]">
-            Cargando viento…
+            {t('readyPage.loadingWind')}
           </p>
         ) : null}
         {windOverlay?.features?.length ? (
@@ -916,7 +916,7 @@ export function ReadyRoutePage() {
             aria-pressed={showWindArrows}
             onClick={() => setShowWindArrows((v) => !v)}
           >
-            {showWindArrows ? 'Ocultar flechas' : 'Mostrar flechas'}
+            {showWindArrows ? t('ready.hideArrows') : t('ready.showArrows')}
           </button>
         ) : null}
       </div>
@@ -924,9 +924,9 @@ export function ReadyRoutePage() {
       <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-            PedalMap · Ruta lista
+            PedalMap · {t('readyPage.title')}
           </p>
-          <h1 className="route-title mt-1">{draft.title || 'Tu ruta'}</h1>
+          <h1 className="route-title mt-1">{draft.title || t('readyPage.yourRoute')}</h1>
           <p className="mt-2 text-[var(--color-stone)]">
             {formatDistance(draft.stats.distanceMeters)} ·{' '}
             {formatPlannedElevation(draft.stats.elevationGainMeters)} · {bikeLabel(draft.bikeType)}
@@ -934,11 +934,11 @@ export function ReadyRoutePage() {
           {(draft.routeSegments?.filter((segment) => segment.mode === 'manual').length ?? 0) > 0 && (
             <div className="mt-3 rounded-2xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-3 text-sm leading-relaxed text-[#9a3412]" role="note">
               <strong>
-                Ruta híbrida · {draft.routeSegments!.filter((segment) => segment.mode === 'manual').length}{' '}
-                {draft.routeSegments!.filter((segment) => segment.mode === 'manual').length === 1 ? 'tramo manual.' : 'tramos manuales.'}
+                {draft.routeSegments!.filter((segment) => segment.mode === 'manual').length === 1
+                  ? t('readyPage.hybridOne')
+                  : t('readyPage.hybridMany', { n: draft.routeSegments!.filter((segment) => segment.mode === 'manual').length })}
               </strong>
-              {' '}El trazado dibujado no ha sido validado por el motor de rutas. En esos tramos no hay altitud,
-              firme ni maniobras verificadas; el desnivel es parcial y la duración no incorpora su pendiente real.
+              {' '}{t('readyPage.hybridBody')}
             </div>
           )}
           {bestLine && (
@@ -947,7 +947,7 @@ export function ReadyRoutePage() {
               className="mt-3 w-full rounded-2xl bg-[color-mix(in_oklab,var(--color-signal)_22%,white)] px-3 py-3 text-left text-sm font-semibold text-[var(--color-forest)] ring-1 ring-[var(--color-trail)]/30"
               onClick={() => setWindOpen(true)}
             >
-              Mejor salida · {bestLine}
+              {t('ready.bestStart')} · {bestLine}
             </button>
           )}
         </div>
@@ -979,7 +979,7 @@ export function ReadyRoutePage() {
         ) : (
           <div ref={optionsRef} className="space-y-2 rounded-2xl bg-[var(--color-mist)] px-3 py-3">
             <p className="text-xs text-[var(--color-stone)]">
-              Aún no hay variantes cargadas para esta ruta. Pulsa para buscar hasta 3 opciones.
+              {t('readyPage.noVariants')}
             </p>
             {(draft.type === 'a_to_b' ||
               draft.type === 'out_and_back' ||
@@ -992,7 +992,7 @@ export function ReadyRoutePage() {
                 disabled={optionsBusy}
                 onClick={() => void handleRefreshOptions()}
               >
-                {optionsBusy ? 'Buscando opciones…' : 'Buscar otras opciones (hasta 3)'}
+                {optionsBusy ? t('readyPage.searchingShort') : t('readyPage.searchOptions')}
               </Button>
             ) : null}
           </div>
@@ -1000,7 +1000,7 @@ export function ReadyRoutePage() {
 
         <div className="space-y-2">
           <Button className="w-full !py-3 text-base" onClick={() => setRideOpen(true)}>
-            Salir a rodar
+            {t('ready.goRide')}
           </Button>
           {(() => {
             const distanceKm = draft.stats.distanceMeters / 1000
@@ -1053,7 +1053,7 @@ export function ReadyRoutePage() {
               onShareStory={() => void handleStory()}
             />
             <Button variant="ghost" disabled={saveBusy} onClick={() => void handleSave()}>
-              {saveBusy ? '…' : packet?.savedRouteId ? 'Actualizar' : 'Guardar'}
+              {saveBusy ? '…' : packet?.savedRouteId ? t('ready.update') : t('ready.save')}
             </Button>
           </div>
           <div ref={actionMsgRef}>
@@ -1063,15 +1063,13 @@ export function ReadyRoutePage() {
                 role="status"
               >
                 <p>{message}</p>
-                {message.includes('Inicia sesión') ? (
+                {message === t('ready.signInToPublish') ? (
                   <button
                     type="button"
                     className="mt-2 inline-block font-semibold text-[var(--color-trail)] underline"
-                    onClick={() =>
-                      requestAccount(message.includes('publicar') ? 'share' : 'save')
-                    }
+                    onClick={() => requestAccount('share')}
                   >
-                    Crear cuenta / entrar
+                    {t('ready.createOrSignIn')}
                   </button>
                 ) : null}
               </div>
@@ -1085,7 +1083,7 @@ export function ReadyRoutePage() {
                 disabled={publishBusy}
                 onClick={() => void handleMakePrivate()}
               >
-                {publishBusy ? 'Guardando…' : 'Hacer privada'}
+                {publishBusy ? t('profile.saving') : t('readyPage.makePrivate')}
               </Button>
             ) : (
               <Button
@@ -1094,20 +1092,20 @@ export function ReadyRoutePage() {
                 disabled={publishBusy}
                 onClick={() => void handlePublishExplore()}
               >
-                {publishBusy ? 'Publicando…' : 'Hacer pública · Explorar'}
+                {publishBusy ? t('readyPage.publishingShort') : t('readyPage.makePublicExplore')}
               </Button>
             )
           ) : null}
           {packet?.isPublic ? (
             <p className="text-center text-xs text-[var(--color-trail)]">
-              Pública · visible en Explorar, perfil y Cheers
+              {t('readyPage.publicNote')}
             </p>
           ) : null}
           {postSaveHint === 'wind' && packet?.savedRouteId ? (
             <div className="rounded-2xl bg-[color-mix(in_oklab,var(--color-signal)_18%,white)] px-3 py-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-trail)]/25">
-              <p className="font-semibold">¿Vigilar el viento de esta ruta?</p>
+              <p className="font-semibold">{t('readyPage.windQ')}</p>
               <p className="mt-1 text-[var(--color-stone)]">
-                Te avisamos en la app (y por email) cuando haya una ventana buena.
+                {t('readyPage.windQBody')}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
@@ -1115,19 +1113,19 @@ export function ReadyRoutePage() {
                   disabled={windWatchBusy}
                   onClick={() => void handleEnableWindWatch()}
                 >
-                  {windWatchBusy ? 'Activando…' : 'Activar vigilancia'}
+                  {windWatchBusy ? t('readyPage.activating') : t('readyPage.activateWatch')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setPostSaveHint('explore')}>
-                  Ahora no
+                  {t('common.notNow')}
                 </Button>
               </div>
             </div>
           ) : null}
           {postSaveHint === 'explore' && packet?.savedRouteId && !packet.isPublic ? (
             <div className="rounded-2xl bg-[var(--color-mist)] px-3 py-3 text-sm text-[var(--color-forest)]">
-              <p className="font-semibold">¿Hacer pública en Explorar?</p>
+              <p className="font-semibold">{t('readyPage.publicQ')}</p>
               <p className="mt-1 text-[var(--color-stone)]">
-                Aparece en la comunidad, en tu perfil público y se pueden dar Cheers.
+                {t('readyPage.publicQBody')}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
@@ -1135,10 +1133,10 @@ export function ReadyRoutePage() {
                   disabled={publishBusy}
                   onClick={() => void handlePublishExplore()}
                 >
-                  {publishBusy ? 'Publicando…' : 'Hacer pública'}
+                  {publishBusy ? t('readyPage.publishingShort') : t('readyPage.makePublic')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setPostSaveHint(null)}>
-                  Mantener privada
+                  {t('readyPage.keepPrivate')}
                 </Button>
               </div>
             </div>
@@ -1202,7 +1200,7 @@ export function ReadyRoutePage() {
           onToggle={(e) => setWindOpen((e.target as HTMLDetailsElement).open)}
         >
           <summary className="cursor-pointer px-3 py-3 text-sm font-semibold text-[var(--color-forest)]">
-            Viento y mejor salida
+            {t('ready.windTitle')}
           </summary>
           <div className="border-t border-[var(--color-fog)] px-1 pb-2 pt-1">
             <RouteWeatherPanel
@@ -1217,7 +1215,7 @@ export function ReadyRoutePage() {
                   return
                 }
                 setBestLine(
-                  `${formatWeatherWindowCaption(best.startHour, best.endHour)} · ${best.label}`,
+                  `${formatWeatherWindowCaption(best.startHour, best.endHour)} · ${dataLabel(best.label)}`,
                 )
               }}
               onSelectWindow={(w) => {
@@ -1239,7 +1237,7 @@ export function ReadyRoutePage() {
           onToggle={(e) => setExportOpen((e.target as HTMLDetailsElement).open)}
         >
           <summary className="cursor-pointer px-3 py-3 text-sm font-semibold text-[var(--color-forest)]">
-            Exportar GPX / apps GPS
+            {t('readyPage.exportTitle')}
           </summary>
           <div className="border-t border-[var(--color-fog)] px-1 pb-2 pt-1">
             <GpsExportPanel
@@ -1256,7 +1254,7 @@ export function ReadyRoutePage() {
             to="/route-planner?reset=1"
             className="font-semibold text-[var(--color-forest)] underline-offset-2 hover:underline"
           >
-            Empezar otra ruta
+            {t('readyPage.startAnother')}
           </Link>
           <Link
             to={
@@ -1266,13 +1264,13 @@ export function ReadyRoutePage() {
             }
             className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
           >
-            Editar en el planificador
+            {t('readyPage.editInPlanner')}
           </Link>
           <Link
             to="/my-routes"
             className="font-semibold text-[var(--color-stone)] underline-offset-2 hover:underline"
           >
-            Mis rutas
+            {t('nav.myRoutes')}
           </Link>
         </div>
       </div>
@@ -1284,7 +1282,7 @@ export function ReadyRoutePage() {
           stashForRide()
           setRideOpen(false)
           if (!draft.instructions?.length) {
-            flashMessage('Navegación abierta. Esta ruta no tiene indicaciones paso a paso guardadas.')
+            flashMessage(t('readyPage.navNoSteps'))
           }
           navigate('/navegacion')
         }}
@@ -1292,7 +1290,7 @@ export function ReadyRoutePage() {
           stashForRide()
           setRideOpen(false)
           navigate(
-            `/actividad?title=${encodeURIComponent(draft.title || 'Salida PedalMap')}&bike=${draft.bikeType}`,
+            `/actividad?title=${encodeURIComponent(draft.title || t('readyPage.defaultRide'))}&bike=${draft.bikeType}`,
           )
         }}
         onExportGpx={() => {
