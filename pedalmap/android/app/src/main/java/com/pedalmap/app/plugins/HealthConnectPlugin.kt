@@ -40,7 +40,7 @@ class HealthConnectPlugin : Plugin() {
 
   private val permissions = setOf(
     HealthPermission.getReadPermission(ExerciseSessionRecord::class),
-    HealthPermission.PERMISSION_READ_EXERCISE_ROUTES,
+    "android.permission.health.READ_EXERCISE_ROUTES",
   )
 
   private val cyclingTypes = setOf(ExerciseSessionRecord.EXERCISE_TYPE_BIKING)
@@ -75,7 +75,7 @@ class HealthConnectPlugin : Plugin() {
   }
 
   @PluginMethod
-  fun requestPermissions(call: PluginCall) {
+  fun requestHealthPermissions(call: PluginCall) {
     if (!BuildConfig.HEALTH_CONNECT || client() == null) {
       call.reject("Health Connect no está disponible en esta versión de la app")
       return

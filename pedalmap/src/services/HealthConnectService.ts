@@ -13,7 +13,7 @@ type RoutePoint = { lat: number; lng: number; ele?: number; time: string }
 
 interface HealthConnectPlugin {
   isAvailable(): Promise<Availability>
-  requestPermissions(): Promise<{ granted: boolean }>
+  requestHealthPermissions(): Promise<{ granted: boolean }>
   listCyclingSessions(opts: { sinceDays: number }): Promise<{ sessions: Session[] }>
   readSessionRoute(opts: { id: string }): Promise<{ status: 'ok' | 'consent_required' | 'no_route'; points?: RoutePoint[] }>
   openSettings(): Promise<void>
@@ -61,7 +61,7 @@ export class HealthConnectService {
   }
 
   async connect(): Promise<boolean> {
-    const { granted } = await HealthConnect.requestPermissions()
+    const { granted } = await HealthConnect.requestHealthPermissions()
     return granted
   }
 
