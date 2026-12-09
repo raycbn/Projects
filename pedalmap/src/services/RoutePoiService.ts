@@ -2,6 +2,7 @@ import type { RouteGeometry } from '@/domain/types'
 import type { RoutePoi, RoutePoiCatalogRecord } from '@/domain/routePoiCatalog'
 import { buildRoutePoisAlongRoute } from '@/domain/routePoiCatalog'
 import { routingAuthHeaders } from '@/lib/routingAuth'
+import { buildRoutePoiQuery, runOverpass, toLiveRecords } from '@/domain/routePoiLive'
 
 interface RoutePoiRegion {
   id: string
@@ -187,7 +188,18 @@ function sampleCoords(coords: [number, number][], max: number): [number, number]
   return out
 }
 
+/**
+ * Outside the static catalogue: ask Overpass straight from the user's device first
+ * (public Overpass instances often throttle Cloudflare's shared IPs), then the
+ * Worker (cached) as a fallback.
+ */
 async function fetchLiveRoutePois(coords: [number, number][]): Promise<RoutePoiCatalogRecord[] | null> {
+  const direct = await runOverpass(buildRoutePoiQuery(coords), { timeoutMs: 12_000 }).catch(() => null)
+  if (direct) return toLiveRecords(direct) as RoutePoiCatalogRecord[]
+  return fetchLiveRoutePoisViaWorker(coords)
+}
+
+async function fetchLiveRoutePoisViaWorker(coords: [number, number][]): Promise<RoutePoiCatalogRecord[] | null> {
   if (!API_URL) return null
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), LIVE_TIMEOUT_MS)

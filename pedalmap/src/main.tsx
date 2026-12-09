@@ -6,8 +6,10 @@ import '@/styles/index.css'
 import App from '@/App'
 import { rememberCampaignFromUrl } from '@/lib/businessFunnel'
 import { initLocale } from '@/i18n/i18n'
+import { installStaleChunkReload } from '@/lib/staleChunkReload'
 
 initLocale()
+installStaleChunkReload()
 
 rememberCampaignFromUrl(window.location.search)
 
