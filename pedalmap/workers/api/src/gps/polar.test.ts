@@ -25,3 +25,10 @@ describe('polar helpers', () => {
     expect(pts[1]).toEqual({ lat: 40.11, lng: -3.71, ele: undefined, time: undefined })
   })
 })
+
+describe('Polar connection lookup', () => {
+  it('lists Polar among stored GPS connections so sync finds the token', async () => {
+    const { STORED_GPS_PROVIDERS } = await import('../firestore')
+    expect(STORED_GPS_PROVIDERS).toContain('polar')
+  })
+})

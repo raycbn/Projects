@@ -1703,10 +1703,12 @@ export async function readGpsConnection(
   }
 }
 
+/** Proveedores con token en gpsConnections (Strava guarda el suyo aparte). */
+export const STORED_GPS_PROVIDERS: GpsProvider[] = ['wahoo', 'polar', 'igpsport', 'garmin']
+
 export async function listGpsConnections(env: Env, uid: string): Promise<GpsConnection[]> {
-  const providers: GpsProvider[] = ['wahoo', 'igpsport', 'garmin']
   const out: GpsConnection[] = []
-  for (const p of providers) {
+  for (const p of STORED_GPS_PROVIDERS) {
     const c = await readGpsConnection(env, uid, p)
     if (c) out.push(c)
   }
