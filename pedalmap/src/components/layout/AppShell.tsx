@@ -7,6 +7,8 @@ import { BRAND_EMAILS } from '@/lib/brandEmails'
 import { isNativeApp } from '@/lib/platform'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { AndroidBetaBanner } from '@/components/native/AndroidBetaBanner'
+import { LanguageSelect } from '@/components/ui/LanguageSelect'
+import { useT } from '@/i18n/i18n'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   clsx(
@@ -26,6 +28,7 @@ export function AppShell() {
   const hideTabbar = isPlanner || isReadyRoute || isNav
   const wash = !isPlanner && !isReadyRoute && !isNav
   const native = isNativeApp()
+  const { t } = useT()
 
   return (
     <div className={clsx('min-h-dvh', wash && 'page-wash')}>
@@ -37,21 +40,21 @@ export function AppShell() {
           >
             Pedal<span className="text-[var(--color-trail)]">Map</span>
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t('nav.main')}>
             <NavLink to="/route-planner" className={navClass}>
-              Crear ruta
+              {t('nav.createRoute')}
             </NavLink>
             <NavLink to="/explorar" className={navClass}>
-              Explorar
+              {t('nav.explore')}
             </NavLink>
             <NavLink to="/my-routes" className={navClass}>
-              Mis rutas
+              {t('nav.myRoutes')}
             </NavLink>
             <NavLink to="/actividades" className={navClass}>
-              Rodadas
+              {t('nav.rides')}
             </NavLink>
             <NavLink to="/premium" className={navClass}>
-              Premium
+              {t('nav.premium')}
             </NavLink>
             <a
               href="https://fuel.pedalmap.es/"
@@ -59,7 +62,7 @@ export function AppShell() {
               rel="noopener noreferrer"
               className={navClass({ isActive: false })}
             >
-              Nutrición
+              {t('nav.nutrition')}
             </a>
           </nav>
           <div className="flex shrink-0 items-center gap-2">
@@ -67,7 +70,7 @@ export function AppShell() {
               user && !user.isAnonymous ? null : (
                 <Link to="/login">
                   <Button variant="secondary" size="sm" className="!min-h-10">
-                    Entrar
+                    {t('auth.signIn')}
                   </Button>
                 </Link>
               )
@@ -77,16 +80,16 @@ export function AppShell() {
                   to="/perfil"
                   className="hidden max-w-[9rem] truncate text-sm font-medium text-[var(--color-forest)] sm:inline"
                 >
-                  {profile?.displayName || 'Perfil'}
+                  {profile?.displayName || t('nav.profile')}
                 </Link>
                 <Button variant="ghost" size="sm" className="!min-h-10" onClick={() => void logout()}>
-                  Cerrar sesión
+                  {t('auth.signOut')}
                 </Button>
               </>
             ) : (
               <Link to="/login">
                 <Button variant="secondary" size="sm" className="!min-h-10">
-                  Entrar
+                  {t('auth.signIn')}
                 </Button>
               </Link>
             )}
@@ -99,15 +102,18 @@ export function AppShell() {
 
       {native && !isPlanner && !isNav && !isReadyRoute ? (
         <footer className="px-4 pb-[calc(var(--native-tabbar-h)+1rem)] pt-6 text-xs text-[var(--color-stone)]">
-          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2" aria-label="Legal">
-            <Link to="/privacidad">Privacidad</Link>
-            <Link to="/terminos">Términos</Link>
-            <Link to="/eliminar-cuenta">Eliminar cuenta</Link>
+          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2" aria-label={t('footer.legal')}>
+            <Link to="/privacidad">{t('footer.privacy')}</Link>
+            <Link to="/terminos">{t('footer.terms')}</Link>
+            <Link to="/eliminar-cuenta">{t('footer.deleteAccount')}</Link>
             <button type="button" onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}>
-              Privacidad de analítica
+              {t('footer.analyticsPrivacy')}
             </button>
-            <a href={`mailto:${BRAND_EMAILS.hello}`}>Contacto</a>
+            <a href={`mailto:${BRAND_EMAILS.hello}`}>{t('footer.contact')}</a>
           </nav>
+          <div className="mt-4 flex justify-center">
+            <LanguageSelect />
+          </div>
         </footer>
       ) : null}
 
@@ -118,38 +124,39 @@ export function AppShell() {
               <p className="font-display text-lg font-bold text-[var(--color-forest)]">
                 Pedal<span className="text-[var(--color-trail)]">Map</span>
               </p>
-              <p className="mt-0.5 text-xs">Planifica con el suelo y el viento a tu favor.</p>
+              <p className="mt-0.5 text-xs">{t('footer.tagline')}</p>
+              <LanguageSelect className="mt-3 inline-block" />
             </div>
-            <nav className="flex flex-wrap gap-4" aria-label="Pie de página">
+            <nav className="flex flex-wrap gap-4" aria-label={t('footer.nav')}>
               <Link className="hover:text-[var(--color-forest)]" to="/que-es-pedalmap">
-                Qué es
+                {t('footer.whatIs')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/explorar">
-                Explorar
+                {t('nav.explore')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/blog">
-                Blog
+                {t('footer.blog')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/crear-ruta-bicicleta">
-                Crear ruta
+                {t('footer.createRoute')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/crear-ruta-gpx">
-                GPX
+                {t('footer.gpx')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/planificador-rutas-bici">
-                Planificador
+                {t('footer.planner')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/planificador-rutas-gravel">
-                Gravel
+                {t('footer.gravel')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/calcular-desnivel-ruta-bici">
-                Desnivel
+                {t('footer.elevation')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/ruta-circular-bicicleta">
-                Circular
+                {t('footer.loop')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/alternativa-komoot">
-                vs Komoot
+                {t('footer.vsKomoot')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/rutas-bicicleta-madrid">
                 Madrid
@@ -158,29 +165,29 @@ export function AppShell() {
                 Barcelona
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/premium">
-                Premium
+                {t('nav.premium')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/privacidad">
-                Privacidad
+                {t('footer.privacy')}
               </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/cookies">
-                Cookies
+                {t('footer.cookies')}
               </Link>
               <button
                 type="button"
                 className="text-left hover:text-[var(--color-forest)]"
                 onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}
               >
-                Ajustes de cookies
+                {t('footer.cookieSettings')}
               </button>
               <Link className="hover:text-[var(--color-forest)]" to="/terminos">
-                Términos
+                {t('footer.terms')}
               </Link>
               <a
                 className="hover:text-[var(--color-forest)]"
                 href={`mailto:${BRAND_EMAILS.hello}`}
               >
-                Contacto
+                {t('footer.contact')}
               </a>
             </nav>
           </div>
@@ -194,16 +201,16 @@ export function AppShell() {
       {!native && !hideTabbar && (
         <nav
           className="fixed inset-x-0 bottom-0 z-40 grid h-[var(--tabbar-h)] grid-cols-7 border-t border-[var(--color-fog)] bg-white/95 px-0.5 safe-pb md:hidden"
-          aria-label="Móvil"
+          aria-label={t('nav.mobile')}
         >
           {[
-            { to: '/', label: 'Inicio', external: false },
-            { to: '/route-planner', label: 'Crear', external: false },
-            { to: '/explorar', label: 'Explorar', external: false },
-            { to: '/my-routes', label: 'Mis rutas', external: false },
-            { to: '/actividades', label: 'Rodadas', external: false },
-            { to: 'https://fuel.pedalmap.es/', label: 'Nutrición', external: true },
-            { to: '/perfil', label: 'Perfil', external: false },
+            { to: '/', label: t('nav.home'), external: false },
+            { to: '/route-planner', label: t('nav.create'), external: false },
+            { to: '/explorar', label: t('nav.explore'), external: false },
+            { to: '/my-routes', label: t('nav.myRoutes'), external: false },
+            { to: '/actividades', label: t('nav.rides'), external: false },
+            { to: 'https://fuel.pedalmap.es/', label: t('nav.nutrition'), external: true },
+            { to: '/perfil', label: t('nav.profile'), external: false },
           ].map((item) => {
             const { to, label, external } = item
             if (external) {

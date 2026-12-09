@@ -1,0 +1,75 @@
+import { useSyncExternalStore } from 'react'
+import { setAppLocaleTag } from '@/lib/locale'
+import { DEFAULT_LOCALE, I18N_ENABLED, INTL_TAG, isLocale, matchLocale, type Locale } from './locales'
+import { es, type MessageKey, type Messages } from './messages/es'
+import { ca } from './messages/ca'
+import { pt } from './messages/pt'
+import { fr } from './messages/fr'
+import { en } from './messages/en'
+
+const CATALOG: Record<Locale, Messages> = { es, ca, pt, fr, en }
+const STORAGE_KEY = 'pm_locale'
+
+function detect(): Locale {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (isLocale(saved)) return saved
+  } catch {
+    /* sin almacenamiento */
+  }
+  if (typeof navigator === 'undefined') return DEFAULT_LOCALE
+  return matchLocale(navigator.languages?.length ? navigator.languages : [navigator.language])
+}
+
+let current: Locale = DEFAULT_LOCALE
+const listeners = new Set<() => void>()
+
+function apply(locale: Locale) {
+  current = locale
+  setAppLocaleTag(INTL_TAG[locale])
+  if (typeof document !== 'undefined') document.documentElement.lang = locale
+}
+
+/** Arranque: idioma guardado o el del navegador. */
+export function initLocale(enabled = I18N_ENABLED): Locale {
+  apply(enabled ? detect() : DEFAULT_LOCALE)
+  return current
+}
+
+export function getLocale(): Locale {
+  return current
+}
+
+export function setLocale(locale: Locale): void {
+  if (!isLocale(locale) || locale === current) return
+  try {
+    localStorage.setItem(STORAGE_KEY, locale)
+  } catch {
+    /* se mantiene solo en esta sesión */
+  }
+  apply(locale)
+  for (const fn of listeners) fn()
+}
+
+function subscribe(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+
+/** Texto traducido; `{nombre}` se sustituye por `vars.nombre`. Sin traducción → español. */
+export function t(key: MessageKey, vars?: Record<string, string | number>): string {
+  const text = CATALOG[current][key] ?? es[key] ?? key
+  if (!vars) return text
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
+}
+
+/** Hook: devuelve `t` y vuelve a pintar el componente al cambiar de idioma. */
+export function useT(): { t: typeof t; locale: Locale } {
+  const locale = useSyncExternalStore(subscribe, getLocale, getLocale)
+  return { t, locale }
+}
+
+/** Solo para tests. */
+export function __resetLocaleForTests(locale: Locale = DEFAULT_LOCALE): void {
+  apply(locale)
+}

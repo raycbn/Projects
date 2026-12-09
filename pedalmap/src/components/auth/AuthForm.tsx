@@ -7,6 +7,7 @@ import { authErrorMessage } from '@/services/AuthService'
 import { postLoginPath } from '@/lib/pendingAuthAction'
 import { safeAuthReturnPath } from '@/lib/authReturnPath'
 import { markSorteoSignup } from '@/lib/sorteoSignup'
+import { useT } from '@/i18n/i18n'
 
 type Mode = 'login' | 'register' | 'forgot'
 
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     clearAuthError,
   } = useAuth()
   const navigate = useNavigate()
+  const { t } = useT()
   const [params] = useSearchParams()
   const fromSorteo = mode === 'register' && params.get('from') === 'sorteo'
   const returnPath = safeAuthReturnPath(params.get('return'))
@@ -49,7 +51,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     clearAuthError()
     setMessage(null)
     if (!firebaseReady) {
-      setError('Firebase no está configurado. Copia .env.example a .env y completa las claves.')
+      setError(t('authForm.firebaseMissing'))
       return
     }
     setLoading(true)
@@ -62,11 +64,11 @@ export function AuthForm({ mode }: AuthFormProps) {
         navigate(afterAuthPath, { replace: true })
       } else {
         await resetPassword(email)
-        setMessage('Te hemos enviado un enlace para restablecer la contraseña.')
+        setMessage(t('authForm.resetSent'))
       }
     } catch (err) {
       console.error('[auth]', err)
-      setError(authErrorMessage(err, 'No hemos podido completar la operación. Revisa tus datos e inténtalo de nuevo.'))
+      setError(authErrorMessage(err, t('authForm.genericError')))
     } finally {
       setLoading(false)
     }
@@ -75,25 +77,25 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <div className="mx-auto w-full max-w-md rounded-3xl bg-white/85 p-6 shadow-lg ring-1 ring-[var(--color-fog)]">
       <h1 className="font-display text-3xl font-800 text-[var(--color-forest)]">
-        {mode === 'login' && 'Entrar'}
-        {mode === 'register' && 'Crear cuenta'}
-        {mode === 'forgot' && 'Recuperar contraseña'}
+        {mode === 'login' && t('authForm.titleLogin')}
+        {mode === 'register' && t('authForm.titleRegister')}
+        {mode === 'forgot' && t('authForm.titleForgot')}
       </h1>
       <p className="mt-2 text-sm text-[var(--color-stone)]">
         {fromSorteo
-          ? 'Cuenta nueva con email (Google o correo). El invitado no entra en el cupo Premium.'
+          ? t('authForm.introSorteo')
           : mode === 'register'
-            ? 'Crea una cuenta Free para conservar tus rutas y disfrutar de 15 creaciones al mes, 5 rutas guardadas y 1 GPX semanal. Premium es opcional.'
+            ? t('authForm.introRegister')
             : mode === 'login'
-            ? 'Entra para recuperar tus rutas y preferencias. ¿Aún no tienes cuenta? Crea una cuenta Free para conservar tus rutas y continuar con tus límites mensuales.'
-            : 'Te enviaremos las instrucciones para recuperar el acceso a tu cuenta.'}
+            ? t('authForm.introLogin')
+            : t('authForm.introForgot')}
       </p>
 
       <form className="mt-6 space-y-3" onSubmit={(e) => void onSubmit(e)}>
         {mode === 'register' && (
           <Input
-            placeholder="Nombre"
-            aria-label="Nombre"
+            placeholder={t('authForm.name')}
+            aria-label={t('authForm.name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -101,8 +103,8 @@ export function AuthForm({ mode }: AuthFormProps) {
         <Input
           type="email"
           required
-          placeholder="Email"
-          aria-label="Email"
+          placeholder={t('authForm.email')}
+          aria-label={t('authForm.email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -111,8 +113,8 @@ export function AuthForm({ mode }: AuthFormProps) {
             type="password"
             required
             minLength={6}
-            placeholder="Contraseña"
-            aria-label="Contraseña"
+            placeholder={t('authForm.password')}
+            aria-label={t('authForm.password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -120,7 +122,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {visibleError && <p className="text-sm text-[var(--color-danger)]">{visibleError}</p>}
         {message && <p className="text-sm text-[var(--color-trail)]">{message}</p>}
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'Un momento…' : mode === 'forgot' ? 'Enviar enlace' : 'Continuar'}
+          {loading ? t('authForm.wait') : mode === 'forgot' ? t('authForm.sendLink') : t('authForm.continue')}
         </Button>
       </form>
 
@@ -139,12 +141,12 @@ export function AuthForm({ mode }: AuthFormProps) {
               void signInGoogle()
                 .catch((err) => {
                   console.error(err)
-                  setError(authErrorMessage(err, 'No se pudo iniciar sesión con Google.'))
+                  setError(authErrorMessage(err, t('authForm.googleError')))
                 })
                 .finally(() => setLoading(false))
             }}
           >
-            Continuar con Google
+            {t('authForm.google')}
           </Button>
 
         </div>
@@ -154,27 +156,27 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === 'login' && (
           <>
             <p>
-              ¿No tienes cuenta? <Link className="text-[var(--color-trail)] underline" to={`/register${returnQuery}`}>Regístrate</Link>
+              {t('authForm.noAccount')} <Link className="text-[var(--color-trail)] underline" to={`/register${returnQuery}`}>{t('authForm.signUp')}</Link>
             </p>
             <p>
               <Link className="text-[var(--color-trail)] underline" to={`/forgot-password${returnQuery}`}>
-                ¿Olvidaste tu contraseña?
+                {t('authForm.forgot')}
               </Link>
             </p>
           </>
         )}
         {mode === 'register' && (
           <p>
-            ¿Ya tienes cuenta?{' '}
+            {t('authForm.haveAccount')}{' '}
             <Link className="text-[var(--color-trail)] underline" to={`/login${returnQuery}`}>
-              Entrar
+              {t('authForm.titleLogin')}
             </Link>
-            {fromSorteo ? ' · Esta promo es solo para cuentas nuevas.' : null}
+            {fromSorteo ? t('authForm.sorteoOnlyNew') : null}
           </p>
         )}
         {mode === 'forgot' && (
           <p>
-            <Link className="text-[var(--color-trail)] underline" to="/login">Volver a entrar</Link>
+            <Link className="text-[var(--color-trail)] underline" to="/login">{t('authForm.backToLogin')}</Link>
           </p>
         )}
       </div>
