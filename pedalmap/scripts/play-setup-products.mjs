@@ -162,9 +162,15 @@ console.log(`${GIFT} estado:`, JSON.stringify(giftNow.body?.purchaseOptions ?? g
 // (pricing:convertRegionPrices) y se activa la venta en todas. otherRegionsConfig
 // deja también disponibles los países que Google añada en el futuro.
 // ---------------------------------------------------------------------------
+// Las monedas cambian con el tiempo (p. ej. Argentina pasó a ARS, Bulgaria a EUR):
+// hay que guardar los precios con la misma versión de regiones con la que Google
+// los ha convertido, no con la de 2022.
+let CONVERT_RV = RV
 async function convert(price) {
   const r = await api('POST', '/pricing:convertRegionPrices', { price })
   if (!r.ok) throw new Error(`convertRegionPrices: ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`)
+  const v = r.body?.regionVersion?.version
+  if (v) CONVERT_RV = `regionsVersion.version=${encodeURIComponent(v)}`
   return r.body
 }
 
@@ -195,8 +201,8 @@ async function expandSubscription(productId) {
     }
     console.log(`${productId}/${bp.basePlanId}: ${bp.regionalConfigs.length} regiones`)
   }
-  const r = await api('PATCH', `/subscriptions/${productId}?updateMask=basePlans&${RV}`, sub)
-  console.log(`${productId} regiones:`, r.ok ? 'ok' : `${r.status} ${JSON.stringify(r.body).slice(0, 400)}`)
+  const r = await api('PATCH', `/subscriptions/${productId}?updateMask=basePlans&${CONVERT_RV}`, sub)
+  console.log(`${productId} regiones (${CONVERT_RV}):`, r.ok ? 'ok' : `${r.status} ${JSON.stringify(r.body).slice(0, 400)}`)
   if (!r.ok) return
 
   // La prueba gratis de 7 días del plan anual, en las mismas regiones.
@@ -215,7 +221,7 @@ async function expandSubscription(productId) {
   }))
   const ro = await api(
     'PATCH',
-    `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}?updateMask=phases,regionalConfigs,otherRegionsConfig&${RV}`,
+    `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}?updateMask=phases,regionalConfigs,otherRegionsConfig&${CONVERT_RV}`,
     offer,
   )
   console.log(`${productId} oferta regiones:`, ro.ok ? 'ok' : `${ro.status} ${JSON.stringify(ro.body).slice(0, 400)}`)
@@ -229,7 +235,7 @@ async function expandGift() {
       .filter((c) => c.regionCode !== 'ES')
       .map((c) => ({ regionCode: c.regionCode, price: c.price, availability: 'AVAILABLE' })),
   ]
-  const r = await api('PATCH', `/onetimeproducts/${GIFT}?${RV}&updateMask=purchaseOptions`, {
+  const r = await api('PATCH', `/onetimeproducts/${GIFT}?${CONVERT_RV}&updateMask=purchaseOptions`, {
     packageName: PKG,
     productId: GIFT,
     purchaseOptions: [
