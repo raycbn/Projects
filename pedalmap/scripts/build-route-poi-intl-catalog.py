@@ -14,7 +14,6 @@ import argparse
 import importlib.util
 import json
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -30,22 +29,21 @@ USER_AGENT = "PedalMap-POI-catalog-builder/1.0 (OpenStreetMap ODbL data)"
 FRANCE_SKIP = {"guadeloupe", "guyane", "martinique", "mayotte", "reunion"}
 
 
+FRANCE_REGIONS = [
+    ("alsace", "Alsace"), ("aquitaine", "Aquitaine"), ("auvergne", "Auvergne"),
+    ("basse-normandie", "Basse-Normandie"), ("bourgogne", "Bourgogne"), ("bretagne", "Bretagne"),
+    ("centre", "Centre"), ("champagne-ardenne", "Champagne-Ardenne"), ("corse", "Corse"),
+    ("franche-comte", "Franche-Comté"), ("haute-normandie", "Haute-Normandie"),
+    ("ile-de-france", "Île-de-France"), ("languedoc-roussillon", "Languedoc-Roussillon"),
+    ("limousin", "Limousin"), ("lorraine", "Lorraine"), ("midi-pyrenees", "Midi-Pyrénées"),
+    ("nord-pas-de-calais", "Nord-Pas-de-Calais"), ("pays-de-la-loire", "Pays de la Loire"),
+    ("picardie", "Picardie"), ("poitou-charentes", "Poitou-Charentes"),
+    ("provence-alpes-cote-d-azur", "Provence-Alpes-Côte d'Azur"), ("rhone-alpes", "Rhône-Alpes"),
+]
+
+
 def france_regions() -> list[tuple[str, str, str]]:
-    req = urllib.request.Request(
-        "https://download.geofabrik.de/europe/france.html",
-        headers={"User-Agent": USER_AGENT},
-    )
-    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
-    slugs = sorted(set(re.findall(r'href="france/([a-z0-9-]+)\.html"', html)))
-    out = []
-    for slug in slugs:
-        if slug in FRANCE_SKIP:
-            continue
-        label = slug.replace("-", " ").title().replace("D Azur", "d'Azur")
-        out.append((slug, f"Francia — {label}", "europe/france"))
-    if len(out) < 10:
-        raise RuntimeError(f"Unexpected Geofabrik France index: {slugs}")
-    return out
+    return [(slug, f"Francia — {label}", "europe/france") for slug, label in FRANCE_REGIONS]
 
 
 def load_national():
@@ -73,24 +71,34 @@ def main() -> int:
 
     national = load_national()
     temp_root = Path(os.environ.get("POI_TEMP_ROOT") or tempfile.mkdtemp(prefix="pedalmap-poi-intl-"))
-    stage_out = temp_root / "out"
     national.TEMP_ROOT = temp_root
-    national.OUTPUT_ROOT = stage_out
-    national.REGIONS = regions
-    rc = national.main()
-    if rc != 0:
-        return rc
+    built_regions: list[dict] = []
+    failed: list[str] = []
+    # One region per run so a Geofabrik hiccup in one region doesn't sink the rest.
+    for region in regions:
+        stage_out = temp_root / f"out-{region[0]}"
+        national.OUTPUT_ROOT = stage_out
+        national.REGIONS = [region]
+        try:
+            if national.main() != 0:
+                raise RuntimeError("builder returned non-zero")
+        except Exception as exc:  # noqa: BLE001
+            print(f"!! {region[0]} failed: {exc}", flush=True)
+            failed.append(region[0])
+            continue
+        for r in json.loads((stage_out / "manifest.json").read_text(encoding="utf-8"))["regions"]:
+            r["_src"] = str(stage_out / f"{r['id']}.json")
+            built_regions.append(r)
 
-    built = json.loads((stage_out / "manifest.json").read_text(encoding="utf-8"))
     manifest_path = OUTPUT_ROOT / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     by_id = {r["id"]: r for r in manifest["regions"]}
 
-    for region in built["regions"]:
+    for region in built_regions:
         region_id = region["id"]
         if region_id in by_id and region_id not in {"portugal", "andorra"} and not by_id[region_id]["label"].startswith("Francia"):
             raise RuntimeError(f"Region id clash with existing catalogue: {region_id}")
-        src = stage_out / f"{region_id}.json"
+        src = Path(region.pop("_src"))
         catalog = json.loads(src.read_text(encoding="utf-8"))
         catalog["attribution"] = "© OpenStreetMap contributors — Extracto de Geofabrik"
         (OUTPUT_ROOT / f"{region_id}.json").write_text(
@@ -110,6 +118,9 @@ def main() -> int:
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.rmtree(temp_root, ignore_errors=True)
     print(f"Manifest regions: {len(manifest['regions'])}; total POIs {manifest['count']:,}", flush=True)
+    if failed:
+        print(f"FAILED regions: {', '.join(failed)}", flush=True)
+        return 1
     return 0
 
 

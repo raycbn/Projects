@@ -7,14 +7,17 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     defaults: { run: { working-directory: pedalmap } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: df -h . | tail -1
-      - run: bash ../.github/tmp-probe.sh
-      - run: |
-          ls -la public/data/route-pois | tail -40
+      - run: POI_TEMP_ROOT=$RUNNER_TEMP/poi python3 scripts/build-route-poi-intl-catalog.py
+      - if: always()
+        run: |
+          ls -la public/data/route-pois | tail -50
           git config user.name "pedalmap-bot"; git config user.email "bot@pedalmap.es"
+          git add public/data/route-pois
+          git commit -m "POI: Portugal, Andorra y Francia (catálogo generado)" || true
+          git push origin HEAD:claude/tmp-live-check
