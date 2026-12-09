@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import { resolveDeepLink } from '@/lib/deepLinks'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { App as CapacitorApp } from '@capacitor/app'
 import { parseGpx, importedGpxToDraft } from '@/lib/gpx'
@@ -74,7 +75,8 @@ const LazyDevPreset = import.meta.env.DEV
  *
  * NEW: Also uses Capacitor App API (getLaunchUrl, appUrlOpen) for official
  * deep link handling including custom scheme (pedalmap://shortcut/...)
- * and verified App Links (https://pedalmap.es/route/...).
+ * and verified App Links (https://pedalmap.es/route/..., /ciclista/..., /actividades/...,
+ * /regalo, /premium). The URL → route mapping lives in `@/lib/deepLinks`.
  */
 function DeepLinkHandler() {
   const navigate = useNavigate()
@@ -94,34 +96,9 @@ function DeepLinkHandler() {
         return
       }
 
-      let source: 'shortcut' | 'applink' | 'unknown' = 'unknown'
-      let target: string | null = null
-
-      try {
-        const u = new URL(url)
-
-        // Detect custom scheme shortcuts: pedalmap://shortcut/<id>
-        if (u.protocol === 'pedalmap:' && u.hostname === 'shortcut') {
-          source = 'shortcut'
-          const path = u.pathname
-          if (path === '/create_route') target = '/route-planner'
-          else if (path === '/my_routes') target = '/my-routes'
-          else if (path === '/import_gpx') target = '/gpx-import'
-          else if (path === '/daily_route') target = '/ruta'
-        }
-        // Detect verified App Links: https://pedalmap.es/route/<id> or /ruta/<id>
-        else if (u.protocol === 'https:' && (u.hostname === 'pedalmap.es' || u.hostname === 'www.pedalmap.es')) {
-          if (u.pathname.startsWith('/route/') || u.pathname.startsWith('/ruta/')) {
-            source = 'applink'
-            const routeId = u.pathname.startsWith('/route/')
-              ? u.pathname.slice('/route/'.length)
-              : u.pathname.slice('/ruta/'.length)
-            if (routeId) target = '/route/' + routeId
-          }
-        }
-      } catch {
-        // Invalid URL, ignore
-      }
+      const resolved = resolveDeepLink(url)
+      const source = resolved?.source ?? 'unknown'
+      const target = resolved?.target ?? null
 
       if (!target) {
         console.log('[deep-link] invalid or unsupported url=', url)
