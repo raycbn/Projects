@@ -119,3 +119,19 @@ export async function approximatePlaceName(
 export function nearPlaceLabel(label: string): string {
   return `Cerca de ${label}`
 }
+
+/**
+ * Títulos guardados antes de la zona aproximada: nunca mostrar «Estoy aquí».
+ * «Estoy aquí → Daganzo» → «Hasta Daganzo» · «Circular desde Estoy aquí» → «Ruta circular».
+ */
+export function displayRouteTitle(title: string | null | undefined): string {
+  const t = (title ?? '').trim()
+  if (!t) return 'Ruta'
+  const circular = t.match(/^circular desde estoy aqu[ií](?:\s*(?:·|-|—)\s*(.+))?$/i)
+  if (circular) return circular[1] ? `Ruta circular · ${circular[1]}` : 'Ruta circular'
+  const from = t.match(/^estoy aqu[ií]\s*(?:→|->|–|—|-)\s*(.+)$/i)
+  if (from) return `Hasta ${from[1]}`
+  const to = t.match(/^(.+?)\s*(?:→|->)\s*estoy aqu[ií]$/i)
+  if (to) return `Desde ${to[1]}`
+  return t
+}

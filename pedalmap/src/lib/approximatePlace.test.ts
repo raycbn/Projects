@@ -27,3 +27,14 @@ describe('approximatePlace', () => {
     expect(shortPlaceNameForTitle(nearPlaceLabel('Chamberí, Madrid'))).toBe('Chamberí')
   })
 })
+
+describe('displayRouteTitle', () => {
+  it('hides the old «Estoy aquí» label in saved titles', async () => {
+    const { displayRouteTitle } = await import('@/lib/approximatePlace')
+    expect(displayRouteTitle('Estoy aquí → Daganzo de Arriba')).toBe('Hasta Daganzo de Arriba')
+    expect(displayRouteTitle('Circular desde Estoy aquí')).toBe('Ruta circular')
+    expect(displayRouteTitle('Madrid → Estoy aquí')).toBe('Desde Madrid')
+    expect(displayRouteTitle('Madrid → Toledo')).toBe('Madrid → Toledo')
+    expect(displayRouteTitle('')).toBe('Ruta')
+  })
+})

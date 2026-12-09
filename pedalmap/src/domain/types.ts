@@ -516,6 +516,8 @@ export interface PublicProfile {
   uid: string
   displayName: string | null
   photoURL: string | null
+  /** Foto subida por el ciclista (data URL comprimida, ~128 px). Tiene prioridad sobre photoURL. */
+  avatar?: string | null
   bio?: string
   /** Soft city label for «cerca de ti» / retos (e.g. Madrid). */
   city?: string | null

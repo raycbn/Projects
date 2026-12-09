@@ -386,6 +386,62 @@ describe('Firestore Rules — identidad y comunidad', () => {
     )
   })
 
+  it('foto de perfil y portada: solo el titular, solo imágenes comprimidas', async () => {
+    await seed('publicProfiles/cyclist-a', {
+      displayName: 'Cyclist A',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    const otherDb = registeredContext('cyclist-b').firestore()
+    const tinyWebp = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), { avatar: tinyWebp, updatedAt: serverTimestamp() }),
+    )
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), { avatar: null, updatedAt: serverTimestamp() }),
+    )
+    await assertFails(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        avatar: 'https://evil.example/tracker.png',
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        avatar: `data:image/webp;base64,${'A'.repeat(41000)}`,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(otherDb, 'publicProfiles/cyclist-a'), { avatar: tinyWebp, updatedAt: serverTimestamp() }),
+    )
+
+    await assertSucceeds(
+      setDoc(doc(ownerDb, 'profileMedia/cyclist-a'), { banner: tinyWebp, updatedAt: serverTimestamp() }),
+    )
+    await assertSucceeds(getDocFromServer(doc(testEnv.unauthenticatedContext().firestore(), 'profileMedia/cyclist-a')))
+    await assertFails(
+      setDoc(doc(otherDb, 'profileMedia/cyclist-a'), { banner: tinyWebp, updatedAt: serverTimestamp() }),
+    )
+    await assertFails(
+      setDoc(doc(ownerDb, 'profileMedia/cyclist-a'), {
+        banner: tinyWebp,
+        extra: true,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      setDoc(doc(anonymousContext('cyclist-a').firestore(), 'profileMedia/cyclist-a'), {
+        banner: tinyWebp,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
   it('permite dejar de seguir atomicamente sin modificar el contador derivado', async () => {
     await seed('publicProfiles/follower-a', {
       displayName: 'Follower A',

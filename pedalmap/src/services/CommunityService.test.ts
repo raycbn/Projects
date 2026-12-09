@@ -90,3 +90,31 @@ describe('CommunityService public profiles', () => {
     expect(mocks.getDocs).toHaveBeenCalledOnce()
   })
 })
+
+describe('CommunityService public profile names', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.doc.mockReturnValue({ path: 'publicProfiles/qa-user' })
+    mocks.getDb.mockReturnValue({})
+    mocks.serverTimestamp.mockReturnValue('server-timestamp')
+  })
+
+  it('keeps an edited public name instead of the account name', async () => {
+    mocks.getDoc.mockResolvedValue({ data: () => ({ displayName: 'Ray Vega MTB' }), exists: () => true })
+    await new CommunityService().upsertPublicProfile({ uid: 'qa-user', displayName: 'Ray Vega', email: 'r@x.es' })
+    expect((mocks.setDoc.mock.calls[0]?.[1] as Record<string, unknown>).displayName).toBe('Ray Vega MTB')
+  })
+
+  it('applies the name chosen in «Editar perfil»', async () => {
+    mocks.getDoc.mockResolvedValue({ data: () => ({ displayName: 'Ray Vega' }), exists: () => true })
+    await new CommunityService().upsertPublicProfile({
+      uid: 'qa-user',
+      displayName: 'Ray Vega',
+      displayNameOverride: '  Ray · PedalMap  ',
+      avatar: 'data:image/webp;base64,AA',
+    })
+    const payload = mocks.setDoc.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(payload.displayName).toBe('Ray · PedalMap')
+    expect(payload.avatar).toBe('data:image/webp;base64,AA')
+  })
+})
