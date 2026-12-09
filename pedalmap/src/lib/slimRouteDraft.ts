@@ -1,3 +1,4 @@
+import { downsampleElevation, ELEVATION_MAX_POINTS, ELEVATION_OPTION_MAX_POINTS } from '@/lib/elevationSampling'
 import type { RouteAlternative, RouteDraft, RouteGeometry } from '@/domain/types'
 
 /** Evenly downsample a LineString so storage/handoff stays under quota. */
@@ -22,7 +23,7 @@ function slimOption(opt: RouteAlternative, maxGeom: number): RouteAlternative {
   return {
     ...opt,
     geometry: downsampleGeometry(opt.geometry, maxGeom),
-    elevationProfile: (opt.elevationProfile ?? []).filter((_, i) => i % 4 === 0),
+    elevationProfile: downsampleElevation(opt.elevationProfile ?? [], ELEVATION_OPTION_MAX_POINTS),
     instructions: (opt.instructions ?? []).slice(0, 12),
     maneuvers: opt.maneuvers?.slice(0, 40),
     surfaceEdges: (opt.surfaceEdges ?? []).slice(0, 60),
@@ -43,7 +44,7 @@ export function slimDraftKeepOptions(draft: RouteDraft): RouteDraft {
   return {
     ...draft,
     geometry: downsampleGeometry(draft.geometry, 2500),
-    elevationProfile: (draft.elevationProfile ?? []).filter((_, i) => i % 2 === 0),
+    elevationProfile: downsampleElevation(draft.elevationProfile ?? [], ELEVATION_MAX_POINTS),
     instructions: (draft.instructions ?? []).slice(0, 80),
     maneuvers: draft.maneuvers?.slice(0, 80),
     surfaceEdges: (draft.surfaceEdges ?? []).slice(0, 200),
@@ -54,7 +55,9 @@ export function slimDraftKeepOptions(draft: RouteDraft): RouteDraft {
         segment.geometry,
         segment.mode === 'manual' ? 550 : 900,
       ),
-      elevationProfile: segment.elevationProfile?.filter((_, i) => i % 2 === 0),
+      elevationProfile: segment.elevationProfile
+        ? downsampleElevation(segment.elevationProfile, ELEVATION_OPTION_MAX_POINTS)
+        : undefined,
       instructions: segment.instructions?.slice(0, 30),
       maneuvers: segment.maneuvers?.slice(0, 40),
       surfaceEdges: segment.surfaceEdges?.slice(0, 100),

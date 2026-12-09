@@ -174,4 +174,41 @@ describe('RoutePoiService', () => {
     expect(result.reason).toBe('catalog_unavailable')
     expect(result.pois).toEqual([])
   })
+
+  it('outside the catalogue, looks the corridor up live and merges it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(manifest)))
+    const live = vi.fn(async () => [
+      { ...catalog.items[0], id: 'node/9', name: 'Café do Porto', lat: 41.15, lon: -8.61 },
+    ])
+    const porto: RouteGeometry = {
+      type: 'LineString',
+      coordinates: [
+        [-8.62, 41.14],
+        [-8.6, 41.16],
+      ],
+    }
+    const result = await new RoutePoiService(live).fetchForRoute(porto)
+    expect(live).toHaveBeenCalledTimes(1)
+    expect(result.coverageAvailable).toBe(true)
+    expect(result.coverageLabels).toEqual(['OpenStreetMap'])
+    expect(result.pois.map((p) => p.name)).toEqual(['Café do Porto'])
+  })
+
+  it('inside the catalogue it never calls the live lookup', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith('/manifest.json') ? response(manifest) : response(catalog)))
+    const live = vi.fn(async () => [])
+    await new RoutePoiService(live).fetchForRoute(geometry)
+    expect(live).not.toHaveBeenCalled()
+  })
+
+  it('reports degraded when the live lookup fails outside coverage', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(manifest)))
+    const result = await new RoutePoiService(async () => null).fetchForRoute({
+      type: 'LineString',
+      coordinates: [[-46.63, -23.55], [-46.7, -23.6]],
+    })
+    expect(result.coverageAvailable).toBe(false)
+    expect(result.reason).toBe('outside_coverage')
+  })
 })

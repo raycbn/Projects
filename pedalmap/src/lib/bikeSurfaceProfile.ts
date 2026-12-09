@@ -583,7 +583,10 @@ export function scoreSurfaceSuitability(
     SURFACE.wood,
   ])
 
-  const ROAD_WAYS = new Set([WAYTYPE.cycleway, WAYTYPE.street, WAYTYPE.road, WAYTYPE.stateRoad])
+  // Trunk/motorway-class roads are paved but busy: not «suitable», just rideable.
+  const ROAD_WAYS = new Set([WAYTYPE.cycleway, WAYTYPE.street, WAYTYPE.road])
+  const arterial = wayShare(waytypes, new Set([WAYTYPE.stateRoad]))
+  let positiveNote = false
   const MTB_WAYS = new Set([WAYTYPE.path, WAYTYPE.track, WAYTYPE.footway, WAYTYPE.cycleway])
 
   let score = 0
@@ -592,7 +595,7 @@ export function scoreSurfaceSuitability(
     const surf = surfaces.length ? distanceShare(surfaces, ROAD_SURFACES) : paved
     const ways = waytypes.length ? wayShare(waytypes, ROAD_WAYS) : surf
     const trailPenalty = wayShare(waytypes, new Set([WAYTYPE.path, WAYTYPE.track, WAYTYPE.steps]))
-    score = Math.round(surf * 0.7 + ways * 0.3 - trailPenalty * 0.35)
+    score = Math.round(surf * 0.7 + ways * 0.3 - trailPenalty * 0.35 - arterial * 0.15)
     if (unpaved > 8) {
       score = Math.min(score, 88)
       notes.push(t('suitNote.unpavedMax', { pct: Math.round(unpaved), bike: t(`bike.${modality.bikeType}.label`) }))
@@ -603,12 +606,14 @@ export function scoreSurfaceSuitability(
     }
     if (surf >= 92 && trailPenalty < 8) {
       notes.push(t('suitNote.pavedOk', { pct: Math.round(surf) }))
+      positiveNote = true
     }
   } else if (bikeType === 'urban') {
     const surf = surfaces.length ? distanceShare(surfaces, ROAD_SURFACES) : paved
     const cycle = wayShare(waytypes, new Set([WAYTYPE.cycleway, WAYTYPE.street]))
     const bad = wayShare(waytypes, new Set([WAYTYPE.track, WAYTYPE.path, WAYTYPE.steps]))
-    score = Math.round(surf * 0.55 + cycle * 0.45 - bad * 0.4)
+    const infra = Math.max(cycle, surfaceStats.cycleInfraPercent ?? 0)
+    score = Math.round(surf * 0.55 + infra * 0.45 - bad * 0.4 - arterial * 0.3)
     if (unpaved > 10) {
       score = Math.min(score, 85)
       notes.push(t('suitNote.notUrban', { pct: Math.round(unpaved) }))
@@ -634,6 +639,7 @@ export function scoreSurfaceSuitability(
       // Healthy gravel mix — start high and nudge with surface/way detail.
       score = Math.round(90 + Math.min(8, gravelSurf * 0.06) + Math.min(2, trackShare * 0.02))
       notes.push(t('suitNote.gravelMix', { pct: Math.round(unpaved) }))
+      positiveNote = true
     } else if (unpaved < 25) {
       score = Math.round(Math.max(35, unpaved * 3.2 + gravelSurf * 0.25))
       if (unpaved < 15) score = Math.min(score, 82)
@@ -654,6 +660,7 @@ export function scoreSurfaceSuitability(
       notes.push(t('suitNote.mtbTooPaved', { pct: Math.round(paved) }))
     } else if (unpaved >= 45 && trails >= 40) {
       notes.push(t('suitNote.mtbGood', { pct: Math.round(unpaved) }))
+      positiveNote = true
     }
   }
 
@@ -670,14 +677,17 @@ export function scoreSurfaceSuitability(
     score = Math.round(score * 0.88 + softNorm * 0.12)
   }
 
+  if (arterial >= 10 && bikeType !== 'gravel' && bikeType !== 'mtb') {
+    notes.push(t('suitNote.arterial', { pct: Math.round(arterial) }))
+  }
+
   score = Math.max(0, Math.min(100, score))
 
+  const bikeName = t(`bike.${modality.bikeType}.label`)
   if (score < PROFILE_MIN_SCORE) {
-    notes.unshift(
-      `Mejor candidata para ${modality.label}: ${score}/100 (óptima ≥${PROFILE_MIN_SCORE}%).`,
-    )
-  } else if (!notes.some((n) => n.includes('sólidos') || n.includes('Pavimento') || n.includes('Mezcla'))) {
-    notes.unshift(`Óptima para ${modality.label}: ${score}/100.`)
+    notes.unshift(t('suitNote.best', { bike: bikeName, score, min: PROFILE_MIN_SCORE }))
+  } else if (!positiveNote) {
+    notes.unshift(t('suitNote.optimal', { bike: bikeName, score }))
   }
 
   return { score, label: scoreLabel(score), notes, bikeType }

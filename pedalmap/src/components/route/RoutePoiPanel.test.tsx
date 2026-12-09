@@ -53,7 +53,7 @@ describe('RoutePoiPanel', () => {
 
   it('explains when the route is outside catalogue coverage', () => {
     render(<RoutePoiPanel pois={[]} coverageAvailable={false} coverageLabels={[]} />)
-    expect(screen.getByText(/no hay datos cartográficos disponibles para esta zona/i)).toBeTruthy()
+    expect(screen.getByText(/no hemos podido obtener puntos cartografiados para esta zona/i)).toBeTruthy()
   })
 
   it('renders points and transparent coverage attribution', () => {
