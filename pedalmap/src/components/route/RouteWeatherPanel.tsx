@@ -17,6 +17,8 @@ import {
 } from '@/lib/weatherFormat'
 import { windRelativePhrase } from '@/lib/wind'
 import clsx from 'clsx'
+import { useT } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 interface RouteWeatherPanelProps {
   route: RouteDraft
@@ -65,6 +67,7 @@ export function RouteWeatherPanel({
   onSelectWindow,
   onSelectHour,
 }: RouteWeatherPanelProps) {
+  const { t } = useT()
   const [forecast, setForecast] = useState<RouteWeatherForecast | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -98,7 +101,7 @@ export function RouteWeatherPanel({
       .catch((err) => {
         if (controller.signal.aborted) return
         console.error('[weather]', err)
-        setError('No se pudo cargar la previsión de viento y meteo.')
+        setError(t('weather.loadError'))
         onForecast?.(null)
       })
       .finally(() => {
@@ -135,26 +138,24 @@ export function RouteWeatherPanel({
   return (
     <section className="space-y-3 p-2">
       <p className="text-xs text-[var(--color-stone)]">
-        Cada tarjeta resume el mismo cálculo del tramo (~3 h futuros): viento medio + dirección
-        media respecto al rumbo de ida, rachas máximas, lluvia del tramo y temperatura. El mapa
-        usa la mejor hora de ese tramo. Toca otra ventana u hora para actualizarlo.
+        {t('weather.explainer')}
       </p>
 
-      {loading && <p className="text-sm text-[var(--color-stone)]">Calculando viento…</p>}
+      {loading && <p className="text-sm text-[var(--color-stone)]">{t('weather.calculating')}</p>}
       {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
 
       {forecast && (
         <>
           <p className="text-xs text-[var(--color-stone)]">
-            Rumbo medio ruta:{' '}
+            {t('weather.routeBearing')}{' '}
             <strong className="text-[var(--color-forest)]">
-              {forecast.routeBearingLabel ?? '—'}
+              {forecast.routeBearingLabel ? dataLabel(forecast.routeBearingLabel) : '—'}
               {forecast.routeBearingDeg != null ? ` (${Math.round(forecast.routeBearingDeg)}°)` : ''}
             </strong>
             {top && (
               <>
                 {' '}
-                · Mejor ventana:{' '}
+                · {t('weather.bestWindow')}{' '}
                 <strong className="text-[var(--color-forest)]">
                   {formatWeatherWindowCaption(top.startHour, top.endHour)} ({top.score}/100)
                 </strong>
@@ -164,7 +165,7 @@ export function RouteWeatherPanel({
 
           <div>
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-              Día
+              {t('weather.day')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {days.map((day) => (
@@ -197,7 +198,7 @@ export function RouteWeatherPanel({
 
           <div>
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-              Hora concreta (mapa)
+              {t('weather.exactHour')}
             </p>
             <div className="flex flex-wrap gap-1">
               {dayHours.map((h) => {
@@ -253,23 +254,27 @@ export function RouteWeatherPanel({
                           scoreClass(w.label),
                         )}
                       >
-                        {w.label} · {w.score}
+                        {dataLabel(w.label)} · {w.score}
                       </span>
                       <span className="text-sm font-semibold text-[var(--color-forest)]">
                         {formatWeatherWindowCaption(w.startHour, w.endHour)}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-stone)]">
-                      Viento {w.windSpeedKmh} km/h desde {w.windDirLabel} (
-                      {windRelativePhrase(w.relative)}) · {w.temperatureC}°C · precip{' '}
-                      {w.precipitationMm} mm
+                      {t('weather.windowLine', {
+                        speed: w.windSpeedKmh,
+                        dir: dataLabel(w.windDirLabel),
+                        rel: dataLabel(windRelativePhrase(w.relative)),
+                        temp: w.temperatureC,
+                        rain: w.precipitationMm,
+                      })}
                       {w.bestHourTime
-                        ? ` · mapa ${formatWeatherHour(w.bestHourTime)}`
+                        ? ` · ${t('weather.map')} ${formatWeatherHour(w.bestHourTime)}`
                         : ''}
                     </p>
                     {w.notes.length > 0 && (
                       <p className="mt-0.5 text-[11px] text-[var(--color-stone)]">
-                        {w.notes.join(' · ')}
+                        {w.notes.map(dataLabel).join(' · ')}
                       </p>
                     )}
                   </button>

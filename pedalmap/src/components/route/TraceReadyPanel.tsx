@@ -34,6 +34,8 @@ import type { RouteDraft } from '@/domain/types'
 import type { HourlyWeatherPoint, RideWindowAdvice } from '@/services/WeatherService'
 import type { FeatureCollection } from 'geojson'
 import { ShareMenuButton } from '@/components/route/ShareMenuButton'
+import { useT } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 type Props = {
   draft: RouteDraft
@@ -52,6 +54,7 @@ type Props = {
  * leaving the planner. Mirrors /ruta behaviour; keeps A→B / Objetivo untouched.
  */
 export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Props) {
+  const { t, locale } = useT()
   const navigate = useNavigate()
   const { user, profile, firebaseReady, loading: authLoading } = useAuth()
   const [rideOpen, setRideOpen] = useState(false)
@@ -59,7 +62,12 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
   const [shareBusy, setShareBusy] = useState(false)
   const [storyBusy, setStoryBusy] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessageRaw] = useState<string | null>(null)
+  const [authPrompt, setAuthPrompt] = useState<'save' | 'share' | null>(null)
+  const setMessage = (value: string | null) => {
+    setMessageRaw(value)
+    setAuthPrompt(null)
+  }
   const [authSheetOpen, setAuthSheetOpen] = useState(false)
   const [authSheetKind, setAuthSheetKind] = useState<PendingAuthKind>('save')
   const [savedRouteId, setSavedRouteId] = useState<string | null>(null)
@@ -90,13 +98,14 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
 
   const windCaption = useMemo(() => {
     if (selectedWindHour) {
-      return `${formatWeatherHourCaption(selectedWindHour.time)} · ${selectedWindHour.windSpeedKmh} km/h ${bearingLabel(selectedWindHour.windDirectionDeg)}`
+      return `${formatWeatherHourCaption(selectedWindHour.time)} · ${selectedWindHour.windSpeedKmh} km/h ${dataLabel(bearingLabel(selectedWindHour.windDirectionDeg))}`
     }
     if (selectedWindWindow) {
-      return `${formatWeatherWindowCaption(selectedWindWindow.startHour, selectedWindWindow.endHour)} · ${selectedWindWindow.windSpeedKmh} km/h ${selectedWindWindow.windDirLabel} (${windRelativePhrase(selectedWindWindow.relative)})`
+      return `${formatWeatherWindowCaption(selectedWindWindow.startHour, selectedWindWindow.endHour)} · ${selectedWindWindow.windSpeedKmh} km/h ${dataLabel(selectedWindWindow.windDirLabel)} (${dataLabel(windRelativePhrase(selectedWindWindow.relative))})`
     }
     return null
-  }, [selectedWindHour, selectedWindWindow])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedWindHour, selectedWindWindow, locale])
 
   // Reset wind when geometry / option changes.
   useEffect(() => {
@@ -153,7 +162,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       return
     }
     if (!firebaseReady || !routeRepository.isConfigured()) {
-      setMessage('Firebase no está configurado.')
+      setMessage(t('ready.firebaseMissing'))
       return
     }
     setSaveBusy(true)
@@ -176,7 +185,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
         : draft
       if (savedRouteId) {
         await routeRepository.update(savedRouteId, user.uid, draftToSave)
-        setMessage('Ruta actualizada en Mis rutas.')
+        setMessage(t('ready.updated'))
       } else {
         const saved = await routeRepository.save(user.uid, draftToSave, { isPublic: false })
         setSavedRouteId(saved.id)
@@ -189,8 +198,8 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
         })
         setMessage(
           draftToSave.bestWindWindow
-            ? `Guardada · mejor ventana ${draftToSave.bestWindWindow.caption}`
-            : 'Ruta guardada en Mis rutas.',
+            ? t('ready.savedBestWindow', { caption: draftToSave.bestWindWindow.caption })
+            : t('ready.saved'),
         )
       }
       track('route_saved', {
@@ -210,7 +219,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
         showPaywall('save_limit')
         return
       }
-      setMessage('No se pudo guardar la ruta.')
+      setMessage(t('ready.saveError'))
     } finally {
       setSaveBusy(false)
     }
@@ -219,12 +228,15 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
   async function handleShare(opts?: { afterAuth?: boolean }) {
     if (!user || user.isAnonymous || !firebaseReady || !routeRepository.isConfigured()) {
       if (!user || user.isAnonymous) requestAccount('share')
-      else setMessage('Inicia sesión con una cuenta real para publicar.')
+      else {
+        setMessage(t('ready.signInToPublish'))
+        setAuthPrompt('share')
+      }
       return
     }
     const waWindow = opts?.afterAuth ? null : openWhatsAppPlaceholder()
     setShareBusy(true)
-    setMessage('Publicando ruta…')
+    setMessage(t('ready.publishing'))
     try {
       const published = await routeRepository.publishForShare(user.uid, draft, {
         routeId: savedRouteId,
@@ -241,10 +253,10 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       const result = await shareRouteCard(draft, url, { waWindow })
       setMessage(
         result === 'whatsapp' || result === 'shared'
-          ? `WhatsApp listo · ${url}`
+          ? t('ready.whatsappReady', { url })
           : result === 'copied'
-            ? `Mensaje copiado · ${url}`
-            : `Enlace: ${url}`,
+            ? t('ready.messageCopied', { url })
+            : t('ready.link', { url }),
       )
       track('route_shared', { via: 'trazar', public: true, share_after: true })
       void alertService.notifyRouteSaved({
@@ -259,10 +271,10 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       const msg = error instanceof Error ? error.message : ''
       if (msg.includes('save_limit')) {
         showPaywall('save_limit')
-        setMessage('Has alcanzado el límite de rutas guardadas en Free.')
+        setMessage(t('ready.freeLimit'))
         return
       }
-      setMessage('No se pudo compartir la ruta.')
+      setMessage(t('ready.shareError'))
     } finally {
       setShareBusy(false)
     }
@@ -271,11 +283,14 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
   async function handleStory(opts?: { afterAuth?: boolean }) {
     if (!user || user.isAnonymous || !firebaseReady || !routeRepository.isConfigured()) {
       if (!user || user.isAnonymous) requestAccount('story')
-      else setMessage('Inicia sesión con una cuenta real para publicar.')
+      else {
+        setMessage(t('ready.signInToPublish'))
+        setAuthPrompt('share')
+      }
       return
     }
     setStoryBusy(true)
-    setMessage('Preparando Story…')
+    setMessage(t('ready.preparingStory'))
     try {
       let slug = shareSlug
       if (!slug) {
@@ -296,8 +311,8 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       const result = await shareRouteStory(draft, url)
       setMessage(
         result === 'shared'
-          ? 'Story lista · Instagram → tu historia. El enlace está copiado para la pegatina.'
-          : 'Imagen descargada · Instagram → tu historia y pega el enlace (ya está copiado).',
+          ? t('ready.storyReady')
+          : t('ready.storyDownloaded'),
       )
       track('route_shared', {
         via: 'instagram_story',
@@ -315,10 +330,10 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
       const msg = error instanceof Error ? error.message : ''
       if (msg.includes('save_limit')) {
         showPaywall('save_limit')
-        setMessage('Has alcanzado el límite de rutas guardadas en Free.')
+        setMessage(t('ready.freeLimit'))
         return
       }
-      setMessage('No se pudo crear la Story.')
+      setMessage(t('ready.storyError'))
     } finally {
       setStoryBusy(false)
     }
@@ -340,12 +355,12 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
           className="w-full rounded-2xl bg-[color-mix(in_oklab,var(--color-signal)_22%,white)] px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-forest)] ring-1 ring-[var(--color-trail)]/30"
           onClick={() => setWindOpen(true)}
         >
-          Mejor salida · {bestLine}
+          {t('ready.bestStart')} · {bestLine}
         </button>
       ) : null}
 
       <Button className="w-full !py-3 text-base" onClick={() => setRideOpen(true)}>
-        Salir a rodar
+        {t('ready.goRide')}
       </Button>
       <div className="grid grid-cols-2 gap-2">
             <ShareMenuButton
@@ -354,7 +369,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
               onShareStory={() => void handleStory()}
             />
         <Button variant="ghost" disabled={saveBusy} onClick={() => void handleSave()}>
-          {saveBusy ? '…' : savedRouteId ? 'Actualizar' : 'Guardar'}
+          {saveBusy ? '…' : savedRouteId ? t('ready.update') : t('ready.save')}
         </Button>
       </div>
 
@@ -364,13 +379,13 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
           role="status"
         >
           <p>{message}</p>
-          {message.includes('Inicia sesión') ? (
+          {authPrompt ? (
             <button
               type="button"
               className="mt-2 inline-block font-semibold text-[var(--color-trail)] underline"
-              onClick={() => requestAccount(message.includes('publicar') ? 'share' : 'save')}
+              onClick={() => requestAccount(authPrompt)}
             >
-              Crear cuenta / entrar
+              {t('ready.createOrSignIn')}
             </button>
           ) : null}
         </div>
@@ -382,14 +397,14 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
         onToggle={(e) => setWindOpen((e.target as HTMLDetailsElement).open)}
       >
         <summary className="cursor-pointer px-3 py-3 text-sm font-semibold text-[var(--color-forest)]">
-          Viento y mejor salida
+          {t('ready.windTitle')}
         </summary>
         <div className="border-t border-[var(--color-fog)] px-1 pb-2 pt-1">
           <div className="mb-2 flex items-center justify-between gap-2 px-2">
             <p className="text-xs text-[var(--color-stone)]">
               {windLoading && !windOverlay?.features?.length
-                ? 'Cargando viento…'
-                : windCaption ?? 'Elige una hora o ventana'}
+                ? t('trace.loadingWind')
+                : windCaption ?? t('ready.pickHour')}
             </p>
             {windOverlay?.features?.length ? (
               <button
@@ -398,7 +413,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
                 aria-pressed={showWindArrows}
                 onClick={() => setShowWindArrows((v) => !v)}
               >
-                {showWindArrows ? 'Ocultar flechas' : 'Mostrar flechas'}
+                {showWindArrows ? t('ready.hideArrows') : t('ready.showArrows')}
               </button>
             ) : null}
           </div>
@@ -411,7 +426,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
               setSelectedWindHour(null)
               if (w) {
                 setBestLine(
-                  `${formatWeatherWindowCaption(w.startHour, w.endHour)} · ${w.label}`,
+                  `${formatWeatherWindowCaption(w.startHour, w.endHour)} · ${dataLabel(w.label)}`,
                 )
               }
             }}
@@ -429,7 +444,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
                 return
               }
               setBestLine(
-                `${formatWeatherWindowCaption(best.startHour, best.endHour)} · ${best.label}`,
+                `${formatWeatherWindowCaption(best.startHour, best.endHour)} · ${dataLabel(best.label)}`,
               )
               if (!selectedWindHour && !selectedWindWindow) {
                 setSelectedWindWindow(best)

@@ -3,6 +3,8 @@ import { formatDistance } from '@/lib/stats'
 import { formatWeatherHour } from '@/lib/weatherFormat'
 import { Button } from '@/components/ui/Button'
 import type { RouteWeatherPoint, RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
+import { useT } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 interface WeatherContextPanelProps {
   timeline: RouteWeatherTimeline | undefined
@@ -16,11 +18,11 @@ interface WeatherContextPanelProps {
 function relativeWindLabel(rel: RouteWeatherPoint['relativeWind']): string {
   switch (rel) {
     case 'cara':
-      return 'cara'
+      return dataLabel('de cara')
     case 'cola':
-      return 'cola'
+      return dataLabel('a favor')
     default:
-      return 'lateral'
+      return dataLabel('lateral')
   }
 }
 
@@ -38,6 +40,7 @@ export function WeatherContextPanel({
   onSelectPoint,
   className,
 }: WeatherContextPanelProps) {
+  const { t } = useT()
   if (loading) {
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/70 px-3 py-3 animate-pulse-soft', className)}>
@@ -51,7 +54,7 @@ export function WeatherContextPanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          No se pudo cargar la previsión meteorológica.{degradedReason ? ` (${degradedReason})` : ''}
+          {t('weather.contextError')}{degradedReason ? ` (${degradedReason})` : ''}
         </p>
       </section>
     )
@@ -61,7 +64,7 @@ export function WeatherContextPanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          Sin previsión meteorológica para esta ruta.
+          {t('weather.none')}
         </p>
       </section>
     )
@@ -71,14 +74,14 @@ export function WeatherContextPanel({
     <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-base font-bold text-[var(--color-forest)]">
-          🌤️ Clima en ruta
+          🌤️ {t('weather.onRoute')}
         </h2>
         <span className="text-[11px] text-[var(--color-stone)]">
-          {timeline.points.length} puntos
+          {t('weather.points', { n: timeline.points.length })}
         </span>
       </div>
 
-      <ul className="mt-2 space-y-2" role="list" aria-label="Clima a lo largo de la ruta">
+      <ul className="mt-2 space-y-2" role="list" aria-label={t('weather.alongRoute')}>
         {timeline.points.map((pt, idx) => (
           <li
             key={idx}
@@ -97,10 +100,10 @@ export function WeatherContextPanel({
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--color-stone)]">
                   {Math.round(pt.temperatureC)}°C
-                  {pt.precipitationMm > 0 ? ` · lluvia ${pt.precipitationMm.toFixed(1)} mm` : ' · sin lluvia'}
-                  {' · viento '}
+                  {pt.precipitationMm > 0 ? ` · ${t('weather.rain', { mm: pt.precipitationMm.toFixed(1) })}` : ` · ${t('weather.noRain')}`}
+                  {` · ${t('weather.wind')} `}
                   {Math.round(pt.windSpeedKmh)} km/h {relativeWindLabel(pt.relativeWind)}
-                  {pt.windGustsKmh > 0 ? ` · rachas ${Math.round(pt.windGustsKmh)} km/h` : ''}
+                  {pt.windGustsKmh > 0 ? ` · ${t('weather.gusts', { kmh: Math.round(pt.windGustsKmh) })}` : ''}
                 </p>
               </div>
               {onSelectPoint && (
@@ -110,7 +113,7 @@ export function WeatherContextPanel({
                   onClick={() => onSelectPoint(pt)}
                   className="shrink-0 !text-[11px] !px-2 !py-1"
                 >
-                  Ver
+                  {t('common.view')}
                 </Button>
               )}
             </div>

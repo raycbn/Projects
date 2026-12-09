@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { useT } from '@/i18n/i18n'
 
 type Props = {
   busy: boolean
@@ -10,6 +11,7 @@ type Props = {
 
 /** «Compartir» con dos opciones: enlace de la ruta (WhatsApp, etc.) o Story de Instagram. */
 export function ShareMenuButton({ busy, onShareLink, onShareStory, className }: Props) {
+  const { t } = useT()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -46,7 +48,7 @@ export function ShareMenuButton({ busy, onShareLink, onShareStory, className }: 
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {busy ? '…' : 'Compartir'}
+        {busy ? '…' : t('share.button')}
       </Button>
       {open ? (
         <div
@@ -59,8 +61,8 @@ export function ShareMenuButton({ busy, onShareLink, onShareStory, className }: 
             className="flex w-full flex-col items-start px-4 py-3 text-left hover:bg-[var(--color-mist)]"
             onClick={() => pick(onShareLink)}
           >
-            <span className="text-sm font-semibold text-[var(--color-forest)]">Enviar la ruta</span>
-            <span className="text-xs text-[var(--color-stone)]">WhatsApp, Telegram, email… con enlace e imagen</span>
+            <span className="text-sm font-semibold text-[var(--color-forest)]">{t('share.sendRoute')}</span>
+            <span className="text-xs text-[var(--color-stone)]">{t('share.sendRouteHint')}</span>
           </button>
           <button
             type="button"
@@ -68,8 +70,8 @@ export function ShareMenuButton({ busy, onShareLink, onShareStory, className }: 
             className="flex w-full flex-col items-start border-t border-[var(--color-fog)] px-4 py-3 text-left hover:bg-[var(--color-mist)]"
             onClick={() => pick(onShareStory)}
           >
-            <span className="text-sm font-semibold text-[var(--color-forest)]">Story de Instagram</span>
-            <span className="text-xs text-[var(--color-stone)]">Imagen vertical con el mapa y el enlace copiado</span>
+            <span className="text-sm font-semibold text-[var(--color-forest)]">{t('share.story')}</span>
+            <span className="text-xs text-[var(--color-stone)]">{t('share.storyHint')}</span>
           </button>
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
+import { useT } from '@/i18n/i18n'
 
 interface RideChooserSheetProps {
   open: boolean
@@ -17,6 +18,7 @@ export function RideChooserSheet({
   onRecord,
   onExportGpx,
 }: RideChooserSheetProps) {
+  const { t } = useT()
   if (!open) return null
 
   return (
@@ -32,23 +34,23 @@ export function RideChooserSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-          Salir a rodar
+          {t('ready.goRide')}
         </p>
         <h2 id="ride-chooser-title" className="mt-2 font-display text-2xl font-extrabold text-[var(--color-forest)]">
-          ¿Cómo quieres salir?
+          {t('ride.howTitle')}
         </h2>
         <p className="mt-2 text-sm text-[var(--color-stone)]">
-          Elige una opción. El resto queda en la ruta para después.
+          {t('ride.howBody')}
         </p>
         <p className="mt-3 rounded-xl bg-[var(--color-mist)]/70 px-3 py-2 text-xs text-[var(--color-forest)]">
-          Free: navegar y grabar incluidos. Exportar GPX a Garmin/Wahoo es Premium.
+          {t('ride.freeNote')}
         </p>
         <div className="mt-5 space-y-2">
           <Button className="w-full" onClick={onNavigate}>
-            Navegar en el mapa
+            {t('ride.navigate')}
           </Button>
           <Button className="w-full" variant="secondary" onClick={onRecord}>
-            Grabar con GPS
+            {t('ride.record')}
           </Button>
           {onExportGpx && (
             <button
@@ -56,19 +58,19 @@ export function RideChooserSheet({
               className="w-full py-2 text-sm font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
               onClick={onExportGpx}
             >
-              Enviar GPX al GPS (Garmin, Wahoo…)
+              {t('ride.sendGpx')}
             </button>
           )}
         </div>
         <div className="mt-4 flex justify-center">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
         </div>
         <p className="mt-2 text-center text-xs text-[var(--color-stone)]">
-          ¿Sin ruta?{' '}
+          {t('ride.noRoute')}{' '}
           <Link to="/route-planner" className="font-semibold text-[var(--color-trail)]">
-            Crear una
+            {t('ride.createOne')}
           </Link>
         </p>
       </div>
