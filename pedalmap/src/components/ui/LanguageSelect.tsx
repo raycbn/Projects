@@ -1,11 +1,10 @@
-import { I18N_ENABLED, LOCALES, LOCALE_NAMES, type Locale } from '@/i18n/locales'
+import { LOCALES, LOCALE_NAMES, type Locale } from '@/i18n/locales'
 import { setLocale, useT } from '@/i18n/i18n'
 import { track } from '@/lib/analytics'
 
 /** Selector de idioma (pie de página y perfil). */
 export function LanguageSelect({ className }: { className?: string }) {
   const { t, locale } = useT()
-  if (!I18N_ENABLED) return null
   return (
     <label className={className}>
       <span className="sr-only">{t('language.label')}</span>

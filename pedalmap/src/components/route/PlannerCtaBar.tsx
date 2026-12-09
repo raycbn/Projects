@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import clsx from 'clsx'
+import { useT } from '@/i18n/i18n'
 
 interface PlannerCtaBarProps {
   editing: boolean
@@ -29,6 +30,7 @@ export function PlannerCtaBar({
   className,
   variant = 'sticky',
 }: PlannerCtaBarProps) {
+  const { t } = useT()
   return (
     <div
       className={clsx(
@@ -43,10 +45,10 @@ export function PlannerCtaBar({
         {editing ? (
           <div className="flex gap-2">
             <Button className="flex-1 !py-3" onClick={onSaveEdits}>
-              Recalcular
+              {t('planner.recalculate')}
             </Button>
             <Button variant="ghost" className="flex-1 !py-3" onClick={onCancelEdits}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
           </div>
         ) : (

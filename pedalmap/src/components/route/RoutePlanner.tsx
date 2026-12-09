@@ -21,15 +21,16 @@ import {
 } from '@/lib/mapOverlays'
 import { stashReadyRoute } from '@/lib/readyRouteHandoff'
 import { routeCameraKey } from '@/lib/mapCamera'
-import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import { canCreateRoute, canUseAdvancedCircular } from '@/services/EntitlementService'
 import { routePoiService } from '@/services/RoutePoiService'
 import { buildRoutePoiOverlay } from '@/lib/routePoiOverlay'
 import { composeRouteSegmentGeometry } from '@/domain/hybridRoute'
 import type { RoutePoi } from '@/domain/routePoiCatalog'
 import type { FeatureCollection } from 'geojson'
+import { useT } from '@/i18n/i18n'
 
 export function RoutePlanner() {
+  const { t, locale } = useT()
   const navigate = useNavigate()
   const {
     status,
@@ -106,7 +107,6 @@ export function RoutePlanner() {
 
   const isTrace = routeType === 'map_trace'
   const activeDraft = editDraft ?? draft
-  const bikeModality = getBikeModality(bikeType)
 
   const [routePois, setRoutePois] = useState<RoutePoi[]>([])
 
@@ -228,23 +228,25 @@ export function RoutePlanner() {
     const elevErr = targetE && targetE > 0 ? Math.abs(actualE - targetE) / targetE : 0
 
     if (match === 'within_tolerance' || (distErr <= 0.15 && elevErr <= 0.5)) {
-      return { status: 'Objetivo conseguido', actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
+      return { status: t('planner.targetMet'), actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
     }
     if (distErr <= 0.25 && elevErr <= 0.8) {
-      return { status: 'Objetivo aproximado', actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
+      return { status: t('planner.targetClose'), actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
     }
-    return { status: 'Alternativa más cercana', actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
-  }, [activeDraft])
+    return { status: t('planner.targetNearest'), actual: `${formatDistance(actualD)} · +${formatElevation(actualE)}` }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDraft, locale])
 
   const tapHint = useMemo(() => {
     if (!isTrace) return null
-    if (manualSegmentId) return 'Marca puntos intermedios del tramo manual sobre el mapa'
+    if (manualSegmentId) return t('planner.tapManual')
     const hasStart = waypoints.some((w) => w.kind === 'start')
     const hasEnd = waypoints.some((w) => w.kind === 'end')
-    if (!hasStart) return 'Toca el mapa: punto de inicio'
-    if (!hasEnd) return 'Toca el mapa: destino'
-    return 'Toca para alargar la ruta (máx. 5 puntos intermedios)'
-  }, [isTrace, waypoints, manualSegmentId])
+    if (!hasStart) return t('planner.tapStart')
+    if (!hasEnd) return t('planner.tapEnd')
+    return t('planner.tapExtend')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTrace, waypoints, manualSegmentId, locale])
 
   function goToReady(result = activeDraft) {
     if (!result) return
@@ -344,8 +346,8 @@ export function RoutePlanner() {
       console.error('[compare]', error)
       setCompareError(
         error instanceof Error && error.message
-          ? `No se pudo comparar: ${error.message}`
-          : 'No se pudo comparar Carretera / Gravel / MTB. Inténtalo de nuevo.',
+          ? t('planner.compareErrorDetail', { detail: error.message })
+          : t('planner.compareError'),
       )
     } finally {
       setCompareBusy(false)
@@ -367,12 +369,12 @@ export function RoutePlanner() {
   const ctaDisabled = status === 'calculating' || goingToReady || !canCalculate || Boolean(manualSegmentId)
   const ctaLabel =
     status === 'calculating' || goingToReady
-      ? `Optimizando · ${bikeModality.label}…`
+      ? t('planner.optimizing', { bike: t(`bike.${bikeType}.label`) })
       : activeDraft
-        ? `Recalcular · ${bikeModality.label}`
+        ? t('planner.recalcBike', { bike: t(`bike.${bikeType}.label`) })
         : isTrace
-          ? `Calcular · ${bikeModality.label}`
-          : 'Crear ruta'
+          ? t('planner.calcBike', { bike: t(`bike.${bikeType}.label`) })
+          : t('planner.title')
 
   const panelError = errorMessage || compareError
   const canReset = waypoints.length > 0 || Boolean(activeDraft) || Boolean(panelError)
@@ -399,10 +401,10 @@ export function RoutePlanner() {
           >
             <div>
               <p className="font-semibold text-[var(--color-forest)]">
-                Ya has probado 2 de tus 3 rutas gratis
+                {t('planner.guestTwoOfThree')}
               </p>
               <p className="mt-1 text-sm text-[var(--color-stone)]">
-                Crea una cuenta gratis antes de llegar al límite: conserva tus rutas y tendrás hasta 15 creaciones al mes, 5 guardadas y 1 GPX semanal.
+                {t('planner.guestNudge')}
               </p>
             </div>
             <Button
@@ -412,7 +414,7 @@ export function RoutePlanner() {
               }}
               className="shrink-0"
             >
-              Crear cuenta gratis
+              {t('planner.createFreeAccount')}
             </Button>
           </div>
         )}
@@ -461,7 +463,7 @@ export function RoutePlanner() {
           onCancelManualSegment={cancelManualSegment}
           onSetRouteSegmentMode={setRouteSegmentMode}
           status={status}
-          bikeModalityLabel={bikeModality.label}
+          bikeModalityLabel={t(`bike.${bikeType}.label`)}
           tapHint={tapHint}
           traceSheetOpen={traceSheetOpen}
           onToggleSheet={() => setTraceSheetOpen((v) => !v)}

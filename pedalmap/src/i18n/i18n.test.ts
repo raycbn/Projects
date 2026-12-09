@@ -62,10 +62,11 @@ describe('catalog', () => {
 })
 
 describe('initLocale', () => {
-  it('stays in Spanish while translation is disabled, detects when enabled', async () => {
+  it('always honours a saved choice; browser detection only when enabled', async () => {
     const { initLocale } = await import('./i18n')
     localStorage.setItem('pm_locale', 'ca')
+    expect(initLocale(false)).toBe('ca')
+    localStorage.clear()
     expect(initLocale(false)).toBe('es')
-    expect(initLocale(true)).toBe('ca')
   })
 })

@@ -1,6 +1,8 @@
 import type { BikeType } from '@/domain/types'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import clsx from 'clsx'
+import { useT } from '@/i18n/i18n'
+import { surfaceLabel } from '@/i18n/surfaces'
 
 const OPTIONS: BikeType[] = ['road', 'mtb', 'gravel', 'urban', 'ebike']
 
@@ -10,21 +12,21 @@ interface BikeSelectorProps {
 }
 
 export function BikeSelector({ value, onChange }: BikeSelectorProps) {
+  const { t } = useT()
   const modality = getBikeModality(value)
 
   return (
     <fieldset>
-      <legend className="label-caps mb-2">Tipo de bicicleta</legend>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de bicicleta">
+      <legend className="label-caps mb-2">{t('bike.type')}</legend>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('bike.type')}>
         {OPTIONS.map((id) => {
-          const opt = getBikeModality(id)
           return (
             <button
               key={id}
               type="button"
               role="radio"
               aria-checked={value === id}
-              title={opt.blurb}
+              title={t(`bike.${id}.blurb`)}
               onClick={() => onChange(id)}
               className={clsx(
                 'min-h-11 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
@@ -33,21 +35,20 @@ export function BikeSelector({ value, onChange }: BikeSelectorProps) {
                   : 'bg-white text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] hover:bg-[var(--color-mist)]',
               )}
             >
-              {opt.label}
+              {t(`bike.${id}.label`)}
             </button>
           )
         })}
       </div>
       <p className="mt-2 text-xs leading-relaxed text-[var(--color-stone)]">
-        <span className="font-semibold text-[var(--color-forest)]">Ideal:</span>{' '}
-        {modality.idealSurfaces.slice(0, 3).join(' · ')}
+        <span className="font-semibold text-[var(--color-forest)]">{t('bike.ideal')}</span>{' '}
+        {modality.idealSurfaces.slice(0, 3).map(surfaceLabel).join(' · ')}
         <span className="mx-1.5 text-[var(--color-fog)]">·</span>
-        <span className="font-semibold text-[var(--color-forest)]">Evitar:</span>{' '}
-        {modality.avoidSurfaces.slice(0, 3).join(' · ')}
+        <span className="font-semibold text-[var(--color-forest)]">{t('bike.avoid')}</span>{' '}
+        {modality.avoidSurfaces.slice(0, 3).map(surfaceLabel).join(' · ')}
       </p>
       <p className="mt-1 text-[11px] text-[var(--color-stone)]">
-        Motor Valhalla: calcula la ruta según el suelo ideal de {modality.label} (no solo la puntúa
-        después).
+        {t('bike.engine', { bike: t(`bike.${value}.label`) })}
       </p>
     </fieldset>
   )
