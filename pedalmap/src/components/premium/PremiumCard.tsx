@@ -4,56 +4,22 @@ import { track } from '@/lib/analytics'
 import { FREE_TRIALS } from '@/domain/types'
 import { useAuth } from '@/app/AuthContext'
 import { paywallPriceLine, routeValueMessage, type RouteValueInput } from '@/lib/paywallValue'
+import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
-const COPY: Record<string, { title: string; body: string }> = {
-  free_circular_limit: {
-    title: 'Tu Objetivo gratis de este mes ya está usado',
-    body: 'Free incluye un Objetivo al mes. Premium desbloquea Objetivo circular ilimitado.',
-  },
-  filter_limit: {
-    title: 'Free permite hasta 2 filtros a la vez',
-    body: 'Desactiva un filtro o pasa a Premium para combinar más de 2.',
-  },
-  anonymous_limit_reached: {
-    title: 'Has usado tus 3 rutas de prueba',
-    body: 'Crea tu cuenta gratis para seguir usando PedalMap.',
-  },
-  guest_identity_limit_reached: {
-    title: 'La prueba de invitado ya se ha usado en esta red este mes',
-    body: 'Crea una cuenta gratis para seguir usando PedalMap, conservar tus rutas y disponer del límite Free de 15 rutas al mes.',
-  },
-  guest_limit: {
-    title: 'Cupo de invitado agotado en este dispositivo',
-    body: 'Entra o crea cuenta para seguir creando rutas Free este mes.',
-  },
-  circular_premium: {
-    title: 'Tu Objetivo gratis de este mes ya está usado',
-    body: `Free incluye ${FREE_TRIALS.circularPerMonth} Objetivo al mes. Premium deja Objetivo ilimitado, GPX y guardados sin techo.`,
-  },
-  free_circular_guest_limit: {
-    title: 'Conserva tu progreso y crea una cuenta gratis',
-    body: 'Ya has usado el Objetivo gratuito de este mes. Tu cuenta Free te dará 15 creaciones al mes, 5 rutas guardadas y 1 GPX semanal; el Objetivo se renueva el próximo mes.',
-  },
-  route_option_premium: {
-    title: 'La 3.ª opción de ruta es Premium',
-    body: 'Free compara las 2 mejores variantes. Premium desbloquea la 3.ª opción completa (más superficie / menos desnivel).',
-  },
-  gpx_export: {
-    title: 'Tu GPX gratis de esta semana ya está usado',
-    body: `Free incluye ${FREE_TRIALS.gpxPerWeek} GPX a la semana. Premium exporta sin límite a Garmin, Wahoo y apps.`,
-  },
-  save_limit: {
-    title: 'Has llegado al límite de rutas guardadas',
-    body: 'Free guarda hasta 5 rutas. Premium las guarda todas y desbloquea GPX/Objetivo.',
-  },
-  create_limit: {
-    title: 'Has llegado al límite de creaciones del mes',
-    body: 'Free crea hasta 15 rutas al mes. Premium no tiene techo de creación.',
-  },
-  wind_alert_limit: {
-    title: 'Free avisa en 1 ruta guardada',
-    body: 'Quita el aviso de otra ruta o pasa a Premium para vigilar todas.',
-  },
+const COPY_KEYS: Record<string, string> = {
+  free_circular_limit: 'free_circular_limit',
+  filter_limit: 'filter_limit',
+  anonymous_limit_reached: 'anonymous_limit_reached',
+  guest_identity_limit_reached: 'guest_identity_limit_reached',
+  guest_limit: 'guest_limit',
+  circular_premium: 'circular_premium',
+  free_circular_guest_limit: 'free_circular_guest_limit',
+  route_option_premium: 'route_option_premium',
+  gpx_export: 'gpx_export',
+  save_limit: 'save_limit',
+  create_limit: 'create_limit',
+  wind_alert_limit: 'wind_alert_limit',
 }
 
 interface PremiumCardProps {
@@ -64,10 +30,14 @@ interface PremiumCardProps {
 }
 
 export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
+  const { t } = useT()
   const key = reason || 'default'
-  const copy = COPY[key] || {
-    title: 'Has llegado a un límite Free',
-    body: 'Desbloquea PedalMap Premium cuando quieras planificar sin fricciones.',
+  const copyKey = COPY_KEYS[key]
+  const copy = copyKey
+    ? { title: t(`paywallCard.${copyKey}.title` as MessageKey), body: t(`paywallCard.${copyKey}.body` as MessageKey, { n: FREE_TRIALS.circularPerMonth, gpx: FREE_TRIALS.gpxPerWeek }) }
+    : {
+    title: t('paywallCard.default.title'),
+    body: t('paywallCard.default.body'),
   }
   const auth = useAuth()
   const { signInGoogle } = auth
@@ -88,7 +58,7 @@ export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
     >
       <div className="w-full max-w-md animate-rise rounded-t-[1.75rem] bg-[var(--color-panel)] p-6 text-white shadow-xl safe-pb sm:rounded-[1.75rem]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-signal)]/90">
-          {isAnonymousWall ? 'Crear cuenta' : 'PedalMap Premium'}
+          {isAnonymousWall ? t('authForm.titleRegister') : 'PedalMap Premium'}
         </p>
         <h2 id="premium-title" className="mt-2 font-display text-2xl font-extrabold leading-tight">
           {copy.title}
@@ -108,28 +78,28 @@ export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
           <>
             <p className="mt-3 text-sm text-white/80">
               {isCircularGuestWall
-                ? 'Ya has usado el Objetivo gratis de este mes. Regístrate para conservar tus rutas y disponer de 15 creaciones mensuales.'
-                : 'Te quedan 0 rutas de prueba. Regístrate gratis para seguir creando rutas.'}
+                ? t('paywallCard.guestCircular')
+                : t('paywallCard.guestNoneLeft')}
             </p>
             <div className="mt-5 space-y-2 text-sm text-white/80">
               <ul className="space-y-2">
                 {!isCircularGuestWall && (
                   <li className="flex gap-2">
                     <span className="text-[var(--color-signal)]" aria-hidden>·</span>
-                    <span>3 rutas de prueba gratis</span>
+                    <span>{t('paywallCard.b1')}</span>
                   </li>
                 )}
                 <li className="flex gap-2">
                   <span className="text-[var(--color-signal)]" aria-hidden>·</span>
-                  <span>Cuenta gratis para siempre (plan Free)</span>
+                  <span>{t('paywallCard.b2')}</span>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-[var(--color-signal)]" aria-hidden>·</span>
-                  <span>15 rutas/mes, 5 guardadas, 1 GPX/semana</span>
+                  <span>{t('paywallCard.b3')}</span>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-[var(--color-signal)]" aria-hidden>·</span>
-                  <span>Premium opcional cuando quieras</span>
+                  <span>{t('paywallCard.b4')}</span>
                 </li>
               </ul>
             </div>
@@ -138,13 +108,13 @@ export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
           <>
             <ul className="mt-5 space-y-2 text-sm text-white/80">
               {[
-                'Rutas y guardados ilimitados',
-                'GPX ilimitado a tu GPS',
-                'Objetivo ilimitado',
-                'Más de 2 filtros a la vez',
-                'Avisos de viento en todas tus rutas',
-                'Fuel incluido: plan de comida y bebida para cada salida',
-                'Pack Grupeta: 4 Premium (14,99 €/mes · 119,99 €/año, ahorra 33 %)',
+                t('premium.p1'),
+                t('paywallCard.gpx'),
+                t('premium.p3'),
+                t('paywallCard.filters'),
+                t('premium.p5'),
+                t('paywallCard.fuel'),
+                t('paywallCard.grupeta'),
               ].map((item) => (
                 <li key={item} className="flex gap-2">
                   <span className="text-[var(--color-signal)]" aria-hidden>·</span>
@@ -180,16 +150,16 @@ export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                   />
                 </svg>
-                Continuar con Google
+                {t('authForm.google')}
               </Button>
               <Link to="/register" onClick={() => track('signup_email_clicked' as const, { from: 'anonymous_limit' })}>
                 <Button variant="secondary">
-                  Crear cuenta gratis
+                  {t('planner.createFreeAccount')}
                 </Button>
               </Link>
               <Link to="/login" onClick={() => track('login_existing_clicked' as const, { from: 'anonymous_limit' })}>
                 <Button variant="ghost" className="!text-white/90 !border-white/15">
-                  Ya tengo una cuenta
+                  {t('paywallCard.haveAccount')}
                 </Button>
               </Link>
             </>
@@ -199,10 +169,10 @@ export function PremiumCard({ reason, onClose, route }: PremiumCardProps) {
                 to="/premium"
                 onClick={() => track('premium_clicked' as const, { reason: reason ?? 'unknown' })}
               >
-                <Button>Ver Premium</Button>
+                <Button>{t('myRoutes.seePremium')}</Button>
               </Link>
               <Button variant="ghost" className="!text-white/90 !border-white/15" onClick={onClose}>
-                Seguir Free
+                {t('paywallCard.stayFree')}
               </Button>
             </>
           )}
