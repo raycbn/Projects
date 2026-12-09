@@ -15,6 +15,8 @@ import { useAuth } from '@/app/AuthContext'
 import { SignupCta } from '@/components/auth/SignupCta'
 import { authHref, isPermissionDenied } from '@/lib/publicAccess'
 import { ReportBlockActions } from '@/components/community/ReportBlockActions'
+import { useT } from '@/i18n/i18n'
+import { t as tNow } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -23,21 +25,18 @@ const MapView = lazy(() =>
 function bikeLabel(bike: BikeType): string {
   switch (bike) {
     case 'road':
-      return 'Carretera'
     case 'mtb':
-      return 'MTB'
     case 'gravel':
-      return 'Gravel'
     case 'urban':
-      return 'Urbana'
     case 'ebike':
-      return 'E-bike'
+      return tNow(`bike.${bike}.label`)
     default:
       return bike
   }
 }
 
 export function SharedRoutePage() {
+  const { t } = useT()
   const { shareSlug = '' } = useParams()
   const navigate = useNavigate()
   const { setDraftFromImport } = usePlanner()
@@ -51,16 +50,16 @@ export function SharedRoutePage() {
   const [needsAccount, setNeedsAccount] = useState(false)
 
   usePageMeta({
-    title: route ? `${displayRouteTitle(route.title)} | PedalMap` : 'Ruta compartida | PedalMap',
+    title: route ? `${displayRouteTitle(route.title)} | PedalMap` : `${t('shared.kicker')} | PedalMap`,
     description: route
       ? `${displayRouteTitle(route.title)}: ${formatDistance(route.stats.distanceMeters)}, ${formatElevation(route.stats.elevationGainMeters)} · PedalMap`
-      : 'Visualiza una ruta ciclista compartida en PedalMap.',
+      : t('shared.metaDesc'),
     path: `/route/${shareSlug}`,
   })
 
   useEffect(() => {
     if (!isFirebaseConfigured()) {
-      setError('Firebase no está configurado. Las rutas compartidas requieren Firestore.')
+      setError(tNow('ready.firebaseMissing'))
       return
     }
     void routeRepository
@@ -68,7 +67,7 @@ export function SharedRoutePage() {
       .then((r) => {
         // Sin cuenta, un «no encontrada» puede ser la regla antigua denegando la lectura.
         if (!r && !signedIn) setNeedsAccount(true)
-        else if (!r) setError('No encontramos esta ruta pública.')
+        else if (!r) setError(tNow('shared.notFound'))
         else setRoute(r)
       })
       .catch((err) => {
@@ -77,7 +76,7 @@ export function SharedRoutePage() {
           setNeedsAccount(true)
           return
         }
-        setError('No se pudo cargar la ruta.')
+        setError(tNow('shared.loadError'))
       })
   }, [shareSlug, signedIn])
 
@@ -88,10 +87,10 @@ export function SharedRoutePage() {
   if (error) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Ruta no disponible</h1>
+        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('shared.unavailable')}</h1>
         <p className="mt-3 text-[var(--color-stone)]">{error}</p>
         <Link to="/route-planner" className="mt-6 inline-block">
-          <Button>Abrir planificador</Button>
+          <Button>{t('shared.openPlanner')}</Button>
         </Link>
       </main>
     )
@@ -100,7 +99,7 @@ export function SharedRoutePage() {
   if (!route) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <p className="animate-pulse-soft text-[var(--color-stone)]">Cargando ruta…</p>
+        <p className="animate-pulse-soft text-[var(--color-stone)]">{t('shared.loading')}</p>
       </main>
     )
   }
@@ -108,7 +107,7 @@ export function SharedRoutePage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 pb-24">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-        Ruta compartida · {bikeLabel(route.bikeType)}
+        {t('shared.kicker')} · {bikeLabel(route.bikeType)}
       </p>
       <h1 className="route-title mt-2">{displayRouteTitle(route.title)}</h1>
       {route.description && (
@@ -119,7 +118,7 @@ export function SharedRoutePage() {
         {formatPlannedElevation(route.stats.elevationGainMeters)} · {bikeLabel(route.bikeType)}
       </p>
       <div className="mt-6 h-[50vh] overflow-hidden rounded-3xl ring-1 ring-[var(--color-fog)]">
-        <Suspense fallback={<div className="flex h-full items-center justify-center">Cargando mapa…</div>}>
+        <Suspense fallback={<div className="flex h-full items-center justify-center">{t('shared.loadingMap')}</div>}>
           <MapView
             waypoints={route.waypoints}
             geometry={route.geometry}
@@ -145,7 +144,7 @@ export function SharedRoutePage() {
             goToTool('/route-planner')
           }}
         >
-          Abrir puntos en el planificador
+          {t('shared.openPoints')}
         </Button>
         <Button
           variant="secondary"
@@ -160,22 +159,21 @@ export function SharedRoutePage() {
             goToTool('/ruta')
           }}
         >
-          Ver ruta lista
+          {t('shared.viewReady')}
         </Button>
         <Link to="/">
-          <Button variant="ghost">Conocer PedalMap</Button>
+          <Button variant="ghost">{t('shared.discover')}</Button>
         </Link>
       </div>
       {signedIn ? (
         <p className="mt-6 text-sm text-[var(--color-stone)]">
-          Vista pública con mapa, desnivel y superficies. Para editar o recalcular, abre el planificador
-          con tu cuenta.
+          {t('shared.publicNote')}
         </p>
       ) : (
         <SignupCta
           className="mt-6"
           source="route_share"
-          action="guardar esta ruta, exportar el GPX o recalcularla"
+          action={t('shared.cta')}
         />
       )}
       {route.userId ? (
