@@ -1,4 +1,5 @@
 import { getFirebaseAuth } from '@/lib/firebase'
+import { APP_LOCALE } from '@/lib/locale'
 
 /**
  * Tarjeta regalo PedalMap Premium (S09): habla con el Worker (`/gift/*`, S08).
@@ -129,5 +130,5 @@ export const giftService = {
 export function formatPremiumUntil(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
-  return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+  return date.toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
 }

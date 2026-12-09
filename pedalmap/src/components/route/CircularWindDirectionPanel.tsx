@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { RouteGeometry, RouteStats } from '@/domain/types'
 import type { RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 import { evaluateCircularWindDirections } from '@/domain/circularWindDirection'
+import { APP_LOCALE } from '@/lib/locale'
 
 interface CircularWindDirectionPanelProps {
   geometry: RouteGeometry
@@ -11,7 +12,7 @@ interface CircularWindDirectionPanelProps {
 }
 
 function metricLabel(value: number): string {
-  return `${value.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h`
+  return `${value.toLocaleString(APP_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h`
 }
 
 export function CircularWindDirectionPanel({

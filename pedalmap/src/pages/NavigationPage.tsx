@@ -19,6 +19,7 @@ import { formatDistance, pathDistanceMeters } from '@/lib/stats'
 import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
 import { routeService } from '@/services/RouteService'
 import type { Waypoint } from '@/domain/types'
+import { APP_LOCALE } from '@/lib/locale'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -138,7 +139,7 @@ export function NavigationPage() {
     if (!voice || !currentInstruction || typeof window === 'undefined') return
     if (!('speechSynthesis' in window)) return
     const utter = new SpeechSynthesisUtterance(currentInstruction)
-    utter.lang = 'es-ES'
+    utter.lang = APP_LOCALE
     utter.rate = 1.05
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(utter)

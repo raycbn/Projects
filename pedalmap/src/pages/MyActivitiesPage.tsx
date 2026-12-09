@@ -20,6 +20,7 @@ import {
 } from '@/lib/stats'
 import { parseGpx } from '@/lib/gpx'
 import { track } from '@/lib/analytics'
+import { APP_LOCALE } from '@/lib/locale'
 
 export function MyActivitiesPage() {
   usePageMeta({
@@ -673,7 +674,7 @@ export function MyActivitiesPage() {
                     <div>
                       <p className="route-title-card">{a.title}</p>
                       <p className="text-xs text-[var(--color-stone)]">
-                        {new Date(a.startedAt).toLocaleString('es-ES')}
+                        {new Date(a.startedAt).toLocaleString(APP_LOCALE)}
                         {a.source === 'strava' ? ' · importada' : a.source && a.source !== 'gps' ? ` · ${a.source}` : ''}
                         {a.status !== 'finished' ? ` · ${a.status}` : ''}
                       </p>

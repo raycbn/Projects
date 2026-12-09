@@ -5,6 +5,7 @@ import {
   type ClimbGradeBand,
   type DetectedClimb,
 } from '@/domain/climbAnalysis'
+import { APP_LOCALE } from '@/lib/locale'
 
 interface ClimbAnalysisPanelProps {
   profile: ElevationPoint[]
@@ -27,7 +28,7 @@ const BAND_LABELS: Record<ClimbGradeBand, string> = {
 }
 
 function kmLabel(distanceMeters: number): string {
-  return (distanceMeters / 1000).toLocaleString('es-ES', {
+  return (distanceMeters / 1000).toLocaleString(APP_LOCALE, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
@@ -43,7 +44,7 @@ function ClimbCard({ climb, index }: { climb: DetectedClimb; index: number }) {
           </h3>
           <p className="mt-0.5 text-xs text-[var(--color-stone)]">
             Km {kmLabel(climb.startDistanceMeters)}–{kmLabel(climb.endDistanceMeters)} ·{' '}
-            {(climb.lengthMeters / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} km
+            {(climb.lengthMeters / 1000).toLocaleString(APP_LOCALE, { maximumFractionDigits: 1 })} km
           </p>
         </div>
         <span className={`rounded-full px-2 py-1 text-xs font-semibold ${BAND_STYLES[climb.band]}`}>

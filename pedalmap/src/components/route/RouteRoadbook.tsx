@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { formatDistance, formatElevation } from '@/lib/stats'
 import { buildRoadbookModel } from '@/lib/roadbook'
 import { printPage } from '@/lib/printPage'
+import { APP_LOCALE } from '@/lib/locale'
 
 interface RouteRoadbookProps {
   route: RouteDraft
@@ -16,7 +17,7 @@ interface RouteRoadbookProps {
 }
 
 function formatKilometer(distanceMeters: number): string {
-  return (distanceMeters / 1000).toLocaleString('es-ES', {
+  return (distanceMeters / 1000).toLocaleString(APP_LOCALE, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
@@ -32,7 +33,7 @@ function formatDuration(seconds: number): string {
 
 function formatSnapshotDate(value?: string): string | null {
   if (!value || Number.isNaN(Date.parse(value))) return null
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(value))
@@ -185,7 +186,7 @@ export function RouteRoadbook({
                 <article key={climb.id} className="roadbook-card">
                   <div className="flex flex-wrap justify-between gap-2">
                     <strong>Subida {index + 1} · Km {formatKilometer(climb.startDistanceMeters)}–{formatKilometer(climb.endDistanceMeters)}</strong>
-                    <span>{climb.lengthMeters >= 1000 ? `${(climb.lengthMeters / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} km` : `${Math.round(climb.lengthMeters)} m`}</span>
+                    <span>{climb.lengthMeters >= 1000 ? `${(climb.lengthMeters / 1000).toLocaleString(APP_LOCALE, { maximumFractionDigits: 1 })} km` : `${Math.round(climb.lengthMeters)} m`}</span>
                   </div>
                   <p className="mt-1 text-sm">
                     +{climb.gainMeters} m · media {climb.averageGradePercent}% · máxima en ventana 200 m {climb.maxGradePercent}%

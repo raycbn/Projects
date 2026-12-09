@@ -1,6 +1,7 @@
 import type { GeocodingProvider } from '@/adapters/geocoding/GeocodingProvider'
 import type { LatLng, PlaceSuggestion } from '@/domain/types'
 import { GeocodingError } from '@/domain/types'
+import { homeCenter } from '@/lib/homeRegion'
 
 /**
  * Photon (Komoot) — OSM-based geocoder, useful fallback when public Nominatim
@@ -26,12 +27,12 @@ export class PhotonProvider implements GeocodingProvider {
     const params = new URLSearchParams({
       q,
       limit: String(options?.limit ?? 5),
-      lang: 'es',
     })
-    if (options?.proximity) {
-      params.set('lat', String(options.proximity.lat))
-      params.set('lon', String(options.proximity.lng))
-    }
+    // Photon solo tiene nombres en inglés, alemán, francés y el idioma local: sin `lang`
+    // devuelve el nombre local de cada país (en España, el español o el cooficial).
+    const near = options?.proximity ?? homeCenter()
+    params.set('lat', String(near.lat))
+    params.set('lon', String(near.lng))
 
     try {
       const response = await fetch(`${this.baseUrl}/api/?${params.toString()}`, {
