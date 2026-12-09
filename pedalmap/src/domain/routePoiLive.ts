@@ -23,9 +23,16 @@ export interface OverpassElement {
 
 export async function runOverpass(
   query: string,
-  options: { timeoutMs?: number; upstreams?: string[]; fetchImpl?: typeof fetch; userAgent?: string } = {},
+  options: {
+    timeoutMs?: number
+    upstreams?: string[]
+    fetchImpl?: typeof fetch
+    userAgent?: string
+    retryDelayMs?: number
+  } = {},
 ): Promise<OverpassElement[] | null> {
-  const upstreams = options.upstreams ?? OVERPASS_UPSTREAMS
+  const upstreams = [...(options.upstreams ?? OVERPASS_UPSTREAMS)]
+  const retried = new Set<string>()
   const doFetch = options.fetchImpl ?? fetch
   for (const upstream of upstreams) {
     const controller = new AbortController()
@@ -41,7 +48,16 @@ export async function runOverpass(
         body: 'data=' + encodeURIComponent(query),
         signal: controller.signal,
       })
-      if (!res.ok) continue
+      if (!res.ok) {
+        // «At capacity, retry with backoff»: one quick retry on the same instance.
+        if ([429, 502, 503, 504].includes(res.status) && !retried.has(upstream)) {
+          retried.add(upstream)
+          clearTimeout(timeoutId)
+          await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? 1500))
+          upstreams.splice(upstreams.indexOf(upstream) + 1, 0, upstream)
+        }
+        continue
+      }
       const text = await res.text()
       let data: { elements?: OverpassElement[] }
       try {
@@ -111,21 +127,19 @@ export function classifyPoi(tags: Record<string, string>): { category: Category;
 
 export function buildRoutePoiQuery(coords: Array<[number, number]>): string {
   const line = coords.map(([lng, lat]) => `${lat.toFixed(5)},${lng.toFixed(5)}`).join(',')
-  return `[out:json][timeout:25];
+  // Nodes only (like the static catalogue): far cheaper for overloaded public servers.
+  return `[out:json][timeout:20];
 (
-  nwr["amenity"~"^(cafe|restaurant|fast_food|pub|bar|biergarten|food_court)$"](around:1800,${line});
-  nwr["shop"="bakery"](around:1800,${line});
-  nwr["shop"="bicycle"](around:2200,${line});
-  nwr["amenity"="bicycle_rental"](around:2200,${line});
-  nwr["amenity"="drinking_water"](around:600,${line});
-  nwr["amenity"="fountain"]["drinking_water"="yes"](around:600,${line});
-  nwr["man_made"="water_well"](around:600,${line});
-  node["natural"="spring"](around:600,${line});
+  node["amenity"~"^(cafe|restaurant|fast_food|pub|bar|biergarten|food_court)$"](around:1800,${line});
+  node["shop"~"^(bakery|bicycle)$"](around:2200,${line});
+  node["amenity"="bicycle_rental"](around:2200,${line});
+  node["amenity"~"^(drinking_water|fountain)$"](around:600,${line});
+  node["man_made"="water_well"](around:600,${line});
+  node["natural"~"^(spring|peak)$"](around:2500,${line});
   node["tourism"="viewpoint"](around:2500,${line});
-  node["natural"="peak"](around:2500,${line});
-  nwr["railway"~"^(station|halt)$"](around:1800,${line});
+  node["railway"~"^(station|halt)$"](around:1800,${line});
 );
-out center tags 3000;`
+out tags 3000;`
 }
 
 export function toLiveRecords(elements: OverpassElement[]): LivePoiRecord[] {

@@ -42,6 +42,22 @@ FRANCE_REGIONS = [
 ]
 
 
+LATAM_REGIONS = [
+    ("mexico", "México", "north-america"),
+    ("argentina", "Argentina", "south-america"),
+    ("chile", "Chile", "south-america"),
+    ("colombia", "Colombia", "south-america"),
+    ("peru", "Perú", "south-america"),
+    ("uruguay", "Uruguay", "south-america"),
+    ("costa-rica", "Costa Rica", "central-america"),
+    ("sudeste", "Brasil — Sudeste", "south-america/brazil"),
+    ("sul", "Brasil — Sul", "south-america/brazil"),
+    ("nordeste", "Brasil — Nordeste", "south-america/brazil"),
+    ("centro-oeste", "Brasil — Centro-Oeste", "south-america/brazil"),
+    ("norte", "Brasil — Norte", "south-america/brazil"),
+]
+
+
 def france_regions() -> list[tuple[str, str, str]]:
     return [(slug, f"Francia — {label}", "europe/france") for slug, label in FRANCE_REGIONS]
 
@@ -57,7 +73,7 @@ def load_national():
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", default="", help="comma list: portugal,andorra,france")
+    parser.add_argument("--only", default="", help="comma list: portugal,andorra,france,latam")
     args = parser.parse_args()
     wanted = {x.strip() for x in args.only.split(",") if x.strip()} or {"portugal", "andorra", "france"}
 
@@ -68,6 +84,8 @@ def main() -> int:
         regions.append(("andorra", "Andorra", "europe"))
     if "france" in wanted:
         regions.extend(france_regions())
+    if "latam" in wanted:
+        regions.extend(LATAM_REGIONS)
 
     national = load_national()
     temp_root = Path(os.environ.get("POI_TEMP_ROOT") or tempfile.mkdtemp(prefix="pedalmap-poi-intl-"))
@@ -96,7 +114,7 @@ def main() -> int:
 
     for region in built_regions:
         region_id = region["id"]
-        if region_id in by_id and region_id not in {"portugal", "andorra"} and not by_id[region_id]["label"].startswith("Francia"):
+        if region_id in by_id and by_id[region_id]["label"] != region["label"]:
             raise RuntimeError(f"Region id clash with existing catalogue: {region_id}")
         src = Path(region.pop("_src"))
         catalog = json.loads(src.read_text(encoding="utf-8"))
@@ -114,7 +132,14 @@ def main() -> int:
         for k, v in (r.get("categoryCounts") or {}).items():
             totals[k] = totals.get(k, 0) + v
     manifest["categoryCounts"] = totals
-    manifest["coverage"] = "España (todas las comunidades), Portugal, Andorra y Francia metropolitana"
+    labels = [r["label"] for r in manifest["regions"]]
+    coverage = ["España (todas las comunidades)"]
+    if any(l == "Portugal" for l in labels): coverage.append("Portugal")
+    if any(l == "Andorra" for l in labels): coverage.append("Andorra")
+    if any(l.startswith("Francia") for l in labels): coverage.append("Francia metropolitana")
+    if any(l in {"México", "Argentina", "Chile", "Colombia", "Perú", "Uruguay", "Costa Rica"} or l.startswith("Brasil") for l in labels):
+        coverage.append("Latinoamérica (México, Argentina, Chile, Colombia, Perú, Uruguay, Costa Rica, Brasil)")
+    manifest["coverage"] = ", ".join(coverage)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     shutil.rmtree(temp_root, ignore_errors=True)
     print(f"Manifest regions: {len(manifest['regions'])}; total POIs {manifest['count']:,}", flush=True)
