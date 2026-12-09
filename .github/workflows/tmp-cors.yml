@@ -7,9 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter; do
-            echo "== $u"
-            curl -s -o /tmp/b -D - -X POST -H "Origin: https://pedalmap.es" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode 'data=[out:json][timeout:10];node["amenity"="drinking_water"](around:600,45.90,6.13,45.80,6.23);out 5;' "$u" | grep -iE "^HTTP|access-control|content-type"
-            head -c 150 /tmp/b; echo
-            curl -s -o /dev/null -D - -X OPTIONS -H "Origin: https://pedalmap.es" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" "$u" | grep -iE "^HTTP|access-control"
+          for r in north-america/mexico south-america/argentina south-america/chile south-america/colombia south-america/peru south-america/uruguay south-america/ecuador south-america/brazil south-america/brazil/sudeste south-america/brazil/sul south-america/brazil/nordeste south-america/brazil/centro-oeste south-america/brazil/norte central-america/costa-rica central-america/guatemala; do
+            s=$(basename $r)
+            code=$(curl -sIL -A "PedalMap-probe" -o /dev/null -w "%{http_code} %{size_download}" https://download.geofabrik.de/$r/$s-latest-free.gpkg.zip)
+            len=$(curl -sIL -A "PedalMap-probe" https://download.geofabrik.de/$r/$s-latest-free.gpkg.zip | grep -i content-length | tail -1 | tr -d '\r')
+            echo "GF $r $code $len"
           done
