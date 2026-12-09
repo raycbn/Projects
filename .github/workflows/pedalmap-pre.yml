@@ -45,17 +45,56 @@ jobs:
           npm ci --no-audit --no-fund
           npx tsc -p tsconfig.app.json --noEmit
           npx vitest run
-      - name: Build y deploy al canal «pre»
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36"
+      - name: Build web
+        working-directory: Projects/pedalmap
+        run: bash scripts/build-production.sh
+      - name: App Android de prueba (PedalMap PRE)
+        working-directory: Projects/pedalmap
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # La app empaqueta la web sin vídeos ni catálogo de POIs (como la de Play).
+          rm -rf "$RUNNER_TEMP/web" && cp -r dist "$RUNNER_TEMP/web"
+          rm -rf dist/social dist/data/route-pois
+          npx cap sync android
+          # Si Firebase aún no tiene registrada com.pedalmap.app.pre, se reutiliza la configuración de la app.
+          node -e "
+            const fs=require('fs');const p='android/app/google-services.json';const d=JSON.parse(fs.readFileSync(p));
+            if(!d.client.some(c=>c.client_info.android_client_info.package_name==='com.pedalmap.app.pre')){
+              const c=JSON.parse(JSON.stringify(d.client[0]));c.client_info.android_client_info.package_name='com.pedalmap.app.pre';
+              c.oauth_client=(c.oauth_client||[]).filter(o=>o.client_type!==1);d.client.push(c);fs.writeFileSync(p,JSON.stringify(d,null,2));console.log('google-services: cliente .pre provisional');}"
+          cd android
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/upload.jks" "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" > key.properties
+          fi
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PpreStage=true -PhealthConnect=false \
+            -PversionCode="${{ github.run_number }}" -PversionName="1.0.${{ github.run_number }}"
+          rm -f key.properties "$RUNNER_TEMP/upload.jks"
+          cd ..
+          rm -rf dist && mv "$RUNNER_TEMP/web" dist
+          mkdir -p dist/pre
+          cp android/app/build/outputs/apk/release/app-release.apk dist/pre/pedalmap-pre.apk
+          ls -l dist/pre
+      - name: Deploy al canal «pre»
         working-directory: Projects/pedalmap
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          bash scripts/build-production.sh
           FT="npx -y firebase-tools@15.26.0"
           $FT hosting:channel:deploy pre --expires 30d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json"
           URL=$(node -e "const j=require(process.argv[1]);const r=j.result||{};const v=Object.values(r)[0]||{};console.log(v.url||'')" "$RUNNER_TEMP/channel.json")
           test -n "$URL"
-          for p in / /route-planner /premium /fuel; do
+          for p in / /route-planner /premium /fuel /pre/pedalmap-pre.apk; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); echo "$p → $code"; test "$code" = "200"
           done
           echo "### Pre-producción: $URL" >> "$GITHUB_STEP_SUMMARY"
