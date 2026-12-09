@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import { apiErrorMessage } from '@/i18n/apiError'
@@ -22,7 +23,7 @@ function apiBase(): string {
 
 async function authHeader(): Promise<HeadersInit> {
   const user = getFirebaseAuth().currentUser
-  if (!user || user.isAnonymous) throw new Error('Inicia sesión con una cuenta real para conectar GPS')
+  if (!user || user.isAnonymous) throw new Error(t('err.realAccountGps'))
   const token = await user.getIdToken()
   return {
     Authorization: `Bearer ${token}`,

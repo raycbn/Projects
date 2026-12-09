@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { AuthForm } from '@/components/auth/AuthForm'
 import { useAuth } from '@/app/AuthContext'
@@ -12,7 +13,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-lg items-center justify-center px-4 py-10">
-        <p className="text-sm text-[var(--color-stone)]">Comprobando sesión…</p>
+        <p className="text-sm text-[var(--color-stone)]">{t('common.checkingSession')}</p>
       </main>
     )
   }

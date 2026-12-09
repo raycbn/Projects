@@ -112,10 +112,10 @@ export function buildRoadbookModel(route: RouteDraft, pois: RoutePoi[]): Roadboo
 
   const points = spreadPoisAlongRoute(orderedPoints, MAX_PRINTED_POINTS).map((poi) => ({
     id: poi.id,
-    name: poi.name?.trim() || poi.label,
+    name: poi.name?.trim() && poi.name.trim() !== poi.label ? poi.name.trim() : dataLabel(poi.label),
     categoryLabel: dataLabel(ROUTE_POI_CATEGORY_LABELS[poi.category]),
     category: poi.category,
-    subtype: dataLabel(poi.subtype),
+    subtype: dataLabel(poi.label),
     distanceAlongRouteMeters: poi.distanceAlongRouteMeters,
     distanceFromRouteMeters: poi.distanceFromRouteMeters,
     osmUrl: poi.osmUrl,

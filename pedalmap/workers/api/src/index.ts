@@ -7,6 +7,7 @@ import { corsHeaders, json } from './types'
 import { handleOrsProxy } from './ors'
 import { handleValhallaProxy } from './valhalla'
 import { handleBikeRoute } from './bikeRoute'
+import { handleRoutePois } from './routePois'
 import { handleCheckout, handlePortal, handleWebhook, handleStripeReadiness } from './stripe'
 import { handleGiftCheckout, handleGiftCode, handleGiftConfig, handleGiftRedeem } from './giftCards'
 import {
@@ -491,6 +492,19 @@ export default {
             health: '/health',
           }),
         )
+      }
+
+      if (path === '/osm/route-pois' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 20,
+          windowSec: 60,
+          prefix: 'osm-route-pois',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleRoutePois(request, env))
       }
 
       if (path === '/osm/weather-forecast' && request.method === 'GET') {

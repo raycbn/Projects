@@ -83,7 +83,7 @@ export async function loadPlayOffers(productId: string = PLAY_PRODUCT_ID): Promi
 async function verifyOnServer(purchaseToken: string): Promise<{ plan: 'premium' | 'free'; premiumUntil: string | null }> {
   const base = apiBase()
   const user = getFirebaseAuth().currentUser
-  if (!base || !user) throw new Error('Inicia sesión para activar Premium.')
+  if (!base || !user) throw new Error(t('err.signInForPremium'))
   const res = await fetch(`${base}/play/verify`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${await user.getIdToken()}`, 'Content-Type': 'application/json' },
@@ -97,7 +97,7 @@ async function verifyOnServer(purchaseToken: string): Promise<{ plan: 'premium' 
 /** Abre el pago de Google Play y activa Premium en el servidor. */
 export async function purchasePremium(offer: PlayOffer): Promise<{ plan: 'premium' | 'free' }> {
   const user = getFirebaseAuth().currentUser
-  if (!user || user.isAnonymous) throw new Error('Crea una cuenta gratis para suscribirte.')
+  if (!user || user.isAnonymous) throw new Error(t('err.accountToSubscribe'))
   track('premium_clicked', {
     source: 'play_billing',
     interval: offer.basePlanId,
@@ -157,7 +157,7 @@ async function issueGiftOnServer(purchaseToken: string): Promise<string> {
 /** Compra el regalo con Google Play y devuelve el código para regalar. */
 export async function purchaseGiftCard(offer: PlayOffer): Promise<string> {
   const user = getFirebaseAuth().currentUser
-  if (!user || user.isAnonymous) throw new Error('Crea una cuenta gratis para comprar el regalo.')
+  if (!user || user.isAnonymous) throw new Error(t('err.accountToGift'))
   const purchase = await PlayBilling.purchase({
     productId: offer.productId,
     obfuscatedAccountId: await obfuscatedAccountId(user.uid),

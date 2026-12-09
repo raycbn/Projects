@@ -41,7 +41,7 @@ export function RideComparisonPanel({
       <p className="text-xs text-[var(--color-stone)]">
         {t('compare.pick')}
       </p>
-      <ul className="space-y-2" role="list" aria-label="Alternativas de ruta">
+      <ul className="space-y-2" role="list" aria-label={t('aria.routeAlternatives')}>
         {ranked.map((row) => (
           <li
             key={row.optionId}

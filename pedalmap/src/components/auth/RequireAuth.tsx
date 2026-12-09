@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
@@ -10,7 +11,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-lg items-center justify-center px-4 py-10">
-        <p className="text-sm text-[var(--color-stone)]">Comprobando sesión…</p>
+        <p className="text-sm text-[var(--color-stone)]">{t('common.checkingSession')}</p>
       </main>
     )
   }

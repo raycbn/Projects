@@ -21,6 +21,7 @@ import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
 import { homeCenter } from '@/lib/homeRegion'
 import { t } from '@/i18n/i18n'
 import { dataLabel } from '@/i18n/dataLabels'
+import { APP_LOCALE } from '@/lib/locale'
 
 /**
  * Vite bundles MapLibre into a chunk, so its relative worker URL breaks
@@ -297,14 +298,17 @@ function escapeHtml(value: unknown): string {
 function formatKm(meters: unknown): string {
   const m = Number(meters)
   if (!Number.isFinite(m)) return ''
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`
+  return m < 1000
+    ? `${Math.round(m)} m`
+    : `${(m / 1000).toLocaleString(APP_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`
 }
 
 /** Detalle de un punto de interés al tocarlo en el mapa. */
 export function poiPopupHtml(props: Record<string, unknown>, lngLat: { lng: number; lat: number }): string {
   const category = String(props.category ?? '') as keyof typeof POI_CATEGORY_STYLE
   const style = POI_CATEGORY_STYLE[category]
-  const name = escapeHtml(props.name || dataLabel(String(props.label ?? '')))
+  const rawName = String(props.name ?? '')
+  const name = escapeHtml(rawName && rawName !== props.label ? rawName : dataLabel(String(props.label ?? '')))
   const label = escapeHtml(dataLabel(String(props.label ?? '')))
   const along = formatKm(props.distanceAlongRouteMeters)
   const from = formatKm(props.distanceFromRouteMeters)

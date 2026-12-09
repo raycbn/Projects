@@ -1,3 +1,4 @@
+import { downsampleElevation, ELEVATION_MAX_POINTS, ELEVATION_OPTION_MAX_POINTS } from '@/lib/elevationSampling'
 import {
   collection,
   deleteDoc,
@@ -59,17 +60,6 @@ function downsampleCoords(
   for (let i = 0; i < maxPoints; i += 1) {
     const idx = Math.min(coords.length - 1, Math.round(i * step))
     out.push(coords[idx]!)
-  }
-  return out
-}
-
-function downsampleElevation<T>(points: T[], maxPoints: number): T[] {
-  if (points.length <= maxPoints) return points
-  const out: T[] = []
-  const step = (points.length - 1) / (maxPoints - 1)
-  for (let i = 0; i < maxPoints; i += 1) {
-    const idx = Math.min(points.length - 1, Math.round(i * step))
-    out.push(points[idx]!)
   }
   return out
 }
@@ -177,7 +167,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
         mode: segment.mode,
         geometry: geometryToStored(segment.geometry, 1000),
         elevationProfile: segment.elevationProfile
-          ? downsampleElevation(segment.elevationProfile, 200)
+          ? downsampleElevation(segment.elevationProfile, ELEVATION_OPTION_MAX_POINTS)
           : undefined,
         stats: segment.stats,
         instructions: segment.instructions?.slice(0, 30),
@@ -194,7 +184,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
         rank: opt.rank,
         stats: opt.stats,
         geometry: geometryToStored(opt.geometry, 700),
-        elevationProfile: downsampleElevation(opt.elevationProfile ?? [], 200),
+        elevationProfile: downsampleElevation(opt.elevationProfile ?? [], ELEVATION_OPTION_MAX_POINTS),
         instructions: (opt.instructions ?? []).slice(0, 20),
         maneuvers: opt.maneuvers?.slice(0, 80),
       }),
@@ -209,7 +199,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
             rank: opt.rank,
             stats: opt.stats,
             geometry: geometryToStored(opt.geometry, 700),
-            elevationProfile: downsampleElevation(opt.elevationProfile ?? [], 200),
+            elevationProfile: downsampleElevation(opt.elevationProfile ?? [], ELEVATION_OPTION_MAX_POINTS),
             instructions: (opt.instructions ?? []).slice(0, 20),
             maneuvers: opt.maneuvers?.slice(0, 80),
           }),
@@ -222,7 +212,7 @@ export function toPersistedDraft(draft: RouteDraft): Record<string, unknown> {
     preferences: draft.preferences ?? [],
     waypoints: draft.waypoints ?? [],
     geometry: geometryToStored(draft.geometry, 3500),
-    elevationProfile: downsampleElevation(draft.elevationProfile ?? [], 800),
+    elevationProfile: downsampleElevation(draft.elevationProfile ?? [], ELEVATION_MAX_POINTS),
     stats: draft.stats,
     circularDistanceMeters: draft.circularDistanceMeters,
     targetElevationGainMeters: draft.targetElevationGainMeters,
@@ -251,7 +241,7 @@ export function toSharePublishPayload(
     // Even slimmer for the API body.
     elevationProfile: downsampleElevation(
       (persisted.elevationProfile as unknown[]) ?? [],
-      400,
+      1200,
     ),
     geometry: geometryToStored(draft.geometry, 2500),
     routeId: options?.routeId || undefined,

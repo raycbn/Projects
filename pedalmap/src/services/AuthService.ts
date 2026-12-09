@@ -359,7 +359,7 @@ export class AuthService {
           }
 
           console.warn('[auth] native Google sign-in resolved but no session; cannot complete')
-          throw new Error('Firebase no recibió la sesión de Google.')
+          throw new Error(t('err.googleNoSession'))
         } catch (error) {
           console.warn('[auth] native Google sign-in failed', error)
           const message =

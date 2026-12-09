@@ -476,3 +476,56 @@ describe('handleBikeRoute sin ruta posible', () => {
     expect(outage.status).toBe(502)
   })
 })
+
+describe('Stadia → Valhalla público', () => {
+  const shape = encodePolyline([[6.13, 45.9], [6.15, 45.88], [6.2, 45.82]])
+  const trip = {
+    trip: {
+      summary: { length: 12, time: 1800 },
+      legs: [{ shape, summary: { length: 12 }, elevation: Array.from({ length: 400 }, (_, i) => 400 + i), elevation_interval: 30, maneuvers: [] }],
+    },
+  }
+  const goodEdges = { edges: [{ length: 12, surface: 'paved_smooth', road_class: 'secondary', use: 'road' }] }
+
+  function req() {
+    return new Request('https://worker.test/valhalla/bike-route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ waypoints: [{ lat: 45.9, lng: 6.13 }, { lat: 45.82, lng: 6.2 }], bikeType: 'road' }),
+    })
+  }
+
+  it('si Stadia falla al trazar la ruta, la calcula el servidor público', async () => {
+    const calls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      calls.push(url)
+      if (url.includes('stadiamaps')) return new Response('quota', { status: 429 })
+      if (url.endsWith('/route')) return new Response(JSON.stringify(trip))
+      return new Response(JSON.stringify(goodEdges))
+    }))
+    const res = await handleBikeRoute(req(), makeEnv())
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { edges: unknown[]; elevationProfile: unknown[] }
+    expect(body.edges.length).toBe(1)
+    expect(body.elevationProfile.length).toBeGreaterThan(100)
+    expect(calls.some((u) => u.includes('stadiamaps'))).toBe(true)
+    expect(calls.some((u) => u.includes('valhalla1.openstreetmap.de/route'))).toBe(true)
+    vi.unstubAllGlobals()
+  })
+
+  it('si Stadia devuelve tramos sin firme, pide el firme al servidor público', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('stadiamaps.com/route')) return new Response(JSON.stringify(trip))
+      if (url.includes('stadiamaps.com/trace_attributes')) {
+        return new Response(JSON.stringify({ edges: [{ length: 12, road_class: 'secondary' }] }))
+      }
+      return new Response(JSON.stringify(goodEdges))
+    }))
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 200 })
+    const res = await handleBikeRoute(req(), makeEnv())
+    vi.useRealTimers()
+    const body = (await res.json()) as { edges: Array<{ surface?: string }> }
+    expect(body.edges[0]?.surface).toBe('paved_smooth')
+    vi.unstubAllGlobals()
+  })
+})

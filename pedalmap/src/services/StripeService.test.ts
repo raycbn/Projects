@@ -60,7 +60,7 @@ describe('StripeService hosted checkout configuration', () => {
       ),
     )
     await expect(service.startCheckout()).rejects.toThrow(
-      'La URL de Checkout recibida no es válida.',
+      'La URL de pago recibida no es válida.',
     )
   })
 

@@ -181,7 +181,7 @@ export async function shareRouteCard(
   const publicUrl = canonicalizePublicRouteUrl(url)
   console.log('[share-debug] function=shareRouteCard phase=before platform=' + Capacitor.getPlatform() + ' native=' + Capacitor.isNativePlatform() + ' publicUrl=' + publicUrl)
   if (!publicUrl.includes('/route/')) {
-    throw new Error('Se necesita un enlace público /route/… para compartir la ruta')
+    throw new Error(t('err.sharePublicLink'))
   }
   console.log('[share] action=SEND publicUrl=' + publicUrl + ' textEncoding=UTF-8')
 
@@ -515,7 +515,7 @@ export async function shareRouteStory(
   const shareStartedAt = performance.now()
   const publicUrl = canonicalizePublicRouteUrl(url)
   if (!publicUrl.includes('/route/')) {
-    throw new Error('Se necesita un enlace público /route/… para la Story')
+    throw new Error(t('err.sharePublicLink'))
   }
   console.log('[share] action=SEND publicUrl=' + publicUrl + ' textEncoding=UTF-8')
   const shareUrl = withShareUtm(publicUrl, 'instagram')

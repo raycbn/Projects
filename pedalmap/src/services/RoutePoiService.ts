@@ -1,6 +1,7 @@
 import type { RouteGeometry } from '@/domain/types'
 import type { RoutePoi, RoutePoiCatalogRecord } from '@/domain/routePoiCatalog'
 import { buildRoutePoisAlongRoute } from '@/domain/routePoiCatalog'
+import { routingAuthHeaders } from '@/lib/routingAuth'
 
 interface RoutePoiRegion {
   id: string
@@ -36,10 +37,18 @@ export interface RoutePoiResult {
 }
 
 const DATA_ROOT = `${import.meta.env.BASE_URL}data/route-pois/`
+const API_URL = (import.meta.env.VITE_PEDALMAP_API_URL || '').replace(/\/+$/, '')
+/** Points sent to the live POI lookup (Worker caps at 160). */
+const LIVE_MAX_POINTS = 150
+const LIVE_TIMEOUT_MS = 30_000
+
+type LiveFetch = (coords: [number, number][]) => Promise<RoutePoiCatalogRecord[] | null>
 
 export class RoutePoiService {
   private manifestPromise: Promise<RoutePoiManifest> | null = null
   private readonly regionCache = new Map<string, Promise<RoutePoiCatalogFile>>()
+
+  constructor(private readonly liveFetch: LiveFetch = fetchLiveRoutePois) {}
 
   async fetchForRoute(geometry: RouteGeometry): Promise<RoutePoiResult> {
     if (geometry.coordinates.length < 2) {
@@ -51,48 +60,56 @@ export class RoutePoiService {
       }
     }
 
+    let manifest: RoutePoiManifest | null = null
     try {
-      const manifest = await this.getManifest()
-      const regions = manifest.regions.filter((region) =>
-        routeIntersectsBounds(geometry.coordinates, region.bbox),
-      )
-
-      if (!regions.length) {
-        return {
-          pois: [],
-          coverageAvailable: false,
-          coverageLabels: [],
-          degraded: false,
-          reason: 'outside_coverage',
-        }
-      }
-
-      const catalogs = await Promise.all(
-        regions.map((region) => this.getRegion(region)),
-      )
-      const records = new Map<string, RoutePoiCatalogRecord>()
-      for (const catalog of catalogs) {
-        for (const item of catalog.items) records.set(item.id, item)
-      }
-
-      return {
-        pois: buildRoutePoisAlongRoute(geometry, [...records.values()]),
-        coverageAvailable: true,
-        coverageLabels: regions.map((region) => region.label),
-        snapshotAt: catalogs
-          .map((catalog) => catalog.snapshotAt)
-          .sort()
-          .at(-1),
-        degraded: false,
-      }
+      manifest = await this.getManifest()
     } catch {
+      manifest = null
+    }
+
+    const regions = manifest
+      ? manifest.regions.filter((region) => routeIntersectsBounds(geometry.coordinates, region.bbox))
+      : []
+    // Outside Spain/Portugal/Andorra/France (or crossing out of them) the catalogue
+    // is incomplete, so the corridor is also looked up live in OpenStreetMap.
+    const needsLive = !manifest || routeLeavesCoverage(geometry.coordinates, manifest.regions)
+
+    const [catalogs, live] = await Promise.all([
+      Promise.all(regions.map((region) => this.getRegion(region).catch(() => null))),
+      needsLive ? this.liveFetch(sampleCoords(geometry.coordinates, LIVE_MAX_POINTS)) : Promise.resolve(null),
+    ])
+
+    const records = new Map<string, RoutePoiCatalogRecord>()
+    for (const catalog of catalogs) {
+      for (const item of catalog?.items ?? []) records.set(item.id, item)
+    }
+    for (const item of live ?? []) records.set(item.id, item)
+
+    const catalogFailed = catalogs.some((c) => c === null) || (!manifest && !live)
+    const coverageAvailable = catalogs.some(Boolean) || live !== null
+    if (!coverageAvailable) {
       return {
         pois: [],
         coverageAvailable: false,
         coverageLabels: [],
-        degraded: true,
-        reason: 'catalog_unavailable',
+        degraded: catalogFailed,
+        reason: catalogFailed ? 'catalog_unavailable' : 'outside_coverage',
       }
+    }
+
+    return {
+      pois: buildRoutePoisAlongRoute(geometry, [...records.values()]),
+      coverageAvailable: true,
+      coverageLabels: [
+        ...regions.filter((_, i) => catalogs[i]).map((region) => region.label),
+        ...(live !== null ? ['OpenStreetMap'] : []),
+      ],
+      snapshotAt: catalogs
+        .map((catalog) => catalog?.snapshotAt)
+        .filter((v): v is string => Boolean(v))
+        .sort()
+        .at(-1),
+      degraded: catalogFailed || (needsLive && live === null),
     }
   }
 
@@ -141,6 +158,54 @@ export class RoutePoiService {
 
     this.regionCache.set(region.id, request)
     return request
+  }
+}
+
+/** True when some stretch of the route lies outside every catalogue region. */
+export function routeLeavesCoverage(
+  coordinates: RouteGeometry['coordinates'],
+  regions: Array<{ bbox: [number, number, number, number] }>,
+): boolean {
+  const step = Math.max(1, Math.floor(coordinates.length / 400))
+  for (let i = 0; i < coordinates.length; i += step) {
+    const [lng, lat] = coordinates[i]
+    const inside = regions.some(
+      ({ bbox: [minLon, minLat, maxLon, maxLat] }) =>
+        lng >= minLon && lng <= maxLon && lat >= minLat && lat <= maxLat,
+    )
+    if (!inside) return true
+  }
+  return false
+}
+
+function sampleCoords(coords: [number, number][], max: number): [number, number][] {
+  if (coords.length <= max) return coords
+  const out: [number, number][] = []
+  for (let i = 0; i < max; i += 1) {
+    out.push(coords[Math.round((i * (coords.length - 1)) / (max - 1))])
+  }
+  return out
+}
+
+async function fetchLiveRoutePois(coords: [number, number][]): Promise<RoutePoiCatalogRecord[] | null> {
+  if (!API_URL) return null
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), LIVE_TIMEOUT_MS)
+  try {
+    const res = await fetch(`${API_URL}/osm/route-pois`, {
+      method: 'POST',
+      headers: await routingAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ coords: coords.map(([lng, lat]) => [+lng.toFixed(5), +lat.toFixed(5)]) }),
+      signal: controller.signal,
+    })
+    if (!res.ok) return null
+    const data = (await res.json()) as { items?: RoutePoiCatalogRecord[]; degraded?: boolean }
+    if (data.degraded || !Array.isArray(data.items)) return null
+    return data.items
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
   }
 }
 

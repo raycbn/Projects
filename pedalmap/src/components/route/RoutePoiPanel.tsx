@@ -162,7 +162,7 @@ export function RoutePoiPanel({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[var(--color-forest)]">
-                  {poi.name || dataLabel(poi.label)}
+                  {poi.name && poi.name !== poi.label ? poi.name : dataLabel(poi.label)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--color-stone)]">
                   {CATEGORY_ICONS[poi.category]} {dataLabel(poi.label)} · {t('poi.fromStart', { d: formatDistance(poi.distanceAlongRouteMeters) })}

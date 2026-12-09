@@ -181,7 +181,7 @@ export function MyRoutesPage() {
   if (authLoading) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <p className="text-sm text-[var(--color-stone)]">Comprobando sesión…</p>
+        <p className="text-sm text-[var(--color-stone)]">{t('common.checkingSession')}</p>
       </main>
     )
   }
@@ -262,7 +262,7 @@ export function MyRoutesPage() {
       )}
 
       {loading ? (
-        <p className="animate-pulse-soft text-sm text-[var(--color-stone)]">Cargando rutas…</p>
+        <p className="animate-pulse-soft text-sm text-[var(--color-stone)]">{t('common.loadingRoutes')}</p>
       ) : (
         <RouteList
           routes={routes}

@@ -1,10 +1,11 @@
+import { t } from '@/i18n/i18n'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 
 export class RegisteredAccountRequiredError extends Error {
   readonly code = 'registration_required'
 
   constructor() {
-    super('Crea una cuenta gratis o inicia sesión para utilizar PedalMap.')
+    super(t('err.registrationRequired'))
     this.name = 'RegisteredAccountRequiredError'
   }
 }

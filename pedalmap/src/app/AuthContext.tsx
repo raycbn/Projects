@@ -12,7 +12,7 @@ import { consumeCustomTokenFromUrl } from '@/lib/authBridge'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { syncServerPlan } from '@/lib/planSync'
 import { Capacitor } from '@capacitor/core'
-import { getLocale, onLocaleChange } from '@/i18n/i18n'
+import { getLocale, onLocaleChange, t as tNow } from '@/i18n/i18n'
 
 /** DEV-ONLY: fake host user so the embedded Fuel flow can be tested without
  *  touching production Firebase. Stripped by the runtime guard below and never
@@ -228,12 +228,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authService.logout()
     },
     async updateBikePreferences(bikePreferences) {
-      if (!user) throw new Error('Debes iniciar sesión')
+      if (!user) throw new Error(tNow('err.signInRequired'))
       await authService.updateBikePreferences(user.uid, bikePreferences)
       setProfile((prev) => (prev ? { ...prev, bikePreferences } : prev))
     },
     async updateNotifications(notifications) {
-      if (!user) throw new Error('Debes iniciar sesión')
+      if (!user) throw new Error(tNow('err.signInRequired'))
       await authService.updateNotifications(user.uid, notifications)
       setProfile((prev) => (prev ? { ...prev, notifications } : prev))
     },

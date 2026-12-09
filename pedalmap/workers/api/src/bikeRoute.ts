@@ -42,8 +42,14 @@ interface BikeRouteRequest {
 
 type ValhallaAction = 'route' | 'trace_attributes' | 'height'
 
-function resolveUpstream(env: Env, action: ValhallaAction): { url: string; headers: HeadersInit } {
-  if (env.STADIA_API_KEY) {
+type UpstreamChoice = 'primary' | 'public'
+
+function resolveUpstream(
+  env: Env,
+  action: ValhallaAction,
+  choice: UpstreamChoice = 'primary',
+): { url: string; headers: HeadersInit } {
+  if (env.STADIA_API_KEY && choice === 'primary') {
     const path =
       action === 'route'
         ? '/route/v1'
@@ -66,8 +72,13 @@ function resolveUpstream(env: Env, action: ValhallaAction): { url: string; heade
   }
 }
 
-async function valhallaPost(env: Env, action: ValhallaAction, body: unknown): Promise<unknown> {
-  const upstream = resolveUpstream(env, action)
+async function valhallaPostOnce(
+  env: Env,
+  action: ValhallaAction,
+  body: unknown,
+  choice: UpstreamChoice,
+): Promise<unknown> {
+  const upstream = resolveUpstream(env, action, choice)
   const res = await fetch(upstream.url, {
     method: 'POST',
     headers: upstream.headers,
@@ -78,6 +89,40 @@ async function valhallaPost(env: Env, action: ValhallaAction, body: unknown): Pr
     throw new Error(`Valhalla ${action} ${res.status}: ${text.slice(0, 240)}`)
   }
   return JSON.parse(text)
+}
+
+/** True when a commercial upstream (Stadia) is configured, so the public server is a real second option. */
+function hasSecondaryUpstream(env: Env): boolean {
+  return Boolean(env.STADIA_API_KEY)
+}
+
+/**
+ * Stadia first (when configured); if it fails for any reason other than «no route»
+ * (quota, plan limits, 5xx, timeouts), the public Valhalla answers instead, so a
+ * Stadia hiccup never leaves the user without a route, surfaces or elevation.
+ */
+async function valhallaPost(
+  env: Env,
+  action: ValhallaAction,
+  body: unknown,
+  choice?: UpstreamChoice,
+): Promise<unknown> {
+  if (choice) return valhallaPostOnce(env, action, body, choice)
+  try {
+    return await valhallaPostOnce(env, action, body, 'primary')
+  } catch (err) {
+    if (!hasSecondaryUpstream(env)) throw err
+    const message = err instanceof Error ? err.message : ''
+    // A genuine «no route between these points» is the same on every server.
+    if (/^Valhalla route 400\b/.test(message) && /No path could be found|no suitable edges|Exceeded max/i.test(message)) {
+      throw err
+    }
+    console.warn('[bike-route] primary upstream failed; using public Valhalla', {
+      action,
+      status: /\b(\d{3})\b/.exec(message)?.[1] ?? 'network',
+    })
+    return valhallaPostOnce(env, action, body, 'public')
+  }
 }
 
 function bicycleCosting(bikeType: BikeType, preferences: string[] = []) {
@@ -560,6 +605,22 @@ function profileFromHeightResponse(
   return []
 }
 
+/** Upper bound for the elevation fallback (public Valhalla accepts several thousand points). */
+const HEIGHT_FALLBACK_MAX_POINTS = 3000
+
+/** Share of the matched length whose edges carry a surface value (0–1). */
+export function surfaceCoverage(edges: unknown[]): number {
+  let total = 0
+  let known = 0
+  for (const raw of edges) {
+    const edge = raw as { length?: number; surface?: string }
+    const len = typeof edge?.length === 'number' && edge.length > 0 ? edge.length : 0
+    total += len
+    if (len && typeof edge.surface === 'string' && edge.surface) known += len
+  }
+  return total > 0 ? known / total : 0
+}
+
 async function enrichTrip(
   env: Env,
   trip: NonNullable<TripJson['trip']>,
@@ -580,9 +641,12 @@ async function enrichTrip(
 
   // Even samples for surface matching (+ height fallback if route has no elevation).
   // Cap lower on very long geometries (ida-vuelta) so trace_attributes stays snappy.
-  const sampleBudget = coordinates.length > 1200 ? 72 : 96
-  const sampled = sampleEvenly(coordinates, sampleBudget)
   const needHeightFallback = elevationProfile.length < 8
+  // Height fallback must be dense enough for climb detection (≤ ~60 m spacing).
+  const sampleBudget = needHeightFallback
+    ? Math.max(96, Math.min(HEIGHT_FALLBACK_MAX_POINTS, Math.ceil(distanceMeters / 50)))
+    : 96
+  const sampled = sampleEvenly(coordinates, sampleBudget)
 
   const [attrs, height] = await Promise.all([
     (async () => {
@@ -599,16 +663,26 @@ async function enrichTrip(
       // El Valhalla público limita peticiones por segundo: con 2–3 opciones de ruta
       // en paralelo algunas fallaban y llegaban sin firme. Reintento con espera.
       const [walk, snap] = traceAttributesRequests(coordinates, costing, attributes)
-      for (const [body, waitMs] of [[walk, 0], [walk, 900], [snap, 1800]] as const) {
+      const attempts: Array<[Record<string, unknown>, number, UpstreamChoice]> = [
+        [walk, 0, 'primary'],
+        [walk, 900, hasSecondaryUpstream(env) ? 'public' : 'primary'],
+        [snap, 1800, hasSecondaryUpstream(env) ? 'public' : 'primary'],
+      ]
+      let best: { edges: unknown[] } = { edges: [] }
+      for (const [body, waitMs, choice] of attempts) {
         if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs))
         try {
-          const res = (await valhallaPost(env, 'trace_attributes', body)) as { edges?: unknown[] }
-          if (Array.isArray(res?.edges) && res.edges.length) return res
+          const res = (await valhallaPost(env, 'trace_attributes', body, choice)) as { edges?: unknown[] }
+          if (Array.isArray(res?.edges) && res.edges.length) {
+            // Edges without a surface make the suitability unknowable: keep looking.
+            if (surfaceCoverage(res.edges) >= 0.6) return { edges: res.edges }
+            if (surfaceCoverage(res.edges) > surfaceCoverage(best.edges)) best = { edges: res.edges }
+          }
         } catch {
           // siguiente intento
         }
       }
-      return { edges: [] }
+      return best
     })(),
     needHeightFallback
       ? valhallaPost(env, 'height', {

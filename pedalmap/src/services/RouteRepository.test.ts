@@ -141,7 +141,7 @@ describe('toPersistedDraft', () => {
       lng: expect.any(Number),
       lat: expect.any(Number),
     })
-    expect((share.elevationProfile as unknown[]).length).toBeLessThanOrEqual(400)
+    expect((share.elevationProfile as unknown[]).length).toBeLessThanOrEqual(1200)
   })
 
   it('persists and hydrates manual segment classification and exact vertices', () => {

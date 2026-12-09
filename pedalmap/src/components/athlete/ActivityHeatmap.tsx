@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import type { HeatDay } from '@/lib/athleteStats'
 
 type Props = {
@@ -34,7 +35,7 @@ export function ActivityHeatmap({ days, className = '' }: Props) {
       <div
         className="grid gap-[3px]"
         style={{ gridTemplateColumns: `repeat(${Math.ceil(cells.length / 7)}, minmax(0, 1fr))` }}
-        title="Kilómetros por día"
+        title={t('aria.kmPerDay')}
       >
         {cells.map((day, i) => {
           const lv = day ? level(day.distanceMeters) : 0

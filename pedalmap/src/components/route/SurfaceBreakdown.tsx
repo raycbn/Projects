@@ -163,6 +163,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
         </p>
       ) : null}
 
+      {knownSurface ? (
       <div>
         <div className="mb-2 flex items-end justify-between gap-2">
           <h3 className="font-display text-base font-bold text-[var(--color-forest)]">{t('surfaceFit.composition')}</h3>
@@ -198,8 +199,9 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
           )}
         </ul>
       </div>
+      ) : null}
 
-      {hasDetail && (
+      {knownSurface && hasDetail && (
         <div className="rounded-xl bg-[var(--color-mist)]/60">
           <button
             type="button"

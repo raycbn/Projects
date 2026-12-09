@@ -3,6 +3,7 @@
  * Spark-friendly: no Cloud Functions.
  * Cloud stores a lean preview; device keeps full coords for nav/reload quality.
  */
+import { downsampleElevation, ELEVATION_MAX_POINTS, ELEVATION_OPTION_MAX_POINTS } from '@/lib/elevationSampling'
 import { doc, serverTimestamp, setDoc, getDoc } from 'firebase/firestore'
 import type { RouteDraft } from '@/domain/types'
 import { getDb, isFirebaseConfigured } from '@/lib/firebase'
@@ -173,12 +174,12 @@ export function leanDraft(draft: RouteDraft): Record<string, unknown> {
   const routeOptions = draft.routeOptions?.map((opt) => ({
     ...opt,
     geometry: leanGeom(opt.geometry),
-    elevationProfile: opt.elevationProfile?.filter((_, i) => i % 2 === 0) ?? [],
+    elevationProfile: downsampleElevation(opt.elevationProfile ?? [], ELEVATION_OPTION_MAX_POINTS),
   }))
   const alternatives = draft.alternatives?.map((opt) => ({
     ...opt,
     geometry: leanGeom(opt.geometry),
-    elevationProfile: opt.elevationProfile?.filter((_, i) => i % 2 === 0) ?? [],
+    elevationProfile: downsampleElevation(opt.elevationProfile ?? [], ELEVATION_OPTION_MAX_POINTS),
   }))
 
   return {
@@ -188,7 +189,7 @@ export function leanDraft(draft: RouteDraft): Record<string, unknown> {
       { type: 'LineString', coordinates: downsample(draft.geometry?.coordinates ?? []) },
       800,
     ),
-    elevationProfile: draft.elevationProfile?.filter((_, i) => i % 2 === 0) ?? [],
+    elevationProfile: downsampleElevation(draft.elevationProfile ?? [], ELEVATION_MAX_POINTS),
     routeOptions,
     alternatives,
   }

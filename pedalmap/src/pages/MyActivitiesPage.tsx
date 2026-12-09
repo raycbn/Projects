@@ -281,7 +281,7 @@ export function MyActivitiesPage() {
     try {
       const result = await gpsSyncService.sync(provider)
       await reload()
-      setMessage(`Sync ${provider}: ${result.imported} nuevas · ${result.skipped} ya estaban.`)
+      setMessage(t('connect.syncResult', { provider, imported: result.imported, skipped: result.skipped }))
     } catch (err) {
       setMessage(err instanceof Error ? err.message : t('connect.syncError'))
     } finally {
