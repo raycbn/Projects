@@ -167,6 +167,10 @@ export function PublicCyclistPage() {
   if (needsAccount) return <Navigate to={authHref('login', `/ciclista/${uid}`)} replace />
 
   const photo = profilePhoto(person)
+  const featuredId = person?.featuredRouteId
+  const orderedRoutes = featuredId
+    ? [...routes.filter((r) => r.id === featuredId), ...routes.filter((r) => r.id !== featuredId)]
+    : routes
   const memberCity = person?.city ? `📍 ${person.city}` : undefined
 
   return (
@@ -198,6 +202,16 @@ export function PublicCyclistPage() {
             coverPoints={isBlocked ? [] : coverPoints}
             meta={memberCity}
             bio={!isBlocked ? person.bio : null}
+            extras={
+              !isBlocked
+                ? {
+                    bike: person.bike?.model || null,
+                    strava: person.links?.strava,
+                    instagram: person.links?.instagram,
+                    milestones: person.milestones,
+                  }
+                : undefined
+            }
             counts={{
               followers: person.followersCount,
               following: person.followingCount,
@@ -313,13 +327,16 @@ export function PublicCyclistPage() {
                 </div>
               ) : (
                 <ul className="mt-3 space-y-2">
-                  {routes.map((route) => {
+                  {orderedRoutes.map((route) => {
                     const pts = coordsFromGeometry(route.geometry)
+                    const featured = route.id === person.featuredRouteId
                     return (
                       <li key={route.id}>
                         <Link
                           to={route.shareSlug ? `/route/${route.shareSlug}` : '/explorar'}
-                          className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)]"
+                          className={`flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)] ${
+                            featured ? 'bg-[var(--color-mist)]/60 ring-1 ring-[var(--color-signal)]' : ''
+                          }`}
                         >
                           <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-mist)]">
                             {pts.length >= 2 ? <RouteThumb points={pts} width={64} height={48} /> : <span aria-hidden>🗺️</span>}
@@ -329,6 +346,7 @@ export function PublicCyclistPage() {
                               {displayRouteTitle(route.title)}
                             </span>
                             <span className="block text-xs text-[var(--color-stone)]">
+                              {featured ? '📌 Destacada · ' : ''}
                               {formatDistance(route.stats.distanceMeters)} · {formatElevation(route.stats.elevationGainMeters)}
                             </span>
                           </span>

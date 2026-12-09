@@ -45,6 +45,11 @@ function mapPublicProfile(id: string, data: DocumentData): PublicProfile {
     displayName: data.displayName ?? null,
     photoURL: data.photoURL ?? null,
     avatar: typeof data.avatar === 'string' ? data.avatar : null,
+    links: data.links && typeof data.links === 'object' ? data.links : null,
+    bike: data.bike && typeof data.bike === 'object' ? data.bike : null,
+    milestones: Array.isArray(data.milestones) ? data.milestones.filter((m: unknown) => typeof m === 'string') : [],
+    featuredRouteId: typeof data.featuredRouteId === 'string' ? data.featuredRouteId : null,
+    discoverable: data.discoverable !== false,
     bio: data.bio,
     city: data.city ?? null,
     isPublic: data.isPublic !== false,
@@ -71,6 +76,7 @@ export class CommunityService {
     displayNameOverride?: string
     /** Foto subida (data URL) o null para quitarla. */
     avatar?: string | null
+    extras?: Partial<Pick<PublicProfile, 'links' | 'bike' | 'milestones' | 'featuredRouteId' | 'discoverable'>>
   }): Promise<void> {
     const ref = doc(getDb(), 'publicProfiles', input.uid)
     const existing = await getDoc(ref)
@@ -86,6 +92,7 @@ export class CommunityService {
         displayName,
         ...(input.photoURL !== undefined ? { photoURL: input.photoURL } : {}),
         ...(input.avatar !== undefined ? { avatar: input.avatar } : {}),
+        ...(input.extras ?? {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.city !== undefined ? { city: input.city } : {}),
         isPublic: true,
@@ -376,7 +383,7 @@ export class CommunityService {
     if (!needle) return []
     const all = await this.listPublicProfiles(200)
     const scored = all
-      .filter((p) => p.uid !== excludeUid)
+      .filter((p) => p.uid !== excludeUid && p.discoverable !== false)
       .map((p) => {
         const key = normalizeCityKey(p.city || '')
         if (!key) return { p, score: 0 }

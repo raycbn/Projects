@@ -45,6 +45,24 @@ service cloud.firestore {
         && value.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$');
     }
 
+    // Redes (solo id/usuario, el enlace lo arma la app), bici, logros, ruta fijada y visibilidad.
+    function validProfileExtras(data) {
+      return (!('links' in data) || data.links == null
+          || (data.links is map
+            && data.links.keys().hasOnly(['strava', 'instagram'])
+            && (!('strava' in data.links) || (data.links.strava is string && data.links.strava.matches('^[0-9]{1,12}$')))
+            && (!('instagram' in data.links) || (data.links.instagram is string && data.links.instagram.matches('^[A-Za-z0-9._]{1,30}$')))))
+        && (!('bike' in data) || data.bike == null
+          || (data.bike is map
+            && data.bike.keys().hasOnly(['model'])
+            && (!('model' in data.bike) || (data.bike.model is string && data.bike.model.size() <= 60))))
+        && (!('milestones' in data)
+          || (data.milestones is list && data.milestones.size() <= 12))
+        && (!('featuredRouteId' in data) || data.featuredRouteId == null
+          || (data.featuredRouteId is string && data.featuredRouteId.size() <= 64))
+        && (!('discoverable' in data) || data.discoverable is bool);
+    }
+
     function isLeanPrivateFollowStub(data) {
       return data.keys().hasOnly([
           'followersCount', 'followingCount', 'routesPublicCount',
@@ -329,6 +347,7 @@ service cloud.firestore {
           isOwner(userId)
           && request.resource.data.keys().hasOnly([
             'displayName', 'photoURL', 'avatar', 'bio', 'city', 'isPublic',
+            'links', 'bike', 'milestones', 'featuredRouteId', 'discoverable',
             'followersCount', 'followingCount', 'routesPublicCount', 'updatedAt'
           ])
           && request.resource.data.keys().hasAll([
@@ -347,6 +366,7 @@ service cloud.firestore {
           && (!('avatar' in request.resource.data)
             || request.resource.data.avatar == null
             || isProfileImage(request.resource.data.avatar, 40000))
+          && validProfileExtras(request.resource.data)
           && (!('bio' in request.resource.data)
             || (request.resource.data.bio is string
               && request.resource.data.bio.size() <= 280))
@@ -396,6 +416,7 @@ service cloud.firestore {
           isOwner(userId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'displayName', 'photoURL', 'avatar', 'bio', 'city', 'isPublic',
+            'links', 'bike', 'milestones', 'featuredRouteId', 'discoverable',
             'followersCount', 'followingCount', 'routesPublicCount', 'updatedAt'
           ])
           && request.resource.data.updatedAt == request.time
@@ -410,6 +431,7 @@ service cloud.firestore {
           && (!('avatar' in request.resource.data)
             || request.resource.data.avatar == null
             || isProfileImage(request.resource.data.avatar, 40000))
+          && validProfileExtras(request.resource.data)
           && (!('bio' in request.resource.data)
             || (request.resource.data.bio is string
               && request.resource.data.bio.size() <= 280))
