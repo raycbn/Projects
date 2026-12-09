@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { ElevationPoint, LatLng } from '@/domain/types'
+import { useT } from '@/i18n/i18n'
 
 interface ElevationChartProps {
   profile: ElevationPoint[]
@@ -15,10 +16,11 @@ interface ElevationChartProps {
 }
 
 export function ElevationChart({ profile, onHover }: ElevationChartProps) {
+  const { t } = useT()
   if (!profile.length) {
     return (
       <div className="flex h-44 items-center justify-center rounded-2xl border border-dashed border-[var(--color-fog)] bg-[var(--color-mist)]/40 px-4 text-center text-sm font-medium text-[var(--color-stone)]">
-        Sin datos de elevación para esta ruta. Puedes recalcular o probar otra zona.
+        {t('elev.none')}
       </div>
     )
   }
@@ -74,7 +76,7 @@ export function ElevationChart({ profile, onHover }: ElevationChartProps) {
             label={{ value: 'm', angle: -90, position: 'insideLeft' }}
           />
           <Tooltip
-            formatter={(value) => [`${value} m`, 'Altitud']}
+            formatter={(value) => [`${value} m`, t('elev.altitude')]}
             labelFormatter={(label) => `Km ${label}`}
             contentStyle={{
               borderRadius: 12,

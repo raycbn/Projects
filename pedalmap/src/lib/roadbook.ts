@@ -2,6 +2,8 @@ import type { RouteDraft } from '@/domain/types'
 import type { RoutePoi } from '@/domain/routePoiCatalog'
 import { ROUTE_POI_CATEGORY_LABELS, spreadPoisAlongRoute } from '@/domain/routePoiCatalog'
 import { analyseRouteClimbs } from '@/domain/climbAnalysis'
+import { t } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 export interface RoadbookWaypoint {
   order: number
@@ -47,21 +49,21 @@ const MAX_PRINTED_POINTS = 50
 
 function bikeLabel(route: RouteDraft): string {
   const labels: Record<RouteDraft['bikeType'], string> = {
-    road: 'Carretera',
-    mtb: 'MTB',
-    gravel: 'Gravel',
-    urban: 'Urbana',
-    ebike: 'E-bike',
+    road: t('bike.road.label'),
+    mtb: t('bike.mtb.label'),
+    gravel: t('bike.gravel.label'),
+    urban: t('bike.urban.label'),
+    ebike: t('bike.ebike.label'),
   }
   return labels[route.bikeType]
 }
 
 function routeTypeLabel(route: RouteDraft): string {
   const labels: Record<RouteDraft['type'], string> = {
-    a_to_b: 'Punto a punto',
-    circular: 'Circular',
-    out_and_back: 'Ida y vuelta',
-    map_trace: 'Trazado manual',
+    a_to_b: t('roadbook.typeAB'),
+    circular: t('roadbook.typeCircular'),
+    out_and_back: t('routeMode.outAndBack'),
+    map_trace: t('roadbook.typeTrace'),
   }
   return labels[route.type]
 }
@@ -111,9 +113,9 @@ export function buildRoadbookModel(route: RouteDraft, pois: RoutePoi[]): Roadboo
   const points = spreadPoisAlongRoute(orderedPoints, MAX_PRINTED_POINTS).map((poi) => ({
     id: poi.id,
     name: poi.name?.trim() || poi.label,
-    categoryLabel: ROUTE_POI_CATEGORY_LABELS[poi.category],
+    categoryLabel: dataLabel(ROUTE_POI_CATEGORY_LABELS[poi.category]),
     category: poi.category,
-    subtype: poi.subtype,
+    subtype: dataLabel(poi.subtype),
     distanceAlongRouteMeters: poi.distanceAlongRouteMeters,
     distanceFromRouteMeters: poi.distanceFromRouteMeters,
     osmUrl: poi.osmUrl,
@@ -122,7 +124,7 @@ export function buildRoadbookModel(route: RouteDraft, pois: RoutePoi[]): Roadboo
   const climbs = analyseRouteClimbs(route.elevationProfile)
 
   return {
-    title: route.title.trim() || 'Roadbook PedalMap',
+    title: route.title.trim() || t('roadbook.defaultTitle'),
     bikeLabel: bikeLabel(route),
     routeTypeLabel: routeTypeLabel(route),
     waypoints: [...route.waypoints]
@@ -131,16 +133,16 @@ export function buildRoadbookModel(route: RouteDraft, pois: RoutePoi[]): Roadboo
         order: waypoint.order,
         kind: waypoint.kind,
         kindLabel: waypoint.kind === 'start'
-          ? 'Salida'
+          ? t('roadbook.kStart')
           : waypoint.kind === 'end'
-            ? 'Llegada'
-            : 'Paso',
+            ? t('roadbook.kEnd')
+            : t('roadbook.kVia'),
         name: waypoint.name?.trim() || (
           waypoint.kind === 'start'
-            ? 'Punto de salida'
+            ? t('roadbook.nStart')
             : waypoint.kind === 'end'
-              ? 'Punto de llegada'
-              : 'Punto intermedio'
+              ? t('roadbook.nEnd')
+              : t('roadbook.nVia')
         ),
       })),
     maneuvers,

@@ -1,4 +1,5 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
+import { apiErrorMessage } from '@/i18n/apiError'
 
 function apiBase(): string {
   const url =
@@ -57,7 +58,7 @@ export class GrupetaService {
     })
     const data = (await res.json()) as GrupetaPackResponse
     if (!res.ok) {
-      throw new Error(data.error || 'No se pudo cargar el Pack Grupeta')
+      throw new Error(apiErrorMessage(data, 'svcErr.grupetaLoad'))
     }
     return data
   }
@@ -79,7 +80,7 @@ export class GrupetaService {
       error?: string
     }
     if (!res.ok) {
-      throw new Error(data.error || 'No se pudieron guardar los emails')
+      throw new Error(apiErrorMessage(data, 'svcErr.grupetaSave'))
     }
     return data
   }

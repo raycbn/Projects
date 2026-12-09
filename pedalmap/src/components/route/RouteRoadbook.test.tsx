@@ -74,7 +74,7 @@ describe('RouteRoadbook', () => {
 
     expect(screen.getByText('Ruta de prueba')).toBeTruthy()
     expect(screen.getByText(/Ruta híbrida/)).toBeTruthy()
-    expect(screen.getByText(/no están validados por el motor de routing/i)).toBeTruthy()
+    expect(screen.getByText(/no ha sido validado por el motor de rutas/i)).toBeTruthy()
     expect(screen.getByText(/Punto a punto|Circular/)).toBeTruthy()
     expect(screen.getByText(/Km 1,0/)).toBeTruthy()
     expect(screen.getByText('Gira a la derecha')).toBeTruthy()

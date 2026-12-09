@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/app/AuthContext'
 import { authErrorMessage } from '@/services/AuthService'
 import type { PendingAuthKind } from '@/lib/pendingAuthAction'
+import { useT } from '@/i18n/i18n'
 
 type Props = {
   open: boolean
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Props) {
+  const { t } = useT()
   const {
     user,
     signInGoogle,
@@ -68,7 +70,7 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
     setError(null)
     clearAuthError()
     if (!firebaseReady) {
-      setError('Firebase no está configurado.')
+      setError(t('ready.firebaseMissing'))
       return
     }
     setLoading(true)
@@ -76,7 +78,7 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
       await action()
     } catch (err) {
       console.error('[auth-capture]', err)
-      setError(authErrorMessage(err, 'No se pudo completar el acceso. Inténtalo de nuevo.'))
+      setError(authErrorMessage(err, t('authSheet.error')))
     } finally {
       setLoading(false)
     }
@@ -104,22 +106,22 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
         onClick={(e) => e.stopPropagation()}
       >
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-          Cuenta Free
+          {t('authSheet.kicker')}
         </p>
         <h2 id="auth-capture-title" className="mt-2 font-display text-2xl font-extrabold text-[var(--color-forest)]">
           {kind === 'share'
-            ? 'Comparte esta ruta con tu cuenta'
+            ? t('authSheet.tShare')
             : kind === 'story'
-              ? 'Story de esta ruta con tu cuenta'
-              : 'Guarda esta ruta en tu cuenta'}
+              ? t('authSheet.tStory')
+              : t('authSheet.tSave')}
         </h2>
         <p className="mt-2 text-sm text-[var(--color-stone)]">
           {kind === 'share'
-            ? 'La ruta se queda en esta pantalla. Al entrar, la publicamos para que puedas mandarla por WhatsApp.'
+            ? t('authSheet.bShare')
             : kind === 'story'
-              ? 'La ruta se queda aquí. Al entrar, preparamos la imagen 9:16 con la silueta, los datos y el enlace. Tú pegas el enlace en la pegatina de Instagram.'
-              : 'La ruta se queda en esta pantalla. Al entrar con Google o email la guardamos al instante.'}{' '}
-          Seguir calculando y exportar GPX no exige cuenta.
+              ? t('authSheet.bStory')
+              : t('authSheet.bSave')}{' '}
+          {t('authSheet.noNeed')}
         </p>
 
         <div className="mt-5 space-y-2">
@@ -128,18 +130,18 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
             disabled={loading}
             onClick={() => void run(() => signInGoogle())}
           >
-            {loading ? 'Un momento…' : 'Continuar con Google'}
+            {loading ? t('authForm.wait') : t('authForm.google')}
           </Button>
           {mode === 'google' ? (
             <Button variant="ghost" className="w-full" disabled={loading} onClick={() => setMode('login')}>
-              Usar email
+              {t('authSheet.useEmail')}
             </Button>
           ) : (
             <form className="space-y-2" onSubmit={onSubmit}>
               {mode === 'register' && (
                 <Input
-                  placeholder="Nombre"
-                  aria-label="Nombre"
+                  placeholder={t('authForm.name')}
+                  aria-label={t('authForm.name')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -147,8 +149,8 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
               <Input
                 type="email"
                 required
-                placeholder="Email"
-                aria-label="Email"
+                placeholder={t('authForm.email')}
+                aria-label={t('authForm.email')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -156,13 +158,13 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
                 type="password"
                 required
                 minLength={6}
-                placeholder="Contraseña"
-                aria-label="Contraseña"
+                placeholder={t('authForm.password')}
+                aria-label={t('authForm.password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Un momento…' : mode === 'register' ? 'Crear cuenta y continuar' : 'Entrar y continuar'}
+                {loading ? t('authForm.wait') : mode === 'register' ? t('authSheet.registerGo') : t('authSheet.loginGo')}
               </Button>
               <p className="text-center text-xs text-[var(--color-stone)]">
                 {mode === 'login' ? (
@@ -171,7 +173,7 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
                     className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
                     onClick={() => setMode('register')}
                   >
-                    Crear cuenta
+                    {t('authForm.titleRegister')}
                   </button>
                 ) : (
                   <button
@@ -179,7 +181,7 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
                     className="font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
                     onClick={() => setMode('login')}
                   >
-                    Ya tengo cuenta
+                    {t('paywallCard.haveAccount')}
                   </button>
                 )}
               </p>
@@ -193,13 +195,13 @@ export function AuthCaptureSheet({ open, kind, onDismiss, onAuthenticated }: Pro
 
         <div className="mt-4 flex flex-col items-center gap-2">
           <Button variant="ghost" onClick={onDismiss}>
-            Ahora no
+            {t('common.notNow')}
           </Button>
           <Link
             className="text-xs font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
             to="/login"
           >
-            Abrir página de login
+            {t('authSheet.openLogin')}
           </Link>
         </div>
       </div>

@@ -236,6 +236,8 @@ export interface InboxNotification {
 }
 
 export interface UserProfile {
+  /** Idioma de la app (es, ca, pt, fr, en) para los correos. */
+  locale?: string
   uid: string
   email: string | null
   displayName: string | null

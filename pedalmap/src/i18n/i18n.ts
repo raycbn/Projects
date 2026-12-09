@@ -56,6 +56,11 @@ function subscribe(fn: () => void): () => void {
   return () => listeners.delete(fn)
 }
 
+/** Avisa cuando cambia el idioma (p. ej. para guardarlo en el perfil). */
+export function onLocaleChange(fn: () => void): () => void {
+  return subscribe(fn)
+}
+
 /** Texto traducido; `{nombre}` se sustituye por `vars.nombre`. Sin traducción → español. */
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
   const text = CATALOG[current][key] ?? es[key] ?? key

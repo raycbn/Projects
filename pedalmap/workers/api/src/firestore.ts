@@ -643,6 +643,7 @@ export async function readUserFollowNotifyTarget(
   followAlertsEmail: boolean
   followAlertsPush: boolean
   hasPushSubscription: boolean
+  locale?: string | null
 } | null> {
   const sa = parseServiceAccount(env)
   if (!sa) return null
@@ -680,6 +681,7 @@ export async function readUserFollowNotifyTarget(
     followAlertsEmail,
     followAlertsPush,
     hasPushSubscription,
+    locale: fieldString(doc, 'locale'),
   }
 }
 

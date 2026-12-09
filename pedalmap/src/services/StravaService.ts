@@ -1,6 +1,7 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import type { Activity } from '@/domain/types'
+import { apiErrorMessage } from '@/i18n/apiError'
 
 function apiBase(): string {
   const url =
@@ -55,7 +56,7 @@ export class StravaService {
       athleteId?: number | null
       error?: string
     }
-    if (!res.ok) throw new Error(data.error || 'No se pudo consultar la sincronización GPS')
+    if (!res.ok) throw new Error(apiErrorMessage(data, 'svcErr.syncStatus'))
     return {
       configured: Boolean(data.configured),
       connected: Boolean(data.connected),
@@ -71,7 +72,7 @@ export class StravaService {
     })
     const data = (await res.json()) as { url?: string; error?: string; code?: string }
     if (!res.ok || !data.url) {
-      throw new Error(data.error || 'No se pudo iniciar la autorización de sincronización')
+      throw new Error(apiErrorMessage(data, 'svcErr.syncAuth'))
     }
     track('strava_connect_started')
     return { url: data.url }
@@ -85,7 +86,7 @@ export class StravaService {
     })
     if (!res.ok) {
       const data = (await res.json()) as { error?: string }
-      throw new Error(data.error || 'No se pudo desactivar la sincronización')
+      throw new Error(apiErrorMessage(data, 'svcErr.syncOff'))
     }
     track('strava_disconnected')
   }
@@ -95,7 +96,7 @@ export class StravaService {
       headers: await authHeader(),
     })
     const data = (await res.json()) as { activities?: StravaActivitySummary[]; error?: string }
-    if (!res.ok) throw new Error(data.error || 'No se pudieron listar las salidas a importar')
+    if (!res.ok) throw new Error(apiErrorMessage(data, 'svcErr.syncList'))
     return data.activities ?? []
   }
 
@@ -112,7 +113,7 @@ export class StravaService {
       error?: string
     }
     if (!res.ok || !data.activity) {
-      throw new Error(data.error || 'No se pudo importar la actividad')
+      throw new Error(apiErrorMessage(data, 'svcErr.syncImport'))
     }
     track('strava_activity_imported', { strava_id: stravaActivityId })
     const { userId: _ignored, ...rest } = data.activity

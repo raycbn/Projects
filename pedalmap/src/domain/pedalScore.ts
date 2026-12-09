@@ -44,13 +44,13 @@ export function computePedalScore(input: PedalScoreInput): PedalScore {
     scorePreferences(withEnrichment),
     scoreBikeFit(withEnrichment),
     scoreWater(withEnrichment),
-    scoreDeferred('weather', 'Sin meteorología en el score.'),
-    scoreDeferred('wind', 'Sin viento en el score.'),
+    scoreDeferred('weather', t('scoreDetail.noWeather')),
+    scoreDeferred('wind', t('scoreDetail.noWind')),
     scoreDeferred('poi', 'Sin POI en el score.'),
-    scoreDeferred('safety', 'Seguridad aún no ponderada.'),
-    scoreDeferred('popularity', 'Popularidad aún no ponderada.'),
-    scoreDeferred('direction', 'Sentido óptimo aún no ponderado.'),
-    scoreDeferred('timeOfDay', 'Horario aún no ponderado.'),
+    scoreDeferred('safety', t('scoreDetail.noSafety')),
+    scoreDeferred('popularity', t('scoreDetail.noPopularity')),
+    scoreDeferred('direction', t('scoreDetail.noDirection')),
+    scoreDeferred('timeOfDay', t('scoreDetail.noTime')),
   ]
   const breakdown = scored.filter((item) => item.maxPoints > 0)
   const available = breakdown.filter((item) => item.available)
@@ -191,6 +191,6 @@ function explainRecommendation(
 
 
 /** Nombre de la bici en la frase (en español, en minúscula como antes). */
-function bikeName(type: keyof typeof BIKE_LABEL): string {
+export function bikeName(type: keyof typeof BIKE_LABEL): string {
   return getLocale() === 'es' ? BIKE_LABEL[type] : t(`bike.${type}.label`)
 }

@@ -3,6 +3,8 @@ import type { RouteGeometry, RouteStats } from '@/domain/types'
 import type { RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 import { evaluateCircularWindDirections } from '@/domain/circularWindDirection'
 import { APP_LOCALE } from '@/lib/locale'
+import { useT } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 interface CircularWindDirectionPanelProps {
   geometry: RouteGeometry
@@ -21,6 +23,7 @@ export function CircularWindDirectionPanel({
   timeline,
   loading = false,
 }: CircularWindDirectionPanelProps) {
+  const { t } = useT()
   const result = useMemo(
     () => timeline ? evaluateCircularWindDirections(geometry, stats, timeline) : null,
     [geometry, stats, timeline],
@@ -29,36 +32,36 @@ export function CircularWindDirectionPanel({
   return (
     <section className="rounded-2xl bg-[var(--color-mist)]/60 p-4 ring-1 ring-[var(--color-fog)]">
       <div>
-        <p className="label-caps text-[var(--color-trail)]">Rutas circulares</p>
+        <p className="label-caps text-[var(--color-trail)]">{t('cwd.kicker')}</p>
         <h2 className="mt-1 font-display text-base font-bold text-[var(--color-forest)]">
-          Comparador de sentido según el viento
+          {t('cwd.title')}
         </h2>
         <p className="mt-1 text-xs text-[var(--color-stone)]">
-          Compara ambos sentidos dando más peso al viento de la segunda mitad de la salida.
+          {t('cwd.lead')}
         </p>
       </div>
 
       {loading ? (
-        <p className="mt-3 text-sm text-[var(--color-stone)]">Calculando comparación meteorológica…</p>
+        <p className="mt-3 text-sm text-[var(--color-stone)]">{t('cwd.loading')}</p>
       ) : !result ? (
         <p className="mt-3 text-sm text-[var(--color-stone)]">
-          La comparación estará disponible cuando se cargue la previsión de esta ruta.
+          {t('cwd.notYet')}
         </p>
       ) : result.status === 'recommended' ? (
         <>
           <p className="mt-3 text-sm font-semibold text-[var(--color-forest)]">{result.message}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Metric
-              label={`Sentido actual · ${result.original.direction}`}
+              label={`${t('cwd.current')} · ${dataLabel(result.original.direction)}`}
               value={metricLabel(result.original.returnWindLoadKmh)}
             />
             <Metric
-              label={`Sentido contrario · ${result.reversed.direction}`}
+              label={`${t('cwd.reverse')} · ${dataLabel(result.reversed.direction)}`}
               value={metricLabel(result.reversed.returnWindLoadKmh)}
             />
           </div>
           <p className="mt-2 text-xs text-[var(--color-stone)]">
-            Diferencia estimada: {metricLabel(result.advantageKmh)} menos de carga de viento en la vuelta
+            {t('cwd.diff', { v: metricLabel(result.advantageKmh) })}
           </p>
         </>
       ) : (
@@ -66,10 +69,7 @@ export function CircularWindDirectionPanel({
       )}
 
       <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-stone)]">
-        Índice comparativo: viento de cara medio + 35% del componente lateral en la segunda mitad.
-        No es una predicción de vatios ni de tiempo. La comparación invierte matemáticamente la geometría:
-        no recalcula calles de sentido único, maniobras ni restricciones. Comprueba el trazado contrario
-        en el planificador antes de utilizarlo.
+        {t('cwd.note')}
       </p>
     </section>
   )

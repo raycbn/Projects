@@ -6,6 +6,8 @@ import {
   type PedalScoreCohort,
   type PedalScoreFactorId,
 } from '@/domain/pedalScoreTypes'
+import { getLocale, t } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 export function collectRideOptions(draft: RouteDraft, max = MAX_RIDE_OPTIONS): RouteAlternative[] {
   if (draft.routeOptions && draft.routeOptions.length > 0) {
@@ -13,7 +15,7 @@ export function collectRideOptions(draft: RouteDraft, max = MAX_RIDE_OPTIONS): R
   }
   const primary: RouteAlternative = {
     id: draft.selectedOptionId ?? 'opt-1',
-    label: 'Opción 1',
+    label: t('plannerErr.option1'),
     rank: 1,
     geometry: draft.geometry,
     elevationProfile: draft.elevationProfile,
@@ -71,7 +73,7 @@ export function pedalScoreItem(
   available: boolean,
   detail: string,
 ): PedalScoreBreakdownItem {
-  return { id, label: PEDAL_SCORE_FACTOR_LABELS[id], points, maxPoints, available, detail }
+  return { id, label: getLocale() === 'es' ? PEDAL_SCORE_FACTOR_LABELS[id] : t(`scoreFactor.${id}` as MessageKey), points, maxPoints, available, detail }
 }
 
 export function unavailableFactor(

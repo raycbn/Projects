@@ -1,3 +1,5 @@
+import { alertCopy } from './alertsI18n'
+import { normalizeEmailLocale } from './emailLocale'
 import type { Env } from './types'
 import { json, resolveAppUrl } from './types'
 import type { FirebaseIdentity } from './firebaseAuth'
@@ -5,6 +7,7 @@ import { sendMail } from './mail'
 import { readRouteOwnerBrief, readUserFollowNotifyTarget } from './firestore'
 
 type WindAlertBody = {
+  locale?: string
   routeId?: string
   routeTitle?: string
   caption?: string
@@ -31,24 +34,25 @@ export async function handleWindAlertEmail(
   }
 
   const body = (await request.json().catch(() => ({}))) as WindAlertBody
-  const title = String(body.routeTitle || 'Tu ruta').slice(0, 120)
+  const c = alertCopy(normalizeEmailLocale(body.locale))
+  const title = String(body.routeTitle || c.yourRoute).slice(0, 120)
   const caption = String(body.caption || '').slice(0, 200)
   const score = typeof body.score === 'number' ? Math.round(body.score) : null
   const appUrl = resolveAppUrl(env, request)
   const routePath = body.routeId ? `${appUrl}/ruta?routeId=${encodeURIComponent(body.routeId)}` : appUrl
 
   const scoreBit = score != null ? ` (${score}/100)` : ''
-  const subject = `PedalMap · mejor ventana para ${title}`
+  const subject = c.windSubject(title)
   const text = [
-    `Hola,`,
+    c.hello(),
     ``,
-    `Hay una ventana excelente para «${title}»${scoreBit}.`,
-    caption ? `Cuándo: ${caption}` : null,
+    c.windBody(title, scoreBit),
+    caption ? c.windWhen(caption) : null,
     ``,
-    `Abrir ruta: ${routePath}`,
+    c.openRoute(routePath),
     ``,
     `— PedalMap`,
-    `Puedes desactivar avisos en Perfil.`,
+    c.windFooter,
   ]
     .filter((line) => line != null)
     .join('\n')
@@ -73,17 +77,8 @@ type FollowAlertBody = {
   followerDisplayName?: string
 }
 
-function pwaInstallSteps(appUrl: string): string {
-  return [
-    `Para recibir avisos al instante en el móvil (como una app):`,
-    ``,
-    `1) Abre ${appUrl} en el navegador (Safari en iPhone, Chrome en Android).`,
-    `2) iPhone (Safari): toca Compartir → «Añadir a pantalla de inicio».`,
-    `3) Android (Chrome): menú ⋮ → «Instalar app» o «Añadir a la pantalla de inicio».`,
-    `4) Abre PedalMap desde el icono, inicia sesión y acepta notificaciones en Perfil.`,
-    ``,
-    `Así te llegarán los «te siguen» aunque no tengas el correo a mano.`,
-  ].join('\n')
+function pwaInstallSteps(appUrl: string, c = alertCopy('es')): string {
+  return c.pwaSteps(appUrl).join('\n')
 }
 
 /**
@@ -105,9 +100,10 @@ export async function handleFollowAlertEmail(
     return json({ error: 'followeeId inválido' }, 400)
   }
 
-  const followerName = String(body.followerDisplayName || 'Un ciclista').slice(0, 80)
   const appUrl = resolveAppUrl(env, request)
   const target = await readUserFollowNotifyTarget(env, followeeId)
+  const c = alertCopy(normalizeEmailLocale(target?.locale))
+  const followerName = String(body.followerDisplayName || c.aCyclist).slice(0, 80)
   if (!target) {
     return json({ ok: true, sent: false, reason: 'service_account_missing', push: false })
   }
@@ -122,19 +118,17 @@ export async function handleFollowAlertEmail(
   }
 
   const hasPwaPush = target.followAlertsPush && target.hasPushSubscription
-  const subject = `PedalMap · ${followerName} te sigue`
+  const subject = c.followSubject(followerName)
   const text = [
-    `Hola${target.displayName ? ` ${target.displayName}` : ''},`,
+    c.hello(target.displayName),
     ``,
-    `${followerName} ha empezado a seguirte en PedalMap.`,
-    `Mira tu comunidad: ${appUrl}/explorar`,
+    c.followBody(followerName),
+    c.followCommunity(`${appUrl}/explorar`),
     ``,
-    hasPwaPush
-      ? `También puedes ver el aviso en la app PedalMap (PWA) si la tienes instalada.`
-      : pwaInstallSteps(appUrl),
+    hasPwaPush ? c.followPwa : pwaInstallSteps(appUrl, c),
     ``,
     `— PedalMap`,
-    `Puedes desactivar estos correos en Perfil → Avisos de comunidad.`,
+    c.communityFooter,
   ].join('\n')
 
   const result = await sendMail(env, {
@@ -155,6 +149,7 @@ export async function handleFollowAlertEmail(
 }
 
 type RouteSavedBody = {
+  locale?: string
   routeTitle?: string
   shareSlug?: string
   distanceMeters?: number
@@ -185,7 +180,6 @@ export async function handleCheersAlertEmail(
     return json({ error: 'routeId inválido' }, 400)
   }
 
-  const cheerName = String(body.cheerDisplayName || 'Un ciclista').slice(0, 80)
   const appUrl = resolveAppUrl(env, request)
   const route = await readRouteOwnerBrief(env, routeId)
   if (!route) {
@@ -199,6 +193,8 @@ export async function handleCheersAlertEmail(
   }
 
   const target = await readUserFollowNotifyTarget(env, route.userId)
+  const c = alertCopy(normalizeEmailLocale(target?.locale))
+  const cheerName = String(body.cheerDisplayName || c.aCyclist).slice(0, 80)
   if (!target) {
     return json({ ok: true, sent: false, reason: 'service_account_missing' })
   }
@@ -213,15 +209,15 @@ export async function handleCheersAlertEmail(
   const link = route.shareSlug
     ? `${appUrl}/route/${encodeURIComponent(route.shareSlug)}`
     : `${appUrl}/explorar`
-  const subject = `PedalMap · ${cheerName} te dio Cheers 🙌`
+  const subject = c.cheersSubject(cheerName)
   const text = [
-    `Hola${target.displayName ? ` ${target.displayName}` : ''},`,
+    c.hello(target.displayName),
     ``,
-    `${cheerName} te dio Cheers 🙌 en tu ruta «${route.title}».`,
-    `Ver ruta: ${link}`,
+    c.cheersBody(cheerName, route.title),
+    c.viewRoute(link),
     ``,
     `— PedalMap`,
-    `Puedes desactivar estos correos en Perfil → Avisos de comunidad.`,
+    c.communityFooter,
   ].join('\n')
 
   const result = await sendMail(env, {
@@ -254,7 +250,8 @@ export async function handleRouteSavedEmail(
   }
 
   const body = (await request.json().catch(() => ({}))) as RouteSavedBody
-  const title = String(body.routeTitle || 'Tu ruta').slice(0, 120)
+  const c = alertCopy(normalizeEmailLocale(body.locale))
+  const title = String(body.routeTitle || c.yourRoute).slice(0, 120)
   const appUrl = resolveAppUrl(env, request)
   const link = body.shareSlug
     ? `${appUrl}/route/${encodeURIComponent(body.shareSlug)}`
@@ -269,17 +266,17 @@ export async function handleRouteSavedEmail(
       : null
   const stats = [dist, elev].filter(Boolean).join(' · ')
 
-  const subject = `PedalMap · ruta lista: ${title}`
+  const subject = c.savedSubject(title)
   const text = [
-    `Hola,`,
+    c.hello(),
     ``,
-    `Tu ruta «${title}» ya está guardada${stats ? ` (${stats})` : ''}.`,
-    `Ábrela: ${link}`,
+    c.savedBody(title, stats),
+    c.openIt(link),
     ``,
-    `Siguiente paso: exporta GPX, mira el viento o compártela con la grupeta.`,
-    `Crear otra gratis: ${appUrl}/route-planner`,
+    c.savedNext,
+    c.createAnother(`${appUrl}/route-planner`),
     ``,
-    `— PedalMap · Hecho en España`,
+    c.savedSign,
   ].join('\n')
 
   const result = await sendMail(env, {

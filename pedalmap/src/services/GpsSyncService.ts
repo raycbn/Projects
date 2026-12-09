@@ -1,5 +1,6 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
+import { apiErrorMessage } from '@/i18n/apiError'
 
 export type GpsProviderId = 'wahoo' | 'polar' | 'igpsport' | 'garmin'
 
@@ -40,7 +41,7 @@ export class GpsSyncService {
     if (!this.isApiReady()) return []
     const res = await fetch(`${apiBase()}/gps/status`, { headers: await authHeader() })
     const data = (await res.json()) as { providers?: GpsProviderStatus[]; error?: string }
-    if (!res.ok) throw new Error(data.error || 'No se pudo consultar GPS')
+    if (!res.ok) throw new Error(apiErrorMessage(data, 'svcErr.syncStatus'))
     return data.providers ?? []
   }
 
@@ -52,7 +53,7 @@ export class GpsSyncService {
     })
     const data = (await res.json()) as { url?: string; error?: string; hint?: string }
     if (!res.ok || !data.url) {
-      throw new Error(data.error || data.hint || `No se pudo conectar ${provider}`)
+      throw new Error(apiErrorMessage(data, 'svcErr.connect'))
     }
     track('gps_connect_started', { provider })
     return { url: data.url }
@@ -66,7 +67,7 @@ export class GpsSyncService {
     })
     if (!res.ok) {
       const data = (await res.json()) as { error?: string }
-      throw new Error(data.error || 'No se pudo desconectar')
+      throw new Error(apiErrorMessage(data, 'svcErr.disconnect'))
     }
     track('gps_disconnected', { provider })
   }
@@ -82,7 +83,7 @@ export class GpsSyncService {
       skipped?: number
       error?: string
     }
-    if (!res.ok) throw new Error(data.error || 'Sync falló')
+    if (!res.ok) throw new Error(apiErrorMessage(data, 'svcErr.syncFailed'))
     track('gps_synced', { provider, imported: data.imported ?? 0 })
     return { imported: data.imported ?? 0, skipped: data.skipped ?? 0 }
   }

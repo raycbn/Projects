@@ -1,4 +1,6 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
+import { apiErrorMessage } from '@/i18n/apiError'
+import { getLocale } from '@/i18n/i18n'
 
 function apiBase(): string {
   const url =
@@ -40,7 +42,7 @@ export class AlertService {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, locale: getLocale() }),
     })
     const data = (await response.json().catch(() => ({}))) as {
       ok?: boolean
@@ -48,7 +50,7 @@ export class AlertService {
       error?: string
     }
     if (!response.ok) {
-      throw new Error(data.error || 'No se pudo enviar el aviso')
+      throw new Error(apiErrorMessage(data, 'svcErr.alert'))
     }
     return { ok: Boolean(data.ok), sent: Boolean(data.sent) }
   }
@@ -91,7 +93,7 @@ export class AlertService {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, locale: getLocale() }),
       })
     } catch (error) {
       console.warn('[alerts] route-saved', error)

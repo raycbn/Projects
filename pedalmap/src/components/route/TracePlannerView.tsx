@@ -276,7 +276,7 @@ export function TracePlannerView({
         <div className="flex items-center justify-between gap-2 border-b border-[var(--color-fog)] px-4 pb-2">
           <p className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--color-forest)]">
             {status === 'calculating'
-              ? `Optimizando · ${bikeModalityLabel}`
+              ? t('trace.optimizing', { bike: bikeModalityLabel })
               : editing
                 ? t('trace.adjusting')
                 : tapHint ?? t('trace.title')}

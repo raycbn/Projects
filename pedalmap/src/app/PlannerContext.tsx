@@ -44,6 +44,7 @@ import {
   createEditableRouteSegments,
 } from '@/domain/hybridRoute'
 import { haversineMeters } from '@/lib/stats'
+import { t } from '@/i18n/i18n'
 
 const GUEST_CREATES_KEY = 'pedalmap_guest_creates'
 const LAST_DRAFT_KEY = 'pedalmap_last_draft'
@@ -425,7 +426,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       const liveAuthUser = isFirebaseConfigured() ? getFirebaseAuth().currentUser : user
       if (!liveAuthUser || liveAuthUser.isAnonymous) {
         setStatus('error')
-        setErrorMessage('Inicia sesión con una cuenta de PedalMap para crear una ruta.')
+        setErrorMessage(t('plannerErr.signIn'))
         return null
       }
       const liveProfile = profile ?? (await peekLiveProfile())
@@ -433,7 +434,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         // Do not fall back to a resettable local counter when server-backed
         // auth is configured but the account/usage profile could not be read.
         setStatus('error')
-        setErrorMessage('No hemos podido verificar tu cuenta ni tus límites. Reinténtalo en unos segundos.')
+        setErrorMessage(t('plannerErr.verify'))
         return null
       }
       const liveIsAnonymous = false
@@ -450,8 +451,8 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       if (!canCalculateRoute(routeType, waypoints)) {
         setErrorMessage(
           routeType === 'circular'
-            ? 'Indica el punto de partida (búsqueda, mapa o Estoy aquí).'
-            : 'Indica inicio y destino antes de crear la ruta.',
+            ? t('plannerErr.needStart')
+            : t('plannerErr.needBoth'),
         )
         setStatus('error')
         return null
@@ -523,57 +524,57 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         setStatus('error')
         if (error instanceof RoutingError && error.code === 'not_configured') {
           setErrorMessage(
-            'El motor de rutas no está configurado. Despliega el proxy Cloudflare (VITE_PEDALMAP_API_URL).',
+            t('plannerErr.notConfigured'),
           )
         } else if (error instanceof RoutingError && error.code === 'rate_limited') {
           setErrorMessage(
-            'Has hecho demasiadas peticiones de ruta en poco tiempo. Espera un minuto e inténtalo de nuevo.',
+            t('plannerErr.rateLimited'),
           )
         } else if (error instanceof RoutingError && error.code === 'create_limit') {
           setPaywallReason('create_limit')
           setErrorMessage(
-            'Has alcanzado el límite de creaciones del plan Free este mes. Pasa a Premium para seguir creando rutas.',
+            t('plannerErr.createLimit'),
           )
         } else if (error instanceof RoutingError && error.code === 'anonymous_limit_reached') {
           setPaywallReason('anonymous_limit_reached')
           setErrorMessage(
-            'Has usado tus 3 rutas de prueba. Regístrate gratis para seguir creando rutas.',
+            t('plannerErr.anonLimit'),
           )
         } else if (error instanceof RoutingError && error.code === 'guest_identity_limit_reached') {
           setPaywallReason('guest_identity_limit_reached')
           setErrorMessage(
-            'Esta red ya ha usado la prueba de invitado este mes. Crea una cuenta gratis para continuar.',
+            t('plannerErr.guestNetwork'),
           )
         } else if (error instanceof RoutingError && error.code === 'quota_unavailable') {
           setErrorMessage(
-            'No podemos verificar tu cuota ahora. Inténtalo de nuevo en unos segundos.',
+            t('plannerErr.quota'),
           )
         } else if (error instanceof RoutingError && error.code === 'free_circular_limit') {
           const currentAuthUser = isFirebaseConfigured() ? getFirebaseAuth().currentUser : user
           if (currentAuthUser?.isAnonymous) {
             setPaywallReason('free_circular_guest_limit')
             setErrorMessage(
-              'Has usado el Objetivo gratuito de este mes. Crea una cuenta gratis para conservar tus rutas y acceder a 15 creaciones mensuales.',
+              t('plannerErr.circularGuest'),
             )
           } else {
             setPaywallReason('free_circular_limit')
             setErrorMessage(
-              'Has usado tu Objetivo circular gratuito de este mes. Premium desbloquea Objetivo ilimitado.',
+              t('plannerErr.circularFree'),
             )
           }
         } else if (error instanceof RoutingError && error.code === 'filter_limit') {
           setPaywallReason('filter_limit')
           setErrorMessage(
-            `Has alcanzado el límite de ${FREE_LIMITS.maxActivePreferences} filtros simultáneos del plan Free. Desactiva alguno o pasa a Premium.`,
+            t('plannerErr.filters', { n: FREE_LIMITS.maxActivePreferences }),
           )
         } else if (error instanceof RoutingError && error.code === 'wind_alert_limit') {
           setPaywallReason('wind_alert_limit')
           setErrorMessage(
-            `Has alcanzado el límite de ${FREE_TRIALS.windAlertRoutes} alerta de viento activa del plan Free. Desactiva otra o pasa a Premium.`,
+            t('plannerErr.wind', { n: FREE_TRIALS.windAlertRoutes }),
           )
         } else if (error instanceof RoutingError && error.code === 'network') {
           setErrorMessage(
-            'No hay conexión con el motor de rutas. Revisa tu red e inténtalo otra vez.',
+            t('plannerErr.network'),
           )
         } else if (
           error instanceof RoutingError &&
@@ -581,15 +582,15 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             error.message.toLowerCase().includes('temporarily unavailable'))
         ) {
           setErrorMessage(
-            'El motor de rutas no responde bien ahora. Prueba otra vez en unos segundos o cambia el tipo de bici.',
+            t('plannerErr.provider'),
           )
         } else if (error instanceof RoutingError && error.code === 'no_route') {
           setErrorMessage(
-            'No hemos podido encontrar una ruta con esas preferencias. Prueba a reducir los filtros, cambiar el tipo de bicicleta o elegir otro punto.',
+            t('plannerErr.noRoute'),
           )
         } else {
           setErrorMessage(
-            'No hemos podido calcular la ruta. Prueba a cambiar el tipo de bicicleta, bajar filtros o mover el punto de inicio.',
+            t('plannerErr.generic'),
           )
         }
         return null
@@ -620,7 +621,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           (waypoint) => waypoint.id === segment.fromWaypointId,
         )
         if (!start) {
-          setErrorMessage('No se encuentra el punto inicial de este tramo.')
+          setErrorMessage(t('plannerErr.segStart'))
           return
         }
         setErrorMessage(null)
@@ -630,7 +631,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         setManualSegmentDraft((current) => {
           if (!current) return current
           if (current.points.length >= 501) {
-            setErrorMessage('Este tramo ha alcanzado el límite de 500 puntos manuales.')
+            setErrorMessage(t('plannerErr.segMax'))
             return current
           }
           const last = current.points[current.points.length - 1]
@@ -654,11 +655,11 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           ? editDraft.waypoints.find((waypoint) => waypoint.id === segment.toWaypointId)
           : undefined
         if (!segment || !destination) {
-          setErrorMessage('No se puede cerrar el tramo: falta su destino.')
+          setErrorMessage(t('plannerErr.segNoEnd'))
           return
         }
         if (manualSegmentDraft.points.length < 2) {
-          setErrorMessage('Marca al menos un punto intermedio sobre el mapa antes de terminar.')
+          setErrorMessage(t('plannerErr.segNeedVia'))
           return
         }
         const coordinates = manualSegmentDraft.points.map(
@@ -669,7 +670,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           coordinates.push([destination.position.lng, destination.position.lat])
         }
         if (coordinates.length < 3) {
-          setErrorMessage('El tramo manual debe tener al menos un punto intermedio.')
+          setErrorMessage(t('plannerErr.segManualVia'))
           return
         }
         setEditDraft((previous) => {
@@ -834,7 +835,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             ...ordered,
             {
               id: 'end',
-              name: name ?? 'Destino',
+              name: name ?? t('plannerErr.destination'),
               position,
               order: ordered.length,
               kind: 'end',
@@ -851,7 +852,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
               ...ordered,
               {
                 id: 'end',
-                name: name ?? 'Destino',
+                name: name ?? t('plannerErr.destination'),
                 position,
                 order: ordered.length,
                 kind: 'end' as const,
@@ -865,14 +866,14 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         setWaypoints((prev) => {
           const vias = prev.filter((w) => w.kind === 'via')
           if (vias.length >= 5) {
-            setErrorMessage('Máximo 5 waypoints. Elimina uno o arrastra los marcadores.')
+            setErrorMessage(t('plannerErr.maxWaypoints'))
             return prev
           }
           const start = prev.find((w) => w.kind === 'start')
           const end = prev.find((w) => w.kind === 'end')
           const nextVia: Waypoint = {
             id: nextViaId,
-            name: name ?? `Punto ${vias.length + 1}`,
+            name: name ?? t('plannerErr.point', { n: vias.length + 1 }),
             position,
             order: 0,
             kind: 'via',
@@ -892,7 +893,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           const end = prev.waypoints.find((w) => w.kind === 'end')
           const nextVia: Waypoint = {
             id: nextViaId,
-            name: name ?? `Punto ${vias.length + 1}`,
+            name: name ?? t('plannerErr.point', { n: vias.length + 1 }),
             position,
             order: 0,
             kind: 'via',
@@ -987,7 +988,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         }
         const vias = waypoints.filter((w) => w.kind === 'via')
         if (vias.length >= 5) {
-          setErrorMessage('Máximo 5 waypoints. Elimina uno o arrastra los marcadores.')
+          setErrorMessage(t('plannerErr.maxWaypoints'))
           return
         }
 
@@ -1026,7 +1027,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       },
       async useMyLocationAsStart() {
         if (!navigator.geolocation) {
-          setErrorMessage('Tu dispositivo no permite geolocalización.')
+          setErrorMessage(t('plannerErr.noGeo'))
           return
         }
         setErrorMessage(null)
@@ -1075,7 +1076,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
               })
             },
             () => {
-              setErrorMessage('No pudimos obtener tu ubicación. Revisa permisos de GPS.')
+              setErrorMessage(t('plannerErr.geoFail'))
               resolve()
             },
             { enableHighAccuracy: true, timeout: 12_000 },
@@ -1091,7 +1092,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           id: i === 0 ? 'start' : i === points.length - 1 ? 'end' : `via-${i}`,
           kind: i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'via',
           order: i,
-          name: i === 0 ? `Inicio · ${title}` : i === points.length - 1 ? `Fin · ${title}` : `Paso ${i}`,
+          name: i === 0 ? t('plannerErr.startOf', { title }) : i === points.length - 1 ? t('plannerErr.endOf', { title }) : t('plannerErr.step', { n: i }),
           position: p,
         }))
         setRouteTypeState('a_to_b')
@@ -1135,7 +1136,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       async saveEdits() {
         if (!editDraft || status !== 'editing') return
         if (manualSegmentDraft) {
-          setErrorMessage('Termina o cancela el dibujo manual antes de recalcular.')
+          setErrorMessage(t('plannerErr.finishDrawing'))
           return
         }
         const revision = editRevisionRef.current
@@ -1200,7 +1201,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
                 (waypoint) => waypoint.id === segment.toWaypointId,
               )
               if (!from || !to) {
-                throw new Error('No se encuentran los extremos de un tramo automático.')
+                throw new Error(t('plannerErr.segEnds'))
               }
 
               const routed = await routeService.calculate({
@@ -1242,7 +1243,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           setErrorMessage(
             error instanceof Error && error.message
               ? error.message
-              : 'No se pudo recalcular la ruta editada. Revisa los puntos.',
+              : t('plannerErr.recalc'),
           )
         }
       },
@@ -1253,7 +1254,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           options = [
             {
               id: 'opt-1',
-              label: 'Opción 1',
+              label: t('plannerErr.option1'),
               rank: 1,
               geometry: draft.geometry,
               elevationProfile: draft.elevationProfile,

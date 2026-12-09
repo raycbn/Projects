@@ -9,6 +9,7 @@ import { freeGpxRemaining } from '@/services/EntitlementService'
 import { claimServerGpxExport } from '@/lib/planSync'
 import { useAuth } from '@/app/AuthContext'
 import { consumeGuestGpx } from '@/lib/freemium'
+import { useT } from '@/i18n/i18n'
 
 interface GpsExportPanelProps {
   route: RouteDraft
@@ -20,31 +21,31 @@ const FREE_GPS_APPS = [
   {
     id: 'osmand',
     name: 'OsmAnd',
-    blurb: 'Mapas offline y navegación. Abre el GPX con “Abrir con…”.',
+    blurbKey: 'gpsApp.osmand',
     url: 'https://osmand.net/',
   },
   {
     id: 'organic',
     name: 'Organic Maps',
-    blurb: 'Offline, sin tracking. Importa el GPX desde archivos.',
+    blurbKey: 'gpsApp.organic',
     url: 'https://organicmaps.app/',
   },
   {
     id: 'gpxsee',
-    name: 'GPXSee / visor GPX',
-    blurb: 'Ideal para revisar el track antes de cargarlo al GPS.',
+    name: 'GPXSee',
+    blurbKey: 'gpsApp.gpxsee',
     url: 'https://www.gpxsee.org/',
   },
   {
     id: 'garmin',
     name: 'Garmin Connect',
-    blurb: 'Gratis: sube el GPX en la web/app y sincroniza al ciclocomputador.',
+    blurbKey: 'gpsApp.garmin',
     url: 'https://connect.garmin.com/',
   },
   {
     id: 'wahoo',
     name: 'Wahoo',
-    blurb: 'Importa rutas GPX en la app Wahoo y envíalas al ELEMNT.',
+    blurbKey: 'gpsApp.wahoo',
     url: 'https://www.wahoofitness.com/',
   },
 ] as const
@@ -60,6 +61,7 @@ function gpxFileName(route: RouteDraft): string {
 }
 
 export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps) {
+  const { t } = useT()
   const { profile } = useAuth()
   const [message, setMessage] = useState<string | null>(null)
 
@@ -69,7 +71,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
     const claim = await claimServerGpxExport()
     if (!claim?.allowed) {
       if (claim?.error === 'quota_unavailable') {
-        window.alert('No se pudo verificar la cuota GPX. Inténtalo de nuevo en unos minutos.')
+        window.alert(t('gpsx.quotaError'))
       } else if (claim?.error === 'guest_identity_limit_reached') {
         onPremiumRequired?.('guest_identity_limit_reached')
       } else {
@@ -100,12 +102,12 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
     track('gpx_exported', { distance_m: route.stats.distanceMeters, method: 'download' })
     setMessage(
       outcome === 'shared'
-        ? 'Elige OsmAnd, Organic Maps, Garmin, Wahoo u otra app GPS en el menú compartir.'
+        ? t('gpsx.pickApp')
         : outcome === 'saved'
-          ? 'GPX guardado en Documentos. Ábrelo con una app GPS.'
+          ? t('gpsx.saved')
           : profile?.plan === 'premium'
-            ? 'GPX descargado. Ábrelo con OsmAnd, Organic Maps, Garmin Connect o Wahoo.'
-            : 'GPX descargado · prueba Free de esta semana.',
+            ? t('gpsx.downloaded')
+            : t('gpsx.downloadedFree'),
     )
   }
 
@@ -126,10 +128,10 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
     track('gpx_exported', { distance_m: route.stats.distanceMeters, method: outcome === 'shared' ? 'share' : 'download' })
     setMessage(
       outcome === 'shared'
-        ? 'Elige OsmAnd, Organic Maps, Garmin, Wahoo u otra app GPS en el menú compartir.'
+        ? t('gpsx.pickApp')
         : outcome === 'saved'
-          ? 'GPX guardado en Documentos. Ábrelo con una app GPS.'
-          : 'GPX exportado.',
+          ? t('gpsx.saved')
+          : t('gpsx.exported'),
     )
   }
 
@@ -137,21 +139,21 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
     profile?.plan === 'premium'
       ? null
       : freeGpxRemaining(profile) > 0
-        ? `Free: ${freeGpxRemaining(profile)} GPX esta semana.`
-        : 'Free: GPX de esta semana usado. Premium = ilimitado.'
+        ? t('gpsx.left', { n: freeGpxRemaining(profile) })
+        : t('gpsx.used')
 
   return (
     <section className="space-y-3">
       <div>
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          Exportar a GPS
+          {t('gpsx.title')}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-[var(--color-stone)]">
-          GPX hacia OsmAnd, Organic Maps, Garmin o Wahoo.
+          {t('gpsx.lead')}
         </p>
         {route.maneuvers?.length ? (
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-trail)]">
-            Incluye {route.maneuvers.length} indicaciones situadas sobre el trazado. La forma en que cada GPS las muestra depende del fabricante y del modelo.
+            {t('gpsx.maneuvers', { n: route.maneuvers.length })}
           </p>
         ) : null}
         {trialHint && (
@@ -161,10 +163,10 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
 
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => void (console.log('[gpx] BUTTON CLICK=Enviar a app'), void shareToApps())}>
-          Enviar a app
+          {t('gpsx.send')}
         </Button>
         <Button variant="ghost" onClick={() => void (console.log('[gpx] BUTTON CLICK=Descargar GPX'), void download())}>
-          Descargar GPX
+          {t('gpsx.download')}
         </Button>
       </div>
 
@@ -175,7 +177,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
           <li key={app.id} className="flex items-baseline justify-between gap-2 py-1">
             <div>
               <p className="text-sm font-medium text-[var(--color-forest)]">{app.name}</p>
-              <p className="text-[11px] text-[var(--color-stone)]">{app.blurb}</p>
+              <p className="text-[11px] text-[var(--color-stone)]">{t(app.blurbKey)}</p>
             </div>
             <a
               className="shrink-0 text-xs font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
@@ -194,6 +196,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
 
 /** Compact download button used on My Routes / older call sites. */
 export function GPXExporter({ route, onPremiumRequired }: GpsExportPanelProps) {
+  const { t } = useT()
   const { profile } = useAuth()
 
   async function download() {
@@ -201,7 +204,7 @@ export function GPXExporter({ route, onPremiumRequired }: GpsExportPanelProps) {
     const claim = await claimServerGpxExport()
     if (!claim?.allowed) {
       if (claim?.error === 'quota_unavailable') {
-        window.alert('No se pudo verificar la cuota GPX. Inténtalo de nuevo en unos minutos.')
+        window.alert(t('gpsx.quotaError'))
       } else if (claim?.error === 'guest_identity_limit_reached') {
         onPremiumRequired?.('guest_identity_limit_reached')
       } else {
@@ -223,7 +226,7 @@ export function GPXExporter({ route, onPremiumRequired }: GpsExportPanelProps) {
 
   return (
     <Button variant="ghost" onClick={() => void download()}>
-      Descargar GPX
+      {t('gpsx.download')}
     </Button>
   )
 }
