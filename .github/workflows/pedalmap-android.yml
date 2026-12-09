@@ -87,6 +87,8 @@ jobs:
         run: |
           # dist/social son vídeos y zips para redes (~90 MB) que la app no usa: fuera del AAB.
           rm -rf dist/social
+          # Catálogo de POIs (~240 MB): la app lo descarga de pedalmap.es por regiones.
+          rm -rf dist/data/route-pois
           npx cap sync android
 
       - name: Firma · keystore de subida

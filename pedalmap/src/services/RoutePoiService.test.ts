@@ -213,3 +213,20 @@ describe('RoutePoiService', () => {
     expect(result.reason).toBe('outside_coverage')
   })
 })
+
+describe('RoutePoiService en la app Android', () => {
+  it('descarga el catálogo de pedalmap.es, no del paquete de la app', async () => {
+    vi.resetModules()
+    vi.doMock('@/lib/platform', () => ({ isNativeApp: () => true }))
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      urls.push(String(input))
+      return String(input).endsWith('/manifest.json') ? response(manifest) : response(catalog)
+    }))
+    const { RoutePoiService: NativeService } = await import('@/services/RoutePoiService')
+    await new NativeService(async () => null).fetchForRoute(geometry)
+    expect(urls[0]).toBe('https://pedalmap.es/data/route-pois/manifest.json')
+    expect(urls).toContain('https://pedalmap.es/data/route-pois/madrid.json')
+    vi.doUnmock('@/lib/platform')
+  })
+})

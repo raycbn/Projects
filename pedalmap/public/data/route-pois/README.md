@@ -1,8 +1,8 @@
 # Catálogo de puntos de interés de PedalMap
 
-- Cobertura: España — 17 comunidades autónomas y 2 ciudades autónomas, incluidas Islas Baleares y Canarias
-- Regiones: 19
-- Registros de POI: 322.582
+- Cobertura: España (17 comunidades y 2 ciudades autónomas, Baleares y Canarias), Portugal, Andorra, Francia metropolitana (22 regiones) y Latinoamérica: México, Argentina, Chile, Colombia, Perú, Uruguay, Costa Rica y Brasil (5 regiones)
+- Regiones: 55
+- Registros de POI: 1.067.444
 - Fuente: extractos regionales GeoPackage de Geofabrik derivados de OpenStreetMap
 - Fecha de publicación de cada extracto: consultar `manifest.json` (UTC)
 - Atribución: © OpenStreetMap contributors
@@ -10,6 +10,8 @@
 - Texto de licencia: https://opendatacommons.org/licenses/odbl/1-0/
 - Índice de extractos peninsulares y Baleares: https://download.geofabrik.de/europe/spain.html
 - Fuente de Canarias: https://download.geofabrik.de/africa/canary-islands.html
+- Resto de extractos: https://download.geofabrik.de/ (europe/portugal, europe/andorra, europe/france/<región>, north-america/mexico, south-america/<país>, south-america/brazil/<región>, central-america/costa-rica)
+- Regenerar fuera de España: `python3 scripts/build-route-poi-intl-catalog.py --only portugal,andorra,france,latam`
 
 Los catálogos JSON son bases de datos derivadas de OSM y se distribuyen bajo ODbL-1.0. Se pueden copiar y reutilizar respetando las condiciones de esa licencia. Esta nota no cambia la licencia de la aplicación PedalMap ni de sus recursos independientes.
 
@@ -26,4 +28,4 @@ Categorías incluidas:
 
 El extracto no ofrece atributos suficientes para certificar talleres de reparación ni puntos de carga de bicicletas eléctricas. Esas categorías no se infieren a partir de tiendas no equivalentes o cargadores de vehículos.
 
-Recuento por categoría: comida/bebida 141.677; agua 72.595; miradores/cimas 100.286; tiendas/alquiler 5.702; estaciones/apeaderos 2.322.
+Recuento por categoría: comida/bebida 548.750; agua 241.617; miradores/cimas 241.956; tiendas/alquiler 24.710; estaciones/apeaderos 10.411.
