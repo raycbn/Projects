@@ -1,0 +1,15 @@
+name: tmp cors
+on:
+  push:
+    branches: [claude/tmp-cors]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            echo "== $u"
+            curl -s -o /tmp/b -D - -X POST -H "Origin: https://pedalmap.es" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode 'data=[out:json][timeout:10];node["amenity"="drinking_water"](around:600,45.90,6.13,45.80,6.23);out 5;' "$u" | grep -iE "^HTTP|access-control|content-type"
+            head -c 150 /tmp/b; echo
+            curl -s -o /dev/null -D - -X OPTIONS -H "Origin: https://pedalmap.es" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" "$u" | grep -iE "^HTTP|access-control"
+          done
