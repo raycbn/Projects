@@ -36,6 +36,7 @@ type PageSpec = {
   jsonLd: object | object[]
   related?: Array<{ to: string; label: string }>
   ctaHtml?: string
+  lang?: 'es' | 'ca' | 'pt' | 'fr' | 'en'
 }
 
 function escapeHtml(s: string): string {
@@ -80,10 +81,18 @@ function injectJsonLd(html: string, data: object | object[]): string {
   return cleaned.replace('</head>', `    ${scripts}\n  </head>`)
 }
 
+const PRERENDER_LABELS = {
+  es: { open: 'Abrir planificador', home: 'Inicio', related: 'Sigue explorando', relatedAria: 'Guías relacionadas', og: 'es_ES' },
+  ca: { open: 'Obrir el planificador', home: 'Inici', related: 'Continua explorant', relatedAria: 'Guies relacionades', og: 'ca_ES' },
+  pt: { open: 'Abrir o planeador', home: 'Início', related: 'Continua a explorar', relatedAria: 'Guias relacionados', og: 'pt_PT' },
+  fr: { open: 'Ouvrir le planificateur', home: 'Accueil', related: 'Continuer', relatedAria: 'Guides associés', og: 'fr_FR' },
+  en: { open: 'Open the planner', home: 'Home', related: 'Keep exploring', relatedAria: 'Related guides', og: 'en_GB' },
+} as const
+
 function prerenderBody(page: PageSpec): string {
   const related =
     page.related && page.related.length
-      ? `<nav aria-label="Guías relacionadas"><h2>Sigue explorando</h2><ul>${page.related
+      ? `<nav aria-label="${PRERENDER_LABELS[page.lang ?? 'es'].relatedAria}"><h2>${PRERENDER_LABELS[page.lang ?? 'es'].related}</h2><ul>${page.related
           .map((r) => `<li><a href="${escapeHtml(r.to)}">${escapeHtml(r.label)}</a></li>`)
           .join('')}</ul></nav>`
       : ''
@@ -95,9 +104,10 @@ function prerenderBody(page: PageSpec): string {
       return `<p>${markdownLinksToHtml(p)}</p>`
     })
     .join('')
+  const L = PRERENDER_LABELS[page.lang ?? 'es']
   const cta =
     page.ctaHtml ??
-    `<p><a href="/route-planner">Abrir planificador</a> · <a href="/">Inicio</a> · <a href="/blog">Blog</a></p>`
+    `<p><a href="/route-planner">${L.open}</a> · <a href="/">${L.home}</a> · <a href="/blog">Blog</a></p>`
   return `<main id="prerender-root" data-prerender="true">
   <p><strong>PedalMap</strong></p>
   <h1>${escapeHtml(page.heading)}</h1>
@@ -123,6 +133,10 @@ function writePage(template: string, page: PageSpec) {
   const ogType = page.path.startsWith('/blog/') ? 'article' : 'website'
   let html = template
   html = upsertTitle(html, page.title)
+  if (page.lang && page.lang !== 'es') {
+    html = html.replace(/<html lang="[^"]*"/, `<html lang="${page.lang}"`)
+    html = upsertMeta(html, 'property', 'og:locale', PRERENDER_LABELS[page.lang].og)
+  }
   html = upsertMeta(html, 'name', 'description', page.description)
   html = upsertMeta(html, 'property', 'og:title', page.title)
   html = upsertMeta(html, 'property', 'og:description', page.description)
@@ -200,6 +214,7 @@ const pages: PageSpec[] = [
         ...(p.faqs?.flatMap((f) => [`## ${f.q}`, f.a]) ?? []),
       ],
       related: p.related,
+      lang: p.lang,
       jsonLd:
         p.faqs && p.faqs.length > 0
           ? [pageLd, crumbs, faqPageJsonLd(p.faqs)]
