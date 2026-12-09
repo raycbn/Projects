@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 import { setAppLocaleTag } from '@/lib/locale'
-import { DEFAULT_LOCALE, I18N_ENABLED, INTL_TAG, isLocale, matchLocale, type Locale } from './locales'
+import { AUTO_DETECT_LOCALE, DEFAULT_LOCALE, INTL_TAG, isLocale, matchLocale, type Locale } from './locales'
 import { es, type MessageKey, type Messages } from './messages/es'
 import { ca } from './messages/ca'
 import { pt } from './messages/pt'
@@ -10,14 +10,14 @@ import { en } from './messages/en'
 const CATALOG: Record<Locale, Messages> = { es, ca, pt, fr, en }
 const STORAGE_KEY = 'pm_locale'
 
-function detect(): Locale {
+function detect(autoDetect: boolean): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (isLocale(saved)) return saved
   } catch {
     /* sin almacenamiento */
   }
-  if (typeof navigator === 'undefined') return DEFAULT_LOCALE
+  if (!autoDetect || typeof navigator === 'undefined') return DEFAULT_LOCALE
   return matchLocale(navigator.languages?.length ? navigator.languages : [navigator.language])
 }
 
@@ -31,8 +31,8 @@ function apply(locale: Locale) {
 }
 
 /** Arranque: idioma guardado o el del navegador. */
-export function initLocale(enabled = I18N_ENABLED): Locale {
-  apply(enabled ? detect() : DEFAULT_LOCALE)
+export function initLocale(autoDetect = AUTO_DETECT_LOCALE): Locale {
+  apply(detect(autoDetect))
   return current
 }
 
@@ -63,10 +63,22 @@ export function t(key: MessageKey, vars?: Record<string, string | number>): stri
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
 }
 
+/**
+ * Como `t`, pero las variables pueden ser elementos (p. ej. `<strong>`): así cada idioma
+ * coloca la parte resaltada donde le toca en la frase.
+ */
+export function tRich(key: MessageKey, vars: Record<string, ReactNode>): ReactNode[] {
+  const text = CATALOG[current][key] ?? es[key] ?? key
+  return text.split(/(\{\w+\})/g).map((part, i) => {
+    const name = /^\{(\w+)\}$/.exec(part)?.[1]
+    return createElement(Fragment, { key: i }, name && name in vars ? vars[name] : part)
+  })
+}
+
 /** Hook: devuelve `t` y vuelve a pintar el componente al cambiar de idioma. */
-export function useT(): { t: typeof t; locale: Locale } {
+export function useT(): { t: typeof t; tRich: typeof tRich; locale: Locale } {
   const locale = useSyncExternalStore(subscribe, getLocale, getLocale)
-  return { t, locale }
+  return { t, tRich, locale }
 }
 
 /** Solo para tests. */

@@ -3,10 +3,11 @@ export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'es'
 
 /**
- * Mientras se traducen las pantallas (fase 1, varios PRs) el idioma queda en español y el
- * selector oculto, para no mezclar idiomas. Se activa cuando la app esté traducida entera.
+ * Detección automática del idioma del navegador. El selector siempre está visible y la
+ * elección manual siempre se respeta; la detección se enciende cuando todas las pantallas
+ * estén traducidas, para no mostrar a nadie una mezcla de idiomas sin haberla elegido.
  */
-export const I18N_ENABLED = false
+export const AUTO_DETECT_LOCALE = false
 
 /** Nombre de cada idioma en su propio idioma (para el selector). */
 export const LOCALE_NAMES: Record<Locale, string> = {

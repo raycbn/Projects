@@ -22,6 +22,7 @@ import type {
   UserProfile,
   Waypoint,
 } from '@/domain/types'
+import { useT } from '@/i18n/i18n'
 
 interface PlannerFormViewProps {
   modeChips: ReactNode
@@ -145,6 +146,7 @@ export function PlannerFormView({
   ctaLabel,
   onCreate,
 }: PlannerFormViewProps) {
+  const { t, tRich } = useT()
   const editing = status === 'editing'
 
   return (
@@ -152,10 +154,10 @@ export function PlannerFormView({
       <div className="space-y-4 px-4 py-4 md:px-5">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--color-forest)]">
-            Crear ruta
+            {t('planner.title')}
           </h1>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
-            Busca puntos o elige <strong>Trazar</strong> para dibujar en el mapa.
+            {tRich('planner.intro', { trace: <strong>{t('routeMode.trace')}</strong> })}
           </p>
         </div>
 
@@ -163,18 +165,18 @@ export function PlannerFormView({
 
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" className="flex-1" disabled={locating} onClick={onLocate}>
-            {locating ? 'Localizando…' : 'Estoy aquí'}
+            {locating ? t('planner.locating') : t('planner.imHere')}
           </Button>
           {canReset && (
             <Button variant="ghost" onClick={onResetPlan}>
-              Empezar otra
+              {t('planner.startOther')}
             </Button>
           )}
         </div>
 
         <SearchLocation
-          label="Inicio"
-          placeholder="¿Dónde empiezas?"
+          label={t('planner.start')}
+          placeholder={t('planner.startPh')}
           valueLabel={waypoints.find((w) => w.kind === 'start')?.name}
           onSelect={onSetStart}
         />
@@ -187,20 +189,20 @@ export function PlannerFormView({
                 <div key={w.id} className="flex flex-wrap items-end gap-2">
                   <div className="min-w-[12rem] flex-1 basis-[12rem]">
                     <SearchLocation
-                      label="Waypoint"
-                      placeholder="Punto intermedio"
+                      label={t('planner.waypoint')}
+                      placeholder={t('planner.viaPh')}
                       valueLabel={w.name}
                       onSelect={(place) => onUpdateWaypointPosition(w.id, place.position, place.label)}
                     />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="ghost" onClick={() => onRemoveWaypoint(w.id)}>
-                      Quitar
+                      {t('planner.remove')}
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label="Subir waypoint"
+                      aria-label={t('planner.waypointUp')}
                       onClick={() => onMoveWaypoint(w.id, -1)}
                     >
                       ↑
@@ -208,7 +210,7 @@ export function PlannerFormView({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label="Bajar waypoint"
+                      aria-label={t('planner.waypointDown')}
                       onClick={() => onMoveWaypoint(w.id, 1)}
                     >
                       ↓
@@ -217,18 +219,18 @@ export function PlannerFormView({
                 </div>
               ))}
             <Button size="sm" variant="ghost" onClick={onToggleViaQuery}>
-              {viaQueryOpen ? 'Cerrar waypoint' : 'Añadir waypoint'}
+              {viaQueryOpen ? t('planner.closeWaypoint') : t('planner.addWaypoint')}
             </Button>
             {viaQueryOpen && (
               <SearchLocation
-                label="Punto intermedio"
-                placeholder="Añade un punto entre origen y destino"
+                label={t('planner.viaPh')}
+                placeholder={t('planner.viaAddPh')}
                 onSelect={(place) => onAddVia(place.position, place.label)}
               />
             )}
             <SearchLocation
-              label="Destino"
-              placeholder="¿Dónde quieres llegar?"
+              label={t('planner.destination')}
+              placeholder={t('planner.destinationPh')}
               valueLabel={waypoints.find((w) => w.kind === 'end')?.name}
               onSelect={onSetEnd}
             />
@@ -238,7 +240,7 @@ export function PlannerFormView({
         {routeType === 'circular' && (
           <div className="space-y-3 rounded-2xl bg-[var(--color-mist)]/60 p-3">
             <label className="block text-sm">
-              <span className="font-semibold text-[var(--color-forest)]">Distancia objetivo</span>
+              <span className="font-semibold text-[var(--color-forest)]">{t('planner.targetDistance')}</span>
               <input
                 type="range"
                 min={5000}
@@ -254,7 +256,7 @@ export function PlannerFormView({
             </label>
             <label className="block text-sm">
               <span className="font-semibold text-[var(--color-forest)]">
-                Desnivel objetivo (opcional)
+                {t('planner.targetElevation')}
               </span>
               <input
                 type="range"
@@ -266,7 +268,7 @@ export function PlannerFormView({
                 className="mt-2 w-full accent-[var(--color-trail)]"
               />
               <span className="text-xs text-[var(--color-stone)]">
-                {targetElevationGainMeters > 0 ? `${targetElevationGainMeters} m` : 'Sin objetivo'}
+                {targetElevationGainMeters > 0 ? `${targetElevationGainMeters} m` : t('planner.noTarget')}
               </span>
             </label>
           </div>
@@ -280,7 +282,7 @@ export function PlannerFormView({
           disabled={compareBusy || !canCalculate}
           onClick={onCompare}
         >
-          {compareBusy ? 'Comparando…' : 'Comparar Carretera / Gravel / MTB'}
+          {compareBusy ? t('planner.comparing') : t('planner.compareBikes')}
         </Button>
         {compareRows && (
           <BikeComparePanel
@@ -306,7 +308,7 @@ export function PlannerFormView({
               checked={wantAlternatives}
               onChange={(e) => onWantAlternativesChange(e.target.checked)}
             />
-            Pedir varias opciones (hasta 3 · la 3.ª es Premium)
+            {t('planner.wantOptions')}
           </label>
         )}
 
@@ -334,7 +336,7 @@ export function PlannerFormView({
                 <p className="mt-0.5 text-[var(--color-stone)]">
                   {objetivoFeedback.actual}
                   {activeDraft.circularDistanceMeters && activeDraft.circularDistanceMeters > 0 && (
-                    <> · objetivo {formatDistance(activeDraft.circularDistanceMeters)}</>
+                    <> · {t('planner.target')} {formatDistance(activeDraft.circularDistanceMeters)}</>
                   )}
                   {activeDraft.targetElevationGainMeters && activeDraft.targetElevationGainMeters > 0 && (
                     <> · +{formatElevation(activeDraft.targetElevationGainMeters)}</>
@@ -362,7 +364,7 @@ export function PlannerFormView({
                     className="rounded-xl bg-[var(--color-signal)] px-3 py-1.5 text-xs font-semibold"
                     onClick={() => onSelectAlternative(0)}
                   >
-                    Principal
+                    {t('planner.main')}
                   </button>
                   {activeDraft.alternatives.map((alt, index) => (
                     <button
@@ -392,7 +394,7 @@ export function PlannerFormView({
                 disabled={status === 'calculating' || !canCalculate}
                 onClick={onAnotherVariant}
               >
-                Otra variante
+                {t('planner.anotherVariant')}
               </Button>
             )}
 
@@ -401,11 +403,11 @@ export function PlannerFormView({
               disabled={editing || status === 'calculating'}
               onClick={onGoToReady}
             >
-              Ver ruta lista
+              {t('planner.viewReady')}
             </Button>
 
             <Button variant="ghost" className="w-full" onClick={onResetPlan}>
-              Empezar otra ruta
+              {t('planner.startOtherRoute')}
             </Button>
 
             <div className="flex flex-wrap gap-2">
@@ -414,35 +416,35 @@ export function PlannerFormView({
                   <button
                     type="button"
                     className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Deshacer última edición"
+                    aria-label={t('planner.undoAria')}
                     aria-keyshortcuts="Control+Z Meta+Z"
-                    title="Deshacer · Ctrl/Cmd + Z"
+                    title={t('planner.undoTitle')}
                     disabled={!canUndoEdit}
                     onClick={onUndoEdit}
                   >
-                    Deshacer
+                    {t('planner.undo')}
                   </button>
                   <button
                     type="button"
                     className="rounded-xl bg-[var(--color-mist)] px-3 py-2 text-xs font-semibold text-[var(--color-forest)] disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Rehacer edición"
+                    aria-label={t('planner.redoAria')}
                     aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
-                    title="Rehacer · Ctrl/Cmd + Shift + Z"
+                    title={t('planner.redoTitle')}
                     disabled={!canRedoEdit}
                     onClick={onRedoEdit}
                   >
-                    Rehacer
+                    {t('planner.redo')}
                   </button>
                   <Button size="sm" onClick={onSaveEdits}>
-                    Recalcular
+                    {t('planner.recalculate')}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={onCancelEditing}>
-                    Cancelar
+                    {t('common.cancel')}
                   </Button>
                 </>
               ) : (
                 <Button size="sm" variant="ghost" onClick={onAdjustOnMap}>
-                  Ajustar en mapa
+                  {t('planner.adjustOnMap')}
                 </Button>
               )}
               <GPXImporter onImported={onGpxImported} />
@@ -453,8 +455,11 @@ export function PlannerFormView({
         {!activeDraft && (
           <div className="rounded-2xl border border-dashed border-[var(--color-fog)] bg-[var(--color-mist)]/40 px-4 py-5">
             <p className="text-sm text-[var(--color-stone)]">
-              Elige inicio y destino (o Objetivo), pulsa <strong>Crear ruta</strong>. O usa{' '}
-              <strong>Trazar</strong> para tocar puntos en el mapa.
+              {tRich('planner.emptyHint', {
+                target: t('routeMode.target'),
+                create: <strong>{t('planner.title')}</strong>,
+                trace: <strong>{t('routeMode.trace')}</strong>,
+              })}
             </p>
             <div className="mt-3">
               <GPXImporter onImported={onGpxImported} />

@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatElevation, formatPlannedElevation } from '@/lib/stats'
 import { SurfaceBreakdown } from '@/components/route/SurfaceBreakdown'
+import { useT } from '@/i18n/i18n'
 
 interface RouteSummaryProps {
   stats: RouteStats
@@ -12,16 +13,17 @@ interface RouteSummaryProps {
 }
 
 export function RouteSummary({ stats, compact }: RouteSummaryProps) {
+  const { t } = useT()
   const meta: Array<{ label: string; value: string }> = []
   if (!compact) {
     if (stats.highestPointMeters !== undefined) {
-      meta.push({ label: 'Máx.', value: `${stats.highestPointMeters} m` })
+      meta.push({ label: t('summary.max'), value: `${stats.highestPointMeters} m` })
     }
     if (stats.lowestPointMeters !== undefined) {
-      meta.push({ label: 'Mín.', value: `${stats.lowestPointMeters} m` })
+      meta.push({ label: t('summary.min'), value: `${stats.lowestPointMeters} m` })
     }
     if (stats.significantClimbs !== undefined) {
-      meta.push({ label: 'Ascensos', value: String(stats.significantClimbs) })
+      meta.push({ label: t('summary.climbs'), value: String(stats.significantClimbs) })
     }
   }
 
@@ -29,30 +31,30 @@ export function RouteSummary({ stats, compact }: RouteSummaryProps) {
     <div className="space-y-4">
       <div
         className="rounded-2xl bg-white/90 px-4 py-4 ring-1 ring-[var(--color-fog)]"
-        aria-label="Resumen de la ruta"
+        aria-label={t('summary.aria')}
       >
-        <p className="label-caps">Distancia</p>
+        <p className="label-caps">{t('summary.distance')}</p>
         <p className="mt-1 font-display text-xl font-extrabold tracking-tight text-[var(--color-forest)] md:text-2xl">
           {formatDistance(stats.distanceMeters)}
         </p>
 
         <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--color-fog)] pt-3">
           <div>
-            <dt className="label-caps" title="Desnivel positivo ciclista (suma de subidas)">
-              Desnivel +
+            <dt className="label-caps" title={t('summary.gainTitle')}>
+              {t('summary.gain')}
             </dt>
             <dd className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
               {formatPlannedElevation(stats.elevationGainMeters)}
             </dd>
           </div>
           <div>
-            <dt className="label-caps">Tiempo</dt>
+            <dt className="label-caps">{t('summary.time')}</dt>
             <dd className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
               {formatDuration(stats.estimatedDurationSeconds)}
             </dd>
           </div>
           <div>
-            <dt className="label-caps">Dificultad</dt>
+            <dt className="label-caps">{t('summary.difficulty')}</dt>
             <dd className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
               {difficultyLabel(stats.difficulty)}
             </dd>
@@ -61,7 +63,7 @@ export function RouteSummary({ stats, compact }: RouteSummaryProps) {
 
         {(meta.length > 0 || stats.elevationLossMeters > 0) && (
           <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--color-stone)]">
-            <span>Descenso {formatElevation(-stats.elevationLossMeters)}</span>
+            <span>{t('summary.descent')} {formatElevation(-stats.elevationLossMeters)}</span>
             {meta.map((item) => (
               <span key={item.label}>
                 {item.label} {item.value}
@@ -73,13 +75,10 @@ export function RouteSummary({ stats, compact }: RouteSummaryProps) {
         {!compact && (
           <details className="mt-3 rounded-xl bg-[var(--color-mist)]/60 px-3 py-2 text-xs text-[var(--color-stone)]">
             <summary className="cursor-pointer font-semibold text-[var(--color-forest)]">
-              ¿Por qué mi desnivel no coincide con Strava/Garmin?
+              {t('summary.whyTitle')}
             </summary>
             <p className="mt-2">
-              PedalMap cuenta el desnivel como un GPS con barómetro (subidas de unos 3 m), igual
-              al crear la ruta que al importar un GPX. El mapa no ve todos los lomos de 4–8 m, así
-              que Garmin o Wahoo pueden marcar un poco más en terreno rompepiernas — nunca
-              deberíamos quedarnos muy por debajo a propósito.
+              {t('summary.whyBody')}
             </p>
           </details>
         )}

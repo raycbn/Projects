@@ -60,8 +60,11 @@ import {
   type SavedRoute,
 } from '@/domain/types'
 import { APP_LOCALE } from '@/lib/locale'
+import { useT } from '@/i18n/i18n'
+import { LanguageSelect } from '@/components/ui/LanguageSelect'
 
 export function ProfilePage() {
+  const { t } = useT()
   usePageMeta({
     title: 'Perfil | PedalMap',
     description: 'Tu perfil de ciclista en PedalMap: salidas, rutas y comunidad.',
@@ -975,6 +978,10 @@ export function ProfilePage() {
         </div>
       ) : (
         <div className="mt-5 space-y-6" role="tabpanel" aria-label="Ajustes">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/85 px-4 py-3 ring-1 ring-[var(--color-fog)]">
+            <span className="text-sm font-semibold text-[var(--color-forest)]">🌐 {t('language.label')}</span>
+            <LanguageSelect />
+          </div>
           <SettingsGroup title="Suscripción" id="suscripcion">
             <LinkRow
               icon={isPremium ? '⭐' : '🚲'}

@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react'
 import type { RouteType } from '@/domain/types'
 import clsx from 'clsx'
+import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 interface ModeOption {
   id: RouteType
-  label: string
+  label: MessageKey
   icon: (props: { className?: string }) => ReactElement
 }
 
@@ -74,10 +76,10 @@ function IconTrace({ className }: { className?: string }) {
 }
 
 const MODE_OPTIONS: ModeOption[] = [
-  { id: 'a_to_b', label: 'A → B', icon: IconAToB },
-  { id: 'out_and_back', label: 'Ida y vuelta', icon: IconOutAndBack },
-  { id: 'circular', label: 'Objetivo', icon: IconCircular },
-  { id: 'map_trace', label: 'Trazar', icon: IconTrace },
+  { id: 'a_to_b', label: 'routeMode.aToB', icon: IconAToB },
+  { id: 'out_and_back', label: 'routeMode.outAndBack', icon: IconOutAndBack },
+  { id: 'circular', label: 'routeMode.target', icon: IconCircular },
+  { id: 'map_trace', label: 'routeMode.trace', icon: IconTrace },
 ]
 
 interface RouteModeChipsProps {
@@ -86,10 +88,11 @@ interface RouteModeChipsProps {
 }
 
 export function RouteModeChips({ value, onChange }: RouteModeChipsProps) {
+  const { t } = useT()
   return (
     <div
       role="radiogroup"
-      aria-label="Tipo de ruta"
+      aria-label={t('routeMode.aria')}
       className="grid grid-cols-4 gap-1.5 rounded-2xl bg-[var(--color-mist)] p-1.5 ring-1 ring-[var(--color-fog)]"
     >
       {MODE_OPTIONS.map(({ id, label, icon: Icon }) => {
@@ -109,7 +112,7 @@ export function RouteModeChips({ value, onChange }: RouteModeChipsProps) {
             onClick={() => onChange(id)}
           >
             <Icon className="size-4" />
-            <span className="text-center text-balance">{label}</span>
+            <span className="text-center text-balance">{t(label)}</span>
           </button>
         )
       })}

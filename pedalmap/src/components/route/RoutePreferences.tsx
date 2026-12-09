@@ -7,25 +7,19 @@ import {
   maxActivePreferences,
 } from '@/services/EntitlementService'
 import { FREE_LIMITS } from '@/domain/types'
+import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
-const OPTIONS: Array<{ id: RoutePreference; label: string; hint?: string }> = [
-  { id: 'prefer_shorter', label: 'Menor distancia', hint: 'Prioriza el camino más corto' },
-  { id: 'prefer_faster', label: 'Más rápida', hint: 'Prioriza tiempo estimado' },
-  { id: 'prefer_less_elevation', label: 'Menor desnivel', hint: 'Evita cuestas fuertes' },
-  { id: 'avoid_unpaved', label: 'Evitar sin asfaltar', hint: 'Más asfalto / pavimento' },
-  { id: 'prefer_unpaved', label: 'Priorizar caminos', hint: 'Más tierra, grava o pista' },
-  { id: 'prefer_bike_lanes', label: 'Priorizar carril bici', hint: 'Prefiere vías ciclistas' },
-  {
-    id: 'prefer_secondary_roads',
-    label: 'Carreteras secundarias',
-    hint: 'Menos tráfico, vías calmadas',
-  },
-  {
-    id: 'avoid_primary_roads',
-    label: 'Evitar principales',
-    hint: 'Huye de arterias rápidas',
-  },
-  { id: 'avoid_traffic', label: 'Evitar ferry/vado', hint: 'Menos ferry y tramos complicados' },
+const OPTIONS: Array<{ id: RoutePreference; label: MessageKey; hint?: MessageKey }> = [
+  { id: 'prefer_shorter', label: 'pref.preferShorter', hint: 'pref.preferShorterHint' },
+  { id: 'prefer_faster', label: 'pref.preferFaster', hint: 'pref.preferFasterHint' },
+  { id: 'prefer_less_elevation', label: 'pref.preferLessElevation', hint: 'pref.preferLessElevationHint' },
+  { id: 'avoid_unpaved', label: 'pref.avoidUnpaved', hint: 'pref.avoidUnpavedHint' },
+  { id: 'prefer_unpaved', label: 'pref.preferUnpaved', hint: 'pref.preferUnpavedHint' },
+  { id: 'prefer_bike_lanes', label: 'pref.preferBikeLanes', hint: 'pref.preferBikeLanesHint' },
+  { id: 'prefer_secondary_roads', label: 'pref.preferSecondaryRoads', hint: 'pref.preferSecondaryRoadsHint' },
+  { id: 'avoid_primary_roads', label: 'pref.avoidPrimaryRoads', hint: 'pref.avoidPrimaryRoadsHint' },
+  { id: 'avoid_traffic', label: 'pref.avoidTraffic', hint: 'pref.avoidTrafficHint' },
 ]
 
 interface RoutePreferencesProps {
@@ -41,6 +35,7 @@ export function RoutePreferencesPanel({
   profile = null,
   onLimitReached,
 }: RoutePreferencesProps) {
+  const { t } = useT()
   const limit = maxActivePreferences(profile)
   const unlimited = !Number.isFinite(limit)
   const countedCount = value.filter((id) => !isFreeRoutingToggle(id)).length
@@ -60,10 +55,10 @@ export function RoutePreferencesPanel({
     <details className="group">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-[var(--color-forest)] hover:bg-white/70">
         <span className="flex items-center gap-2">
-          Preferencias avanzadas
+          {t('pref.title')}
           {activeCount > 0 && (
             <span className="rounded-full bg-[var(--color-signal)]/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--color-forest)]">
-              {activeCount} activa{activeCount === 1 ? '' : 's'}
+              {t(activeCount === 1 ? 'pref.activeOne' : 'pref.activeMany', { n: activeCount })}
             </span>
           )}
         </span>
@@ -71,13 +66,13 @@ export function RoutePreferencesPanel({
       </summary>
       <div className="mt-2 space-y-1">
         <p className="mb-2 text-[11px] text-[var(--color-stone)]">
-          Puedes combinar varios filtros a la vez
+          {t('pref.combine')}
           {unlimited
-            ? ' (Premium: sin límite).'
-            : ` (Free: hasta ${FREE_LIMITS.maxActivePreferences} · ${countedCount}/${limit}).`}
+            ? t('pref.premiumUnlimited')
+            : t('pref.freeLimit', { max: FREE_LIMITS.maxActivePreferences, used: countedCount, limit })}
           {' '}
-          <span title="Estos filtros son ajustes directos del motor de rutas — siempre gratis, no cuentan en tu límite.">
-            Carril bici y menor desnivel son gratis siempre.
+          <span title={t('pref.freeAlwaysTitle')}>
+            {t('pref.freeAlways')}
           </span>
         </p>
         <div className="flex flex-col gap-1.5">
@@ -93,7 +88,7 @@ export function RoutePreferencesPanel({
                   atLimit ? 'cursor-pointer opacity-70' : 'cursor-pointer',
                   checked ? 'bg-[var(--color-mist)]' : 'hover:bg-white/70',
                 )}
-                title={atLimit ? 'Límite Free alcanzado — pasa a Premium o desactiva otro filtro' : opt.hint}
+                title={atLimit ? t('pref.limitReached') : opt.hint ? t(opt.hint) : undefined}
               >
                 <input
                   type="checkbox"
@@ -102,14 +97,14 @@ export function RoutePreferencesPanel({
                   onChange={() => toggle(opt.id)}
                 />
                 <span>
-                  {opt.label}
+                  {t(opt.label)}
                   {free && (
                     <span className="ml-1.5 rounded-full bg-[var(--color-signal)]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-forest)]">
-                      Gratis
+                      {t('common.free')}
                     </span>
                   )}
                   {opt.hint && (
-                    <span className="mt-0.5 block text-[11px] text-[var(--color-stone)]">{opt.hint}</span>
+                    <span className="mt-0.5 block text-[11px] text-[var(--color-stone)]">{t(opt.hint)}</span>
                   )}
                 </span>
               </label>
