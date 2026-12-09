@@ -22,6 +22,8 @@ import {
   lifecycleEmail,
   lifecycleRequestsFromStripe,
   needsFirstRouteNudge,
+  ANDROID_BETA_CRON,
+  ANDROID_BETA_USERS_PER_RUN,
   runAndroidBetaCampaign,
   runLifecycleCron,
   sendLifecycleEmail,
@@ -281,9 +283,14 @@ describe('campaña beta Android', () => {
   })
 
   it('invita a cada usuario una vez y salta a quien ya es probador o ya lo recibió', async () => {
-    const list = { documents: [{ name: 'x/users/a' }, { name: 'x/users/b' }, { name: 'x/users/c' }] }
-    fetchMock.mockImplementation(async (url: string) => {
-      if (url.includes('/users?')) return res(200, list)
+    const rows = [{ document: { name: 'x/users/a' } }, { document: { name: 'x/users/b' } }, { document: { name: 'x/users/c' } }]
+    let cursorWrite = ''
+    fetchMock.mockImplementation(async (url: string, init?: { body?: string }) => {
+      if (url.endsWith(':runQuery')) return res(200, rows)
+      if (url.includes('androidEmailCursor')) {
+        cursorWrite = init?.body ?? ''
+        return res(200)
+      }
       return res(200) // reserva de idempotencia
     })
     mocks.adminGetDocument.mockImplementation(async (_p: string, _t: string, path: string) => {
@@ -294,8 +301,38 @@ describe('campaña beta Android', () => {
     })
     mocks.sendMail.mockResolvedValue({ sent: true })
     const out = await runAndroidBetaCampaign(env, new Date('2026-12-11T09:00:00Z'))
-    expect(out).toEqual({ sent: 1, checked: 3 })
+    expect(out).toEqual({ sent: 1, checked: 3, wrapped: true })
     expect(mocks.sendMail).toHaveBeenCalledTimes(1)
     expect(mocks.sendMail.mock.calls[0][1].subject).toContain('Android')
+    // Lista terminada: el cursor vuelve al principio.
+    expect(JSON.parse(cursorWrite).fields.lastUser.stringValue).toBe('')
+  })
+
+  it('sigue desde el cursor y cabe en las 50 subpeticiones de la cuenta gratuita', async () => {
+    const names = Array.from({ length: ANDROID_BETA_USERS_PER_RUN }, (_, i) => `x/users/u${i}`)
+    let queryBody: { structuredQuery?: { startAt?: { values: Array<{ referenceValue: string }> } } } = {}
+    let cursorWrite = ''
+    fetchMock.mockImplementation(async (url: string, init?: { body?: string }) => {
+      if (url.endsWith(':runQuery')) {
+        queryBody = JSON.parse(init?.body ?? '{}')
+        return res(200, names.map((name) => ({ document: { name } })))
+      }
+      if (url.includes('androidEmailCursor')) cursorWrite = init?.body ?? ''
+      return res(200)
+    })
+    mocks.adminGetDocument.mockImplementation(async (_p: string, _t: string, path: string) => {
+      if (path === 'betaProgram/androidEmailCursor') return { fields: { lastUser: { stringValue: 'x/users/prev' } } }
+      if (path.startsWith('users/')) return { fields: { email: { stringValue: 'a@example.com' } } }
+      return null
+    })
+    mocks.sendMail.mockResolvedValue({ sent: true })
+    const out = await runAndroidBetaCampaign(env, new Date('2026-12-11T09:00:00Z'))
+    expect(out.sent).toBe(ANDROID_BETA_USERS_PER_RUN)
+    expect(queryBody.structuredQuery?.startAt?.values[0].referenceValue).toBe('x/users/prev')
+    expect(JSON.parse(cursorWrite).fields.lastUser.stringValue).toBe(names.at(-1))
+    // Peticiones salientes: token + cursor + consulta + guardar cursor + 6 por usuario.
+    const perUser = 6
+    expect(2 + 2 + ANDROID_BETA_USERS_PER_RUN * perUser).toBeLessThanOrEqual(50)
+    expect(ANDROID_BETA_CRON).not.toBe('0 8 * * *')
   })
 })

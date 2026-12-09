@@ -54,7 +54,7 @@ import {
 import { runRetentionNudges } from './retentionCron'
 import { handleWeatherForecast } from './weatherForecast'
 import { handleSignupEvent } from './businessEvents'
-import { runAndroidBetaCampaign, runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
+import { ANDROID_BETA_CRON, runAndroidBetaCampaign, runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
 import { handleWeeklyMetrics } from './businessMetrics'
 import {
   assertFilterLimitAllowed,
@@ -404,7 +404,20 @@ export function isSocialScheduleEnabled(env: Env): boolean {
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+    // Cron propio de la campaña de la beta Android: el diario ya agota las 50
+    // subpeticiones de la cuenta gratuita de Workers.
+    if (controller?.cron === ANDROID_BETA_CRON) {
+      try {
+        const beta = await runAndroidBetaCampaign(env)
+        console.log('[cron android beta]', JSON.stringify(beta))
+      } catch (err) {
+        console.error('[cron android beta] failed', {
+          errorName: err instanceof Error ? err.name : 'UnknownError',
+        })
+      }
+      return
+    }
     try {
       const origin = (env.API_ORIGIN || 'https://pedalmap-api.broken-dietician.workers.dev').replace(/\/+$/, '')
       console.log('[cron strava subscription]', await ensureStravaSubscription(env, origin))
@@ -459,14 +472,6 @@ export default {
       console.log('[cron lifecycle]', JSON.stringify(lifecycle))
     } catch (err) {
       console.error('[cron lifecycle] failed', {
-        errorName: err instanceof Error ? err.name : 'UnknownError',
-      })
-    }
-    try {
-      const beta = await runAndroidBetaCampaign(env)
-      console.log('[cron android beta]', JSON.stringify(beta))
-    } catch (err) {
-      console.error('[cron android beta] failed', {
         errorName: err instanceof Error ? err.name : 'UnknownError',
       })
     }

@@ -393,16 +393,26 @@ export async function runLifecycleCron(env: Env, now = new Date()): Promise<{ fi
 export const ANDROID_BETA_EMAIL_FROM = '2026-12-09T07:00:00Z'
 export const ANDROID_BETA_EMAIL_UNTIL = '2027-03-31T23:59:59Z'
 /** Resend gratis: 100 correos al día; se deja margen para bienvenida y demás. */
-export const ANDROID_BETA_DAILY_CAP = 70
 
 /**
  * Cron diario: invita a la beta Android a los usuarios (una vez cada uno, respetando la baja),
  * en tandas para no pasar del cupo diario de Resend. Quien ya es probador no lo recibe.
  */
+/**
+ * Cuenta de Workers gratuita: máximo 50 subpeticiones por ejecución (también en cron).
+ * Cada usuario cuesta hasta 6 (ya enviado, probador, token, perfil, reserva, Resend),
+ * así que la campaña va en su propio cron (ANDROID_BETA_CRON, cada hora de 9 a 18 UTC)
+ * y procesa pocos usuarios por ejecución, siguiendo un cursor guardado en Firestore.
+ * Antes iba al final del cron diario, que ya agotaba el cupo: no salía ningún correo.
+ */
+export const ANDROID_BETA_CRON = '20 9-18 * * *'
+export const ANDROID_BETA_USERS_PER_RUN = 6
+const ANDROID_BETA_CURSOR_DOC = 'betaProgram/androidEmailCursor'
+
 export async function runAndroidBetaCampaign(
   env: Env,
   now = new Date(),
-): Promise<{ sent: number; checked: number; skipped?: string }> {
+): Promise<{ sent: number; checked: number; skipped?: string; wrapped?: boolean }> {
   const t = now.getTime()
   if (t < Date.parse(ANDROID_BETA_EMAIL_FROM) || t > Date.parse(ANDROID_BETA_EMAIL_UNTIL)) {
     return { sent: 0, checked: 0, skipped: 'outside_window' }
@@ -413,33 +423,55 @@ export async function runAndroidBetaCampaign(
   if (!sa) return { sent: 0, checked: 0, skipped: 'no_service_account' }
   const projectId = sa.project_id || env.FIREBASE_PROJECT_ID
   const token = await getAccessToken(sa)
-  const base = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`
+  const root = `projects/${projectId}/databases/(default)/documents`
+  const base = `https://firestore.googleapis.com/v1/${root}`
+
+  const cursorDoc = await adminGetDocument(projectId, token, ANDROID_BETA_CURSOR_DOC)
+  const after = (cursorDoc?.fields as Record<string, { stringValue?: string }> | undefined)?.lastUser?.stringValue || ''
+
+  const structuredQuery: Record<string, unknown> = {
+    from: [{ collectionId: 'users' }],
+    select: { fields: [{ fieldPath: '__name__' }] },
+    orderBy: [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }],
+    limit: ANDROID_BETA_USERS_PER_RUN,
+  }
+  if (after) structuredQuery.startAt = { values: [{ referenceValue: after }], before: false }
+  const q = await fetch(`${base}:runQuery`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery }),
+  })
+  if (!q.ok) {
+    await q.text().catch(() => '')
+    return { sent: 0, checked: 0, skipped: `query_${q.status}` }
+  }
+  const rows = (await q.json()) as Array<{ document?: { name?: string } }>
+  const names = rows.map((r) => r.document?.name).filter((n): n is string => Boolean(n))
+
   let sent = 0
   let checked = 0
-  let pageToken = ''
-  for (let page = 0; page < 20 && sent < ANDROID_BETA_DAILY_CAP; page += 1) {
-    const qs = new URLSearchParams({ pageSize: '300', 'mask.fieldPaths': 'email' })
-    if (pageToken) qs.set('pageToken', pageToken)
-    const res = await fetch(`${base}/users?${qs}`, { headers: { Authorization: `Bearer ${token}` } })
-    if (!res.ok) {
-      await res.text().catch(() => '')
-      return { sent, checked, skipped: `list_${res.status}` }
-    }
-    const body = (await res.json()) as { documents?: Array<{ name?: string }>; nextPageToken?: string }
-    for (const doc of body.documents ?? []) {
-      if (sent >= ANDROID_BETA_DAILY_CAP) break
-      const uid = doc.name?.split('/').pop()
-      if (!uid) continue
-      checked += 1
-      // Ya enviado: el registro de idempotencia existe; no gastamos lectura del perfil ni cupo.
-      const done = await adminGetDocument(projectId, token, `lifecycleEmails/${lifecycleDocId(uid, 'android_beta')}`)
-      if (done) continue
-      const tester = await adminGetDocument(projectId, token, `betaTesters/${encodeURIComponent(uid)}`)
-      if (tester) continue
-      if ((await sendLifecycleEmail(env, { uid, kind: 'android_beta' }, now)) === 'sent') sent += 1
-    }
-    if (!body.nextPageToken) break
-    pageToken = body.nextPageToken
+  for (const name of names) {
+    const uid = name.split('/').pop()
+    if (!uid) continue
+    checked += 1
+    // Ya enviado: el registro de idempotencia existe; no gastamos más peticiones.
+    const done = await adminGetDocument(projectId, token, `lifecycleEmails/${lifecycleDocId(uid, 'android_beta')}`)
+    if (done) continue
+    const tester = await adminGetDocument(projectId, token, `betaTesters/${encodeURIComponent(uid)}`)
+    if (tester) continue
+    if ((await sendLifecycleEmail(env, { uid, kind: 'android_beta' }, now)) === 'sent') sent += 1
   }
-  return { sent, checked }
+
+  // Menos usuarios que el lote: fin de la lista; la próxima vez se empieza de nuevo
+  // (así entran también los usuarios nuevos; a los ya avisados no se les reenvía).
+  const wrapped = names.length < ANDROID_BETA_USERS_PER_RUN
+  const next = wrapped ? '' : names[names.length - 1]
+  await fetch(`${base}/${ANDROID_BETA_CURSOR_DOC}?updateMask.fieldPaths=lastUser&updateMask.fieldPaths=updatedAt`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: { lastUser: { stringValue: next }, updatedAt: { timestampValue: now.toISOString() } },
+    }),
+  }).catch(() => undefined)
+  return { sent, checked, wrapped }
 }
