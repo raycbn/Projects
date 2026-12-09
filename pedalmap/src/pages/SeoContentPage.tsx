@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { usePageMeta } from '@/hooks/usePageMeta'
@@ -17,9 +17,20 @@ export interface SeoPageContent {
   faqs?: FaqItem[]
   /** Helps Explorar group guides without stuffing the UI */
   kind?: 'intent' | 'city' | 'compare'
+  /** Content language (default Spanish). Sets <html lang> for markets outside Spain. */
+  lang?: 'es' | 'ca' | 'pt' | 'fr' | 'en'
 }
 
 export function SeoContentPage({ content }: { content: SeoPageContent }) {
+  // Pages for markets outside Spain declare their language for screen readers and search.
+  useEffect(() => {
+    if (!content.lang) return
+    const previous = document.documentElement.lang
+    document.documentElement.lang = content.lang
+    return () => {
+      document.documentElement.lang = previous
+    }
+  }, [content.lang])
   usePageMeta({
     title: content.title,
     description: content.description,

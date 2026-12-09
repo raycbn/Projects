@@ -1,7 +1,7 @@
 // Sube la ficha de Google Play (textos, icono, gráfico destacado y capturas) por API.
 // Uso: PLAY_SA_JSON='{…}' node scripts/play-store-listing.mjs
 import { createSign } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 const PKG = 'com.pedalmap.app'
 const LANG = 'es-ES'
@@ -30,6 +30,9 @@ OBJETIVO
 GPX A TU GPS
 • Exporta la ruta en GPX para Garmin, Wahoo, iGPSport o cualquier app.
 • Importa y abre GPX desde otras apps.
+
+PUNTOS DE INTERÉS EN RUTA
+• Fuentes, dónde comer, tiendas de bicis, miradores y estaciones cerca de tu recorrido.
 
 FUEL: QUÉ COMER Y BEBER
 • Plan de comida e hidratación adaptado a cada salida.
@@ -74,19 +77,40 @@ if (process.env.PLAY_LISTING_DETAILS === '1') {
   await call('PATCH', `${E}/details`, ...json({ defaultLanguage: LANG, contactEmail: 'soporte@pedalmap.es', contactWebsite: 'https://pedalmap.es' }))
 }
 await call('PUT', `${E}/listings/${LANG}`, ...json(listing))
-console.log('textos ok')
+console.log('textos ok', LANG)
 
-async function replaceImages(type, files) {
-  await call('DELETE', `${E}/listings/${LANG}/${type}`)
+async function replaceImages(lang, type, files) {
+  await call('DELETE', `${E}/listings/${lang}/${type}`)
   for (const f of files) {
-    await call('POST', `${UPLOAD}/edits/${edit.id}/listings/${LANG}/${type}?uploadType=media`, readFileSync(f), { 'Content-Type': 'image/png' })
+    await call('POST', `${UPLOAD}/edits/${edit.id}/listings/${lang}/${type}?uploadType=media`, readFileSync(f), { 'Content-Type': 'image/png' })
   }
-  console.log(`${type}: ${files.length}`)
+  console.log(`${lang} ${type}: ${files.length}`)
 }
-await replaceImages('icon', [`${DIR}/icon-512.png`])
-await replaceImages('featureGraphic', [`${DIR}/feature-graphic-1024x500.png`])
-const shots = readdirSync(`${DIR}/screenshots`).filter((f) => f.endsWith('.png')).sort().map((f) => `${DIR}/screenshots/${f}`)
-await replaceImages('phoneScreenshots', shots)
+const shotsIn = (dir) =>
+  readdirSync(dir).filter((f) => f.endsWith('.png')).sort().map((f) => `${dir}/${f}`)
+
+await replaceImages(LANG, 'icon', [`${DIR}/icon-512.png`])
+await replaceImages(LANG, 'featureGraphic', [`${DIR}/feature-graphic-1024x500.png`])
+await replaceImages(LANG, 'phoneScreenshots', shotsIn(`${DIR}/screenshots`))
+
+// Fichas en otros idiomas (store/play/listings/listings.json). Sin icono ni gráfico
+// propios, Play usa los del idioma por defecto; las capturas van en su idioma
+// (store/play/screenshots-<idioma>) si existen.
+const others = JSON.parse(readFileSync(`${DIR}/listings/listings.json`, 'utf8'))
+for (const [lang, l] of Object.entries(others)) {
+  if (lang === LANG) continue
+  await call('PUT', `${E}/listings/${lang}`, ...json({
+    language: lang,
+    title: l.title,
+    shortDescription: l.short,
+    fullDescription: l.full || listing.fullDescription,
+  }))
+  console.log('textos ok', lang)
+  const dir = l.loc && l.loc !== 'es' && existsSync(`${DIR}/screenshots-${l.loc}`)
+    ? `${DIR}/screenshots-${l.loc}`
+    : `${DIR}/screenshots`
+  await replaceImages(lang, 'phoneScreenshots', shotsIn(dir))
+}
 
 try {
   await call('POST', `${E}:commit`)

@@ -1,5 +1,5 @@
 // Crea (o deja como está) la suscripción Premium en Google Play Console por API.
-// Uso: PLAY_SA_JSON='{…}' node scripts/play-setup-products.mjs
+// Uso: PLAY_SA_JSON='{…}' node scripts/play-setup-products.mjs  (idempotente; también abre la venta en todos los países)
 // Requisitos: la app existe en Play Console, hay perfil de pagos y la cuenta de
 // servicio está invitada con permiso para gestionar productos.
 import { createSign } from 'node:crypto'
@@ -155,3 +155,94 @@ const giftAct = await api('POST', `/oneTimeProducts/${GIFT}/purchaseOptions:batc
 console.log(`${GIFT} activación:`, giftAct.ok ? 'activo' : `${giftAct.status} ${JSON.stringify(giftAct.body).slice(0, 400)}`)
 const giftNow = await api('GET', `/onetimeproducts/${GIFT}`)
 console.log(`${GIFT} estado:`, JSON.stringify(giftNow.body?.purchaseOptions ?? giftNow.body).slice(0, 600))
+
+// ---------------------------------------------------------------------------
+// Venta en todos los países con pagos de Google Play (no solo España).
+// Google convierte el precio en euros a la moneda local de cada región
+// (pricing:convertRegionPrices) y se activa la venta en todas. otherRegionsConfig
+// deja también disponibles los países que Google añada en el futuro.
+// ---------------------------------------------------------------------------
+async function convert(price) {
+  const r = await api('POST', '/pricing:convertRegionPrices', { price })
+  if (!r.ok) throw new Error(`convertRegionPrices: ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`)
+  return r.body
+}
+
+function regionalFrom(conv, extra = {}) {
+  return Object.values(conv.convertedRegionPrices ?? {}).map((c) => ({
+    regionCode: c.regionCode,
+    newSubscriberAvailability: true,
+    price: c.price,
+    ...extra,
+  }))
+}
+
+async function expandSubscription(productId) {
+  const cur = await api('GET', `/subscriptions/${productId}`)
+  if (!cur.ok) throw new Error(`${productId}: ${cur.status}`)
+  const sub = cur.body
+  for (const bp of sub.basePlans ?? []) {
+    const es = (bp.regionalConfigs ?? []).find((c) => c.regionCode === 'ES')
+    if (!es?.price) continue
+    const conv = await convert(es.price)
+    const byRegion = new Map((bp.regionalConfigs ?? []).map((c) => [c.regionCode, c]))
+    for (const c of regionalFrom(conv)) if (!byRegion.has(c.regionCode)) byRegion.set(c.regionCode, c)
+    bp.regionalConfigs = [...byRegion.values()]
+    bp.otherRegionsConfig = {
+      usdPrice: conv.convertedOtherRegionsPrice?.usdPrice,
+      eurPrice: conv.convertedOtherRegionsPrice?.eurPrice,
+      newSubscriberAvailability: true,
+    }
+    console.log(`${productId}/${bp.basePlanId}: ${bp.regionalConfigs.length} regiones`)
+  }
+  const r = await api('PATCH', `/subscriptions/${productId}?updateMask=basePlans&${RV}`, sub)
+  console.log(`${productId} regiones:`, r.ok ? 'ok' : `${r.status} ${JSON.stringify(r.body).slice(0, 400)}`)
+  if (!r.ok) return
+
+  // La prueba gratis de 7 días del plan anual, en las mismas regiones.
+  const OFFER = 'prueba-7-dias'
+  const off = await api('GET', `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}`)
+  if (!off.ok) return
+  const anual = (sub.basePlans ?? []).find((b) => b.basePlanId === 'anual')
+  const regions = (anual?.regionalConfigs ?? []).map((c) => c.regionCode)
+  const offer = off.body
+  offer.regionalConfigs = regions.map((regionCode) => ({ regionCode, newSubscriberAvailability: true }))
+  offer.otherRegionsConfig = { otherRegionsNewSubscriberAvailability: true }
+  offer.phases = (offer.phases ?? []).map((ph) => ({
+    ...ph,
+    regionalConfigs: regions.map((regionCode) => ({ regionCode, free: {} })),
+    otherRegionsConfig: { free: {} },
+  }))
+  const ro = await api(
+    'PATCH',
+    `/subscriptions/${productId}/basePlans/anual/offers/${OFFER}?updateMask=phases,regionalConfigs,otherRegionsConfig&${RV}`,
+    offer,
+  )
+  console.log(`${productId} oferta regiones:`, ro.ok ? 'ok' : `${ro.status} ${JSON.stringify(ro.body).slice(0, 400)}`)
+}
+
+async function expandGift() {
+  const conv = await convert(eur(39, 990000000))
+  const configs = [
+    { regionCode: 'ES', price: eur(39, 990000000), availability: 'AVAILABLE' },
+    ...Object.values(conv.convertedRegionPrices ?? {})
+      .filter((c) => c.regionCode !== 'ES')
+      .map((c) => ({ regionCode: c.regionCode, price: c.price, availability: 'AVAILABLE' })),
+  ]
+  const r = await api('PATCH', `/onetimeproducts/${GIFT}?${RV}&updateMask=purchaseOptions`, {
+    packageName: PKG,
+    productId: GIFT,
+    purchaseOptions: [
+      {
+        purchaseOptionId: OPTION,
+        buyOption: { legacyCompatible: true, multiQuantityEnabled: false },
+        regionalPricingAndAvailabilityConfigs: configs,
+      },
+    ],
+  })
+  console.log(`${GIFT} regiones:`, r.ok ? `ok (${configs.length})` : `${r.status} ${JSON.stringify(r.body).slice(0, 400)}`)
+}
+
+await expandSubscription(PRODUCT)
+await expandSubscription('pedalmap_grupeta')
+await expandGift()
