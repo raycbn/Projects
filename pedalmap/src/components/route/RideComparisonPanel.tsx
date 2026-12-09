@@ -2,6 +2,7 @@
 import { formatDistance, formatDuration, formatElevation } from '@/lib/stats'
 import { Button } from '@/components/ui/Button'
 import type { RankedRideOption } from '@/domain/pedalScore'
+import { useT } from '@/i18n/i18n'
 
 interface RideComparisonPanelProps {
   ranked: RankedRideOption[]
@@ -16,12 +17,13 @@ export function RideComparisonPanel({
   activeOptionId,
   loading = false,
 }: RideComparisonPanelProps) {
+  const { t } = useT()
   if (!ranked.length) return null
 
   if (loading) {
     return (
       <div className="space-y-2 rounded-2xl bg-[var(--color-mist)]/70 px-3 py-3 text-sm animate-pulse-soft">
-        Calculando alternativas…
+        {t('compare.calculating')}
       </div>
     )
   }
@@ -30,14 +32,14 @@ export function RideComparisonPanel({
     <section className="space-y-3 rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          Planifica mi salida
+          {t('compare.title')}
         </h2>
         <span className="text-[11px] text-[var(--color-stone)]">
-          Hasta 3 alternativas reales
+          {t('compare.upTo3')}
         </span>
       </div>
       <p className="text-xs text-[var(--color-stone)]">
-        Elige la que mejor encaje. La recomendada destaca en verde.
+        {t('compare.pick')}
       </p>
       <ul className="space-y-2" role="list" aria-label="Alternativas de ruta">
         {ranked.map((row) => (
@@ -62,7 +64,7 @@ export function RideComparisonPanel({
                     )}
                   >
                     {row.label}
-                    {row.recommended && ' · RECOMENDADA'}
+                    {row.recommended && ` · ${t('compare.recommended')}`}
                   </span>
                   <span className="font-display text-xl font-extrabold text-[var(--color-forest)]">
                     {row.score.total}
@@ -73,15 +75,15 @@ export function RideComparisonPanel({
                   {row.score.explanation}
                 </p>
                 <dl className="mt-2 flex flex-wrap gap-3 text-[11px] text-[var(--color-stone)]">
-                  <dt>Distancia:</dt>
+                  <dt>{t('summary.distance')}:</dt>
                   <dd className="font-mono">{formatDistance(row.stats.distanceMeters)}</dd>
-                  <dt>Desnivel +:</dt>
+                  <dt>{t('summary.gain')}:</dt>
                   <dd className="font-mono">{formatElevation(row.stats.elevationGainMeters)}</dd>
-                  <dt>Tiempo:</dt>
+                  <dt>{t('summary.time')}:</dt>
                   <dd className="font-mono">{formatDuration(row.stats.estimatedDurationSeconds)}</dd>
                   {row.stats.surfaceStats?.pavedPercent !== undefined && (
                     <>
-                      <dt>Pavimento:</dt>
+                      <dt>{t('compare.paved')}</dt>
                       <dd className="font-mono">{Math.round(row.stats.surfaceStats.pavedPercent)}%</dd>
                     </>
                   )}
@@ -89,7 +91,7 @@ export function RideComparisonPanel({
                 {row.score.breakdown.length > 0 && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-[var(--color-forest)]">
-                      Ver desglose PedalScore
+                      {t('compare.breakdown')}
                     </summary>
                     <ul className="mt-1 space-y-1 text-[10px] text-[var(--color-stone)]">
                       {row.score.breakdown.map((factor) => (
@@ -110,7 +112,7 @@ export function RideComparisonPanel({
                 onClick={() => onSelect(row.optionId)}
                 className="shrink-0"
               >
-                {activeOptionId === row.optionId ? 'Activa' : 'Seleccionar'}
+                {activeOptionId === row.optionId ? t('compare.active') : t('compare.select')}
               </Button>
             </div>
           </li>

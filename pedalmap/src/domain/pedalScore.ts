@@ -21,6 +21,7 @@ import {
   scoreSurface,
   scoreWater,
 } from '@/domain/pedalScoreFactors'
+import { getLocale, t } from '@/i18n/i18n'
 
 export type {
   PedalScore,
@@ -109,17 +110,17 @@ export function recommendRide(draft: RouteDraft): {
 }
 
 function explainScore(input: PedalScoreInput, available: PedalScoreBreakdownItem[]): string {
-  if (!available.length) return 'No hay datos suficientes para puntuar esta ruta.'
+  if (!available.length) return t('score.noData')
   const best = [...available].sort((a, b) => b.points / b.maxPoints - a.points / a.maxPoints)[0]
   if (best.id === 'distance' && input.targetDistanceMeters) {
-    return `Se acerca a tu distancia objetivo (${formatKm(input.stats.distanceMeters)} vs ${formatKm(input.targetDistanceMeters)}).`
+    return t('score.nearDistance', { got: formatKm(input.stats.distanceMeters), target: formatKm(input.targetDistanceMeters) })
   }
   if (best.id === 'elevation' && input.targetElevationGainMeters) {
-    return `Se acerca a tu desnivel objetivo (${Math.round(input.stats.elevationGainMeters)} m vs ${Math.round(input.targetElevationGainMeters)} m).`
+    return t('score.nearElevation', { got: Math.round(input.stats.elevationGainMeters), target: Math.round(input.targetElevationGainMeters) })
   }
-  if (best.id === 'surface') return `La superficie encaja con tu bici ${BIKE_LABEL[input.bikeType]}.`
+  if (best.id === 'surface') return t('score.surfaceFits', { bike: bikeName(input.bikeType) })
   if (best.id === 'preferences') return best.detail
-  if (best.id === 'bikeFit') return `Es adecuada para ${BIKE_LABEL[input.bikeType]}.`
+  if (best.id === 'bikeFit') return t('score.suitsBike', { bike: bikeName(input.bikeType) })
   return `${best.label}: ${best.detail}`
 }
 
@@ -146,32 +147,32 @@ function explainRecommendation(
   }
 
   if (bestFactor === 'distance' && context.targetDistanceMeters) {
-    return `Es la opción que mejor se ajusta a tu salida y se acerca más a tu distancia objetivo (${formatKm(row.stats.distanceMeters)} vs ${formatKm(context.targetDistanceMeters)}).`
+    return t('score.bestDistance', { got: formatKm(row.stats.distanceMeters), target: formatKm(context.targetDistanceMeters) })
   }
   if (bestFactor === 'elevation' && context.targetElevationGainMeters) {
-    return `Es la que mejor cumple tu desnivel objetivo (${Math.round(row.stats.elevationGainMeters)} m vs ${Math.round(context.targetElevationGainMeters)} m).`
+    return t('score.bestElevation', { got: Math.round(row.stats.elevationGainMeters), target: Math.round(context.targetElevationGainMeters) })
   }
   if (bestFactor === 'elevation' || context.preferences.includes('prefer_less_elevation')) {
     const minElev = Math.min(row.stats.elevationGainMeters, ...others.map((o) => o.stats.elevationGainMeters))
     if (row.stats.elevationGainMeters === minElev) {
-      return `Es la de menor desnivel (+${Math.round(row.stats.elevationGainMeters)} m).`
+      return t('score.leastElevation', { gain: Math.round(row.stats.elevationGainMeters) })
     }
   }
   if (bestFactor === 'surface') {
     const paved = row.stats.surfaceStats?.pavedPercent
     const suit = row.stats.surfaceStats?.suitability?.score
     if (typeof paved === 'number') {
-      return `Tiene mejor superficie para ${BIKE_LABEL[context.bikeType]} (${Math.round(paved)}% pavimento).`
+      return t('score.betterSurfacePaved', { bike: bikeName(context.bikeType), pct: Math.round(paved) })
     }
     if (typeof suit === 'number') {
-      return `Tiene mejor superficie para ${BIKE_LABEL[context.bikeType]} (idoneidad ${Math.round(suit)}).`
+      return t('score.betterSurfaceSuit', { bike: bikeName(context.bikeType), score: Math.round(suit) })
     }
   }
   if (bestFactor === 'preferences' && context.preferences.length) {
-    return `Cumple mejor tus preferencias.`
+    return t('score.bestPrefs')
   }
   if (bestFactor === 'bikeFit') {
-    return `Es la más adecuada para ${BIKE_LABEL[context.bikeType]}.`
+    return t('score.bestForBike', { bike: bikeName(context.bikeType) })
   }
   if (context.preferences.includes('prefer_faster')) {
     const minDur = Math.min(
@@ -179,11 +180,17 @@ function explainRecommendation(
       ...others.map((o) => o.stats.estimatedDurationSeconds),
     )
     if (row.stats.estimatedDurationSeconds === minDur) {
-      return `Es la más rápida (${formatMinutes(row.stats.estimatedDurationSeconds)}).`
+      return t('score.fastest', { time: formatMinutes(row.stats.estimatedDurationSeconds) })
     }
   }
   if (context.targetDistanceMeters) {
-    return 'Es la opción que mejor se ajusta a tu salida y se acerca más a tu distancia objetivo.'
+    return t('score.bestFitTarget')
   }
-  return `Es la que mejor encaja con cómo quieres salir (PedalScore ${row.score.total}/100).`
+  return t('score.bestFit', { score: row.score.total })
+}
+
+
+/** Nombre de la bici en la frase (en español, en minúscula como antes). */
+function bikeName(type: keyof typeof BIKE_LABEL): string {
+  return getLocale() === 'es' ? BIKE_LABEL[type] : t(`bike.${type}.label`)
 }
