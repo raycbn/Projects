@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
 import type { ThumbPoint } from '@/lib/routeThumb'
+import { instagramUrl, MILESTONE_ICONS, stravaUrl } from '@/lib/profileExtras'
 
 export type FollowListKind = 'followers' | 'following'
 
@@ -12,6 +13,13 @@ type Props = {
   badge?: { label: string; highlight: boolean } | null
   meta?: string
   bio?: string | null
+  /** Etiquetas discretas bajo la bio: bici, redes y logros. */
+  extras?: {
+    bike?: string | null
+    strava?: string | null
+    instagram?: string | null
+    milestones?: string[]
+  }
   counts: { followers: number; following: number; routes: number }
   onOpenList?: (kind: FollowListKind) => void
   onOpenRoutes?: () => void
@@ -33,6 +41,7 @@ export function ProfileHero({
   badge,
   meta,
   bio,
+  extras,
   counts,
   onOpenList,
   onOpenRoutes,
@@ -144,6 +153,7 @@ export function ProfileHero({
           {bio ? (
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--color-forest)]">{bio}</p>
           ) : null}
+          <ExtrasRow extras={extras} />
         </div>
 
         <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--color-fog)] rounded-2xl bg-[var(--color-mist)]/70 py-1 text-center">
@@ -170,5 +180,44 @@ function CounterButton({ value, label, onClick }: { value: number; label: string
     <button type="button" onClick={onClick} className="rounded-xl px-2 py-2 transition hover:bg-[var(--color-mist)]">
       {body}
     </button>
+  )
+}
+
+function ExtrasRow({ extras }: { extras: Props['extras'] }) {
+  if (!extras) return null
+  const badges = (extras.milestones ?? []).filter((id) => MILESTONE_ICONS[id])
+  const chip =
+    'inline-flex min-h-7 items-center gap-1 rounded-full bg-[var(--color-mist)] px-2.5 text-xs font-semibold text-[var(--color-forest)]'
+  const hasChips = Boolean(extras.bike || extras.strava || extras.instagram)
+  if (!hasChips && !badges.length) return null
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      {extras.bike ? (
+        <span className={chip}>
+          <span aria-hidden>🚲</span>
+          {extras.bike}
+        </span>
+      ) : null}
+      {extras.strava ? (
+        <a href={stravaUrl(extras.strava)} target="_blank" rel="noopener noreferrer nofollow" className={`${chip} hover:bg-[var(--color-fog)]`}>
+          <span aria-hidden className="text-[#fc4c02]">▲</span>
+          Strava
+        </a>
+      ) : null}
+      {extras.instagram ? (
+        <a href={instagramUrl(extras.instagram)} target="_blank" rel="noopener noreferrer nofollow" className={`${chip} hover:bg-[var(--color-fog)]`}>
+          <span aria-hidden>📸</span>@{extras.instagram}
+        </a>
+      ) : null}
+      {badges.length ? (
+        <span className="inline-flex min-h-7 items-center gap-0.5 rounded-full px-1" aria-label={`${badges.length} logros: ${badges.map((id) => MILESTONE_ICONS[id].label).join(', ')}`}>
+          {badges.map((id) => (
+            <span key={id} title={MILESTONE_ICONS[id].label} aria-hidden className="text-sm leading-none">
+              {MILESTONE_ICONS[id].icon}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </div>
   )
 }

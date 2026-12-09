@@ -32,6 +32,7 @@ import { isPlayBillingAvailable, PLAY_MANAGE_SUBSCRIPTION_URL } from '@/services
 import { isNativeApp } from '@/lib/platform'
 import { toDateOrNull } from '@/lib/toDate'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
+import { parseInstagramHandle, parseStravaId, publishableMilestones, sameList } from '@/lib/profileExtras'
 import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
 import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
 import { ProfileHero, type FollowListKind } from '@/components/profile/ProfileHero'
@@ -88,6 +89,9 @@ export function ProfilePage() {
   const [ownsGrupetaPack, setOwnsGrupetaPack] = useState(false)
   const [editing, setEditing] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
+  const [stravaDraft, setStravaDraft] = useState('')
+  const [instagramDraft, setInstagramDraft] = useState('')
+  const [bikeModelDraft, setBikeModelDraft] = useState('')
   const [banner, setBanner] = useState<string | null>(null)
   const [mediaBusy, setMediaBusy] = useState<'avatar' | 'banner' | null>(null)
   const [followList, setFollowList] = useState<FollowListKind | null>(null)
@@ -138,6 +142,22 @@ export function ProfilePage() {
       }),
     [activities, routes, publicProfile?.followersCount],
   )
+  // Publica los logros desbloqueados para que se vean en la ficha pública.
+  useEffect(() => {
+    if (!user || user.isAnonymous || !publicProfile || statsLoading) return
+    const unlocked = publishableMilestones(milestones.filter((m) => m.unlocked).map((m) => m.id))
+    if (sameList(unlocked, publicProfile.milestones)) return
+    void communityService
+      .upsertPublicProfile({
+        uid: user.uid,
+        displayName: profile?.displayName ?? user.displayName,
+        email: user.email ?? profile?.email,
+        extras: { milestones: unlocked },
+      })
+      .then(() => setPublicProfile((prev) => (prev ? { ...prev, milestones: unlocked } : prev)))
+      .catch(() => undefined)
+  }, [milestones, publicProfile, statsLoading, user, profile?.displayName, profile?.email])
+
   const coverPoints = useMemo(() => {
     const lastAct = activities.find((a) => a.status === 'finished' && a.track?.length >= 2)
     if (lastAct) return coordsFromTrack(lastAct.track)
@@ -244,6 +264,9 @@ export function ProfilePage() {
         setBioDraft(pub?.bio || '')
         setCityDraft(pub?.city || '')
         setNameDraft(pub?.displayName || '')
+        setStravaDraft(pub?.links?.strava || '')
+        setInstagramDraft(pub?.links?.instagram ? `@${pub.links.instagram}` : '')
+        setBikeModelDraft(pub?.bike?.model || '')
         void profileMediaService.getBanner(user.uid).then((b) => {
           if (!cancelled) setBanner(b)
         })
@@ -294,8 +317,18 @@ export function ProfilePage() {
     }
   }
 
-  async function handleSaveBio() {
-    if (!user || user.isAnonymous) return
+  async function handleSaveBio(): Promise<boolean> {
+    if (!user || user.isAnonymous) return false
+    const strava = stravaDraft.trim() ? parseStravaId(stravaDraft) : null
+    const instagram = instagramDraft.trim() ? parseInstagramHandle(instagramDraft) : null
+    if (stravaDraft.trim() && !strava) {
+      setMessage('Pega el enlace de tu perfil de Strava (strava.com/athletes/…) o tu número de atleta.')
+      return false
+    }
+    if (instagramDraft.trim() && !instagram) {
+      setMessage('Escribe tu usuario de Instagram, por ejemplo @pedalmap.es')
+      return false
+    }
     setBioSaving(true)
     setMessage(null)
     try {
@@ -307,15 +340,42 @@ export function ProfilePage() {
         bio: bioDraft.trim().slice(0, 280),
         city: cityDraft.trim().slice(0, 40) || null,
         ...(nameDraft.trim() ? { displayNameOverride: nameDraft.trim() } : {}),
+        extras: {
+          links: strava || instagram ? { ...(strava ? { strava } : {}), ...(instagram ? { instagram } : {}) } : null,
+          bike: bikeModelDraft.trim() ? { model: bikeModelDraft.trim().slice(0, 60) } : null,
+        },
       })
       const pub = await communityService.getPublicProfile(user.uid)
       setPublicProfile(pub)
       setMessage('Perfil público actualizado.')
+      return true
     } catch (error) {
       console.error('[profile] bio', error)
-      setMessage('No se pudo guardar la bio.')
+      setMessage('No se pudo guardar el perfil.')
+      return false
     } finally {
       setBioSaving(false)
+    }
+  }
+
+  async function saveExtras(extras: Parameters<typeof communityService.upsertPublicProfile>[0]['extras'], ok?: string) {
+    if (!user || user.isAnonymous) return
+    await communityService.upsertPublicProfile({
+      uid: user.uid,
+      displayName: profile?.displayName ?? user.displayName,
+      email: user.email ?? profile?.email,
+      extras,
+    })
+    setPublicProfile((prev) => (prev ? { ...prev, ...extras } : prev))
+    if (ok) setMessage(ok)
+  }
+
+  async function handleFeature(routeId: string) {
+    const next = publicProfile?.featuredRouteId === routeId ? null : routeId
+    try {
+      await saveExtras({ featuredRouteId: next }, next ? 'Ruta destacada en tu perfil.' : 'Ruta quitada de destacada.')
+    } catch {
+      setMessage('No se pudo cambiar la ruta destacada.')
     }
   }
 
@@ -532,6 +592,16 @@ export function ProfilePage() {
             .join(' · ') || (user.isAnonymous ? 'Sesión de invitado' : '')
         }
         bio={!editing ? publicProfile?.bio : null}
+        extras={
+          !editing
+            ? {
+                bike: publicProfile?.bike?.model || null,
+                strava: publicProfile?.links?.strava,
+                instagram: publicProfile?.links?.instagram,
+                milestones: publicProfile?.milestones,
+              }
+            : undefined
+        }
         counts={{
           followers: publicProfile?.followersCount ?? 0,
           following: publicProfile?.followingCount ?? 0,
@@ -589,6 +659,39 @@ export function ProfilePage() {
                 className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
             </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Tu bici</span>
+              <input
+                type="text"
+                value={bikeModelDraft}
+                onChange={(e) => setBikeModelDraft(e.target.value.slice(0, 60))}
+                placeholder="Canyon Endurace, Orbea Oiz…"
+                className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
+              />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Strava</span>
+                <input
+                  type="text"
+                  inputMode="url"
+                  value={stravaDraft}
+                  onChange={(e) => setStravaDraft(e.target.value.slice(0, 120))}
+                  placeholder="Enlace a tu perfil"
+                  className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Instagram</span>
+                <input
+                  type="text"
+                  value={instagramDraft}
+                  onChange={(e) => setInstagramDraft(e.target.value.slice(0, 80))}
+                  placeholder="@usuario"
+                  className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
+                />
+              </label>
+            </div>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="text-[var(--color-stone)]">Toca 📷 en la foto o la portada para cambiarlas.</span>
               {publicProfile?.avatar ? (
@@ -610,7 +713,7 @@ export function ProfilePage() {
                 variant="secondary"
                 size="sm"
                 disabled={bioSaving}
-                onClick={() => void handleSaveBio().then(() => setEditing(false))}
+                onClick={() => void handleSaveBio().then((ok) => ok && setEditing(false))}
               >
                 {bioSaving ? 'Guardando…' : 'Guardar'}
               </Button>
@@ -844,8 +947,22 @@ export function ProfilePage() {
                                 {route.isPublic ? ' · Pública' : ''}
                               </span>
                             </span>
+                            {route.id === publicProfile?.featuredRouteId ? (
+                              <span className="shrink-0 rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-ink)]">
+                                Destacada
+                              </span>
+                            ) : null}
                             <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
                           </Link>
+                          {route.isPublic ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleFeature(route.id)}
+                              className="ml-[4.75rem] mt-0.5 text-xs font-semibold text-[var(--color-trail)]"
+                            >
+                              {route.id === publicProfile?.featuredRouteId ? 'Quitar de destacada' : '📌 Destacar en mi perfil'}
+                            </button>
+                          ) : null}
                         </li>
                       )
                     })}
@@ -988,6 +1105,19 @@ export function ProfilePage() {
                       ? 'Las nuevas salidas pueden publicarse en tu perfil (márcalas en cada salida).'
                       : 'Salidas públicas desactivadas por defecto.',
                   )
+                }
+              />
+              <ToggleRow
+                icon="🔎"
+                label="Aparecer en Explorar"
+                hint="Si lo desactivas, no sales en las búsquedas ni en «cerca de ti». Tu enlace de perfil y tus rutas públicas siguen funcionando."
+                checked={publicProfile?.discoverable !== false}
+                disabled={alertsBusy || !publicProfile}
+                onChange={(next) =>
+                  void saveExtras(
+                    { discoverable: next },
+                    next ? 'Vuelves a aparecer en Explorar.' : 'Ya no apareces en Explorar.',
+                  ).catch(() => setMessage('No se pudo guardar la preferencia.'))
                 }
               />
               <LinkRow icon="👤" label="Ver mi perfil público" hint="Así te ven los demás ciclistas" to={`/ciclista/${user.uid}`} />

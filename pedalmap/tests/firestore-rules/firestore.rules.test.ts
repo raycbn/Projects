@@ -442,6 +442,46 @@ describe('Firestore Rules — identidad y comunidad', () => {
     )
   })
 
+  it('extras del perfil: redes como id/usuario, bici, logros, ruta fijada y visibilidad', async () => {
+    await seed('publicProfiles/cyclist-a', {
+      displayName: 'Cyclist A',
+      isPublic: true,
+      followersCount: 0,
+      followingCount: 0,
+      routesPublicCount: 0,
+      updatedAt: new Date(),
+    })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        links: { strava: '123456', instagram: 'ray.vega' },
+        bike: { model: 'Canyon Endurace' },
+        milestones: ['first_ride', 'km_100'],
+        featuredRouteId: 'route-1',
+        discoverable: false,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        links: { strava: 'https://evil.example' },
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
+        links: { website: 'https://evil.example' },
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(registeredContext('cyclist-b').firestore(), 'publicProfiles/cyclist-a'), {
+        discoverable: true,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
   it('permite dejar de seguir atomicamente sin modificar el contador derivado', async () => {
     await seed('publicProfiles/follower-a', {
       displayName: 'Follower A',

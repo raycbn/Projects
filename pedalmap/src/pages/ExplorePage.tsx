@@ -228,6 +228,7 @@ export function ExplorePage() {
     const q = peopleQuery.trim().toLowerCase()
     return people
       .filter((p) => !user || p.uid !== user.uid)
+      .filter((p) => p.discoverable !== false)
       .filter(isDiscoverableCyclist)
       .filter((p) => {
         if (!q) return true

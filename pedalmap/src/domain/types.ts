@@ -518,6 +518,14 @@ export interface PublicProfile {
   photoURL: string | null
   /** Foto subida por el ciclista (data URL comprimida, ~128 px). Tiene prioridad sobre photoURL. */
   avatar?: string | null
+  /** Solo id de Strava y usuario de Instagram (el enlace lo construye la app). */
+  links?: { strava?: string; instagram?: string } | null
+  bike?: { model?: string } | null
+  /** Ids de logros desbloqueados (los publica el propio titular). */
+  milestones?: string[]
+  featuredRouteId?: string | null
+  /** false = no aparecer en Explorar ni en «cerca de ti». */
+  discoverable?: boolean
   bio?: string
   /** Soft city label for «cerca de ti» / retos (e.g. Madrid). */
   city?: string | null
