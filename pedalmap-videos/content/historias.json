@@ -256,6 +256,60 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-10-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "09:00",
+   "tipo": "puerto_ilustrado",
+   "tema": "Coll de Rates (Alicante) desde Parcent: ~6,5 km, ~5 %, +350 m, 626 m; gimnasio de invierno de los pros · 💪/😴",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «¿tu ciclista ya lo tiene todo?»; sobre con montaña y sello, fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso post 19:30 beta Android (pista: 📱❓ va de tu móvil y hay regalo)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "14:00",
+   "tipo": "plan_finde",
+   "tema": "Sábado en bici: ¿madrugón 🌅 o al mediodía ☀️? + ruta, viento y desnivel en pedalmap.es",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "21:30",
+   "tipo": "reaccion",
+   "tema": "¿Qué móvil llevas en el maillot? Android 🤖 / iPhone 🍏 (enlaza con el post de la beta Android)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "22:45",
+   "tipo": "encuesta_emoji",
+   "tema": "Carta a los Reyes: una cosa para la bici: luces 💡 / guantes 🧤 / cubiertas 🛞 / GPS ⌚",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-11-2245.jpg"
   }
  ]
 }

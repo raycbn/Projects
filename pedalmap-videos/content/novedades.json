@@ -50,6 +50,16 @@
    "desde": "2026-12-09",
    "hasta": "2027-03-31",
    "nota": "Necesitamos 12+ probadores 14 días para publicar en Google Play. Prueba cerrada aprobada el 8/12. Post+historia+TikTok del 9/12 programados en Publer. Correo automático desde el 9/12. PR #95, #96"
+  },
+  {
+   "fecha": "2026-12-09",
+   "titulo": "Perfil público renovado: foto y portada, redes, bici, logros, ruta destacada y seguidores",
+   "url": "https://pedalmap.es/explorar",
+   "para_quien": "usuarios con cuenta",
+   "promo": false,
+   "desde": "2026-12-09",
+   "hasta": null,
+   "nota": "PR #107, #108 y #109 (enlace corto de Strava) mergeados el 9/12. Apuntada por la tarea de historias; la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes y la beta Android tiene su propio post el 11/12, así que no se anuncia aparte."
   }
  ]
 }
