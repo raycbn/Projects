@@ -1,6 +1,9 @@
 import clsx from 'clsx'
 import { Button } from '@/components/ui/Button'
 import type { BestDepartureResult, DepartureWindow } from '@/domain/routeBestDeparture'
+import { t } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
+import { APP_LOCALE } from '@/lib/locale'
 
 interface BestDeparturePanelProps {
   result: BestDepartureResult | undefined
@@ -29,13 +32,13 @@ function stateClass(state: DepartureWindow['state']): string {
 function stateBadge(state: DepartureWindow['state']): string {
   switch (state) {
     case 'recommended':
-      return 'RECOMENDADA'
+      return t('compare.recommended')
     case 'alternative':
-      return 'ALTERNATIVA'
+      return t('departure.alternative')
     case 'unfavorable':
-      return 'DESFAVORABLE'
+      return t('departure.unfavorable')
     case 'not_viable':
-      return 'NO VIABLE'
+      return t('departure.notViable')
     default:
       return ''
   }
@@ -77,7 +80,7 @@ export function BestDeparturePanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          No se pudo calcular la mejor hora.{degradedReason ? ` (${degradedReason})` : ''}
+          {t('departure.error')}{degradedReason ? ` (${degradedReason})` : ''}
         </p>
       </section>
     )
@@ -87,7 +90,7 @@ export function BestDeparturePanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          No hay ventanas disponibles para recomendar.
+          {t('departure.none')}
         </p>
       </section>
     )
@@ -98,7 +101,7 @@ export function BestDeparturePanel({
   return (
     <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
       <h2 className="font-display text-base font-bold text-[var(--color-forest)]">
-        🕐 Mejor hora para salir
+        🕐 {t('departure.title')}
       </h2>
 
       {recommended && (
@@ -109,8 +112,8 @@ export function BestDeparturePanel({
                 {recommended.label}
               </p>
               <p className="text-[11px] text-[var(--color-stone)]">
-                {recommended.startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} –{' '}
-                {recommended.endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {recommended.startTime.toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' })} –{' '}
+                {recommended.endTime.toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
             <span
@@ -123,7 +126,7 @@ export function BestDeparturePanel({
             </span>
           </div>
           <p className="mt-1 text-[11px] text-[var(--color-stone)]">
-            {recommended.reasons.join(' · ') || 'Condiciones aceptables'}
+            {recommended.reasons.map(dataLabel).join(' · ') || t('departure.ok')}
           </p>
         </div>
       )}
@@ -144,7 +147,7 @@ export function BestDeparturePanel({
                 </p>
                 <p className="text-[11px] text-[var(--color-stone)]">
                   {w.score}/100
-                  {w.reasons.length > 0 ? ` · ${w.reasons[0]}` : ''}
+                  {w.reasons.length > 0 ? ` · ${dataLabel(w.reasons[0])}` : ''}
                 </p>
               </div>
               {onSelectWindow && w.state !== 'not_viable' && (
@@ -154,7 +157,7 @@ export function BestDeparturePanel({
                   onClick={() => onSelectWindow(w)}
                   className="shrink-0 !text-[11px] !px-2 !py-1"
                 >
-                  Usar
+                  {t('departure.use')}
                 </Button>
               )}
             </div>

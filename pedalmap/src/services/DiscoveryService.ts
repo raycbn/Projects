@@ -2,6 +2,7 @@ import type { BikeType, LatLng, SavedRoute } from '@/domain/types'
 import { routingAuthHeaders } from '@/lib/routingAuth'
 import { weatherService } from '@/services/WeatherService'
 import { routeRepository } from '@/services/RouteRepository'
+import { t } from '@/i18n/i18n'
 
 /**
  * «Cerca de ti» al crear: bucles listos para hoy (con el viento), rutas ciclistas
@@ -40,18 +41,18 @@ export function compassLabel(deg: number): string {
 }
 
 export function networkLabel(network: OsmCycleRoute['network'], kind: OsmCycleRoute['kind']): string {
-  if (kind === 'mtb') return 'Ruta BTT'
+  if (kind === 'mtb') return t('network.mtb')
   switch (network) {
     case 'icn':
-      return 'Internacional'
+      return t('network.icn')
     case 'ncn':
-      return 'Nacional'
+      return t('network.ncn')
     case 'rcn':
-      return 'Regional'
+      return t('network.rcn')
     case 'lcn':
-      return 'Local'
+      return t('network.lcn')
     default:
-      return 'Señalizada'
+      return t('network.signed')
   }
 }
 

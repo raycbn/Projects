@@ -1,5 +1,6 @@
 import type { LatLng } from '@/domain/types'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
+import { t as tr } from '@/i18n/i18n'
 
 /**
  * Nombre aproximado (barrio / pueblo + municipio) de una posición, sin calle
@@ -117,7 +118,7 @@ export async function approximatePlaceName(
 
 /** Para títulos y textos compartidos: «Cerca de Chamberí, Madrid». */
 export function nearPlaceLabel(label: string): string {
-  return `Cerca de ${label}`
+  return tr('place.near', { place: label })
 }
 
 /**
@@ -126,12 +127,12 @@ export function nearPlaceLabel(label: string): string {
  */
 export function displayRouteTitle(title: string | null | undefined): string {
   const t = (title ?? '').trim()
-  if (!t) return 'Ruta'
+  if (!t) return tr('title.route')
   const circular = t.match(/^circular desde estoy aqu[ií](?:\s*(?:·|-|—)\s*(.+))?$/i)
-  if (circular) return circular[1] ? `Ruta circular · ${circular[1]}` : 'Ruta circular'
+  if (circular) return circular[1] ? `${tr('title.loop')} · ${circular[1]}` : tr('title.loop')
   const from = t.match(/^estoy aqu[ií]\s*(?:→|->|–|—|-)\s*(.+)$/i)
-  if (from) return `Hasta ${from[1]}`
+  if (from) return tr('title.to', { place: from[1] })
   const to = t.match(/^(.+?)\s*(?:→|->)\s*estoy aqu[ií]$/i)
-  if (to) return `Desde ${to[1]}`
+  if (to) return tr('title.from', { place: to[1] })
   return t
 }

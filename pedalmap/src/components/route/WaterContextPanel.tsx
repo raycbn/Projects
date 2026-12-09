@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { formatDistance } from '@/lib/stats'
 import { Button } from '@/components/ui/Button'
 import type { WaterPoint } from '@/domain/routeEnricher'
+import { useT } from '@/i18n/i18n'
 
 interface WaterContextPanelProps {
   recommendedPoints: WaterPoint[]
@@ -31,6 +32,7 @@ export function WaterContextPanel({
   onFocusMap,
   className,
 }: WaterContextPanelProps) {
+  const { t } = useT()
   const [pagination, setPagination] = React.useState<PaginationState>({
     mode: 'recommended',
     allPage: 0,
@@ -62,7 +64,7 @@ export function WaterContextPanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          No se pudieron cargar las fuentes de agua.{degradedReason ? ` (${degradedReason})` : ''}
+          {t('water.loadError')}{degradedReason ? ` (${degradedReason})` : ''}
         </p>
       </section>
     )
@@ -72,7 +74,7 @@ export function WaterContextPanel({
     return (
       <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
         <p className="text-xs text-[var(--color-stone)]">
-          No se detectaron fuentes de agua en esta ruta.
+          {t('water.none')}
         </p>
       </section>
     )
@@ -87,18 +89,18 @@ export function WaterContextPanel({
     <section className={clsx('rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]', className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-base font-bold text-[var(--color-forest)]">
-          Fuentes de agua en ruta
+          {t('water.title')}
         </h2>
         <span className="text-[11px] text-[var(--color-stone)]">
           {showAll
-            ? `${allPoints.length} encontradas`
-            : `${recommendedPoints.length} recomendadas`}
+            ? t('water.found', { n: allPoints.length })
+            : t('water.recommended', { n: recommendedPoints.length })}
         </span>
       </div>
 
       {next && !showAll && (
         <p className="mt-1 text-xs text-[var(--color-stone)]">
-          Próxima fuente a {formatDistance(next.distanceAlongRouteMeters ?? 0)}
+          {t('water.next', { d: formatDistance(next.distanceAlongRouteMeters ?? 0) })}
           {next.name ? ` · ${next.name}` : ''}
         </p>
       )}
@@ -109,14 +111,14 @@ export function WaterContextPanel({
           className="mt-2 text-xs font-semibold text-[var(--color-forest)] underline-offset-2 hover:underline"
           onClick={() => setPagination((p) => ({ ...p, mode: 'all', allPage: 0 }))}
         >
-          Ver todas las fuentes ({allPoints.length})
+          {t('water.viewAll', { n: allPoints.length })}
         </button>
       )}
 
       {showAll && (
         <div className="mt-2 flex items-center justify-between">
           <p className="text-xs text-[var(--color-stone)]">
-            Fuentes {allStart}–{allEnd} de {allPoints.length}
+            {t('water.range', { from: allStart, to: allEnd, total: allPoints.length })}
           </p>
           <div className="flex items-center gap-1">
             <Button
@@ -147,7 +149,7 @@ export function WaterContextPanel({
       )}
 
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-stone)]">
-        Ubicaciones etiquetadas por colaboradores de OpenStreetMap. La etiqueta de agua potable no confirma que la fuente funcione ni que el agua sea segura hoy.
+        {t('water.osmNote')}
         {' '}Datos: <a href="https://www.openstreetmap.org/copyright/es" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors (ODbL)</a>.
       </p>
 
@@ -160,11 +162,11 @@ export function WaterContextPanel({
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[var(--color-forest)]">
-                  {src.name ?? 'Fuente de agua'}
+                  {src.name ?? t('water.source')}
                 </p>
                 <p className="text-[11px] text-[var(--color-stone)]">
-                  A {formatDistance(src.distanceAlongRouteMeters ?? 0)} del inicio
-                  {src.detourMeters ? ` · +${formatDistance(src.detourMeters)} desvío` : ''}
+                  {t('water.fromStart', { d: formatDistance(src.distanceAlongRouteMeters ?? 0) })}
+                  {src.detourMeters ? ` · +${formatDistance(src.detourMeters)} ${t('water.detour')}` : ''}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
@@ -174,7 +176,7 @@ export function WaterContextPanel({
                   onClick={() => setSelected(src)}
                   className="!text-[11px] !px-2 !py-1"
                 >
-                  Ver fuente
+                  {t('water.view')}
                 </Button>
                 {onNavigate && (
                   <Button
@@ -183,7 +185,7 @@ export function WaterContextPanel({
                     onClick={() => onNavigate(src)}
                     className="!text-[11px] !px-2 !py-1"
                   >
-                    Ir
+                    {t('water.go')}
                   </Button>
                 )}
               </div>
@@ -198,7 +200,7 @@ export function WaterContextPanel({
           className="mt-2 text-xs font-semibold text-[var(--color-stone)] underline-offset-2 hover:underline"
           onClick={() => setPagination((p) => ({ ...p, mode: 'recommended', allPage: 0 }))}
         >
-          ← Volver a recomendadas
+          ← {t('water.backToRecommended')}
         </button>
       )}
 
@@ -209,17 +211,17 @@ export function WaterContextPanel({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-base font-bold text-[var(--color-forest)]">
-                  {selected.name ?? 'Fuente de agua'}
+                  {selected.name ?? t('water.source')}
                 </h3>
                 <p className="mt-1 text-xs text-[var(--color-stone)]">
-                  A {formatDistance(selected.distanceAlongRouteMeters ?? 0)} del inicio
-                  {selected.detourMeters ? ` · +${formatDistance(selected.detourMeters)} desvío` : ''}
+                  {t('water.fromStart', { d: formatDistance(selected.distanceAlongRouteMeters ?? 0) })}
+                  {selected.detourMeters ? ` · +${formatDistance(selected.detourMeters)} ${t('water.detour')}` : ''}
                 </p>
               </div>
               <button
                 onClick={() => setSelected(null)}
                 className="text-[var(--color-stone)] hover:text-[var(--color-forest)]"
-                aria-label="Cerrar"
+                aria-label={t('common.close')}
               >
                 ✕
               </button>
@@ -227,13 +229,13 @@ export function WaterContextPanel({
 
             <div className="mt-3 space-y-1 text-xs text-[var(--color-stone)]">
               {selected.address && (
-                <p>📍 Dirección: {selected.address}</p>
+                <p>📍 {t('water.address')} {selected.address}</p>
               )}
               {selected.access && (
-                <p>🚲 Acceso: {selected.access}</p>
+                <p>🚲 {t('water.access')} {selected.access}</p>
               )}
               {selected.drinkingWater && (
-                <p>Etiqueta OSM de agua potable: {selected.drinkingWater}</p>
+                <p>{t('water.drinkingTag')} {selected.drinkingWater}</p>
               )}
               {selected.description && (
                 <p>ℹ️ {selected.description}</p>
@@ -253,7 +255,7 @@ export function WaterContextPanel({
                 {selected.position.lat.toFixed(5)}, {selected.position.lng.toFixed(5)}
               </p>
               <p className="text-[10px] leading-relaxed text-[var(--color-stone)]/70">
-                Datos de OpenStreetMap; la etiqueta no sustituye una comprobación local de potabilidad.
+                {t('water.localCheck')}
               </p>
             </div>
 
@@ -268,7 +270,7 @@ export function WaterContextPanel({
                   }}
                   className="w-full sm:w-auto"
                 >
-                  Ver en mapa
+                  {t('common.viewOnMap')}
                 </Button>
               )}
               {onNavigate && (
@@ -281,7 +283,7 @@ export function WaterContextPanel({
                   }}
                   className="w-full sm:w-auto"
                 >
-                  Cómo llegar
+                  {t('common.directions')}
                 </Button>
               )}
             </div>

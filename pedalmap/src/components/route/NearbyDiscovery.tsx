@@ -16,6 +16,8 @@ import {
   type WindNow,
 } from '@/services/DiscoveryService'
 import type { LatLng, RouteDraft, SavedRoute } from '@/domain/types'
+import { useT } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 const REMEMBER_KEY = 'pedalmap_nearby_on'
 
@@ -29,6 +31,7 @@ function rememberOn(): boolean {
 
 /** Planificador vacío: bucles listos para hoy, rutas señalizadas y rutas de la comunidad cerca. */
 export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) => void }) {
+  const { t } = useT()
   const { bikeType, planReadyLoop, planAlongPoints, status } = usePlanner()
   const [position, setPosition] = useState<LatLng | null>(null)
   const [placeLabel, setPlaceLabel] = useState<string | null>(null)
@@ -57,7 +60,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
       void discoveryService.osmNearby(at).then(setOsm).catch(() => setOsm([]))
       void discoveryService.pedalmapNearby(at).then(setCommunity).catch(() => setCommunity([]))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos obtener tu ubicación.')
+      setError(e instanceof Error ? e.message : t('nearby.noLocation'))
     } finally {
       setLocating(false)
     }
@@ -76,7 +79,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
     track('ready_loop_clicked', { distanceKm, bikeType, wind: wind ? Math.round(wind.speedKmh) : -1 })
     try {
       const result = await planReadyLoop({
-        start: { position, name: placeLabel ? nearPlaceLabel(placeLabel) : 'Tu zona' },
+        start: { position, name: placeLabel ? nearPlaceLabel(placeLabel) : t('nearby.yourArea') },
         distanceMeters: distanceKm * 1000,
         headingDeg: wind && wind.speedKmh >= 6 ? wind.fromDeg : undefined,
       })
@@ -93,7 +96,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
     try {
       const geo = await discoveryService.osmGeometry(route.id)
       if (!geo || geo.line.length < 2) {
-        setError('No pudimos cargar el trazado de esa ruta. Prueba con otra.')
+        setError(t('nearby.routeLoadError'))
         return
       }
       const points = guidePoints(geo.line, position)
@@ -118,8 +121,8 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
         <div className="flex items-center gap-3">
           <span aria-hidden className="text-2xl">🧭</span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-[var(--color-forest)]">¿Sin idea? Mira qué hay cerca de ti</p>
-            <p className="text-xs text-[var(--color-stone)]">Bucles para hoy con el viento a favor al volver y rutas señalizadas de tu zona.</p>
+            <p className="font-semibold text-[var(--color-forest)]">{t('nearby.prompt')}</p>
+            <p className="text-xs text-[var(--color-stone)]">{t('nearby.promptBody')}</p>
           </div>
           <button
             type="button"
@@ -127,7 +130,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
             disabled={locating}
             className="min-h-10 shrink-0 rounded-xl bg-[var(--color-forest)] px-3 text-sm font-semibold text-white disabled:opacity-60"
           >
-            {locating ? 'Buscando…' : 'Ver cerca'}
+            {locating ? t('nearby.searching') : t('nearby.seeNearby')}
           </button>
         </div>
         {error ? <p role="alert" className="mt-2 text-xs font-semibold text-[var(--color-danger)]">{error}</p> : null}
@@ -138,16 +141,16 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
   const osmList = (osm ?? []).slice(0, showAllOsm ? 10 : 4)
 
   return (
-    <section className="mx-4 mt-3 max-w-2xl space-y-4 rounded-2xl bg-white/90 p-4 ring-1 sm:mx-auto ring-[var(--color-fog)]" aria-label="Cerca de ti">
+    <section className="mx-4 mt-3 max-w-2xl space-y-4 rounded-2xl bg-white/90 p-4 ring-1 sm:mx-auto ring-[var(--color-fog)]" aria-label={t('nearby.aria')}>
       <div>
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-[var(--color-forest)]">Listas para hoy</h2>
+          <h2 className="font-display text-base font-bold text-[var(--color-forest)]">{t('nearby.readyToday')}</h2>
           {placeLabel ? <span className="truncate text-xs text-[var(--color-stone)]">📍 {placeLabel}</span> : null}
         </div>
         <p className="mt-0.5 text-xs text-[var(--color-stone)]">
           {windy
-            ? `Viento del ${compassLabel(wind!.fromDeg)} a ${Math.round(wind!.speedKmh)} km/h: sales de cara y vuelves con él a favor.`
-            : 'Bucles desde donde estás. Cuentan como ruta circular de tu plan.'}
+            ? t('nearby.windLine', { dir: dataLabel(compassLabel(wind!.fromDeg)), kmh: Math.round(wind!.speedKmh) })
+            : t('nearby.loopsLine')}
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {kms.map((km) => (
@@ -162,7 +165,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
                 {busyKey === `loop-${km}` ? '…' : `${km} km`}
               </span>
               <span className="text-[11px] font-semibold text-[var(--color-stone)]">
-                {windy ? `sale al ${compassLabel(wind!.fromDeg)}` : 'circular'}
+                {windy ? t('nearby.headsTo', { dir: dataLabel(compassLabel(wind!.fromDeg)) }) : t('nearby.loop')}
               </span>
             </button>
           ))}
@@ -170,11 +173,11 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
       </div>
 
       <div>
-        <h2 className="font-display text-base font-bold text-[var(--color-forest)]">Rutas señalizadas cerca</h2>
+        <h2 className="font-display text-base font-bold text-[var(--color-forest)]">{t('nearby.signed')}</h2>
         {osm === null ? (
           <div className="mt-2 h-12 animate-pulse rounded-2xl bg-[var(--color-mist)]" aria-busy="true" />
         ) : osm.length === 0 ? (
-          <p className="mt-1 text-xs text-[var(--color-stone)]">No hay rutas ciclistas señalizadas registradas a menos de 20 km.</p>
+          <p className="mt-1 text-xs text-[var(--color-stone)]">{t('nearby.signedNone')}</p>
         ) : (
           <>
             <ul className="mt-1 divide-y divide-[var(--color-fog)]">
@@ -194,11 +197,11 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
                       <span className="block text-xs text-[var(--color-stone)]">
                         {networkLabel(r.network, r.kind)}
                         {r.distanceKm ? ` · ${Math.round(r.distanceKm)} km` : ''}
-                        {r.awayKm != null ? (r.awayKm < 0.5 ? ' · pasa por aquí' : ` · a ${r.awayKm} km`) : ''}
+                        {r.awayKm != null ? (r.awayKm < 0.5 ? ` · ${t('nearby.passesHere')}` : ` · ${t('nearby.awayKm', { km: r.awayKm })}`) : ''}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs font-semibold text-[var(--color-trail)]">
-                      {busyKey === `osm-${r.id}` ? 'Preparando…' : 'Seguir'}
+                      {busyKey === `osm-${r.id}` ? t('nearby.preparing') : t('nearby.follow')}
                     </span>
                   </button>
                 </li>
@@ -207,12 +210,12 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
             <div className="flex items-center justify-between gap-2">
               {(osm?.length ?? 0) > 4 ? (
                 <button type="button" onClick={() => setShowAllOsm((v) => !v)} className="text-xs font-semibold text-[var(--color-trail)]">
-                  {showAllOsm ? 'Ver menos' : `Ver ${Math.min(10, osm!.length) - 4} más`}
+                  {showAllOsm ? t('common.showLess') : t('common.showMoreN', { n: Math.min(10, osm!.length) - 4 })}
                 </button>
               ) : (
                 <span />
               )}
-              <span className="text-[10px] text-[var(--color-stone)]">Datos © OpenStreetMap</span>
+              <span className="text-[10px] text-[var(--color-stone)]">{t('nearby.osmData')}</span>
             </div>
           </>
         )}
@@ -220,7 +223,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
 
       {community && community.length > 0 ? (
         <div>
-          <h2 className="font-display text-base font-bold text-[var(--color-forest)]">De la comunidad, cerca</h2>
+          <h2 className="font-display text-base font-bold text-[var(--color-forest)]">{t('nearby.community')}</h2>
           <ul className="mt-1 space-y-1.5">
             {community.map((r) => {
               const pts = coordsFromGeometry(r.geometry)
@@ -236,7 +239,7 @@ export function NearbyDiscovery({ onPlanned }: { onPlanned: (draft: RouteDraft) 
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">{displayRouteTitle(r.title)}</span>
                       <span className="block text-xs text-[var(--color-stone)]">
-                        {formatDistance(r.stats.distanceMeters)} · {formatPlannedElevation(r.stats.elevationGainMeters)} · sale a {r.awayKm} km
+                        {formatDistance(r.stats.distanceMeters)} · {formatPlannedElevation(r.stats.elevationGainMeters)} · {t('nearby.startsAway', { km: r.awayKm })}
                       </span>
                     </span>
                   </Link>
