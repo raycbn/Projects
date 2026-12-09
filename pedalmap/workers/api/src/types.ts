@@ -35,6 +35,11 @@ export interface Env {
   /** Strava API application (optional legacy bridge — not shown in primary UI). */
   STRAVA_CLIENT_ID?: string
   STRAVA_CLIENT_SECRET?: string
+  /** Polar AccessLink (admin.polaraccesslink.com). */
+  POLAR_CLIENT_ID?: string
+  POLAR_CLIENT_SECRET?: string
+  /** Origen público del Worker (webhooks). Por defecto el de workers.dev. */
+  API_ORIGIN?: string
   /** Official GPS cloud APIs (wrangler secret put). */
   WAHOO_CLIENT_ID?: string
   WAHOO_CLIENT_SECRET?: string

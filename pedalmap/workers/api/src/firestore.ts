@@ -1641,7 +1641,7 @@ export async function deleteStravaConnection(env: Env, uid: string): Promise<voi
   await fetch(url, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
 }
 
-export type GpsProvider = 'wahoo' | 'igpsport' | 'garmin'
+export type GpsProvider = 'wahoo' | 'igpsport' | 'garmin' | 'polar' | 'strava'
 
 export type GpsConnection = {
   provider: GpsProvider

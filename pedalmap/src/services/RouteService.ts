@@ -23,6 +23,7 @@ export interface CalculateRouteInput {
   circularDistanceMeters?: number
   targetElevationGainMeters?: number
   circularSeed?: number
+  circularHeadingDeg?: number
   wantAlternatives?: boolean
 }
 
@@ -50,6 +51,7 @@ export class RouteService {
       circularDistanceMeters: input.circularDistanceMeters,
       targetElevationGainMeters: input.targetElevationGainMeters,
       circularSeed: input.circularSeed,
+      circularHeadingDeg: input.circularHeadingDeg,
       wantAlternatives: input.wantAlternatives,
     })
 

@@ -56,6 +56,9 @@ export type AnalyticsEvent =
   | 'gift_redeemed'
   | 'android_beta_step'
   | 'android_beta_banner'
+  | 'nearby_opened'
+  | 'ready_loop_clicked'
+  | 'osm_route_clicked'
 
 type Payload = Record<string, string | number | boolean | undefined>
 

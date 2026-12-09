@@ -171,17 +171,19 @@ export function MyActivitiesPage() {
         if (
           !cancelled &&
           params.get('gps') === 'connected' &&
-          params.get('provider') === 'wahoo' &&
+          (params.get('provider') === 'wahoo' || params.get('provider') === 'polar') &&
           gpsSyncService.isApiReady()
         ) {
+          const brandId = params.get('provider') as 'wahoo' | 'polar'
+          const brandLabel = brandId === 'polar' ? 'Polar' : 'Wahoo'
           try {
-            const result = await gpsSyncService.sync('wahoo')
+            const result = await gpsSyncService.sync(brandId)
             if (!cancelled) {
               await reload()
               setMessage(
                 result.imported > 0
-                  ? `Wahoo listo · ${result.imported} salidas nuevas en PedalMap.`
-                  : 'Wahoo listo. No había salidas nuevas; las próximas llegarán solas.',
+                  ? `${brandLabel} listo · ${result.imported} salidas nuevas en PedalMap.`
+                  : `${brandLabel} listo. No había salidas nuevas; las próximas llegarán solas.`,
               )
               const st = await gpsSyncService.status()
               if (!cancelled) setProviders(st)
@@ -191,8 +193,8 @@ export function MyActivitiesPage() {
             if (!cancelled) {
               setMessage(
                 err instanceof Error
-                  ? `Wahoo conectado, pero el sync falló: ${err.message}`
-                  : 'Wahoo conectado, pero el sync falló. Prueba «Traer salidas».',
+                  ? `${brandLabel} conectado, pero el sync falló: ${err.message}`
+                  : `${brandLabel} conectado, pero el sync falló. Prueba «Traer salidas».`,
               )
             }
           }

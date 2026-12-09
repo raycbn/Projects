@@ -1,7 +1,7 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 
-export type GpsProviderId = 'wahoo' | 'igpsport' | 'garmin'
+export type GpsProviderId = 'wahoo' | 'polar' | 'igpsport' | 'garmin'
 
 export type GpsProviderStatus = {
   id: GpsProviderId

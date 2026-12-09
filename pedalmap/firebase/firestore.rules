@@ -551,11 +551,15 @@ service cloud.firestore {
       // S04 · puertas abiertas: actividades marcadas públicas visibles sin cuenta.
       allow read: if resource.data.isPublic == true
         || (isRegisteredUser() && resource.data.userId == request.auth.uid);
+      // Strava solo permite mostrar sus datos a su dueño: lo importado de Strava nunca es público.
       allow update: if isSignedIn()
         && resource.data.userId == request.auth.uid
-        && request.resource.data.userId == resource.data.userId;
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.get('source', '') == resource.data.get('source', '')
+        && !(request.resource.data.get('source', '') == 'strava' && request.resource.data.get('isPublic', false) == true);
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid
+        && !(request.resource.data.get('source', '') == 'strava' && request.resource.data.get('isPublic', false) == true);
     }
 
     match /routeCheers/{routeId} {

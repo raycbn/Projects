@@ -16,9 +16,11 @@ Ciclocomputador → App del fabricante → Cloud oficial
 
 | Marca | API oficial | Coste tipico | Auto-upload | Estado en PedalMap |
 |-------|-------------|--------------|-------------|--------------------|
+| **Polar** | [AccessLink v3](https://www.polar.com/accesslink-api/) OAuth2 + webhook `EXERCISE` + GPX | Gratis (autoservicio) | Sí | **Código listo (dic 2026)** — crear cliente en admin.polaraccesslink.com y poner `POLAR_CLIENT_ID`/`POLAR_CLIENT_SECRET`; el webhook lo crea el cron |
+| **Strava (puente)** | Push subscription (webhook) por actividad del propio usuario | Strava exige suscripción al desarrollador Standard desde jun-2026 | Sí | **Código listo (dic 2026)** — el cron crea la suscripción; los datos de Strava solo se muestran a su dueño (las salidas importadas no pueden ser públicas, reglas Firestore) |
 | **Wahoo** | [Cloud API](https://cloud-api.wahooligan.com/) OAuth2 + `workout_summary` webhooks | Sandbox gratis; Production con review | Sí (`offline_data`) | **Código + secrets en Worker** — verificar redirect/webhook en portal y probar conectar |
 | **iGPSPORT** | OpenAPI partner (`global@igpsport.com`) + `callback_url` | Gratis tras aprobación | Sí (callback) | **Scaffold + webhook** — falta aprobación |
-| **Garmin** | [Connect Developer Program](https://developerportal.garmin.com/) OAuth2 PKCE + Activity Export | Gratis para partners aprobados* | Sí (webhooks) | **Scaffold OAuth/webhook** — falta aprobación |
+| **Garmin** (revisión de nuevas solicitudes pausada por Garmin en 2026) | [Connect Developer Program](https://developerportal.garmin.com/) OAuth2 PKCE + Activity Export | Gratis para partners aprobados* | Sí (webhooks) | **Scaffold OAuth/webhook** — falta aprobación |
 | Magene / Bryton / Coros | Sin API self-serve pública estable | — | — | Fuera de alcance hasta partner |
 
 \*Garmin: uso comercial puede requerir licencia según caso; el programa base es gratuito tras review.
@@ -124,3 +126,14 @@ Secrets ya en Cloudflare Worker: `WAHOO_CLIENT_ID`, `WAHOO_CLIENT_SECRET`, `WAHO
 
 - Parsear FIT de Wahoo/Garmin para track GPS completo (hoy importamos summary rico; mapa vacío hasta FIT)
 - Completar pull sync iGPSPORT/Garmin cuando den contratos de API
+
+
+## Dic 2026 · cambios
+
+- **Polar**: `/gps/polar/*` (OAuth, sync de 30 días, webhook). Redirect a registrar en el cliente de AccessLink:
+  `https://pedalmap-api.broken-dietician.workers.dev/gps/polar/oauth/callback`.
+- **Strava automático**: `GET/POST /strava/webhook`. Token de verificación derivado de `STRAVA_CLIENT_SECRET` (sin secreto nuevo).
+  Índice atleta→usuario en `gpsProviderIndex` (se rellena al conectar o al abrir Actividades).
+- **Red ciclista**: Waymarked Trails limita sus teselas/API a apps no comerciales y open source; la capa se sirve desde
+  OSM con `/osm/cycle-routes/cell` (Overpass, caché 7 días). «Cerca de ti» usa `/osm/cycle-routes/nearby` y `/:id/geometry`.
+- **Health Connect** (app Android): siguiente fase; lectura de rutas de ejercicio solo en primer plano salvo permiso de lectura en segundo plano.

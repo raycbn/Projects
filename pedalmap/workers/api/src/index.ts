@@ -21,6 +21,9 @@ import { handleEntitlements, handleClaimGpx, handleSyncPlan } from './entitlemen
 import { handleGetGrupetaPack, handleSetGrupetaSeats } from './grupetaPack'
 import { handleReconcile } from './reconcile'
 import { billingHealth } from './stripeKey'
+import { ensureStravaSubscription, handleStravaWebhookEvent, handleStravaWebhookVerify } from './stravaWebhook'
+import { ensurePolarWebhook } from './gps/polar'
+import { handleCycleRouteGeometry, handleCycleRoutesCell, handleCycleRoutesNearby } from './osmCycleRoutes'
 import {
   handleStravaDisconnect,
   handleStravaImportActivity,
@@ -401,6 +404,13 @@ export function isSocialScheduleEnabled(env: Env): boolean {
 export default {
   async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     try {
+      const origin = (env.API_ORIGIN || 'https://pedalmap-api.broken-dietician.workers.dev').replace(/\/+$/, '')
+      console.log('[cron strava subscription]', await ensureStravaSubscription(env, origin))
+      console.log('[cron polar webhook]', await ensurePolarWebhook(env, origin))
+    } catch (err) {
+      console.error('[cron strava subscription] failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
+    }
+    try {
       const play = await refreshExpiringPlayPurchases(env)
       console.log('[cron play]', JSON.stringify(play))
     } catch (err) {
@@ -452,7 +462,7 @@ export default {
     }
   },
 
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     const path = url.pathname
 
@@ -497,6 +507,19 @@ export default {
             stack: 'cloudflare-workers',
           }),
         )
+      }
+
+      if (path.startsWith('/osm/cycle-routes') && request.method === 'GET') {
+        const limited = await enforceRateLimit(request, { limit: 60, windowSec: 60, prefix: 'osm-cycle' })
+        if (limited) return withCors(env, request, limited)
+        if (path === '/osm/cycle-routes/nearby') {
+          return withCors(env, request, await handleCycleRoutesNearby(request, env))
+        }
+        if (path === '/osm/cycle-routes/cell') {
+          return withCors(env, request, await handleCycleRoutesCell(request, env))
+        }
+        const m = path.match(/^\/osm\/cycle-routes\/(\d{1,12})\/geometry$/)
+        if (m) return withCors(env, request, await handleCycleRouteGeometry(Number(m[1]), env))
       }
 
       if (path === '/health/billing' && request.method === 'GET') {
@@ -894,6 +917,13 @@ export default {
         return withCors(env, request, await handleCheersAlertEmail(request, env, identity))
       }
 
+      if (path === '/strava/webhook' && request.method === 'GET') {
+        return handleStravaWebhookVerify(request, env)
+      }
+      if (path === '/strava/webhook' && request.method === 'POST') {
+        return handleStravaWebhookEvent(request, env, ctx)
+      }
+
       if (path === '/strava/oauth/start' && request.method === 'POST') {
         const identity = await requireFirebaseUser(env, request)
         if (identity instanceof Response) return withCors(env, request, identity)
@@ -1014,7 +1044,7 @@ export default {
       {
         const m = path.match(/^\/gps\/([a-z]+)\/webhook$/)
         if (m && request.method === 'POST' && isGpsProvider(m[1])) {
-          return handleGpsWebhook(request, env, m[1])
+          return handleGpsWebhook(request, env, m[1], ctx)
         }
       }
 
