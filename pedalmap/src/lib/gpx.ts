@@ -196,7 +196,7 @@ export function parseGpx(xml: string): ImportedGpx {
 
   const points = parseTrackPoints(doc)
   if (points.length < 2) {
-    throw new Error('El GPX no contiene suficientes puntos')
+    throw new Error(t('err.gpxTooFew'))
   }
 
   const name =

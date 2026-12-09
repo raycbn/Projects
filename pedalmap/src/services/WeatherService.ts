@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import type { LatLng, RouteGeometry } from '@/domain/types'
 import {
   bearingLabel,
@@ -258,7 +259,7 @@ export class WeatherService {
     }
 
     if (!directOpenMeteoEnabled()) {
-      throw new Error('Previsión meteorológica no disponible')
+      throw new Error(t('err.weatherUnavailable'))
     }
 
     const url = new URL(this.baseUrl)

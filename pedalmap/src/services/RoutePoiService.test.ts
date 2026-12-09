@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RouteGeometry } from '@/domain/types'
 import { RoutePoiService } from '@/services/RoutePoiService'
+import type { RoutePoiCatalogRecord } from '@/domain/routePoiCatalog'
 
 const geometry: RouteGeometry = {
   type: 'LineString',
@@ -178,7 +179,7 @@ describe('RoutePoiService', () => {
   it('outside the catalogue, looks the corridor up live and merges it', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(manifest)))
     const live = vi.fn(async () => [
-      { ...catalog.items[0], id: 'node/9', name: 'Café do Porto', lat: 41.15, lon: -8.61 },
+      { ...catalog.items[0], id: 'node/9', name: 'Café do Porto', lat: 41.15, lon: -8.61 } as RoutePoiCatalogRecord,
     ])
     const porto: RouteGeometry = {
       type: 'LineString',

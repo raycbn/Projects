@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { apiErrorMessage } from '@/i18n/apiError'
 
@@ -11,7 +12,7 @@ function apiBase(): string {
 
 async function authHeader(): Promise<HeadersInit> {
   const user = getFirebaseAuth().currentUser
-  if (!user) throw new Error('Debes iniciar sesión')
+  if (!user) throw new Error(t('err.signInRequired'))
   const token = await user.getIdToken()
   return {
     Authorization: `Bearer ${token}`,

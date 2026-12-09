@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -48,7 +49,7 @@ export function AuthBridgePage() {
 
         // If the redirect helper returns without navigating or establishing a
         // session, leave a recoverable error instead of a permanent loading state.
-        setError('No se pudo completar el inicio con Google.')
+        setError(t('err.googleBridge'))
         setStatus('Error')
       } catch (err) {
         console.error('[auth-bridge] Google auth bridge completion failed')

@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import type { Activity } from '@/domain/types'
@@ -14,7 +15,7 @@ function apiBase(): string {
 async function authHeader(): Promise<HeadersInit> {
   const user = getFirebaseAuth().currentUser
   if (!user || user.isAnonymous) {
-    throw new Error('Inicia sesión con una cuenta real para sincronizar el GPS')
+    throw new Error(t('err.realAccountSync'))
   }
   const token = await user.getIdToken()
   return {

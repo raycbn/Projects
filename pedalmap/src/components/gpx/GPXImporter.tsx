@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n'
 import { useRef } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Button } from '@/components/ui/Button'
@@ -54,7 +55,7 @@ export function GPXImporter({ onImported }: GPXImporterProps) {
           type="file"
           accept=".gpx,application/gpx+xml,text/xml"
           className="sr-only"
-          aria-label="Importar archivo GPX"
+          aria-label={t('aria.importGpx')}
           onChange={handleWebPick}
         />
       )}

@@ -131,7 +131,7 @@ export function BestDeparturePanel({
         </div>
       )}
 
-      <ul className="mt-2 space-y-2" role="list" aria-label="Ventanas de salida">
+      <ul className="mt-2 space-y-2" role="list" aria-label={t('aria.departureWindows')}>
         {result.windows.map((w, idx) => (
           <li
             key={idx}

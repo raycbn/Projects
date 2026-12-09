@@ -153,7 +153,7 @@ export function WaterContextPanel({
         {' '}Datos: <a href="https://www.openstreetmap.org/copyright/es" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors (ODbL)</a>.
       </p>
 
-      <ul className="mt-2 space-y-2" role="list" aria-label="Fuentes de agua en la ruta">
+      <ul className="mt-2 space-y-2" role="list" aria-label={t('aria.waterList')}>
         {visiblePoints.map((src) => (
           <li
             key={src.id}

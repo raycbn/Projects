@@ -67,7 +67,7 @@ export class StripeService {
       throw new Error(apiErrorMessage(data, 'gift.startError'))
     }
     if (!isHostedStripeUrl(data.url, 'checkout.stripe.com')) {
-      throw new Error('La URL de Checkout recibida no es válida.')
+      throw new Error(t('err.checkoutUrl'))
     }
     return { url: data.url }
   }
@@ -86,7 +86,7 @@ export class StripeService {
       throw new Error(apiErrorMessage(data, 'apiErr.portal_unavailable'))
     }
     if (!isHostedStripeUrl(data.url, 'billing.stripe.com')) {
-      throw new Error('La URL del portal de facturación recibida no es válida.')
+      throw new Error(t('err.portalUrl'))
     }
     return { url: data.url }
   }
