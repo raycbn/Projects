@@ -31,7 +31,6 @@ import { canPurchaseInApp } from '@/lib/storePolicy'
 import { isPlayBillingAvailable, PLAY_MANAGE_SUBSCRIPTION_URL } from '@/services/PlayBillingService'
 import { isNativeApp } from '@/lib/platform'
 import { toDateOrNull } from '@/lib/toDate'
-import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import { parseInstagramHandle, parseStravaId, publishableMilestones, sameList, stravaInputValue } from '@/lib/profileExtras'
 import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
 import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
@@ -64,10 +63,10 @@ import { useT } from '@/i18n/i18n'
 import { LanguageSelect } from '@/components/ui/LanguageSelect'
 
 export function ProfilePage() {
-  const { t } = useT()
+  const { t, locale } = useT()
   usePageMeta({
-    title: 'Perfil | PedalMap',
-    description: 'Tu perfil de ciclista en PedalMap: salidas, rutas y comunidad.',
+    title: `${t('nav.profile')} | PedalMap`,
+    description: t('profile.metaDesc'),
     path: '/perfil',
     noindex: true,
   })
@@ -130,8 +129,9 @@ export function ProfilePage() {
     () =>
       resolvePublicDisplayName(publicProfile?.displayName, null) ||
       resolvePublicDisplayName(profile?.displayName ?? user?.displayName, profile?.email ?? user?.email) ||
-      (user?.isAnonymous ? 'Invitado' : 'Ciclista'),
-    [publicProfile?.displayName, profile?.displayName, profile?.email, user?.displayName, user?.email, user?.isAnonymous],
+      (user?.isAnonymous ? t('profile.guest') : t('profile.cyclist')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [publicProfile?.displayName, profile?.displayName, profile?.email, user?.displayName, user?.email, user?.isAnonymous, locale],
   )
   const photoURL = publicProfile?.avatar || profile?.photoURL || user?.photoURL || null
   const yearStats = useMemo(() => sumYearStats(activities), [activities])
@@ -300,7 +300,7 @@ export function ProfilePage() {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'No se pudo abrir el portal de facturación. Inténtalo de nuevo.',
+          : t('profile.billingError'),
       )
     } finally {
       setBillingPortalBusy(false)
@@ -312,10 +312,10 @@ export function ProfilePage() {
     setMessage(null)
     try {
       await updateBikePreferences({ bikeType, preferences })
-      setMessage('Preferencias guardadas. Se usarán al abrir el planificador.')
+      setMessage(t('profile.prefsSaved'))
     } catch (error) {
       console.error('[profile]', error)
-      setMessage('No se pudieron guardar las preferencias.')
+      setMessage(t('profile.prefsError'))
     } finally {
       setSaving(false)
     }
@@ -326,11 +326,11 @@ export function ProfilePage() {
     const strava = stravaDraft.trim() ? parseStravaId(stravaDraft) : null
     const instagram = instagramDraft.trim() ? parseInstagramHandle(instagramDraft) : null
     if (stravaDraft.trim() && !strava) {
-      setMessage('Pega el enlace de tu perfil de Strava (el de «Compartir perfil» en la app, strava.app.link/…, o strava.com/athletes/…).')
+      setMessage(t('profile.stravaLinkHelp'))
       return false
     }
     if (instagramDraft.trim() && !instagram) {
-      setMessage('Escribe tu usuario de Instagram, por ejemplo @pedalmap.es')
+      setMessage(t('profile.instagramHelp'))
       return false
     }
     setBioSaving(true)
@@ -351,11 +351,11 @@ export function ProfilePage() {
       })
       const pub = await communityService.getPublicProfile(user.uid)
       setPublicProfile(pub)
-      setMessage('Perfil público actualizado.')
+      setMessage(t('profile.publicUpdated'))
       return true
     } catch (error) {
       console.error('[profile] bio', error)
-      setMessage('No se pudo guardar el perfil.')
+      setMessage(t('profile.saveError'))
       return false
     } finally {
       setBioSaving(false)
@@ -377,9 +377,9 @@ export function ProfilePage() {
   async function handleFeature(routeId: string) {
     const next = publicProfile?.featuredRouteId === routeId ? null : routeId
     try {
-      await saveExtras({ featuredRouteId: next }, next ? 'Ruta destacada en tu perfil.' : 'Ruta quitada de destacada.')
+      await saveExtras({ featuredRouteId: next }, next ? t('profile.featuredOn') : t('profile.featuredOff'))
     } catch {
-      setMessage('No se pudo cambiar la ruta destacada.')
+      setMessage(t('profile.featuredError'))
     }
   }
 
@@ -395,10 +395,10 @@ export function ProfilePage() {
         avatar,
       })
       setPublicProfile((prev) => (prev ? { ...prev, avatar } : prev))
-      setMessage('Foto de perfil actualizada.')
+      setMessage(t('profile.photoUpdated'))
     } catch (error) {
       console.warn('[perfil] avatar', error)
-      setMessage(error instanceof ImageTooLargeError ? 'Esa imagen es demasiado pesada. Prueba con otra.' : 'No se pudo cambiar la foto.')
+      setMessage(error instanceof ImageTooLargeError ? t('profile.imageTooLarge') : t('profile.photoError'))
     } finally {
       setMediaBusy(null)
     }
@@ -411,10 +411,10 @@ export function ProfilePage() {
       const next = await compressImage(file, BANNER_WIDTH, BANNER_HEIGHT, BANNER_MAX_CHARS)
       await profileMediaService.setBanner(user.uid, next)
       setBanner(next)
-      setMessage('Portada actualizada.')
+      setMessage(t('profile.bannerUpdated'))
     } catch (error) {
       console.warn('[perfil] banner', error)
-      setMessage(error instanceof ImageTooLargeError ? 'Esa imagen es demasiado pesada. Prueba con otra.' : 'No se pudo cambiar la portada.')
+      setMessage(error instanceof ImageTooLargeError ? t('profile.imageTooLarge') : t('profile.bannerError'))
     } finally {
       setMediaBusy(null)
     }
@@ -430,9 +430,9 @@ export function ProfilePage() {
         avatar: null,
       })
       setPublicProfile((prev) => (prev ? { ...prev, avatar: null } : prev))
-      setMessage('Foto quitada: se usa la de tu cuenta.')
+      setMessage(t('profile.photoRemoved'))
     } catch {
-      setMessage('No se pudo quitar la foto.')
+      setMessage(t('profile.photoRemoveError'))
     }
   }
 
@@ -441,9 +441,9 @@ export function ProfilePage() {
     try {
       await profileMediaService.setBanner(user.uid, null)
       setBanner(null)
-      setMessage('Portada quitada.')
+      setMessage(t('profile.bannerRemoved'))
     } catch {
-      setMessage('No se pudo quitar la portada.')
+      setMessage(t('profile.bannerRemoveError'))
     }
   }
 
@@ -469,12 +469,12 @@ export function ProfilePage() {
       }
       setMessage(
         notifications.windAlertsEnabled
-          ? 'Avisos de mejor ventana activados. Márcalos en Mis rutas.'
-          : 'Avisos de viento desactivados.',
+          ? t('profile.windAlertsOn')
+          : t('profile.windAlertsOff'),
       )
     } catch (error) {
       console.error('[profile] alerts', error)
-      setMessage('No se pudieron guardar los avisos.')
+      setMessage(t('profile.alertsError'))
     } finally {
       setAlertsBusy(false)
     }
@@ -493,7 +493,7 @@ export function ProfilePage() {
         const ok = await enableFollowPushPreference(user.uid)
         push = ok
         if (!ok) {
-          setMessage('Activa las notificaciones del navegador para avisos en la PWA.')
+          setMessage(t('profile.enableBrowserNotifs'))
         }
       }
       await updateNotifications({
@@ -505,11 +505,11 @@ export function ProfilePage() {
         activitiesPublic,
       })
       if (next.followAlertsPush !== true || push) {
-        setMessage('Avisos de comunidad guardados.')
+        setMessage(t('profile.communitySaved'))
       }
     } catch (error) {
       console.error('[profile] follow alerts', error)
-      setMessage('No se pudieron guardar los avisos de comunidad.')
+      setMessage(t('profile.communityError'))
     } finally {
       setAlertsBusy(false)
     }
@@ -534,7 +534,7 @@ export function ProfilePage() {
       })
       setMessage(okMessage)
     } catch {
-      setMessage('No se pudo guardar la preferencia.')
+      setMessage(t('profile.prefError'))
     } finally {
       setAlertsBusy(false)
     }
@@ -549,13 +549,13 @@ export function ProfilePage() {
         return
       }
       await navigator.clipboard.writeText(url)
-      setMessage('Enlace de tu perfil copiado.')
+      setMessage(t('profile.linkCopied'))
     } catch {
       // Compartir cancelado: nada que hacer.
     }
   }
 
-  const planLabel = trialing ? 'Prueba Premium' : profile?.plan === 'premium' ? 'Premium' : 'Free'
+  const planLabel = trialing ? t('profile.trial') : profile?.plan === 'premium' ? 'Premium' : 'Free'
   const isPremium = trialing || profile?.plan === 'premium'
   const native = isNativeApp()
   const registered = Boolean(user && !user.isAnonymous)
@@ -567,10 +567,10 @@ export function ProfilePage() {
   if (!user) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-12 pb-24">
-        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Perfil</h1>
-        <p className="mt-4 text-[var(--color-stone)]">Aún no has iniciado sesión.</p>
+        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('nav.profile')}</h1>
+        <p className="mt-4 text-[var(--color-stone)]">{t('profile.notSignedIn')}</p>
         <Link to="/login" className="mt-4 inline-block">
-          <Button>Entrar</Button>
+          <Button>{t('auth.signIn')}</Button>
         </Link>
       </main>
     )
@@ -589,11 +589,11 @@ export function ProfilePage() {
         meta={
           [
             publicProfile?.city ? `📍 ${publicProfile.city}` : null,
-            getBikeModality(profile?.bikePreferences.bikeType ?? bikeType).label,
-            memberSince ? `en PedalMap desde ${memberSince}` : null,
+            t(`bike.${profile?.bikePreferences.bikeType ?? bikeType}.label`),
+            memberSince ? t('profile.memberSince', { date: memberSince }) : null,
           ]
             .filter(Boolean)
-            .join(' · ') || (user.isAnonymous ? 'Sesión de invitado' : '')
+            .join(' · ') || (user.isAnonymous ? t('profile.guestSession') : '')
         }
         bio={!editing ? publicProfile?.bio : null}
         extras={
@@ -621,10 +621,10 @@ export function ProfilePage() {
           registered ? (
             <>
               <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
-                {editing ? 'Cerrar' : 'Editar perfil'}
+                {editing ? t('common.close') : t('profile.edit')}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => void handleShareProfile()} aria-label="Compartir mi perfil">
-                Compartir
+              <Button size="sm" variant="ghost" onClick={() => void handleShareProfile()} aria-label={t('profile.shareMine')}>
+                {t('share.button')}
               </Button>
             </>
           ) : null
@@ -633,28 +633,28 @@ export function ProfilePage() {
         {editing && registered ? (
           <div className="mt-4 space-y-3 rounded-2xl bg-[var(--color-mist)]/50 p-4 ring-1 ring-[var(--color-fog)]">
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Nombre público</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">{t('profile.publicName')}</span>
               <input
                 type="text"
                 value={nameDraft}
                 onChange={(e) => setNameDraft(e.target.value.slice(0, 60))}
-                placeholder="Cómo te verán otros ciclistas"
+                placeholder={t('profile.namePh')}
                 className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Bio pública</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">{t('profile.publicBio')}</span>
               <textarea
                 value={bioDraft}
                 onChange={(e) => setBioDraft(e.target.value.slice(0, 280))}
                 rows={3}
-                placeholder="Cómo ruedas: zona, bici, objetivos…"
+                placeholder={t('profile.bioPh')}
                 className="mt-1 w-full rounded-xl border-0 bg-white px-3 py-2 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
               <span className="block text-right text-xs text-[var(--color-stone)]">{bioDraft.length}/280</span>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Ciudad</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">{t('profile.city')}</span>
               <input
                 type="text"
                 value={cityDraft}
@@ -664,7 +664,7 @@ export function ProfilePage() {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Tu bici</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">{t('profile.yourBike')}</span>
               <input
                 type="text"
                 value={bikeModelDraft}
@@ -681,7 +681,7 @@ export function ProfilePage() {
                   inputMode="url"
                   value={stravaDraft}
                   onChange={(e) => setStravaDraft(e.target.value.slice(0, 120))}
-                  placeholder="Enlace a tu perfil"
+                  placeholder={t('profile.linkPh')}
                   className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
                 />
               </label>
@@ -697,21 +697,21 @@ export function ProfilePage() {
               </label>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="text-[var(--color-stone)]">Toca 📷 en la foto o la portada para cambiarlas.</span>
+              <span className="text-[var(--color-stone)]">{t('profile.tapCamera')}</span>
               {publicProfile?.avatar ? (
                 <button type="button" onClick={() => void handleRemoveAvatar()} className="font-semibold text-[var(--color-danger)]">
-                  Quitar foto
+                  {t('profile.removePhoto')}
                 </button>
               ) : null}
               {banner ? (
                 <button type="button" onClick={() => void handleRemoveBanner()} className="font-semibold text-[var(--color-danger)]">
-                  Quitar portada
+                  {t('profile.removeBanner')}
                 </button>
               ) : null}
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                Cancelar
+                {t('common.cancel')}
               </Button>
               <Button
                 variant="secondary"
@@ -719,7 +719,7 @@ export function ProfilePage() {
                 disabled={bioSaving}
                 onClick={() => void handleSaveBio().then((ok) => ok && setEditing(false))}
               >
-                {bioSaving ? 'Guardando…' : 'Guardar'}
+                {bioSaving ? t('profile.saving') : t('ready.save')}
               </Button>
             </div>
           </div>
@@ -730,8 +730,8 @@ export function ProfilePage() {
             role="alert"
             className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
           >
-            <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
-            <p className="mt-1">Revisa tu método de pago para evitar una interrupción de Premium.</p>
+            <p className="font-semibold">{t('profile.paymentProblem')}</p>
+            <p className="mt-1">{t('profile.paymentProblemBody')}</p>
             {canPurchaseInApp() ? (
               <Button
                 type="button"
@@ -740,7 +740,7 @@ export function ProfilePage() {
                 disabled={billingPortalBusy}
                 onClick={() => void handleOpenBillingPortal()}
               >
-                {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
+                {billingPortalBusy ? t('profile.openingPortal') : t('profile.reviewPayment')}
               </Button>
             ) : null}
           </div>
@@ -764,13 +764,13 @@ export function ProfilePage() {
       {/* Pestañas */}
       <div
         role="tablist"
-        aria-label="Secciones del perfil"
+        aria-label={t('profile.sections')}
         className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-20 mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-[var(--color-fog)] backdrop-blur"
       >
         {(
           [
-            ['actividad', 'Actividad'],
-            ['ajustes', 'Ajustes'],
+            ['actividad', t('profile.tabActivity')],
+            ['ajustes', t('profile.tabSettings')],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -791,21 +791,21 @@ export function ProfilePage() {
       </div>
 
       {tab === 'actividad' ? (
-        <div className="mt-4 space-y-4" role="tabpanel" aria-label="Actividad">
+        <div className="mt-4 space-y-4" role="tabpanel" aria-label={t('profile.tabActivity')}>
           {!registered ? (
             <div className="rounded-3xl bg-white p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
-              Crea una cuenta para guardar tus salidas, ver tus estadísticas y seguir a otros ciclistas.
+              {t('profile.createAccountPitch')}
               <Link to="/register" className="mt-3 block">
-                <Button>Crear cuenta gratis</Button>
+                <Button>{t('planner.createFreeAccount')}</Button>
               </Link>
             </div>
           ) : (
             <>
               <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Esta semana</h2>
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('profile.thisWeek')}</h2>
                   <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
-                    Ver salidas
+                    {t('profile.viewRides')}
                   </Link>
                 </div>
                 {statsLoading ? (
@@ -816,10 +816,10 @@ export function ProfilePage() {
                   </div>
                 ) : (
                   <div className="mt-3 grid grid-cols-4 gap-2">
-                    <Stat icon="🚴" label="Salidas" value={String(weekStats.rides)} />
-                    <Stat icon="📏" label="Distancia" value={formatDistance(weekStats.distanceMeters)} />
-                    <Stat icon="⛰️" label="Desnivel" value={formatElevation(weekStats.elevationGainMeters)} />
-                    <Stat icon="⏱️" label="Tiempo" value={formatDuration(weekStats.movingSeconds)} />
+                    <Stat icon="🚴" label={t('profile.rides')} value={String(weekStats.rides)} />
+                    <Stat icon="📏" label={t('summary.distance')} value={formatDistance(weekStats.distanceMeters)} />
+                    <Stat icon="⛰️" label={t('climb.gain')} value={formatElevation(weekStats.elevationGainMeters)} />
+                    <Stat icon="⏱️" label={t('summary.time')} value={formatDuration(weekStats.movingSeconds)} />
                   </div>
                 )}
 
@@ -827,17 +827,17 @@ export function ProfilePage() {
                   {new Date().getFullYear()}
                 </h3>
                 <div className="mt-2 grid grid-cols-4 gap-2">
-                  <Stat label="Salidas" value={String(yearStats.rides)} />
+                  <Stat label={t('profile.rides')} value={String(yearStats.rides)} />
                   <Stat label="Km" value={formatDistance(yearStats.distanceMeters)} />
-                  <Stat label="Desnivel" value={formatElevation(yearStats.elevationGainMeters)} />
-                  <Stat label="Tiempo" value={formatDuration(yearStats.movingSeconds)} />
+                  <Stat label={t('climb.gain')} value={formatElevation(yearStats.elevationGainMeters)} />
+                  <Stat label={t('summary.time')} value={formatDuration(yearStats.movingSeconds)} />
                 </div>
                 <ActivityHeatmap days={heatDays} className="mt-4" />
               </section>
 
               <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Hitos</h2>
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('profile.milestones')}</h2>
                   <span className="text-xs font-semibold text-[var(--color-stone)]">
                     {milestones.filter((m) => m.unlocked).length}/{milestones.length}
                   </span>
@@ -872,16 +872,16 @@ export function ProfilePage() {
 
               <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Últimas salidas</h2>
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('profile.latestRides')}</h2>
                   <Link to="/actividades" className="text-sm font-semibold text-[var(--color-trail)]">
-                    Todas
+                    {t('profile.all')}
                   </Link>
                 </div>
                 {recentActivities.length === 0 ? (
                   <EmptyState
                     icon="🚴"
-                    text="Aún no hay salidas. Graba en vivo o conecta tu GPS para importarlas."
-                    action={{ to: '/actividades/conectar', label: 'Conectar GPS' }}
+                    text={t('profile.noRides')}
+                    action={{ to: '/actividades/conectar', label: t('connect.title') }}
                   />
                 ) : (
                   <ul className="mt-3 space-y-2">
@@ -917,16 +917,16 @@ export function ProfilePage() {
 
               <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Mis rutas</h2>
+                  <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{t('nav.myRoutes')}</h2>
                   <Link to="/my-routes" className="text-sm font-semibold text-[var(--color-trail)]">
-                    Todas
+                    {t('profile.all')}
                   </Link>
                 </div>
                 {recentRoutes.length === 0 ? (
                   <EmptyState
                     icon="🗺️"
-                    text="Todavía no has guardado rutas."
-                    action={{ to: '/route-planner', label: 'Crear una ruta' }}
+                    text={t('profile.noRoutes')}
+                    action={{ to: '/route-planner', label: t('profile.createRoute') }}
                   />
                 ) : (
                   <ul className="mt-3 space-y-2">
@@ -953,7 +953,7 @@ export function ProfilePage() {
                             </span>
                             {route.id === publicProfile?.featuredRouteId ? (
                               <span className="shrink-0 rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-ink)]">
-                                Destacada
+                                {t('profile.featured')}
                               </span>
                             ) : null}
                             <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
@@ -964,7 +964,7 @@ export function ProfilePage() {
                               onClick={() => void handleFeature(route.id)}
                               className="ml-[4.75rem] mt-0.5 text-xs font-semibold text-[var(--color-trail)]"
                             >
-                              {route.id === publicProfile?.featuredRouteId ? 'Quitar de destacada' : '📌 Destacar en mi perfil'}
+                              {route.id === publicProfile?.featuredRouteId ? t('profile.unfeature') : `📌 ${t('profile.feature')}`}
                             </button>
                           ) : null}
                         </li>
@@ -977,54 +977,54 @@ export function ProfilePage() {
           )}
         </div>
       ) : (
-        <div className="mt-5 space-y-6" role="tabpanel" aria-label="Ajustes">
+        <div className="mt-5 space-y-6" role="tabpanel" aria-label={t('profile.tabSettings')}>
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/85 px-4 py-3 ring-1 ring-[var(--color-fog)]">
             <span className="text-sm font-semibold text-[var(--color-forest)]">🌐 {t('language.label')}</span>
             <LanguageSelect />
           </div>
-          <SettingsGroup title="Suscripción" id="suscripcion">
+          <SettingsGroup title={t('profile.subscription')} id="suscripcion">
             <LinkRow
               icon={isPremium ? '⭐' : '🚲'}
               label={
                 trialing
-                  ? `Prueba Premium${toDateOrNull(trialEnd) ? ` · hasta ${toDateOrNull(trialEnd)!.toLocaleDateString(APP_LOCALE)}` : ''}`
+                  ? `${t('profile.trial')}${toDateOrNull(trialEnd) ? ` · ${t('profile.until', { date: toDateOrNull(trialEnd)!.toLocaleDateString(APP_LOCALE) })}` : ''}`
                   : isPremium
-                    ? 'PedalMap Premium activo'
-                    : 'Plan Free'
+                    ? t('profile.premiumActive')
+                    : t('profile.freePlan')
               }
               hint={
                 isPremium
-                  ? 'Rutas ilimitadas, todas las alternativas y avisos de viento en todas tus rutas.'
-                  : `Pasa a Premium: ${ANNUAL_TRIAL_DAYS} días de prueba en el plan anual.`
+                  ? t('profile.premiumPerks')
+                  : t('profile.goPremium', { days: ANNUAL_TRIAL_DAYS })
               }
               to="/premium"
             />
             {isPremium && native && isPlayBillingAvailable() ? (
-              <LinkRow icon="🧾" label="Gestionar suscripción" hint="Cambiar o cancelar en Google Play" href={PLAY_MANAGE_SUBSCRIPTION_URL} />
+              <LinkRow icon="🧾" label={t('profile.manageSub')} hint={t('profile.manageSubHint')} href={PLAY_MANAGE_SUBSCRIPTION_URL} />
             ) : null}
             {isPremium && !native && canPurchaseInApp() && subscriptionStatus ? (
               <LinkRow
                 icon="🧾"
-                label={billingPortalBusy ? 'Abriendo portal…' : 'Facturas y método de pago'}
-                hint="Portal seguro de Stripe"
+                label={billingPortalBusy ? t('profile.openingPortal') : t('profile.invoices')}
+                hint={t('profile.stripePortal')}
                 onClick={() => void handleOpenBillingPortal()}
               />
             ) : null}
             {registered && (ownsGrupetaPack || (!isPremium && (canPurchaseInApp() || isPlayBillingAvailable()))) ? (
               <LinkRow
                 icon="👥"
-                label={ownsGrupetaPack ? 'Gestionar Pack Grupeta' : 'Pack Grupeta'}
-                hint={ownsGrupetaPack ? 'Asigna hasta 3 emails de tu grupeta.' : '4 Premium por 14,99 €/mes o 119,99 €/año.'}
+                label={ownsGrupetaPack ? t('profile.manageGrupeta') : t('profile.grupeta')}
+                hint={ownsGrupetaPack ? t('profile.grupetaAssign') : t('profile.grupetaPrice')}
                 to="/premium#grupeta"
               />
             ) : null}
-            <LinkRow icon="🎁" label="Regalar Premium" hint="Tarjeta regalo de un año" to="/regalo" />
+            <LinkRow icon="🎁" label={t('profile.giftPremium')} hint={t('profile.giftPremiumHint')} to="/regalo" />
           </SettingsGroup>
 
           <SettingsGroup
-            title="Bici y rutas"
+            title={t('profile.bikeAndRoutes')}
             id="bici"
-            description="Se aplican al abrir el planificador. Puedes cambiarlas en cada ruta."
+            description={t('profile.bikePrefsDesc')}
           >
             <div className="space-y-4 p-4">
               <BikeSelector value={bikeType} onChange={setBikeType} />
@@ -1033,47 +1033,47 @@ export function ProfilePage() {
                 onChange={setPreferences}
                 profile={profile}
                 onLimitReached={() =>
-                  setMessage('Free permite hasta 2 filtros a la vez. Quita uno o pasa a Premium.')
+                  setMessage(t('profile.freeFilterLimit'))
                 }
               />
               <Button disabled={saving} onClick={() => void handleSavePrefs()} className="w-full sm:w-auto">
-                {saving ? 'Guardando…' : 'Guardar preferencias'}
+                {saving ? t('profile.saving') : t('profile.savePrefs')}
               </Button>
             </div>
           </SettingsGroup>
 
           {registered ? (
-            <SettingsGroup title="Notificaciones" id="notificaciones">
+            <SettingsGroup title={t('profile.notifications')} id="notificaciones">
               <ToggleRow
                 icon="🌬️"
-                label="Avisos de mejor ventana de viento"
-                hint={`En las rutas que marques en Mis rutas (próximas ${WIND_ALERT.maxHoursAhead} h). Free: ${FREE_TRIALS.windAlertRoutes} ruta · Premium: todas.`}
+                label={t('profile.windAlerts')}
+                hint={t('profile.windAlertsHint', { hours: WIND_ALERT.maxHoursAhead, n: FREE_TRIALS.windAlertRoutes })}
                 checked={windAlertsEnabled}
                 disabled={alertsBusy}
                 onChange={(next) => void setWindAlerts({ windAlertsEnabled: next })}
               />
               <ToggleRow
                 icon="✉️"
-                label="Avisos de viento también por email"
-                hint={`Desde ${BRAND_EMAILS.alerts}`}
+                label={t('profile.windEmail')}
+                hint={t('profile.from', { email: BRAND_EMAILS.alerts })}
                 checked={windAlertsEmail}
                 disabled={alertsBusy || !windAlertsEnabled}
                 onChange={(next) => void setWindAlerts({ windAlertsEnabled: true, windAlertsEmail: next })}
               />
               <ToggleRow
                 icon="👋"
-                label="Email cuando alguien me sigue"
+                label={t('profile.followEmail')}
                 checked={followAlertsEmail}
                 disabled={alertsBusy}
                 onChange={(next) => void setFollowAlerts({ followAlertsEmail: next })}
               />
               <ToggleRow
                 icon="🔔"
-                label={native ? 'Notificaciones en el móvil' : 'Notificaciones en la app instalada'}
+                label={native ? t('profile.pushPhone') : t('profile.pushPwa')}
                 hint={
                   native
-                    ? 'Nuevos seguidores y avisos de tus rutas.'
-                    : 'Instala PedalMap (iPhone: Safari → Compartir → Añadir a pantalla de inicio; Android: Chrome → Instalar app) y acepta los avisos.'
+                    ? t('profile.pushHint')
+                    : t('profile.installHint')
                 }
                 checked={followAlertsPush}
                 disabled={alertsBusy}
@@ -1081,8 +1081,8 @@ export function ProfilePage() {
               />
               <ToggleRow
                 icon="💡"
-                label="Consejos y avisos de mi cuenta"
-                hint="Bienvenida, ayuda con tu primera ruta y aviso antes de que acabe la prueba. El aviso de pago fallido llega siempre."
+                label={t('profile.tipsEmail')}
+                hint={t('profile.tipsEmailHint')}
                 checked={lifecycleEmails}
                 disabled={alertsBusy}
                 testId="lifecycle-emails-toggle"
@@ -1090,8 +1090,8 @@ export function ProfilePage() {
                   void saveNotificationPatch(
                     { lifecycleEmails: next },
                     next
-                      ? 'Recibirás consejos y avisos de tu cuenta por email.'
-                      : 'No te enviaremos más consejos por email. Los avisos de pago fallido siguen llegando.',
+                      ? t('profile.tipsOn')
+                      : t('profile.tipsOff'),
                   )
                 }
               />
@@ -1099,42 +1099,42 @@ export function ProfilePage() {
           ) : null}
 
           {registered ? (
-            <SettingsGroup title="Privacidad" id="privacidad">
+            <SettingsGroup title={t('footer.privacy')} id="privacidad">
               <ToggleRow
                 icon="🌍"
-                label="Permitir salidas públicas"
-                hint="Podrás marcar salidas como públicas en tu ficha de ciclista. Por defecto siguen privadas."
+                label={t('profile.allowPublicRides')}
+                hint={t('profile.allowPublicRidesHint')}
                 checked={activitiesPublic}
                 disabled={alertsBusy}
                 onChange={(next) =>
                   void saveNotificationPatch(
                     { activitiesPublic: next },
                     next
-                      ? 'Las nuevas salidas pueden publicarse en tu perfil (márcalas en cada salida).'
-                      : 'Salidas públicas desactivadas por defecto.',
+                      ? t('profile.publicRidesOn')
+                      : t('profile.publicRidesOff'),
                   )
                 }
               />
               <ToggleRow
                 icon="🔎"
-                label="Aparecer en Explorar"
-                hint="Si lo desactivas, no sales en las búsquedas ni en «cerca de ti». Tu enlace de perfil y tus rutas públicas siguen funcionando."
+                label={t('profile.discoverable')}
+                hint={t('profile.discoverableHint')}
                 checked={publicProfile?.discoverable !== false}
                 disabled={alertsBusy || !publicProfile}
                 onChange={(next) =>
                   void saveExtras(
                     { discoverable: next },
-                    next ? 'Vuelves a aparecer en Explorar.' : 'Ya no apareces en Explorar.',
-                  ).catch(() => setMessage('No se pudo guardar la preferencia.'))
+                    next ? t('profile.discoverableOn') : t('profile.discoverableOff'),
+                  ).catch(() => setMessage(t('profile.prefError')))
                 }
               />
-              <LinkRow icon="👤" label="Ver mi perfil público" hint="Así te ven los demás ciclistas" to={`/ciclista/${user.uid}`} />
+              <LinkRow icon="👤" label={t('profile.viewPublic')} hint={t('profile.viewPublicHint')} to={`/ciclista/${user.uid}`} />
               <details className="group">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-mist)]/60">
                   <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-mist)] text-lg">
                     🚫
                   </span>
-                  <span className="flex-1 text-sm font-semibold text-[var(--color-forest)]">Ciclistas bloqueados</span>
+                  <span className="flex-1 text-sm font-semibold text-[var(--color-forest)]">{t('profile.blocked')}</span>
                   <span aria-hidden className="text-lg text-[var(--color-stone)] transition group-open:rotate-90">›</span>
                 </summary>
                 <BlockedUsersSettings uid={user.uid} onMessage={setMessage} />
@@ -1143,24 +1143,24 @@ export function ProfilePage() {
           ) : null}
 
           {registered ? (
-            <SettingsGroup title="Conexiones" id="conexiones">
-              <LinkRow icon="⌚" label="Conectar GPS y Strava" hint="Importa tus salidas de Garmin, Wahoo, Strava…" to="/actividades/conectar" />
+            <SettingsGroup title={t('profile.connections')} id="conexiones">
+              <LinkRow icon="⌚" label={t('profile.connectGps')} hint={t('profile.connectGpsHint')} to="/actividades/conectar" />
             </SettingsGroup>
           ) : null}
 
-          <SettingsGroup title="Ayuda y legal" id="ayuda">
-            <LinkRow icon="💬" label="Contactar con soporte" hint={BRAND_EMAILS.support} href={`mailto:${BRAND_EMAILS.support}`} />
-            <LinkRow icon="🔒" label="Privacidad" to="/privacidad" />
-            <LinkRow icon="📄" label="Términos de uso" to="/terminos" />
-            {!native ? <LinkRow icon="🍪" label="Cookies" to="/cookies" /> : null}
+          <SettingsGroup title={t('profile.helpLegal')} id="ayuda">
+            <LinkRow icon="💬" label={t('profile.support')} hint={BRAND_EMAILS.support} href={`mailto:${BRAND_EMAILS.support}`} />
+            <LinkRow icon="🔒" label={t('footer.privacy')} to="/privacidad" />
+            <LinkRow icon="📄" label={t('profile.termsOfUse')} to="/terminos" />
+            {!native ? <LinkRow icon="🍪" label={t('footer.cookies')} to="/cookies" /> : null}
           </SettingsGroup>
 
-          <SettingsGroup title="Cuenta" id="cuenta">
+          <SettingsGroup title={t('profile.account')} id="cuenta">
             <div className="px-4 py-3 text-xs text-[var(--color-stone)]">
-              {profile?.email || (user.isAnonymous ? 'Sesión de invitado' : '')}
+              {profile?.email || (user.isAnonymous ? t('profile.guestSession') : '')}
               {appVersion ? ` · PedalMap ${appVersion}` : ''}
             </div>
-            <LinkRow icon="↩️" label="Cerrar sesión" onClick={() => void logout()} trailing={<span />} />
+            <LinkRow icon="↩️" label={t('auth.signOut')} onClick={() => void logout()} trailing={<span />} />
           </SettingsGroup>
 
           {registered ? <DeleteAccountSection onDeleted={logout} /> : null}
