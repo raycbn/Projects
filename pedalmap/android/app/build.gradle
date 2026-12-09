@@ -1,4 +1,9 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// Health Connect: los permisos de salud solo entran en el AAB con -PhealthConnect=true,
+// después de completar la declaración de Health Connect en Play Console.
+def healthConnectEnabled = (project.findProperty('healthConnect') ?: 'false').toString() == 'true'
 
 android {
     namespace = "com.pedalmap.app"
@@ -11,6 +16,7 @@ android {
         versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
         versionName((project.findProperty('versionName') ?: '1.0').toString())
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "boolean", "HEALTH_CONNECT", healthConnectEnabled ? "true" : "false"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -34,6 +40,15 @@ android {
             }
         }
         hasReleaseSigning = true
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    if (healthConnectEnabled) {
+        sourceSets.debug.manifest.srcFile 'src/healthconnect/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'src/healthconnect/AndroidManifest.xml'
     }
 
     buildTypes {
@@ -62,6 +77,9 @@ dependencies {
     // Google Play Billing (Premium en la app). La 7 deja de aceptarse en Play el 31-ago-2026.
     implementation "com.android.billingclient:billing:8.3.0"
     implementation "com.google.firebase:firebase-auth:23.2.0"
+    // Health Connect (salidas de Samsung Health, Fitbit y otras apps del móvil).
+    implementation "androidx.health.connect:connect-client:1.1.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
@@ -70,6 +88,12 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

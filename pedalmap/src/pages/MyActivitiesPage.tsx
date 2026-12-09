@@ -10,6 +10,7 @@ import {
   type GpsProviderStatus,
 } from '@/services/GpsSyncService'
 import { stravaService } from '@/services/StravaService'
+import { healthConnectService } from '@/services/HealthConnectService'
 import type { Activity, ActivityTrackPoint } from '@/domain/types'
 import {
   formatDistance,
@@ -124,6 +125,33 @@ export function MyActivitiesPage() {
       setMessage(messages[reason] || `No se pudo activar la sincronización (${reason}).`)
     }
   }, [params])
+
+  // App Android con Health Connect conectado: trae las salidas nuevas al abrir Actividades
+  // (Android no deja leer recorridos de otras apps en segundo plano). Una vez por sesión.
+  useEffect(() => {
+    if (!user || user.isAnonymous || !firebaseReady) return
+    let cancelled = false
+    void (async () => {
+      try {
+        if (sessionStorage.getItem('pm_hc_synced') === '1') return
+        const hc = await healthConnectService.availability()
+        if (!hc?.declared || !hc.granted) return
+        sessionStorage.setItem('pm_hc_synced', '1')
+        const known = new Set(items.map((a) => a.externalId).filter((x): x is string => Boolean(x)))
+        const r = await healthConnectService.syncRecent((input) => activityRepository.importFinished(user.uid, input), known)
+        if (!cancelled && r.imported > 0) {
+          await reload()
+          setMessage(`${r.imported} salidas nuevas desde Health Connect.`)
+        }
+      } catch (err) {
+        console.warn('[activities] health connect', err)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, firebaseReady])
 
   useEffect(() => {
     let cancelled = false
