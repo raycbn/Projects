@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { displayRouteTitle } from '@/lib/approximatePlace'
+import { profilePhoto } from '@/services/ProfileMediaService'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
 import { useBlockedUsers } from '@/hooks/useBlockedUsers'
@@ -438,7 +440,7 @@ export function ExplorePage() {
                           <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-trail)]">
                             Demo · {route.area}
                           </p>
-                          <h2 className="route-title-card">{route.title}</h2>
+                          <h2 className="route-title-card">{displayRouteTitle(route.title)}</h2>
                           <p className="text-xs text-[var(--color-stone)]">
                             {route.bikeType} · {formatDistance(route.distanceMeters)} ·{' '}
                             {formatElevation(route.elevationGainMeters)}
@@ -487,8 +489,8 @@ export function ExplorePage() {
                         className="flex min-w-[7.5rem] shrink-0 flex-col items-center gap-2 rounded-2xl bg-white/80 px-3 py-3 ring-1 ring-[var(--color-fog)]"
                       >
                         <Link to={`/ciclista/${person.uid}`} className="flex w-full flex-col items-center gap-2">
-                          {person.photoURL ? (
-                            <img src={person.photoURL} alt="" className="h-11 w-11 rounded-full object-cover" />
+                          {profilePhoto(person) ? (
+                            <img src={profilePhoto(person)!} alt="" className="h-11 w-11 rounded-full object-cover" />
                           ) : (
                             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-mist)] text-sm font-bold text-[var(--color-forest)]">
                               {name.slice(0, 1).toUpperCase()}
@@ -627,8 +629,8 @@ export function ExplorePage() {
                         to={`/ciclista/${person.uid}`}
                         className="flex min-w-0 flex-1 items-center gap-3"
                       >
-                        {person.photoURL ? (
-                          <img src={person.photoURL} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                        {profilePhoto(person) ? (
+                          <img src={profilePhoto(person)!} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
                         ) : (
                           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-mist)] text-sm font-bold text-[var(--color-forest)]">
                             {name.slice(0, 1).toUpperCase()}
@@ -807,7 +809,7 @@ function RouteRow({
               {authorLabel}
             </p>
           ) : null}
-          <h2 className="route-title-card">{route.title}</h2>
+          <h2 className="route-title-card">{displayRouteTitle(route.title)}</h2>
           <p className="text-xs text-[var(--color-stone)]">
             {route.bikeType} · {formatDistance(route.stats.distanceMeters)} ·{' '}
             {formatElevation(route.stats.elevationGainMeters)}

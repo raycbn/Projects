@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { displayRouteTitle } from '@/lib/approximatePlace'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { App as CapacitorApp } from '@capacitor/app'
 import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
@@ -33,6 +34,18 @@ import { toDateOrNull } from '@/lib/toDate'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
 import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
+import { ProfileHero, type FollowListKind } from '@/components/profile/ProfileHero'
+import { FollowListSheet } from '@/components/profile/FollowListSheet'
+import {
+  AVATAR_MAX_CHARS,
+  AVATAR_SIZE,
+  BANNER_HEIGHT,
+  BANNER_MAX_CHARS,
+  BANNER_WIDTH,
+  compressImage,
+  ImageTooLargeError,
+  profileMediaService,
+} from '@/services/ProfileMediaService'
 import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection'
 import { doc, getDoc } from 'firebase/firestore'
 import { getDb } from '@/lib/firebase'
@@ -74,6 +87,11 @@ export function ProfilePage() {
   const [billingPortalBusy, setBillingPortalBusy] = useState(false)
   const [ownsGrupetaPack, setOwnsGrupetaPack] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [banner, setBanner] = useState<string | null>(null)
+  const [mediaBusy, setMediaBusy] = useState<'avatar' | 'banner' | null>(null)
+  const [followList, setFollowList] = useState<FollowListKind | null>(null)
+  const navigate = useNavigate()
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: 'actividad' | 'ajustes' = searchParams.get('tab') === 'ajustes' ? 'ajustes' : 'actividad'
@@ -102,11 +120,12 @@ export function ProfilePage() {
 
   const displayName = useMemo(
     () =>
+      resolvePublicDisplayName(publicProfile?.displayName, null) ||
       resolvePublicDisplayName(profile?.displayName ?? user?.displayName, profile?.email ?? user?.email) ||
       (user?.isAnonymous ? 'Invitado' : 'Ciclista'),
-    [profile?.displayName, profile?.email, user?.displayName, user?.email, user?.isAnonymous],
+    [publicProfile?.displayName, profile?.displayName, profile?.email, user?.displayName, user?.email, user?.isAnonymous],
   )
-  const photoURL = profile?.photoURL || user?.photoURL || null
+  const photoURL = publicProfile?.avatar || profile?.photoURL || user?.photoURL || null
   const yearStats = useMemo(() => sumYearStats(activities), [activities])
   const weekStats = useMemo(() => sumWeekStats(activities), [activities])
   const heatDays = useMemo(() => buildYearHeatmap(activities), [activities])
@@ -224,6 +243,10 @@ export function ProfilePage() {
         setPublicProfile(pub)
         setBioDraft(pub?.bio || '')
         setCityDraft(pub?.city || '')
+        setNameDraft(pub?.displayName || '')
+        void profileMediaService.getBanner(user.uid).then((b) => {
+          if (!cancelled) setBanner(b)
+        })
         setActivities(acts)
         setRoutes(ownRoutes)
       } catch (error) {
@@ -283,6 +306,7 @@ export function ProfilePage() {
         email: user.email ?? profile?.email,
         bio: bioDraft.trim().slice(0, 280),
         city: cityDraft.trim().slice(0, 40) || null,
+        ...(nameDraft.trim() ? { displayNameOverride: nameDraft.trim() } : {}),
       })
       const pub = await communityService.getPublicProfile(user.uid)
       setPublicProfile(pub)
@@ -292,6 +316,70 @@ export function ProfilePage() {
       setMessage('No se pudo guardar la bio.')
     } finally {
       setBioSaving(false)
+    }
+  }
+
+  async function handlePickAvatar(file: File) {
+    if (!user || user.isAnonymous) return
+    setMediaBusy('avatar')
+    try {
+      const avatar = await compressImage(file, AVATAR_SIZE, AVATAR_SIZE, AVATAR_MAX_CHARS)
+      await communityService.upsertPublicProfile({
+        uid: user.uid,
+        displayName: profile?.displayName ?? user.displayName,
+        email: user.email ?? profile?.email,
+        avatar,
+      })
+      setPublicProfile((prev) => (prev ? { ...prev, avatar } : prev))
+      setMessage('Foto de perfil actualizada.')
+    } catch (error) {
+      console.warn('[perfil] avatar', error)
+      setMessage(error instanceof ImageTooLargeError ? 'Esa imagen es demasiado pesada. Prueba con otra.' : 'No se pudo cambiar la foto.')
+    } finally {
+      setMediaBusy(null)
+    }
+  }
+
+  async function handlePickBanner(file: File) {
+    if (!user || user.isAnonymous) return
+    setMediaBusy('banner')
+    try {
+      const next = await compressImage(file, BANNER_WIDTH, BANNER_HEIGHT, BANNER_MAX_CHARS)
+      await profileMediaService.setBanner(user.uid, next)
+      setBanner(next)
+      setMessage('Portada actualizada.')
+    } catch (error) {
+      console.warn('[perfil] banner', error)
+      setMessage(error instanceof ImageTooLargeError ? 'Esa imagen es demasiado pesada. Prueba con otra.' : 'No se pudo cambiar la portada.')
+    } finally {
+      setMediaBusy(null)
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!user) return
+    try {
+      await communityService.upsertPublicProfile({
+        uid: user.uid,
+        displayName: profile?.displayName ?? user.displayName,
+        email: user.email ?? profile?.email,
+        avatar: null,
+      })
+      setPublicProfile((prev) => (prev ? { ...prev, avatar: null } : prev))
+      setMessage('Foto quitada: se usa la de tu cuenta.')
+    } catch {
+      setMessage('No se pudo quitar la foto.')
+    }
+  }
+
+  async function handleRemoveBanner() {
+    if (!user) return
+    try {
+      await profileMediaService.setBanner(user.uid, null)
+      setBanner(null)
+      setMessage('Portada quitada.')
+    } catch {
+      setMessage('No se pudo quitar la portada.')
     }
   }
 
@@ -426,158 +514,145 @@ export function ProfilePage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 pb-28 pt-4 sm:pt-8">
-      <h1 className="sr-only">Perfil</h1>
 
       {/* Cabecera */}
-      <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[var(--color-fog)]">
-        <div className="relative h-32 overflow-hidden bg-[radial-gradient(120%_140%_at_0%_0%,var(--color-moss),var(--color-forest)_55%,var(--color-ink))] sm:h-40">
-          {coverPoints.length >= 2 ? (
-            <div className="absolute inset-0 flex items-center justify-center opacity-80">
-              <RouteThumb
-                points={coverPoints}
-                width={360}
-                height={120}
-                stroke="var(--color-signal)"
-                className="h-full w-full max-w-none"
+      <ProfileHero
+        name={displayName}
+        photo={photoURL}
+        banner={banner}
+        coverPoints={coverPoints}
+        badge={{ label: planLabel, highlight: Boolean(isPremium) }}
+        meta={
+          [
+            publicProfile?.city ? `📍 ${publicProfile.city}` : null,
+            getBikeModality(profile?.bikePreferences.bikeType ?? bikeType).label,
+            memberSince ? `en PedalMap desde ${memberSince}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ') || (user.isAnonymous ? 'Sesión de invitado' : '')
+        }
+        bio={!editing ? publicProfile?.bio : null}
+        counts={{
+          followers: publicProfile?.followersCount ?? 0,
+          following: publicProfile?.followingCount ?? 0,
+          routes: publicProfile?.routesPublicCount ?? routes.filter((r) => r.isPublic).length,
+        }}
+        onOpenList={registered ? setFollowList : undefined}
+        onOpenRoutes={registered ? () => navigate(`/ciclista/${user.uid}`) : undefined}
+        editable={registered}
+        busy={mediaBusy}
+        onPickAvatar={(f) => void handlePickAvatar(f)}
+        onPickBanner={(f) => void handlePickBanner(f)}
+        actions={
+          registered ? (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
+                {editing ? 'Cerrar' : 'Editar perfil'}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => void handleShareProfile()} aria-label="Compartir mi perfil">
+                Compartir
+              </Button>
+            </>
+          ) : null
+        }
+      >
+        {editing && registered ? (
+          <div className="mt-4 space-y-3 rounded-2xl bg-[var(--color-mist)]/50 p-4 ring-1 ring-[var(--color-fog)]">
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Nombre público</span>
+              <input
+                type="text"
+                value={nameDraft}
+                onChange={(e) => setNameDraft(e.target.value.slice(0, 60))}
+                placeholder="Cómo te verán otros ciclistas"
+                className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
-            </div>
-          ) : null}
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_40%,rgba(7,21,16,0.45))]" />
-          <span
-            className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
-              isPremium
-                ? 'bg-[var(--color-signal)] text-[var(--color-ink)]'
-                : 'bg-white/20 text-white backdrop-blur'
-            }`}
-          >
-            {planLabel}
-          </span>
-        </div>
-
-        <div className="px-5 pb-5">
-          <div className="relative z-10 -mt-12 flex items-end justify-between gap-3">
-            {photoURL ? (
-              <img
-                src={photoURL}
-                alt=""
-                className="h-24 w-24 rounded-full object-cover shadow-md ring-4 ring-white"
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Bio pública</span>
+              <textarea
+                value={bioDraft}
+                onChange={(e) => setBioDraft(e.target.value.slice(0, 280))}
+                rows={3}
+                placeholder="Cómo ruedas: zona, bici, objetivos…"
+                className="mt-1 w-full rounded-xl border-0 bg-white px-3 py-2 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
-            ) : (
-              <span className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--color-mist)] font-display text-3xl font-extrabold text-[var(--color-forest)] shadow-md ring-4 ring-white">
-                {displayName.slice(0, 1).toUpperCase()}
-              </span>
-            )}
-            {registered ? (
-              <div className="flex gap-2 pb-1">
-                <Button size="sm" variant="ghost" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
-                  {editing ? 'Cerrar' : 'Editar perfil'}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => void handleShareProfile()} aria-label="Compartir mi perfil">
-                  Compartir
-                </Button>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-3">
-            <p className="font-display text-2xl font-extrabold leading-tight text-[var(--color-forest)]">
-              {displayName}
-            </p>
-            <p className="mt-0.5 text-sm text-[var(--color-stone)]">
-              {[
-                publicProfile?.city ? `📍 ${publicProfile.city}` : null,
-                getBikeModality(profile?.bikePreferences.bikeType ?? bikeType).label,
-                memberSince ? `en PedalMap desde ${memberSince}` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ') || (user.isAnonymous ? 'Sesión de invitado' : '')}
-            </p>
-            {publicProfile?.bio && !editing ? (
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--color-forest)]">
-                {publicProfile.bio}
-              </p>
-            ) : null}
-          </div>
-
-          {registered ? (
-            <Link
-              to={`/ciclista/${user.uid}`}
-              className="mt-4 grid grid-cols-3 divide-x divide-[var(--color-fog)] rounded-2xl bg-[var(--color-mist)]/70 py-3 text-center transition hover:bg-[var(--color-mist)]"
-              aria-label="Ver mi perfil público"
-            >
-              <Counter value={publicProfile?.followersCount ?? 0} label="Seguidores" />
-              <Counter value={publicProfile?.followingCount ?? 0} label="Siguiendo" />
-              <Counter
-                value={publicProfile?.routesPublicCount ?? routes.filter((r) => r.isPublic).length}
-                label="Rutas públicas"
+              <span className="block text-right text-xs text-[var(--color-stone)]">{bioDraft.length}/280</span>
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Ciudad</span>
+              <input
+                type="text"
+                value={cityDraft}
+                onChange={(e) => setCityDraft(e.target.value.slice(0, 40))}
+                placeholder="Madrid, Barcelona…"
+                className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
               />
-            </Link>
-          ) : null}
-
-          {editing && registered ? (
-            <div className="mt-4 space-y-3 rounded-2xl bg-[var(--color-mist)]/50 p-4 ring-1 ring-[var(--color-fog)]">
-              <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Bio pública</span>
-                <textarea
-                  value={bioDraft}
-                  onChange={(e) => setBioDraft(e.target.value.slice(0, 280))}
-                  rows={3}
-                  placeholder="Cómo ruedas: zona, bici, objetivos…"
-                  className="mt-1 w-full rounded-xl border-0 bg-white px-3 py-2 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
-                />
-                <span className="block text-right text-xs text-[var(--color-stone)]">{bioDraft.length}/280</span>
-              </label>
-              <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Ciudad</span>
-                <input
-                  type="text"
-                  value={cityDraft}
-                  onChange={(e) => setCityDraft(e.target.value.slice(0, 40))}
-                  placeholder="Madrid, Barcelona…"
-                  className="mt-1 min-h-11 w-full rounded-xl border-0 bg-white px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
-                />
-              </label>
-              <p className="text-xs text-[var(--color-stone)]">
-                El nombre y la foto vienen de tu cuenta de acceso (Google o email).
-              </p>
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                  Cancelar
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={bioSaving}
-                  onClick={() => void handleSaveBio().then(() => setEditing(false))}
-                >
-                  {bioSaving ? 'Guardando…' : 'Guardar'}
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {subscriptionStatus === 'past_due' || subscriptionStatus === 'unpaid' ? (
-            <div
-              role="alert"
-              className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
-            >
-              <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
-              <p className="mt-1">Revisa tu método de pago para evitar una interrupción de Premium.</p>
-              {canPurchaseInApp() ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="mt-3"
-                  disabled={billingPortalBusy}
-                  onClick={() => void handleOpenBillingPortal()}
-                >
-                  {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
-                </Button>
+            </label>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="text-[var(--color-stone)]">Toca 📷 en la foto o la portada para cambiarlas.</span>
+              {publicProfile?.avatar ? (
+                <button type="button" onClick={() => void handleRemoveAvatar()} className="font-semibold text-[var(--color-danger)]">
+                  Quitar foto
+                </button>
+              ) : null}
+              {banner ? (
+                <button type="button" onClick={() => void handleRemoveBanner()} className="font-semibold text-[var(--color-danger)]">
+                  Quitar portada
+                </button>
               ) : null}
             </div>
-          ) : null}
-        </div>
-      </section>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={bioSaving}
+                onClick={() => void handleSaveBio().then(() => setEditing(false))}
+              >
+                {bioSaving ? 'Guardando…' : 'Guardar'}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {subscriptionStatus === 'past_due' || subscriptionStatus === 'unpaid' ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          >
+            <p className="font-semibold">Hay un problema con el cobro de tu suscripción.</p>
+            <p className="mt-1">Revisa tu método de pago para evitar una interrupción de Premium.</p>
+            {canPurchaseInApp() ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="mt-3"
+                disabled={billingPortalBusy}
+                onClick={() => void handleOpenBillingPortal()}
+              >
+                {billingPortalBusy ? 'Abriendo portal…' : 'Revisar pago en Stripe'}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </ProfileHero>
+
+      {followList && user ? (
+        <FollowListSheet
+          uid={user.uid}
+          kind={followList}
+          ownerName={displayName}
+          onClose={() => setFollowList(null)}
+          onFollowChange={(_, nowFollowing) =>
+            setPublicProfile((prev) =>
+              prev ? { ...prev, followingCount: Math.max(0, prev.followingCount + (nowFollowing ? 1 : -1)) } : prev,
+            )
+          }
+        />
+      ) : null}
 
       {/* Pestañas */}
       <div
@@ -761,7 +836,7 @@ export function ProfilePage() {
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">
-                                {route.title}
+                                {displayRouteTitle(route.title)}
                               </span>
                               <span className="block text-xs text-[var(--color-stone)]">
                                 {formatDistance(route.stats.distanceMeters)} ·{' '}
@@ -971,14 +1046,6 @@ function Stat({ label, value, icon }: { label: string; value: string; icon?: str
   )
 }
 
-function Counter({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="px-2">
-      <p className="font-display text-xl font-bold text-[var(--color-forest)]">{value}</p>
-      <p className="text-[11px] font-semibold text-[var(--color-stone)]">{label}</p>
-    </div>
-  )
-}
 
 function EmptyState({
   icon,

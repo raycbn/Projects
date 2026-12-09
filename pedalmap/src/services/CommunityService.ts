@@ -44,6 +44,7 @@ function mapPublicProfile(id: string, data: DocumentData): PublicProfile {
     uid: id,
     displayName: data.displayName ?? null,
     photoURL: data.photoURL ?? null,
+    avatar: typeof data.avatar === 'string' ? data.avatar : null,
     bio: data.bio,
     city: data.city ?? null,
     isPublic: data.isPublic !== false,
@@ -66,17 +67,25 @@ export class CommunityService {
     bio?: string
     email?: string | null
     city?: string | null
+    /** Nombre público elegido en «Editar perfil»; si no, se conserva el que ya tenga. */
+    displayNameOverride?: string
+    /** Foto subida (data URL) o null para quitarla. */
+    avatar?: string | null
   }): Promise<void> {
     const ref = doc(getDb(), 'publicProfiles', input.uid)
     const existing = await getDoc(ref)
+    const override = input.displayNameOverride?.trim().slice(0, 60)
+    // El nombre de la cuenta solo se usa la primera vez: así un nombre editado no se pisa.
     const displayName =
-      resolvePublicDisplayName(input.displayName, input.email) ??
-      resolvePublicDisplayName(existing.data()?.displayName as string | null, input.email)
+      (override ? override : null) ??
+      resolvePublicDisplayName(existing.data()?.displayName as string | null, null) ??
+      resolvePublicDisplayName(input.displayName, input.email)
     await setDoc(
       ref,
       {
         displayName,
         ...(input.photoURL !== undefined ? { photoURL: input.photoURL } : {}),
+        ...(input.avatar !== undefined ? { avatar: input.avatar } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.city !== undefined ? { city: input.city } : {}),
         isPublic: true,
@@ -223,6 +232,33 @@ export class CommunityService {
         createdAt: data.createdAt?.toDate?.()?.toISOString?.() ?? new Date().toISOString(),
       }
     })
+  }
+
+  /** Perfiles por id sin lecturas extra (listas de seguidores/seguidos). */
+  async listProfilesByIds(ids: string[], max = 60): Promise<PublicProfile[]> {
+    const rows = await Promise.all(
+      ids.slice(0, max).map(async (uid) => {
+        try {
+          const snap = await getDoc(doc(getDb(), 'publicProfiles', uid))
+          if (!snap.exists()) return null
+          const p = mapPublicProfile(snap.id, snap.data())
+          return p.isPublic ? p : null
+        } catch {
+          return null
+        }
+      }),
+    )
+    return rows.filter((p): p is PublicProfile => Boolean(p))
+  }
+
+  async listFollowerIds(userId: string): Promise<string[]> {
+    const snap = await getDocs(collection(getDb(), 'follows', userId, 'followers'))
+    return snap.docs.map((d) => d.id)
+  }
+
+  /** Seguidores (requiere cuenta: las aristas solo se leen con sesión). */
+  async listFollowerProfiles(userId: string, max = 60): Promise<PublicProfile[]> {
+    return this.listProfilesByIds(await this.listFollowerIds(userId), max)
   }
 
   /** Profiles of people you follow (for Siguiendo header chips). */

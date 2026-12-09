@@ -16,6 +16,10 @@ import { resolvePublicDisplayName } from '@/lib/communityIdentity'
 import { coordsFromGeometry, coordsFromTrack } from '@/lib/routeThumb'
 import { formatDistance, formatDuration, formatElevation } from '@/lib/stats'
 import { track } from '@/lib/analytics'
+import { displayRouteTitle } from '@/lib/approximatePlace'
+import { ProfileHero, type FollowListKind } from '@/components/profile/ProfileHero'
+import { FollowListSheet } from '@/components/profile/FollowListSheet'
+import { profileMediaService, profilePhoto } from '@/services/ProfileMediaService'
 import type { Activity, PublicProfile, SavedRoute } from '@/domain/types'
 
 export function PublicCyclistPage() {
@@ -30,6 +34,8 @@ export function PublicCyclistPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [showSignupCta, setShowSignupCta] = useState(false)
   const [needsAccount, setNeedsAccount] = useState(false)
+  const [banner, setBanner] = useState<string | null>(null)
+  const [followList, setFollowList] = useState<FollowListKind | null>(null)
   const ready = firebaseReady && communityService.isConfigured()
   const signedIn = Boolean(user && !user.isAnonymous)
   const isSelf = Boolean(user && uid && user.uid === uid)
@@ -63,6 +69,7 @@ export function PublicCyclistPage() {
       ])
       setPerson(pub)
       setRoutes(publicRoutes)
+      void profileMediaService.getBanner(uid).then(setBanner)
       setActivities(publicActs)
       if (signedIn && user && !isSelf) {
         setFollowing(await communityService.isFollowing(user.uid, uid))
@@ -159,177 +166,135 @@ export function PublicCyclistPage() {
   if (!uid) return <Navigate to="/explorar" replace />
   if (needsAccount) return <Navigate to={authHref('login', `/ciclista/${uid}`)} replace />
 
+  const photo = profilePhoto(person)
+  const memberCity = person?.city ? `📍 ${person.city}` : undefined
+
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 pb-24">
-      <Link to="/explorar" className="text-sm font-semibold text-[var(--color-trail)]">
+    <main className="mx-auto max-w-2xl px-4 pb-28 pt-4 sm:pt-8">
+      <Link to="/explorar" className="inline-flex min-h-10 items-center text-sm font-semibold text-[var(--color-trail)]">
         ← Explorar
       </Link>
 
       {loading ? (
-        <p className="mt-8 text-sm text-[var(--color-stone)]">Cargando perfil…</p>
+        <div className="mt-3 space-y-4" aria-busy="true">
+          <div className="h-72 animate-pulse rounded-3xl bg-white ring-1 ring-[var(--color-fog)]" />
+          <div className="h-40 animate-pulse rounded-3xl bg-white ring-1 ring-[var(--color-fog)]" />
+        </div>
       ) : !person || person.isPublic === false ? (
-        <div className="mt-8 space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-          <h1 className="font-display text-2xl font-extrabold text-[var(--color-forest)]">
-            Perfil no disponible
-          </h1>
-          <p className="text-sm text-[var(--color-stone)]">
-            Este ciclista aún no tiene perfil público o no existe.
-          </p>
+        <div className="mt-3 rounded-3xl bg-white p-6 text-center ring-1 ring-[var(--color-fog)]">
+          <p aria-hidden className="text-3xl">🚲</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-[var(--color-forest)]">Perfil no disponible</h1>
+          <p className="mt-1 text-sm text-[var(--color-stone)]">Este ciclista aún no tiene perfil público o no existe.</p>
+          <Link to="/explorar" className="mt-4 inline-block">
+            <Button variant="secondary">Buscar ciclistas</Button>
+          </Link>
         </div>
       ) : (
-        <div className="mt-6 space-y-5">
-          <section className="overflow-hidden rounded-3xl bg-white/80 ring-1 ring-[var(--color-fog)]">
-            <div className="relative h-20 overflow-hidden bg-[linear-gradient(135deg,var(--color-forest),var(--color-trail))] sm:h-24">
-              {coverPoints.length >= 2 ? (
-                <div className="absolute inset-0 flex items-center justify-center opacity-90">
-                  <RouteThumb
-                    points={coverPoints}
-                    width={360}
-                    height={96}
-                    stroke="rgba(255,255,255,0.85)"
-                    className="h-full w-full max-w-none"
-                  />
-                </div>
-              ) : null}
-              <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(7,21,16,0.35))]" />
-            </div>
-            <div className="relative px-5 pb-5">
-              <div className="-mt-10 flex items-end gap-4">
-                {person.photoURL ? (
-                  <img
-                    src={person.photoURL}
-                    alt=""
-                    className="h-20 w-20 rounded-full object-cover ring-4 ring-white"
-                  />
-                ) : (
-                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-mist)] font-display text-2xl font-bold text-[var(--color-forest)] ring-4 ring-white">
-                    {name.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1 pb-1">
-                  <h1 className="truncate font-display text-2xl font-extrabold text-[var(--color-forest)]">
-                    {name}
-                  </h1>
-                  {person.city ? (
-                    <p className="mt-0.5 text-xs font-semibold text-[var(--color-trail)]">{person.city}</p>
-                  ) : null}
-                  {person.bio && !isBlocked ? (
-                    <p className="mt-1 text-sm text-[var(--color-stone)]">{person.bio}</p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                  <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                    {person.followersCount}
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                    Seguidores
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                  <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                    {person.followingCount}
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                    Siguiendo
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-[var(--color-mist)]/70 px-2 py-3">
-                  <p className="font-display text-xl font-bold text-[var(--color-forest)]">
-                    {Math.max(person.routesPublicCount || 0, routes.length)}
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                    Rutas
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {isSelf ? (
-                  <Link to="/perfil">
-                    <Button type="button" variant="secondary">
-                      Editar mi perfil
-                    </Button>
-                  </Link>
-                ) : isBlocked ? (
-                  <span className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-mist)] px-4 text-sm font-semibold text-[var(--color-stone)]">
-                    Usuario bloqueado
-                  </span>
-                ) : following ? (
-                  <>
-                    <span className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-mist)] px-4 text-sm font-semibold text-[var(--color-forest)]">
-                      Siguiendo
-                    </span>
-                    <Button type="button" variant="secondary" disabled={!signedIn || busy} onClick={() => void handleUnfollow()}>
-                      {busy ? '…' : 'Dejar de seguir'}
-                    </Button>
-                  </>
-                ) : (
-                  <Button type="button" disabled={busy} onClick={() => void handleFollow()}>
-                    {busy ? '…' : 'Seguir'}
+        <div className="mt-3 space-y-4">
+          <ProfileHero
+            name={name}
+            photo={photo}
+            banner={isBlocked ? null : banner}
+            coverPoints={isBlocked ? [] : coverPoints}
+            meta={memberCity}
+            bio={!isBlocked ? person.bio : null}
+            counts={{
+              followers: person.followersCount,
+              following: person.followingCount,
+              routes: Math.max(person.routesPublicCount || 0, routes.length),
+            }}
+            onOpenList={setFollowList}
+            onOpenRoutes={() => document.getElementById('rutas-publicas')?.scrollIntoView({ behavior: 'smooth' })}
+            actions={
+              isSelf ? (
+                <Link to="/perfil">
+                  <Button size="sm" variant="ghost">
+                    Editar perfil
                   </Button>
-                )}
-              </div>
-              {message ? <p className="mt-3 text-sm text-[var(--color-trail)]">{message}</p> : null}
-              {!signedIn && !isSelf && showSignupCta ? (
-                <SignupCta
-                  className="mt-3"
-                  source="cyclist"
-                  action={`seguir a ${name} y ver sus nuevas rutas`}
-                  onClose={() => setShowSignupCta(false)}
-                />
-              ) : null}
-              {!isSelf ? (
-                <ReportBlockActions
-                  className="mt-4"
-                  targetType="user"
-                  targetId={uid}
-                  ownerId={uid}
-                  ownerName={name}
-                  returnTo={`/ciclista/${uid}`}
-                  onBlocked={() => setFollowing(false)}
-                />
-              ) : null}
-            </div>
-          </section>
+                </Link>
+              ) : isBlocked ? (
+                <span className="inline-flex min-h-9 items-center rounded-xl bg-[var(--color-mist)] px-3 text-sm font-semibold text-[var(--color-stone)]">
+                  Bloqueado
+                </span>
+              ) : following ? (
+                <Button size="sm" variant="ghost" disabled={!signedIn || busy} onClick={() => void handleUnfollow()}>
+                  {busy ? '…' : 'Siguiendo ✓'}
+                </Button>
+              ) : (
+                <Button size="sm" disabled={busy} onClick={() => void handleFollow()}>
+                  {busy ? '…' : 'Seguir'}
+                </Button>
+              )
+            }
+          >
+            {message ? <p role="status" className="mt-3 text-sm font-semibold text-[var(--color-trail)]">{message}</p> : null}
+            {!signedIn && !isSelf && showSignupCta ? (
+              <SignupCta
+                className="mt-3"
+                source="cyclist"
+                action={`seguir a ${name} y ver sus nuevas rutas`}
+                onClose={() => setShowSignupCta(false)}
+              />
+            ) : null}
+            {!isSelf ? (
+              <ReportBlockActions
+                className="mt-4"
+                targetType="user"
+                targetId={uid}
+                ownerId={uid}
+                ownerName={name}
+                returnTo={`/ciclista/${uid}`}
+                onBlocked={() => setFollowing(false)}
+              />
+            ) : null}
+          </ProfileHero>
+
+          {followList ? (
+            <FollowListSheet
+              uid={uid}
+              kind={followList}
+              ownerName={name}
+              onClose={() => setFollowList(null)}
+              onFollowChange={(target, nowFollowing) => {
+                if (target === uid) {
+                  setFollowing(nowFollowing)
+                  setPerson((prev) =>
+                    prev ? { ...prev, followersCount: Math.max(0, prev.followersCount + (nowFollowing ? 1 : -1)) } : prev,
+                  )
+                }
+              }}
+            />
+          ) : null}
 
           {isBlocked ? (
-            <p className="rounded-3xl bg-white/80 p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
+            <p className="rounded-3xl bg-white p-5 text-sm text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
               Has bloqueado a este usuario: no ves sus rutas ni sus actividades.
             </p>
           ) : null}
 
           {!isBlocked && activities.length > 0 ? (
-            <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-              <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                Salidas públicas
-              </h2>
-              <ul className="space-y-2">
+            <section className="rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Salidas públicas</h2>
+              <ul className="mt-3 space-y-2">
                 {activities.map((activity) => {
                   const pts = coordsFromTrack(activity.track)
                   return (
                     <li key={activity.id}>
                       <Link
                         to={`/actividades/${activity.id}`}
-                        className="flex items-center gap-3 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-3 transition hover:bg-[var(--color-mist)]"
+                        className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)]"
                       >
-                        {pts.length >= 2 ? (
-                          <RouteThumb points={pts} width={72} height={44} className="shrink-0 opacity-90" />
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold text-[var(--color-forest)]">
-                            {activity.title}
-                          </p>
-                          <p className="text-xs text-[var(--color-stone)]">
-                            {formatDistance(activity.stats.distanceMeters)} ·{' '}
-                            {formatElevation(activity.stats.elevationGainMeters)} ·{' '}
-                            {formatDuration(
-                              activity.stats.movingTimeSeconds ?? activity.stats.durationSeconds,
-                            )}
-                          </p>
-                        </div>
+                        <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-mist)]">
+                          {pts.length >= 2 ? <RouteThumb points={pts} width={64} height={48} /> : <span aria-hidden>🚴</span>}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">{activity.title}</span>
+                          <span className="block text-xs text-[var(--color-stone)]">
+                            {formatDistance(activity.stats.distanceMeters)} · {formatElevation(activity.stats.elevationGainMeters)} ·{' '}
+                            {formatDuration(activity.stats.movingTimeSeconds ?? activity.stats.durationSeconds)}
+                          </span>
+                        </span>
+                        <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
                       </Link>
                     </li>
                   )
@@ -339,42 +304,42 @@ export function PublicCyclistPage() {
           ) : null}
 
           {!isBlocked ? (
-          <section className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-              Rutas públicas
-            </h2>
-            {routes.length === 0 ? (
-              <p className="text-sm text-[var(--color-stone)]">
-                Todavía no ha publicado rutas públicas.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {routes.map((route) => {
-                  const pts = coordsFromGeometry(route.geometry)
-                  return (
-                    <li key={route.id}>
-                      <Link
-                        to={route.shareSlug ? `/route/${route.shareSlug}` : '/explorar'}
-                        className="flex items-center gap-3 rounded-2xl bg-[var(--color-mist)]/50 px-3 py-3 transition hover:bg-[var(--color-mist)]"
-                      >
-                        {pts.length >= 2 ? (
-                          <RouteThumb points={pts} width={72} height={44} className="shrink-0 opacity-90" />
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold text-[var(--color-forest)]">{route.title}</p>
-                          <p className="text-xs text-[var(--color-stone)]">
-                            {formatDistance(route.stats.distanceMeters)} ·{' '}
-                            {formatElevation(route.stats.elevationGainMeters)}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-xs font-semibold text-[var(--color-trail)]">Ver</span>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
+            <section id="rutas-publicas" className="scroll-mt-20 rounded-3xl bg-white p-5 ring-1 ring-[var(--color-fog)]">
+              <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">Rutas públicas</h2>
+              {routes.length === 0 ? (
+                <div className="mt-3 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--color-fog)] px-4 py-6 text-center">
+                  <span aria-hidden className="text-2xl">🗺️</span>
+                  <p className="text-sm text-[var(--color-stone)]">Todavía no ha publicado rutas.</p>
+                </div>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {routes.map((route) => {
+                    const pts = coordsFromGeometry(route.geometry)
+                    return (
+                      <li key={route.id}>
+                        <Link
+                          to={route.shareSlug ? `/route/${route.shareSlug}` : '/explorar'}
+                          className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-[var(--color-mist)]"
+                        >
+                          <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-mist)]">
+                            {pts.length >= 2 ? <RouteThumb points={pts} width={64} height={48} /> : <span aria-hidden>🗺️</span>}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-[var(--color-forest)]">
+                              {displayRouteTitle(route.title)}
+                            </span>
+                            <span className="block text-xs text-[var(--color-stone)]">
+                              {formatDistance(route.stats.distanceMeters)} · {formatElevation(route.stats.elevationGainMeters)}
+                            </span>
+                          </span>
+                          <span aria-hidden className="text-lg text-[var(--color-stone)]">›</span>
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
           ) : null}
         </div>
       )}

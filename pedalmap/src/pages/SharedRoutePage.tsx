@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { displayRouteTitle } from '@/lib/approximatePlace'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { RouteSummary } from '@/components/route/RouteSummary'
 import { ElevationChart } from '@/components/route/ElevationChart'
@@ -50,9 +51,9 @@ export function SharedRoutePage() {
   const [needsAccount, setNeedsAccount] = useState(false)
 
   usePageMeta({
-    title: route ? `${route.title} | PedalMap` : 'Ruta compartida | PedalMap',
+    title: route ? `${displayRouteTitle(route.title)} | PedalMap` : 'Ruta compartida | PedalMap',
     description: route
-      ? `${route.title}: ${formatDistance(route.stats.distanceMeters)}, ${formatElevation(route.stats.elevationGainMeters)} · PedalMap`
+      ? `${displayRouteTitle(route.title)}: ${formatDistance(route.stats.distanceMeters)}, ${formatElevation(route.stats.elevationGainMeters)} · PedalMap`
       : 'Visualiza una ruta ciclista compartida en PedalMap.',
     path: `/route/${shareSlug}`,
   })
@@ -109,7 +110,7 @@ export function SharedRoutePage() {
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
         Ruta compartida · {bikeLabel(route.bikeType)}
       </p>
-      <h1 className="route-title mt-2">{route.title}</h1>
+      <h1 className="route-title mt-2">{displayRouteTitle(route.title)}</h1>
       {route.description && (
         <p className="mt-2 text-[var(--color-stone)]">{route.description}</p>
       )}

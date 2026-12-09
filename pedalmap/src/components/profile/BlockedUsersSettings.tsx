@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useBlockedUsers } from '@/hooks/useBlockedUsers'
 import { moderationService } from '@/services/ModerationService'
 import { communityService } from '@/services/CommunityService'
+import { profilePhoto } from '@/services/ProfileMediaService'
 
 type Row = { uid: string; name: string; photoURL?: string | null }
 
@@ -22,7 +23,7 @@ export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessag
     void Promise.all(
       ids.map(async (id) => {
         const pub = await communityService.getPublicProfile(id).catch(() => null)
-        return { uid: id, name: pub?.displayName || 'Ciclista', photoURL: pub?.photoURL ?? null }
+        return { uid: id, name: pub?.displayName || 'Ciclista', photoURL: profilePhoto(pub) }
       }),
     ).then((r) => {
       if (!cancelled) setRows(r)
