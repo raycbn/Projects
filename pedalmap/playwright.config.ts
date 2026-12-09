@@ -8,6 +8,8 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: 'http://127.0.0.1:5174',
+    // Los specs comprueban textos en español; con la autodetección de idioma activa.
+    locale: 'es-ES',
     trace: 'on-first-retry',
   },
   webServer: {

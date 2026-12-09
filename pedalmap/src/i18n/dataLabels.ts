@@ -61,6 +61,19 @@ const LABELS: Record<string, T> = {
   'Estación ferroviaria': { ca: 'Estació de tren', pt: 'Estação ferroviária', fr: 'Gare', en: 'Railway station' },
   Apeadero: { ca: 'Baixador', pt: 'Apeadeiro', fr: 'Halte ferroviaire', en: 'Railway halt' },
   'Temperatura agradable': { ca: 'Temperatura agradable', pt: 'Temperatura agradável', fr: 'Température agréable', en: 'Pleasant temperature' },
+  'Tiendas y alquiler': { ca: "Botigues i lloguer", pt: "Lojas e aluguer", fr: "Magasins et location", en: "Shops and rental" },
+  'Comer y beber': { ca: "Menjar i beure", pt: "Comer e beber", fr: "Manger et boire", en: "Food and drink" },
+  'Estaciones': { ca: "Estacions", pt: "Estações", fr: "Gares", en: "Stations" },
+  'Miradores y cimas': { ca: "Miradors i cims", pt: "Miradouros e cumes", fr: "Belvédères et sommets", en: "Viewpoints and summits" },
+  'Fuentes': { ca: "Fonts", pt: "Fontes", fr: "Fontaines", en: "Water points" },
+  'Sin clasificar': { ca: "Sense classificar", pt: "Sem classificação", fr: "Non classé", en: "Unclassified" },
+  'Sin pavimentar': { ca: "Sense pavimentar", pt: "Sem pavimento", fr: "Non revêtu", en: "Unpaved" },
+  'Pavimento': { ca: "Paviment", pt: "Pavimento", fr: "Revêtement", en: "Paving" },
+  'Mezcla': { ca: "Barreja", pt: "Misto", fr: "Mixte", en: "Mixed" },
+  'Carretera': { ca: "Carretera", pt: "Estrada", fr: "Route", en: "Road" },
+  'Vía principal': { ca: "Via principal", pt: "Via principal", fr: "Route principale", en: "Main road" },
+  'Peatonal': { ca: "Per a vianants", pt: "Pedonal", fr: "Piéton", en: "Pedestrian" },
+  'Calle': { ca: "Carrer", pt: "Rua", fr: "Rue", en: "Street" },
 }
 
 /** Rosa de los vientos: solo el inglés cambia las letras del oeste. */

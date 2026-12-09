@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import type { SurfaceStats } from '@/domain/types'
 import { formatDistance } from '@/lib/stats'
-import { getBikeModality, hasSurfaceData, PROFILE_MIN_SCORE } from '@/lib/bikeSurfaceProfile'
+import { hasSurfaceData, PROFILE_MIN_SCORE } from '@/lib/bikeSurfaceProfile'
 import clsx from 'clsx'
+import { t as tNow } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
+import { surfaceLabel } from '@/i18n/surfaces'
+import { useT } from '@/i18n/i18n'
 
 interface SurfaceBreakdownProps {
   surfaceStats: SurfaceStats
@@ -13,28 +17,28 @@ type Tone = 'good' | 'ok' | 'warn'
 function fitCopy(score: number, bikeLabel: string): { title: string; hint: string; tone: Tone } {
   if (score >= PROFILE_MIN_SCORE) {
     return {
-      title: `Óptima para ${bikeLabel}`,
-      hint: `Encaja muy bien con este perfil`,
+      title: tNow('surfaceFit.goodT', { bike: bikeLabel }),
+      hint: tNow('surfaceFit.goodH'),
       tone: 'good',
     }
   }
   if (score >= 75) {
     return {
-      title: `Buena para ${bikeLabel}`,
-      hint: `Mejor opción encontrada cerca de tus puntos`,
+      title: tNow('surfaceFit.okT', { bike: bikeLabel }),
+      hint: tNow('surfaceFit.okH'),
       tone: 'ok',
     }
   }
   if (score >= 55) {
     return {
-      title: `Pasable para ${bikeLabel}`,
-      hint: `Hay tramos menos ideales; prueba otra bici o puntos si quieres más ajuste`,
+      title: tNow('surfaceFit.passT', { bike: bikeLabel }),
+      hint: tNow('surfaceFit.passH'),
       tone: 'warn',
     }
   }
   return {
-    title: `Poco ideal para ${bikeLabel}`,
-    hint: `Es la mejor candidata entre alternativas; cambia de perfil si el suelo no te encaja`,
+    title: tNow('surfaceFit.badT', { bike: bikeLabel }),
+    hint: tNow('surfaceFit.badH'),
     tone: 'warn',
   }
 }
@@ -105,6 +109,7 @@ function ChevronIcon({ open, className }: { open: boolean; className?: string })
 }
 
 export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
+  const { t } = useT()
   const [detailOpen, setDetailOpen] = useState(false)
   const surfaces = surfaceStats.surfaces ?? []
   const waytypes = surfaceStats.waytypes ?? []
@@ -113,7 +118,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
   const paved = Math.max(0, Math.min(100, surfaceStats.pavedPercent ?? 0))
   const unpaved = Math.max(0, Math.min(100, surfaceStats.unpavedPercent ?? 0))
   const unknown = Math.max(0, Math.min(100, surfaceStats.unknownPercent ?? 0))
-  const bikeLabel = suitability ? getBikeModality(suitability.bikeType).label : 'tu bici'
+  const bikeLabel = suitability ? t(`bike.${suitability.bikeType}.label`) : t('surfaceFit.yourBike')
   const fit = suitability ? fitCopy(suitability.score, bikeLabel) : null
   const toneStyle = fit ? TONE_STYLES[fit.tone] : null
   const topSurfaces = surfaces.slice(0, 3)
@@ -121,7 +126,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
   const hasDetail = topSurfaces.length > 0 || topWays.length > 0
 
   return (
-    <section aria-label="Superficie e idoneidad" className="space-y-3">
+    <section aria-label={t('surfaceFit.aria')} className="space-y-3">
       {suitability && fit && toneStyle && (
         <div className={clsx('rounded-2xl px-4 py-3.5 ring-1', toneStyle.card)}>
           <div className="flex items-start gap-3">
@@ -140,7 +145,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
                 </p>
                 <p
                   className={clsx('shrink-0 font-display text-2xl font-extrabold leading-none', toneStyle.score)}
-                  aria-label={`Idoneidad ${suitability.score} por ciento`}
+                  aria-label={t('surfaceFit.scoreAria', { n: suitability.score })}
                 >
                   {suitability.score}
                   <span className="text-sm font-semibold text-[var(--color-stone)]">%</span>
@@ -154,20 +159,19 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
 
       {!knownSurface ? (
         <p className="rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-xs leading-relaxed text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]">
-          OpenStreetMap no tiene datos de firme suficientes para este recorrido, así que no podemos
-          valorar su idoneidad. Mira el mapa o pulsa «Actualizar» para recalcular.
+          {t('surfaceFit.noData')}
         </p>
       ) : null}
 
       <div>
         <div className="mb-2 flex items-end justify-between gap-2">
-          <h3 className="font-display text-base font-bold text-[var(--color-forest)]">Composición</h3>
+          <h3 className="font-display text-base font-bold text-[var(--color-forest)]">{t('surfaceFit.composition')}</h3>
           <p className="text-[10px] uppercase tracking-wide text-[var(--color-stone)]">OSM · Valhalla</p>
         </div>
         <div
           className="flex h-3.5 overflow-hidden rounded-full bg-[var(--color-mist)] ring-1 ring-[var(--color-fog)]"
           role="img"
-          aria-label={`Pavimentado ${Math.round(paved)}%, sin pavimentar ${Math.round(unpaved)}%, sin clasificar ${Math.round(unknown)}%`}
+          aria-label={t('surfaceFit.barAria', { paved: Math.round(paved), unpaved: Math.round(unpaved), unknown: Math.round(unknown) })}
         >
           {paved > 0 && (
             <span className="bg-[var(--color-forest)]" style={{ width: `${paved}%` }} />
@@ -180,16 +184,16 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
         <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--color-stone)]">
           <li className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[var(--color-forest)]" />
-            <span className="font-medium text-[var(--color-ink)]">{Math.round(paved)}%</span> pavimento
+            <span className="font-medium text-[var(--color-ink)]">{Math.round(paved)}%</span> {t('surfaceFit.paved')}
           </li>
           <li className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#8b5a2b]" />
-            <span className="font-medium text-[var(--color-ink)]">{Math.round(unpaved)}%</span> tierra/grava
+            <span className="font-medium text-[var(--color-ink)]">{Math.round(unpaved)}%</span> {t('surfaceFit.dirt')}
           </li>
           {unknown > 0 && (
             <li className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-full bg-[var(--color-fog)]" />
-              <span className="font-medium text-[var(--color-ink)]">{Math.round(unknown)}%</span> sin clasificar
+              <span className="font-medium text-[var(--color-ink)]">{Math.round(unknown)}%</span> {t('surfaceFit.unknown')}
             </li>
           )}
         </ul>
@@ -203,7 +207,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
             aria-expanded={detailOpen}
             onClick={() => setDetailOpen((v) => !v)}
           >
-            Ver detalle de superficie y vías
+            {t('surfaceFit.detail')}
             <ChevronIcon open={detailOpen} className="size-4 shrink-0 text-[var(--color-stone)]" />
           </button>
           <div
@@ -221,7 +225,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
                     return (
                       <li key={`${row.type}-${row.value ?? 'x'}`}>
                         <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                          <span className="font-medium text-[var(--color-ink)]">{row.type}</span>
+                          <span className="font-medium text-[var(--color-ink)]">{surfaceLabel(row.type)}</span>
                           <span className="text-[var(--color-stone)]">
                             {formatDistance(row.distanceMeters)} · {Math.round(percent)}%
                           </span>
@@ -241,7 +245,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
                 <ul className="space-y-1 border-t border-[var(--color-fog)] pt-2 text-xs text-[var(--color-stone)]">
                   {topWays.map((row) => (
                     <li key={`${row.type}-${row.value ?? 'x'}`} className="flex justify-between gap-2">
-                      <span>{row.type}</span>
+                      <span>{dataLabel(row.type)}</span>
                       <span>
                         {formatDistance(row.distanceMeters)} · {Math.round(row.percent)}%
                       </span>
@@ -251,8 +255,7 @@ export function SurfaceBreakdown({ surfaceStats }: SurfaceBreakdownProps) {
               )}
               {(surfaceStats.cycleNetworkPercent ?? 0) > 0 && (
                 <p className="border-t border-[var(--color-fog)] pt-2 text-xs text-[var(--color-stone)]">
-                  {Math.round(surfaceStats.cycleNetworkPercent ?? 0)}% discurre por red ciclista
-                  señalizada (EuroVelo, Vías Verdes, redes locales)
+                  {t('surfaceFit.network', { pct: Math.round(surfaceStats.cycleNetworkPercent ?? 0) })}
                 </p>
               )}
               {suitability?.notes?.length ? (

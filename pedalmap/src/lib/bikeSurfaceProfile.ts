@@ -1,4 +1,5 @@
 import type { BikeType, RoutePreference, SurfaceStats } from '@/domain/types'
+import { t } from '@/i18n/i18n'
 
 /** ORS surface IDs (official table). */
 export const SURFACE = {
@@ -551,7 +552,7 @@ export function scoreSurfaceSuitability(
       score: 40,
       label: 'poco_adecuada',
       notes: [
-        'ORS no devolvió detalle de superficie; la idoneidad es orientativa para este perfil.',
+        t('suitNote.noDetail'),
       ],
       bikeType,
     }
@@ -594,14 +595,14 @@ export function scoreSurfaceSuitability(
     score = Math.round(surf * 0.7 + ways * 0.3 - trailPenalty * 0.35)
     if (unpaved > 8) {
       score = Math.min(score, 88)
-      notes.push(`Sin pavimentar ${Math.round(unpaved)}% (máx. recomendable ~8% en ${modality.label}).`)
+      notes.push(t('suitNote.unpavedMax', { pct: Math.round(unpaved), bike: t(`bike.${modality.bikeType}.label`) }))
     }
     // Hard gate: more than 12% dirt/track is never “road ready”.
     if (unpaved > 12 || trailPenalty > 15) {
       score = Math.min(score, 82)
     }
     if (surf >= 92 && trailPenalty < 8) {
-      notes.push(`Pavimento/vías adecuadas ≈ ${Math.round(surf)}%.`)
+      notes.push(t('suitNote.pavedOk', { pct: Math.round(surf) }))
     }
   } else if (bikeType === 'urban') {
     const surf = surfaces.length ? distanceShare(surfaces, ROAD_SURFACES) : paved
@@ -610,12 +611,12 @@ export function scoreSurfaceSuitability(
     score = Math.round(surf * 0.55 + cycle * 0.45 - bad * 0.4)
     if (unpaved > 10) {
       score = Math.min(score, 85)
-      notes.push(`Hay ${Math.round(unpaved)}% sin pavimentar: poco urbano.`)
+      notes.push(t('suitNote.notUrban', { pct: Math.round(unpaved) }))
     }
     if (unpaved > 15 || bad > 20) {
       score = Math.min(score, 80)
     }
-    if (cycle >= 40) notes.push(`Buen peso de calle/carril bici (~${Math.round(cycle)}%).`)
+    if (cycle >= 40) notes.push(t('suitNote.cycle', { pct: Math.round(cycle) }))
   } else if (bikeType === 'gravel') {
     const gravelSurf = distanceShare(
       surfaces,
@@ -632,15 +633,15 @@ export function scoreSurfaceSuitability(
     if (unpaved >= 25 && unpaved <= 75) {
       // Healthy gravel mix — start high and nudge with surface/way detail.
       score = Math.round(90 + Math.min(8, gravelSurf * 0.06) + Math.min(2, trackShare * 0.02))
-      notes.push(`Mezcla gravel ~${Math.round(unpaved)}% sin pavimentar.`)
+      notes.push(t('suitNote.gravelMix', { pct: Math.round(unpaved) }))
     } else if (unpaved < 25) {
       score = Math.round(Math.max(35, unpaved * 3.2 + gravelSurf * 0.25))
       if (unpaved < 15) score = Math.min(score, 82)
-      notes.push('Demasiado asfalto para gravel (busca más pista/grava).')
+      notes.push(t('suitNote.gravelTooPaved'))
     } else {
       score = Math.round(Math.max(35, (100 - unpaved) * 3.2 + trackShare * 0.2))
       score = Math.min(score, 86)
-      notes.push('Casi sin asfalto: puede volverse demasiado técnico.')
+      notes.push(t('suitNote.tooTechnical'))
     }
   } else {
     // mtb
@@ -650,9 +651,9 @@ export function scoreSurfaceSuitability(
     score = Math.round(surf * 0.55 + trails * 0.4 + Math.max(0, 100 - asphaltWays) * 0.05)
     if (paved > 55) {
       score = Math.min(score, 78)
-      notes.push(`Demasiado asfalto (${Math.round(paved)}%) para MTB.`)
+      notes.push(t('suitNote.mtbTooPaved', { pct: Math.round(paved) }))
     } else if (unpaved >= 45 && trails >= 40) {
-      notes.push(`Tierra/sendero/pista sólidos (~${Math.round(unpaved)}% sin pavimentar).`)
+      notes.push(t('suitNote.mtbGood', { pct: Math.round(unpaved) }))
     }
   }
 

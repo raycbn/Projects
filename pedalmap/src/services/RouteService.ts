@@ -14,6 +14,7 @@ import { approximatePlaceName, isCurrentLocationLabel } from '@/lib/approximateP
 import { shortPlaceNameForTitle } from '@/lib/shortPlaceName'
 import { applySteepnessToStats } from '@/lib/steepness'
 import { getLocale } from '@/i18n/i18n'
+import { t } from '@/i18n/i18n'
 
 export interface CalculateRouteInput {
   waypoints: Waypoint[]
@@ -57,7 +58,7 @@ export class RouteService {
     })
 
     if (!parsed.success) {
-      throw new RoutingError('Solicitud de ruta inválida', 'invalid_request', parsed.error)
+      throw new RoutingError(t('apiErr.invalid_body'), 'invalid_request', parsed.error)
     }
 
     const result: RoutingResult = await this.provider.calculateRoute(parsed.data)
@@ -75,14 +76,14 @@ export class RouteService {
     const title =
       input.title ||
       (input.routeType === 'circular'
-        ? `Circular desde ${startName ?? 'inicio'}`
+        ? t('routeTitle.circular', { name: startName ?? t('routeTitle.start') })
         : input.routeType === 'map_trace'
           ? startName && endName
-            ? `Trazado · ${startName} → ${endName}`
-            : 'Ruta trazada'
+            ? t('routeTitle.traced', { from: startName, to: endName })
+            : t('routeTitle.tracedNoNames')
           : startName && endName
             ? `${startName} → ${endName}`
-            : 'Nueva ruta')
+            : t('routeTitle.new'))
 
     const candidates = [
       {

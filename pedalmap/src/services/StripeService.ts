@@ -1,6 +1,7 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import { apiErrorMessage } from '@/i18n/apiError'
+import { t } from '@/i18n/i18n'
 
 export type CheckoutInterval = 'month' | 'year'
 export type CheckoutProduct = 'solo' | 'grupeta'
@@ -28,7 +29,7 @@ function isHostedStripeUrl(
 
 async function authHeader(): Promise<HeadersInit> {
   const user = getFirebaseAuth().currentUser
-  if (!user) throw new Error('Debes iniciar sesión')
+  if (!user) throw new Error(t('apiErr.auth_required'))
   const token = await user.getIdToken()
   return {
     Authorization: `Bearer ${token}`,

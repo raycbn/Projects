@@ -13,6 +13,7 @@ import {
   haversineMeters,
   pathDistanceMeters,
 } from '@/lib/stats'
+import { t } from '@/i18n/i18n'
 
 const SEGMENT_JOIN_TOLERANCE_METERS = 50
 const MANUAL_ANCHOR_TOLERANCE_METERS = 5
@@ -206,10 +207,10 @@ function appendCoordinates(
 }
 
 export function composeRouteSegmentGeometry(segments: RouteDraftSegment[]): RouteGeometry {
-  if (!segments.length) throw new Error('La ruta no contiene tramos.')
+  if (!segments.length) throw new Error(t('hybrid.noSegments'))
   const coordinates: [number, number][] = []
   for (const [index, segment] of segments.entries()) {
-    appendCoordinates(coordinates, segment.geometry.coordinates, `Tramo ${index + 1}`)
+    appendCoordinates(coordinates, segment.geometry.coordinates, t('routeTitle.segment', { n: index + 1 }))
   }
   return { type: 'LineString', coordinates }
 }
@@ -233,7 +234,7 @@ export function composeHybridRouteDraft(
   base: RouteDraft,
   segments: RouteDraftSegment[],
 ): RouteDraft {
-  if (!segments.length) throw new Error('La ruta no contiene tramos.')
+  if (!segments.length) throw new Error(t('hybrid.noSegments'))
   const coordinates: [number, number][] = []
   const elevationProfile: ElevationPoint[] = []
   const instructions: string[] = []
@@ -249,7 +250,7 @@ export function composeHybridRouteDraft(
   let significantClimbs = 0
 
   for (const [index, segment] of segments.entries()) {
-    const label = `Tramo ${index + 1}`
+    const label = t('routeTitle.segment', { n: index + 1 })
     const segmentDistance = segment.stats?.distanceMeters ??
       pathDistanceMeters(segment.geometry.coordinates.map(toLatLng))
     appendCoordinates(coordinates, segment.geometry.coordinates, label)

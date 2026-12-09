@@ -9,6 +9,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { track } from '@/lib/analytics'
 import { authHref } from '@/lib/publicAccess'
 import { DEMO_END, DEMO_START, loadDemoRoute } from '@/lib/demoRoute'
+import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -23,15 +24,15 @@ export const DEMO_RETURN_PATH = '/route-planner'
  * «Calcular» lleva al registro y, después, al planificador real.
  */
 export function PlannerDemoPage() {
+  const { t } = useT()
   const navigate = useNavigate()
   const [route, setRoute] = useState<RouteDraft | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [hoverPoint, setHoverPoint] = useState<LatLng | null>(null)
 
   usePageMeta({
-    title: 'Prueba el planificador de rutas en bici sin cuenta | PedalMap',
-    description:
-      'Mira cómo PedalMap calcula una ruta en bici: mapa, desnivel, perfil de elevación y tiempo estimado. Crea tu cuenta gratis para calcular la tuya.',
+    title: t('demo.metaTitle'),
+    description: t('demo.metaDesc'),
     path: '/planificador-demo',
   })
 
@@ -57,20 +58,19 @@ export function PlannerDemoPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 pb-24">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-        Planificador · demostración sin cuenta
+        {t('demo.kicker')}
       </p>
-      <h1 className="route-title mt-2">Prueba el planificador de PedalMap</h1>
+      <h1 className="route-title mt-2">{t('demo.title')}</h1>
       <p className="mt-2 max-w-2xl text-[var(--color-stone)]">
-        Esta es una ruta de ejemplo ya calculada. Mira el mapa, el desnivel y el tiempo estimado;
-        cuando quieras calcular la tuya, crea tu cuenta gratis.
+        {t('demo.lead')}
       </p>
 
       <section
-        aria-label="Datos de la ruta de ejemplo"
+        aria-label={t('demo.aria')}
         className="mt-6 grid gap-3 rounded-3xl bg-white p-4 ring-1 ring-[var(--color-fog)] md:grid-cols-[1fr_1fr_auto_auto] md:items-end"
       >
         <label className="block text-sm">
-          <span className="label-caps">Origen</span>
+          <span className="label-caps">{t('demo.origin')}</span>
           <input
             readOnly
             value={DEMO_START.name}
@@ -78,7 +78,7 @@ export function PlannerDemoPage() {
           />
         </label>
         <label className="block text-sm">
-          <span className="label-caps">Destino</span>
+          <span className="label-caps">{t('plannerErr.destination')}</span>
           <input
             readOnly
             value={DEMO_END.name}
@@ -86,17 +86,17 @@ export function PlannerDemoPage() {
           />
         </label>
         <p className="text-sm">
-          <span className="label-caps block">Bici</span>
+          <span className="label-caps block">{t('shareCard.bike')}</span>
           <span className="mt-1 inline-flex min-h-10 items-center rounded-xl bg-[var(--color-fog)] px-3 font-semibold text-[var(--color-forest)]">
-            Carretera
+            {t('bike.road.label')}
           </span>
         </p>
-        <Button onClick={onCalculate}>Calcular mi ruta</Button>
+        <Button onClick={onCalculate}>{t('demo.calc')}</Button>
       </section>
 
       <div className="mt-6 h-[45vh] overflow-hidden rounded-3xl ring-1 ring-[var(--color-fog)]">
         {route ? (
-          <Suspense fallback={<div className="flex h-full items-center justify-center">Cargando mapa…</div>}>
+          <Suspense fallback={<div className="flex h-full items-center justify-center">{t('shared.loadingMap')}</div>}>
             <MapView
               waypoints={route.waypoints}
               geometry={route.geometry}
@@ -108,8 +108,8 @@ export function PlannerDemoPage() {
         ) : (
           <div className="flex h-full items-center justify-center bg-[var(--color-mist)]/40 px-4 text-center text-sm text-[var(--color-stone)]">
             {loaded
-              ? 'El mapa de ejemplo no está disponible ahora mismo. Crea tu cuenta y calcula tu propia ruta.'
-              : 'Cargando la ruta de ejemplo…'}
+              ? t('demo.unavailable')
+              : t('demo.loading')}
           </div>
         )}
       </div>
@@ -120,16 +120,15 @@ export function PlannerDemoPage() {
           <RouteSummary stats={route.stats} />
           <ElevationChart profile={route.elevationProfile} onHover={(p) => setHoverPoint(p)} />
           <p className="text-xs text-[var(--color-stone)]">
-            Ruta de ejemplo precalculada con datos © OpenStreetMap. Desnivel y tiempo son
-            estimaciones; consulta el estado de la carretera antes de salir.
+            {t('demo.note')}
           </p>
         </div>
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button onClick={onCalculate}>Calcular mi ruta gratis</Button>
+        <Button onClick={onCalculate}>{t('demo.calcFree')}</Button>
         <Link to="/explorar">
-          <Button variant="ghost">Ver rutas de la comunidad</Button>
+          <Button variant="ghost">{t('demo.community')}</Button>
         </Link>
       </div>
 

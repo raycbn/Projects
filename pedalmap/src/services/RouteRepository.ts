@@ -17,6 +17,7 @@ import { FREE_LIMITS } from '@/domain/types'
 import { getDb, isFirebaseConfigured } from '@/lib/firebase'
 import { createShareSlug } from '@/lib/share'
 import { routingAuthHeaders } from '@/lib/routingAuth'
+import { t } from '@/i18n/i18n'
 
 function monthKey(date = new Date()): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
@@ -549,7 +550,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     const ref = doc(getDb(), 'routes', routeId)
     const existing = await getDoc(ref)
     if (!existing.exists() || existing.data().userId !== userId) {
-      throw new Error('No tienes permiso para editar esta ruta')
+      throw new Error(t('perm.editRoute'))
     }
     const payload =
       'geometry' in draft && draft.geometry
@@ -562,7 +563,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     const ref = doc(getDb(), 'routes', routeId)
     const existing = await getDoc(ref)
     if (!existing.exists() || existing.data().userId !== userId) {
-      throw new Error('No tienes permiso para editar esta ruta')
+      throw new Error(t('perm.editRoute'))
     }
 
     const base = apiBase()
@@ -614,7 +615,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     await runTransaction(db, async (tx) => {
       const existing = await tx.get(routeRef)
       if (!existing.exists() || existing.data().userId !== userId) {
-        throw new Error('No tienes permiso para eliminar esta ruta')
+        throw new Error(t('perm.deleteRoute'))
       }
       slug = existing.data().shareSlug as string | undefined
       wasPublic = Boolean(existing.data().isPublic)
@@ -654,7 +655,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     const ref = doc(getDb(), 'routes', routeId)
     const existing = await getDoc(ref)
     if (!existing.exists() || existing.data().userId !== userId) {
-      throw new Error('No tienes permiso para compartir esta ruta')
+      throw new Error(t('perm.shareRoute'))
     }
     const wasPublic = Boolean(existing.data().isPublic)
     const shareSlug = (existing.data().shareSlug as string) || createShareSlug(existing.data().title)
@@ -680,7 +681,7 @@ async listPublicByUserIds(userIds: string[], max = 40): Promise<SavedRoute[]> {
     const ref = doc(getDb(), 'routes', routeId)
     const existing = await getDoc(ref)
     if (!existing.exists() || existing.data().userId !== userId) {
-      throw new Error('No tienes permiso para modificar esta ruta')
+      throw new Error(t('perm.editRoute'))
     }
     const wasPublic = Boolean(existing.data().isPublic)
     const slug = existing.data().shareSlug ? String(existing.data().shareSlug) : null

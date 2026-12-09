@@ -1308,6 +1308,14 @@ export async function handleBikeRoute(
       return json({ error: 'Quota check unavailable', code: 'quota_unavailable' }, 503)
     }
     const errorName = error instanceof Error ? error.name : 'UnknownError'
+    // Valhalla responde 4xx cuando no hay ruta posible entre los puntos (p. ej. mar entre
+    // medias o un punto lejos de cualquier vía): es «sin ruta», no un fallo del motor.
+    const upstreamNoRoute =
+      error instanceof Error && /^Valhalla route 400\b|^No route found$/.test(error.message)
+    if (upstreamNoRoute) {
+      console.warn('[bike-route] no route between points')
+      return json({ error: 'No route found', code: 'no_route' }, 404)
+    }
     console.error('[bike-route] handler failed', { errorName })
     return json(
       { error: 'No se pudo calcular la ruta en este momento.', code: 'provider_error' },

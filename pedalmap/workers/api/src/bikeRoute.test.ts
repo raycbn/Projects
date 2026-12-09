@@ -445,3 +445,34 @@ describe('valhallaLanguage', () => {
     expect(valhallaLanguage(undefined)).toBe('es-ES')
   })
 })
+
+describe('handleBikeRoute sin ruta posible', () => {
+  it('devuelve no_route (404) cuando Valhalla responde 400 y error genérico para lo demás', async () => {
+    const make = () =>
+      new Request('https://worker.test/valhalla/bike-route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          waypoints: [{ lat: 40.4, lng: -3.7 }, { lat: -23.5, lng: -46.6 }],
+          bikeType: 'road',
+          routeType: 'a_to_b',
+        }),
+      })
+    const noRoute = await handleBikeRoute(make(), makeEnv({ STADIA_API_KEY: '' }), {
+      routeLocations: (async () => {
+        throw new Error('Valhalla route 400: {"error_code":171,"error":"No suitable edges near location"}')
+      }) as any,
+    } as any)
+    expect(noRoute.status).toBe(404)
+    const body = (await noRoute.json()) as { code: string; error: string }
+    expect(body.code).toBe('no_route')
+    expect(JSON.stringify(body)).not.toContain('suitable edges')
+
+    const outage = await handleBikeRoute(make(), makeEnv({ STADIA_API_KEY: '' }), {
+      routeLocations: (async () => {
+        throw new Error('Valhalla route 503: busy')
+      }) as any,
+    } as any)
+    expect(outage.status).toBe(502)
+  })
+})

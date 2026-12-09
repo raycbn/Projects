@@ -216,6 +216,19 @@ function canCalculateRoute(routeType: RouteType, waypoints: Waypoint[]): boolean
   return hasStart && hasEnd
 }
 
+/** Distancia en línea recta entre puntos seguidos por encima de la cual no tiene sentido pedir ruta en bici. */
+export const MAX_WAYPOINT_GAP_KM = 300
+
+/** Mayor salto en línea recta (km) entre puntos consecutivos de la ruta. */
+export function longestWaypointGapKm(waypoints: Waypoint[]): number {
+  const ordered = [...waypoints].sort((a, b) => a.order - b.order)
+  let max = 0
+  for (let i = 1; i < ordered.length; i++) {
+    max = Math.max(max, haversineMeters(ordered[i - 1]!.position, ordered[i]!.position) / 1000)
+  }
+  return max
+}
+
 export function PlannerProvider({ children }: { children: ReactNode }) {
   const { user, profile } = useAuth()
   const [status, setStatus] = useState<PlannerStatus>('idle')
@@ -454,6 +467,13 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             ? t('plannerErr.needStart')
             : t('plannerErr.needBoth'),
         )
+        setStatus('error')
+        return null
+      }
+      const gapKm = routeType === 'circular' ? 0 : longestWaypointGapKm(waypoints)
+      if (gapKm > MAX_WAYPOINT_GAP_KM) {
+        // Típico: el inicio sigue donde estabas y el destino está en otro país o continente.
+        setErrorMessage(t('plannerErr.tooFar', { km: Math.round(gapKm) }))
         setStatus('error')
         return null
       }
