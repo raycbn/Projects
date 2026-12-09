@@ -1,5 +1,6 @@
 import type { SavedRoute } from '@/domain/types'
 import { RouteCard } from '@/components/route/RouteCard'
+import { useT } from '@/i18n/i18n'
 
 interface RouteListProps {
   routes: SavedRoute[]
@@ -22,12 +23,13 @@ export function RouteList({
   visibilityBusyId,
   ...actions
 }: RouteListProps) {
+  const { t } = useT()
   if (!routes.length) {
     return (
       <div className="rounded-3xl border border-dashed border-[var(--color-fog)] bg-white/50 p-8 text-center">
-        <p className="font-display text-xl text-[var(--color-forest)]">Aún no tienes rutas guardadas</p>
+        <p className="font-display text-xl text-[var(--color-forest)]">{t('routeList.empty')}</p>
         <p className="mt-2 text-sm text-[var(--color-stone)]">
-          Crea tu primera ruta y guárdala para consultarla aquí.
+          {t('routeList.emptyBody')}
         </p>
       </div>
     )

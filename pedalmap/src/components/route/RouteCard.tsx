@@ -5,6 +5,7 @@ import type { SavedRoute } from '@/domain/types'
 import { difficultyLabel, formatDistance, formatDuration, formatElevation } from '@/lib/stats'
 import { Button } from '@/components/ui/Button'
 import { stashReadyRoute } from '@/lib/readyRouteHandoff'
+import { useT } from '@/i18n/i18n'
 
 interface RouteCardProps {
   route: SavedRoute
@@ -32,6 +33,7 @@ export function RouteCard({
   windAlertBusy,
   visibilityBusy,
 }: RouteCardProps) {
+  const { t } = useT()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement | null>(null)
 
@@ -64,23 +66,23 @@ export function RouteCard({
           </p>
           {route.bestWindWindow?.caption ? (
             <p className="mt-1.5 text-xs text-[var(--color-trail)]">
-              Mejor salida · {route.bestWindWindow.caption}
+              {t('ready.bestStart')} · {route.bestWindWindow.caption}
               {route.bestWindWindow.score != null ? ` · ${route.bestWindWindow.score}/100` : ''}
             </p>
           ) : null}
           {route.isPublic ? (
             <p className="mt-1 text-xs font-medium text-[var(--color-trail)]">
-              Pública · Explorar / perfil / Cheers
+              {t('routeCard.publicWhere')}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-[var(--color-stone)]">Privada</p>
+            <p className="mt-1 text-xs text-[var(--color-stone)]">{t('routeCard.private')}</p>
           )}
         </div>
         <div className="relative" ref={menuRef}>
           <button
             type="button"
             className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-lg font-bold text-[var(--color-forest)] ring-1 ring-[var(--color-fog)]"
-            aria-label="Más acciones"
+            aria-label={t('routeCard.more')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
           >
@@ -98,7 +100,7 @@ export function RouteCard({
                     onTogglePublic(route)
                   }}
                 >
-                  {route.isPublic ? 'Hacer privada' : 'Hacer pública'}
+                  {route.isPublic ? t('routeCard.makePrivate') : t('routeCard.makePublic')}
                 </button>
               )}
               {onShare && (
@@ -110,7 +112,7 @@ export function RouteCard({
                     onShare(route)
                   }}
                 >
-                  Compartir
+                  {t('share.button')}
                 </button>
               )}
               {onDuplicate && (
@@ -122,7 +124,7 @@ export function RouteCard({
                     onDuplicate(route)
                   }}
                 >
-                  Duplicar
+                  {t('routeCard.duplicate')}
                 </button>
               )}
               {onExport && (
@@ -134,7 +136,7 @@ export function RouteCard({
                     onExport(route)
                   }}
                 >
-                  Exportar GPX
+                  {t('routeCard.exportGpx')}
                 </button>
               )}
               <Link
@@ -142,7 +144,7 @@ export function RouteCard({
                 className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-mist)]"
                 onClick={() => setMenuOpen(false)}
               >
-                Editar
+                {t('routeCard.edit')}
               </Link>
               {onDelete && (
                 <button
@@ -153,7 +155,7 @@ export function RouteCard({
                     onDelete(route)
                   }}
                 >
-                  Eliminar
+                  {t('routeCard.delete')}
                 </button>
               )}
             </div>
@@ -174,7 +176,7 @@ export function RouteCard({
           }
         >
           <Button variant="secondary" className="!py-2">
-            Abrir
+            {t('common.open')}
           </Button>
         </Link>
         {onTogglePublic ? (
@@ -186,7 +188,7 @@ export function RouteCard({
             }`}
             onClick={() => onTogglePublic(route)}
           >
-            {visibilityBusy ? '…' : route.isPublic ? 'Pública' : 'Hacer pública'}
+            {visibilityBusy ? '…' : route.isPublic ? t('routeCard.public') : t('routeCard.makePublic')}
           </button>
         ) : null}
         {showWindAlertToggle && onToggleWindAlert && (
@@ -200,7 +202,7 @@ export function RouteCard({
             }`}
             onClick={() => onToggleWindAlert(route)}
           >
-            {route.windAlertEnabled ? 'Avisando' : 'Avisar'}
+            {route.windAlertEnabled ? t('routeCard.alerting') : t('routeCard.alert')}
           </button>
         )}
       </div>
