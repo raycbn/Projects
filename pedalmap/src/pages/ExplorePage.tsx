@@ -22,15 +22,18 @@ import { RouteThumb } from '@/components/athlete/RouteThumb'
 import { SignupCta } from '@/components/auth/SignupCta'
 import { authHref } from '@/lib/publicAccess'
 import { CITY_CHALLENGES } from '@/content/growthContent'
+import { useT } from '@/i18n/i18n'
+import { t as tNow } from '@/i18n/i18n'
 
 type Tab = 'rutas' | 'siguiendo' | 'ciclistas' | 'mas'
 
 const PEOPLE_PAGE_SIZE = 8
 
 export function ExplorePage() {
+  const { t } = useT()
   usePageMeta({
-    title: 'Explorar comunidad | PedalMap',
-    description: 'Rutas públicas, feed de seguidos y ciclistas en PedalMap.',
+    title: t('explore.metaTitle'),
+    description: t('explore.metaDesc'),
     path: '/explorar',
   })
 
@@ -75,7 +78,7 @@ export function ExplorePage() {
     setFollowingProfiles(profiles)
     setAuthorNames((prev) => {
       const next = { ...prev }
-      for (const p of profiles) next[p.uid] = p.displayName || 'Ciclista'
+      for (const p of profiles) next[p.uid] = p.displayName || tNow('explore.cyclist')
       return next
     })
     return ids
@@ -110,7 +113,7 @@ export function ExplorePage() {
           try {
             await communityService.upsertPublicProfile({
               uid: user.uid,
-              displayName: profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Ciclista',
+              displayName: profile?.displayName || user.displayName || user.email?.split('@')[0] || tNow('explore.cyclist'),
               photoURL: profile?.photoURL || user.photoURL || null,
               email: user.email || profile?.email,
             })
@@ -133,13 +136,13 @@ export function ExplorePage() {
         setPeople(profiles)
         setAuthorNames((prev) => {
           const next = { ...prev }
-          for (const p of profiles) next[p.uid] = p.displayName || 'Ciclista'
+          for (const p of profiles) next[p.uid] = p.displayName || tNow('explore.cyclist')
           return next
         })
         setMessage(null)
       } catch (error) {
         console.error('[explore]', error)
-        if (!cancelled) setMessage('No se pudo cargar la comunidad. Prueba a recargar en unos segundos.')
+        if (!cancelled) setMessage(tNow('explore.loadError'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -216,12 +219,12 @@ export function ExplorePage() {
   const tabs = useMemo(
     () =>
       [
-        ['rutas', 'Rutas'],
-        ['siguiendo', 'Siguiendo'],
-        ['ciclistas', 'Ciclistas'],
-        ['mas', 'Más'],
+        ['rutas', t('explore.tabRoutes')],
+        ['siguiendo', t('explore.following')],
+        ['ciclistas', t('explore.tabCyclists')],
+        ['mas', t('explore.tabMore')],
       ] as const,
-    [],
+    [t],
   )
 
   const visiblePeople = useMemo(() => {
@@ -256,7 +259,7 @@ export function ExplorePage() {
 
   async function handleCheers(routeId: string) {
     if (!signedIn || !user) {
-      setCtaAction('dar Cheers a las rutas que te gustan')
+      setCtaAction(t('explore.ctaCheers'))
       return
     }
     try {
@@ -267,18 +270,18 @@ export function ExplorePage() {
           resolvePublicDisplayName(
             profile?.displayName ?? user.displayName,
             user.email ?? profile?.email,
-          ) || 'Un ciclista'
+          ) || t('explore.aCyclist')
         void alertService.notifyCheers(routeId, cheerName)
       }
     } catch (error) {
       console.warn('[cheers]', error)
-      setMessage('No se pudo registrar el Cheers.')
+      setMessage(t('explore.cheersError'))
     }
   }
 
   async function handleFollow(followeeId: string) {
     if (!signedIn || !user) {
-      setCtaAction('seguir a ciclistas y ver su actividad')
+      setCtaAction(t('explore.ctaFollow'))
       return
     }
     if (followeeId === user.uid) return
@@ -289,7 +292,7 @@ export function ExplorePage() {
         resolvePublicDisplayName(
           profile?.displayName ?? user.displayName,
           user.email ?? profile?.email,
-        ) || 'Un ciclista'
+        ) || t('explore.aCyclist')
       await communityService.upsertPublicProfile({
         uid: user.uid,
         displayName: profile?.displayName ?? user.displayName,
@@ -312,10 +315,10 @@ export function ExplorePage() {
       void alertService.notifyFollow(followeeId, followerName)
       await refreshFollowing()
       await refreshFeed()
-      setMessage('Ahora sigues a este ciclista.')
+      setMessage(t('explore.nowFollowing'))
     } catch (error) {
       console.error('[follow]', error)
-      setMessage('No se pudo seguir. Revisa login y reglas Firestore.')
+      setMessage(t('explore.followError'))
     } finally {
       setBusyFollowId(null)
     }
@@ -323,7 +326,7 @@ export function ExplorePage() {
 
   async function handleUnfollow(followeeId: string) {
     if (!signedIn || !user) {
-      setCtaAction('gestionar a quién sigues')
+      setCtaAction(t('explore.ctaManage'))
       return
     }
     setBusyFollowId(followeeId)
@@ -342,10 +345,10 @@ export function ExplorePage() {
       )
       await refreshFollowing()
       await refreshFeed()
-      setMessage('Dejaste de seguir a este ciclista.')
+      setMessage(t('explore.unfollowed'))
     } catch (error) {
       console.error('[unfollow]', error)
-      setMessage('No se pudo dejar de seguir. Inténtalo de nuevo.')
+      setMessage(t('explore.unfollowError'))
     } finally {
       setBusyFollowId(null)
     }
@@ -353,12 +356,12 @@ export function ExplorePage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 pb-24">
-      <p className="label-caps text-[var(--color-trail)]">Comunidad</p>
+      <p className="label-caps text-[var(--color-trail)]">{t('explore.kicker')}</p>
       <h1 className="mt-2 font-display text-3xl font-extrabold text-[var(--color-forest)]">
-        Explorar
+        {t('landing.explore')}
       </h1>
       <p className="mt-2 text-[var(--color-stone)]">
-        Rutas públicas y ciclistas. Sin rankings fabricables ni seed demos.
+        {t('explore.lead')}
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -395,23 +398,23 @@ export function ExplorePage() {
       ) : null}
 
       {loading ? (
-        <p className="mt-8 text-sm text-[var(--color-stone)]">Cargando comunidad…</p>
+        <p className="mt-8 text-sm text-[var(--color-stone)]">{t('explore.loading')}</p>
       ) : (
         <div className="mt-8 space-y-4">
           {tab === 'rutas' && (
             <>
               <nav
                 className="rounded-2xl bg-[var(--color-mist)]/80 px-4 py-3 ring-1 ring-[var(--color-fog)]"
-                aria-label="Guías destacadas"
+                aria-label={t('explore.guidesAria')}
               >
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-trail)]">
-                  Guías útiles
+                  {t('explore.usefulGuides')}
                 </p>
                 <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                   {[
-                    ['/crear-ruta-bicicleta', 'Crear ruta'],
+                    ['/crear-ruta-bicicleta', t('explore.gCreate')],
                     ['/crear-ruta-gpx', 'GPX'],
-                    ['/calcular-desnivel-ruta-bici', 'Desnivel'],
+                    ['/calcular-desnivel-ruta-bici', t('explore.gClimb')],
                     ['/rutas-bicicleta-madrid', 'Madrid'],
                     ['/rutas-bicicleta-barcelona', 'Barcelona'],
                     ['/alternativa-komoot', 'vs Komoot'],
@@ -430,7 +433,7 @@ export function ExplorePage() {
               </nav>
               {routes.length === 0 ? (
                 <div className="space-y-4">
-                  <Empty hint="Aún no hay rutas públicas de la comunidad. Mientras tanto, estas ideas de Madrid/Sierra:" />
+                  <Empty hint={t('explore.noRoutes')} />
                   {DEMO_PUBLIC_ROUTES.map((route) => (
                     <article
                       key={route.id}
@@ -449,7 +452,7 @@ export function ExplorePage() {
                           <p className="mt-1 text-sm text-[var(--color-stone)]">{route.blurb}</p>
                         </div>
                         <Link to="/route-planner">
-                          <Button variant="ghost">Crear similar</Button>
+                          <Button variant="ghost">{t('explore.createSimilar')}</Button>
                         </Link>
                       </div>
                     </article>
@@ -475,7 +478,7 @@ export function ExplorePage() {
               {!signedIn ? (
                 <SignupCta
                   source="explore_following"
-                  action="seguir a ciclistas y ver aquí sus rutas"
+                  action={t('explore.ctaFeed')}
                   returnPath="/explorar"
                 />
               ) : null}
@@ -483,7 +486,7 @@ export function ExplorePage() {
               {signedIn && followingProfiles.length > 0 ? (
                 <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {followingProfiles.map((person) => {
-                    const name = person.displayName || 'Ciclista'
+                    const name = person.displayName || t('explore.cyclist')
                     return (
                       <div
                         key={person.uid}
@@ -507,7 +510,7 @@ export function ExplorePage() {
                           disabled={busyFollowId === person.uid}
                           onClick={() => void handleUnfollow(person.uid)}
                         >
-                          Dejar
+                          {t('explore.unfollowShort')}
                         </button>
                       </div>
                     )
@@ -516,17 +519,17 @@ export function ExplorePage() {
               ) : null}
 
               {signedIn && feedLoading ? (
-                <p className="text-sm text-[var(--color-stone)]">Cargando feed…</p>
+                <p className="text-sm text-[var(--color-stone)]">{t('explore.loadingFeed')}</p>
               ) : null}
 
               {signedIn && !feedLoading && followingIds.size === 0 ? (
                 <div className="space-y-3 rounded-2xl bg-white/80 px-4 py-4 ring-1 ring-[var(--color-fog)]">
                   <p className="font-display text-lg font-bold text-[var(--color-forest)]">
-                    Aún no sigues a nadie
+                    {t('explore.noFollowing')}
                   </p>
-                  <Empty hint="Ve a Ciclistas, pulsa Seguir y aquí verás sus rutas públicas." />
+                  <Empty hint={t('explore.noFollowingHint')} />
                   <Button type="button" onClick={() => setTab('ciclistas')}>
-                    Ver ciclistas
+                    {t('explore.seeCyclists')}
                   </Button>
                 </div>
               ) : null}
@@ -534,11 +537,11 @@ export function ExplorePage() {
               {signedIn && !feedLoading && followingIds.size > 0 && feed.length === 0 ? (
                 <div className="space-y-3 rounded-2xl bg-white/80 px-4 py-4 ring-1 ring-[var(--color-fog)]">
                   <p className="font-display text-lg font-bold text-[var(--color-forest)]">
-                    Sin rutas nuevas
+                    {t('explore.noNew')}
                   </p>
-                  <Empty hint="Quienes sigues aún no han publicado rutas públicas. Cuando lo hagan, aparecerán aquí." />
+                  <Empty hint={t('explore.noNewHint')} />
                   <Button type="button" variant="secondary" onClick={() => setTab('ciclistas')}>
-                    Seguir a más ciclistas
+                    {t('explore.followMore')}
                   </Button>
                 </div>
               ) : null}
@@ -548,7 +551,7 @@ export function ExplorePage() {
                     <RouteRow
                       key={route.id}
                       route={route}
-                      authorLabel={authorNames[route.userId] || 'Ciclista'}
+                      authorLabel={authorNames[route.userId] || t('explore.cyclist')}
                       cheers={cheers[route.id]}
                       onCheers={() => void handleCheers(route.id)}
                       canCheer={signedIn}
@@ -563,7 +566,7 @@ export function ExplorePage() {
               {!signedIn ? (
                 <SignupCta
                   source="explore_people"
-                  action="seguir a estos ciclistas y ver su actividad"
+                  action={t('explore.ctaPeople')}
                   returnPath="/explorar"
                 />
               ) : null}
@@ -571,7 +574,7 @@ export function ExplorePage() {
               {signedIn && myCity && nearYou.length > 0 ? (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-trail)]">
-                    Cerca de ti · {myCity}
+                    {t('explore.nearYou', { city: myCity })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {nearYou.map((p) => (
@@ -580,30 +583,30 @@ export function ExplorePage() {
                         to={`/ciclista/${p.uid}`}
                         className="rounded-full bg-[var(--color-mist)] px-3 py-1.5 text-sm font-semibold text-[var(--color-forest)]"
                       >
-                        {p.displayName || 'Ciclista'}
+                        {p.displayName || t('explore.cyclist')}
                       </Link>
                     ))}
                   </div>
                 </div>
               ) : signedIn && !myCity ? (
                 <p className="text-sm text-[var(--color-stone)]">
-                  Añade tu ciudad en{' '}
+                  {t('explore.addCity')}{' '}
                   <Link to="/perfil" className="font-semibold text-[var(--color-trail)]">
-                    Perfil
+                    {t('explore.profile')}
                   </Link>{' '}
-                  para ver ciclistas cerca de ti.
+                  {t('explore.addCityRest')}
                 </p>
               ) : null}
 
               <label className="block space-y-1">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                  Buscar ciclista
+                  {t('explore.search')}
                 </span>
                 <input
                   type="search"
                   value={peopleQuery}
                   onChange={(e) => setPeopleQuery(e.target.value)}
-                  placeholder="Nombre o bio…"
+                  placeholder={t('explore.searchPh')}
                   className="min-h-11 w-full rounded-xl border-0 bg-white/80 px-3 text-sm text-[var(--color-forest)] ring-1 ring-[var(--color-fog)] outline-none placeholder:text-[var(--color-stone)] focus:ring-2 focus:ring-[var(--color-trail)]"
                 />
               </label>
@@ -612,15 +615,15 @@ export function ExplorePage() {
                 <Empty
                   hint={
                     peopleQuery.trim()
-                      ? 'Ningún ciclista coincide con esa búsqueda.'
-                      : 'Aún no hay ciclistas con perfil público real. Cuando alguien entre con nombre o publique rutas, aparecerá aquí.'
+                      ? t('explore.noMatch')
+                      : t('explore.noPeople')
                   }
                 />
               ) : (
                 pagedPeople.map((person) => {
                   const isFollowing = followingIds.has(person.uid)
                   const busy = busyFollowId === person.uid
-                  const name = person.displayName || 'Ciclista'
+                  const name = person.displayName || t('explore.cyclist')
                   return (
                     <article
                       key={person.uid}
@@ -653,7 +656,7 @@ export function ExplorePage() {
                         {isFollowing ? (
                           <>
                             <span className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-mist)] px-3 text-sm font-semibold text-[var(--color-forest)]">
-                              Siguiendo
+                              {t('explore.following')}
                             </span>
                             <Button
                               type="button"
@@ -661,7 +664,7 @@ export function ExplorePage() {
                               disabled={busy}
                               onClick={() => void handleUnfollow(person.uid)}
                             >
-                              {busy ? '…' : 'Dejar de seguir'}
+                              {busy ? '…' : t('explore.unfollow')}
                             </Button>
                           </>
                         ) : (
@@ -671,7 +674,7 @@ export function ExplorePage() {
                             disabled={busy}
                             onClick={() => void handleFollow(person.uid)}
                           >
-                            {busy ? '…' : 'Seguir'}
+                            {busy ? '…' : t('explore.follow')}
                           </Button>
                         )}
                       </div>
@@ -682,7 +685,7 @@ export function ExplorePage() {
               {visiblePeople.length > PEOPLE_PAGE_SIZE ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <p className="text-xs text-[var(--color-stone)]">
-                    Página {safePeoplePage + 1} de {peoplePageCount}
+                    {t('explore.page', { n: safePeoplePage + 1, total: peoplePageCount })}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -691,7 +694,7 @@ export function ExplorePage() {
                       disabled={safePeoplePage <= 0}
                       onClick={() => setPeoplePage((page) => Math.max(0, page - 1))}
                     >
-                      Anterior
+                      {t('explore.prev')}
                     </Button>
                     <Button
                       type="button"
@@ -699,7 +702,7 @@ export function ExplorePage() {
                       disabled={safePeoplePage >= peoplePageCount - 1}
                       onClick={() => setPeoplePage((page) => Math.min(peoplePageCount - 1, page + 1))}
                     >
-                      Siguiente
+                      {t('explore.next')}
                     </Button>
                   </div>
                 </div>
@@ -711,10 +714,10 @@ export function ExplorePage() {
             <div className="space-y-6">
               <section className="space-y-3">
                 <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Reto semanal por ciudad
+                  {t('explore.weekly')}
                 </h2>
                 <p className="rounded-2xl bg-[var(--color-mist)]/70 px-4 py-3 text-sm text-[var(--color-stone)]">
-                  Próximamente: ranking semanal real. Mientras tanto, estas son las ciudades piloto.
+                  {t('explore.weeklySoon')}
                 </p>
                 <ul className="divide-y divide-[var(--color-fog)] rounded-2xl bg-white/80 ring-1 ring-[var(--color-fog)]">
                   {CITY_CHALLENGES.map((c) => (
@@ -722,7 +725,7 @@ export function ExplorePage() {
                       <p className="font-semibold text-[var(--color-forest)]">
                         {c.city} · {c.targetKm} km
                         <span className="ml-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
-                          Próximamente
+                          {t('explore.soon')}
                         </span>
                       </p>
                       <p className="mt-0.5 text-sm text-[var(--color-stone)]">{c.blurb}</p>
@@ -730,13 +733,13 @@ export function ExplorePage() {
                   ))}
                 </ul>
                 <p className="text-xs text-[var(--color-stone)]">
-                  Pon tu ciudad en Perfil para «Cerca de ti» en Ciclistas.
+                  {t('explore.cityTip')}
                 </p>
               </section>
 
               <section className="space-y-3">
                 <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Guías prácticas
+                  {t('explore.practical')}
                 </h2>
                 <div className="grid gap-3">
                   {seoPages
@@ -756,7 +759,7 @@ export function ExplorePage() {
 
               <section className="space-y-3">
                 <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-                  Guías por ciudad
+                  {t('explore.byCity')}
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {seoPages
@@ -781,7 +784,7 @@ export function ExplorePage() {
       )}
 
       <Link to="/route-planner" className="mt-8 inline-block">
-        <Button>Crear mi ruta</Button>
+        <Button>{t('explore.createMine')}</Button>
       </Link>
     </main>
   )
@@ -800,6 +803,7 @@ function RouteRow({
   onCheers?: () => void
   canCheer?: boolean
 }) {
+  const { t } = useT()
   const points = coordsFromGeometry(route.geometry)
   return (
     <article className="rounded-2xl bg-white/80 px-4 py-3 ring-1 ring-[var(--color-fog)]">
@@ -818,7 +822,7 @@ function RouteRow({
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {route.shareSlug ? (
               <Link to={`/route/${route.shareSlug}`}>
-                <Button variant="ghost">Ver</Button>
+                <Button variant="ghost">{t('explore.view')}</Button>
               </Link>
             ) : null}
             {onCheers ? (
@@ -851,7 +855,7 @@ function RouteRow({
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-[var(--color-stone)] ring-1 ring-[var(--color-fog)]"
               >
                 <span aria-hidden>🙌</span>
-                Cheers · crear cuenta
+                {t('explore.cheersSignup')}
               </Link>
             ) : null}
           </div>
