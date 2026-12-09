@@ -434,3 +434,14 @@ describe('elevation gain and off-road variants', () => {
     expect(topUpVariants(road)[0]).toBe('roads')
   })
 })
+
+describe('valhallaLanguage', () => {
+  it('maps app languages to Valhalla narrative languages', async () => {
+    const { valhallaLanguage } = await import('./bikeRoute')
+    expect(valhallaLanguage('ca')).toBe('ca-ES')
+    expect(valhallaLanguage('pt')).toBe('pt-PT')
+    expect(valhallaLanguage('fr')).toBe('fr-FR')
+    expect(valhallaLanguage('en')).toBe('en-US')
+    expect(valhallaLanguage(undefined)).toBe('es-ES')
+  })
+})

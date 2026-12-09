@@ -18,6 +18,7 @@ import {
   saveActivityCheckpoint,
 } from '@/lib/activityCheckpoint'
 import { requestScreenWakeLock, type WakeLockHandle } from '@/lib/wakeLock'
+import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -45,9 +46,10 @@ function shouldAcceptGpsSample(
 }
 
 export function ActivityPage() {
+  const { t } = useT()
   usePageMeta({
-    title: 'Actividad GPS | PedalMap',
-    description: 'Graba tu salida en bici con GPS y guarda la actividad en PedalMap.',
+    title: `${t('record.title')} | PedalMap`,
+    description: t('record.metaDesc'),
     path: '/actividad',
     noindex: true,
   })
@@ -61,7 +63,7 @@ export function ActivityPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [plannedRoute, setPlannedRoute] = useState<GpsRoutePacket | null>(null)
   const [bikeType] = useState<BikeType>((params.get('bike') as BikeType) || 'road')
-  const title = params.get('title') || plannedRoute?.title || 'Salida PedalMap'
+  const title = params.get('title') || plannedRoute?.title || t('record.defaultTitle')
   const routeId = params.get('routeId') || undefined
   const lastFlushAt = useRef(0)
   const lastFlushLen = useRef(0)
@@ -153,7 +155,7 @@ export function ActivityPage() {
     })
     setLocalTrack(ckpt.track)
     setStatus(ckpt.status)
-    setMessage(`Se restauró una salida en curso (${ckpt.track.length} puntos GPS).`)
+    setMessage(t('record.restored', { n: ckpt.track.length }))
   }, [user, status])
 
   const recording = status === 'recording'
@@ -304,14 +306,14 @@ export function ActivityPage() {
     return [
       {
         id: 'start',
-        name: 'Inicio',
+        name: t('planner.start'),
         kind: 'start',
         order: 0,
         position: { lng: start[0], lat: start[1] },
       },
       {
         id: 'end',
-        name: localTrack.length >= 2 ? 'Ahora' : 'Fin plan',
+        name: localTrack.length >= 2 ? t('record.now') : t('record.planEnd'),
         kind: 'end',
         order: 1,
         position: { lng: end[0], lat: end[1] },
@@ -321,15 +323,15 @@ export function ActivityPage() {
 
   async function start() {
     if (!user || user.isAnonymous) {
-      setMessage('Inicia sesión para grabar y guardar actividades.')
+      setMessage(t('record.signIn'))
       return
     }
     if (!firebaseReady || !activityRepository.isConfigured()) {
-      setMessage('Firebase no está configurado.')
+      setMessage(t('ready.firebaseMissing'))
       return
     }
     if (!supported) {
-      setMessage('Este dispositivo no soporta geolocalización.')
+      setMessage(t('nav2.noGeolocation'))
       return
     }
     try {
@@ -345,13 +347,13 @@ export function ActivityPage() {
     } catch (err) {
       const code = err && typeof err === 'object' && 'code' in err ? Number(err.code) : 0
       if (code === 1) {
-        setMessage('Activa el permiso de ubicación para PedalMap en el navegador.')
+        setMessage(t('record.permission'))
       } else if (code === 2) {
-        setMessage('No hay señal GPS. Sal al exterior o activa la ubicación del teléfono.')
+        setMessage(t('record.noSignal'))
       } else if (code === 3) {
-        setMessage('Tiempo agotado buscando GPS. Inténtalo otra vez al aire libre.')
+        setMessage(t('record.timeout'))
       } else {
-        setMessage('No se pudo obtener la ubicación. Revisa el permiso de ubicación.')
+        setMessage(t('record.locationError'))
       }
       return
     }
@@ -388,11 +390,11 @@ export function ActivityPage() {
       console.error('[activity] start', error)
       const raw = error instanceof Error ? error.message : String(error)
       if (/permission|insufficient|PERMISSION_DENIED/i.test(raw)) {
-        setMessage('Sin permiso para guardar la actividad en la nube. Vuelve a iniciar sesión.')
+        setMessage(t('record.noCloudPermission'))
       } else if (/undefined|Unsupported field value/i.test(raw)) {
-        setMessage('Error al crear la actividad (datos inválidos). Prueba de nuevo.')
+        setMessage(t('record.invalidData'))
       } else {
-        setMessage('No se pudo iniciar la actividad. Comprueba la conexión e inténtalo otra vez.')
+        setMessage(t('record.startError'))
       }
     }
   }
@@ -447,10 +449,10 @@ export function ActivityPage() {
       setActivity({ ...activity, finishedAt, stats, status: 'finished' })
       setStatus('finished')
       track('activity_finished', { distance_m: stats.distanceMeters })
-      setMessage('Actividad guardada.')
+      setMessage(t('record.saved'))
     } catch (error) {
       console.error('[activity] finish', error)
-      setMessage('No se pudo guardar la actividad. El track sigue en este dispositivo.')
+      setMessage(t('record.saveError'))
     }
   }
 
@@ -460,7 +462,7 @@ export function ActivityPage() {
         <Suspense
           fallback={
             <p className="flex h-full items-center justify-center p-4 text-sm text-[var(--color-stone)]">
-              Cargando mapa…
+              {t('trace.loadingMap')}
             </p>
           }
         >
@@ -479,7 +481,7 @@ export function ActivityPage() {
         </Suspense>
         {recording && (
           <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--color-forest)] shadow">
-            Grabando · pantalla activa
+            {t('record.recording')}
           </p>
         )}
       </section>
@@ -487,34 +489,34 @@ export function ActivityPage() {
       <aside className="shrink-0 space-y-3 border-t border-[var(--color-fog)] bg-white p-4 safe-pb">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-            Actividad GPS
+            {t('record.title')}
           </p>
           <h1 className="route-title mt-1">{title}</h1>
           {plannedRoute?.geometry?.coordinates?.length ? (
             <p className="mt-1 text-xs text-[var(--color-stone)]">
-              Referencia: {plannedRoute.title} · {plannedRoute.geometry.coordinates.length} pts
+              {t('record.reference', { title: plannedRoute.title, n: plannedRoute.geometry.coordinates.length })}
             </p>
           ) : null}
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Distancia" value={formatDistance(liveStats.distanceMeters)} />
+          <Stat label={t('summary.distance')} value={formatDistance(liveStats.distanceMeters)} />
           <Stat
-            label="Tiempo"
+            label={t('summary.time')}
             value={
               status === 'recording' || status === 'paused'
                 ? formatDuration(liveStats.durationSeconds, 'live')
                 : formatDuration(liveStats.durationSeconds)
             }
           />
-          <Stat label="Desnivel +" value={formatElevation(liveStats.elevationGainMeters)} />
+          <Stat label={t('activity.gain')} value={formatElevation(liveStats.elevationGainMeters)} />
         </div>
 
         <p className="text-sm text-[var(--color-stone)]">
-          Puntos GPS: <strong className="text-[var(--color-forest)]">{localTrack.length}</strong>
+          {t('record.points')} <strong className="text-[var(--color-forest)]">{localTrack.length}</strong>
           {status === 'recording' && localTrack.length < 2 ? (
             <span className="mt-1 block text-xs">
-              Con 1 punto la distancia y el desnivel son 0. Muévete unos metros para que sumen.
+              {t('record.onePoint')}
             </span>
           ) : null}
         </p>
@@ -526,26 +528,26 @@ export function ActivityPage() {
         )}
 
         <div className="flex flex-wrap gap-2">
-          {status === 'idle' && <Button onClick={() => void start()}>Iniciar GPS</Button>}
+          {status === 'idle' && <Button onClick={() => void start()}>{t('record.start')}</Button>}
           {status === 'recording' && (
             <>
               <Button variant="secondary" onClick={pause}>
-                Pausar
+                {t('record.pause')}
               </Button>
-              <Button onClick={() => void finish()}>Finalizar</Button>
+              <Button onClick={() => void finish()}>{t('record.finish')}</Button>
             </>
           )}
           {status === 'paused' && (
             <>
-              <Button onClick={resume}>Reanudar</Button>
-              <Button onClick={() => void finish()}>Finalizar</Button>
+              <Button onClick={resume}>{t('record.resume')}</Button>
+              <Button onClick={() => void finish()}>{t('record.finish')}</Button>
             </>
           )}
           {status === 'finished' && (
-            <Button onClick={() => navigate('/actividades')}>Ver mis actividades</Button>
+            <Button onClick={() => navigate('/actividades')}>{t('record.viewActivities')}</Button>
           )}
           <Link to="/route-planner">
-            <Button variant="ghost">Planificador</Button>
+            <Button variant="ghost">{t('footer.planner')}</Button>
           </Link>
         </div>
       </aside>
