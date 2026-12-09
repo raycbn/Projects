@@ -19,6 +19,9 @@ env:
   VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
   VITE_PEDALMAP_STAGE: pre
 
+permissions:
+  contents: write
+
 jobs:
   deploy-pre:
     runs-on: ubuntu-latest
@@ -82,9 +85,16 @@ jobs:
           rm -f key.properties "$RUNNER_TEMP/upload.jks"
           cd ..
           rm -rf dist && mv "$RUNNER_TEMP/web" dist
-          mkdir -p dist/pre
-          cp android/app/build/outputs/apk/release/app-release.apk dist/pre/pedalmap-pre.apk
-          ls -l dist/pre
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/PedalMap-PRE.apk"
+      - name: Publicar la app de prueba (GitHub, versión «pedalmap-pre»)
+        working-directory: Projects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view pedalmap-pre >/dev/null 2>&1 || gh release create pedalmap-pre --prerelease --target "${{ github.sha }}" \
+            --title "PedalMap PRE · app de pruebas" --notes "App Android de pre-producción (com.pedalmap.app.pre). Se actualiza con cada cambio de la rama del rediseño."
+          gh release upload pedalmap-pre "$RUNNER_TEMP/PedalMap-PRE.apk" --clobber
+          echo "### App de prueba: https://github.com/${{ github.repository }}/releases/download/pedalmap-pre/PedalMap-PRE.apk" >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy al canal «pre»
         working-directory: Projects/pedalmap
         run: |
@@ -94,7 +104,7 @@ jobs:
           $FT hosting:channel:deploy pre --expires 30d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json"
           URL=$(node -e "const j=require(process.argv[1]);const r=j.result||{};const v=Object.values(r)[0]||{};console.log(v.url||'')" "$RUNNER_TEMP/channel.json")
           test -n "$URL"
-          for p in / /route-planner /premium /fuel /pre/pedalmap-pre.apk; do
+          for p in / /route-planner /premium /fuel; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); echo "$p → $code"; test "$code" = "200"
           done
           echo "### Pre-producción: $URL" >> "$GITHUB_STEP_SUMMARY"
