@@ -39,6 +39,7 @@ export const routingRequestSchema = z
     circularDistanceMeters: z.number().positive().max(200_000).optional(),
     targetElevationGainMeters: z.number().nonnegative().max(10_000).optional(),
     circularSeed: z.number().int().nonnegative().max(10_000).optional(),
+    circularHeadingDeg: z.number().min(0).max(360).optional(),
     wantAlternatives: z.boolean().optional(),
   })
   .superRefine((value, ctx) => {

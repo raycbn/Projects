@@ -21,6 +21,7 @@ import { handleEntitlements, handleClaimGpx, handleSyncPlan } from './entitlemen
 import { handleGetGrupetaPack, handleSetGrupetaSeats } from './grupetaPack'
 import { handleReconcile } from './reconcile'
 import { billingHealth } from './stripeKey'
+import { handleCycleRouteGeometry, handleCycleRoutesCell, handleCycleRoutesNearby } from './osmCycleRoutes'
 import {
   handleStravaDisconnect,
   handleStravaImportActivity,
@@ -497,6 +498,19 @@ export default {
             stack: 'cloudflare-workers',
           }),
         )
+      }
+
+      if (path.startsWith('/osm/cycle-routes') && request.method === 'GET') {
+        const limited = await enforceRateLimit(request, { limit: 60, windowSec: 60, prefix: 'osm-cycle' })
+        if (limited) return withCors(env, request, limited)
+        if (path === '/osm/cycle-routes/nearby') {
+          return withCors(env, request, await handleCycleRoutesNearby(request, env))
+        }
+        if (path === '/osm/cycle-routes/cell') {
+          return withCors(env, request, await handleCycleRoutesCell(request, env))
+        }
+        const m = path.match(/^\/osm\/cycle-routes\/(\d{1,12})\/geometry$/)
+        if (m) return withCors(env, request, await handleCycleRouteGeometry(Number(m[1]), env))
       }
 
       if (path === '/health/billing' && request.method === 'GET') {

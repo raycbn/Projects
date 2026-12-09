@@ -14,7 +14,8 @@ import {
   routeStartBearing,
   writeMap3dPreference,
 } from '@/lib/map3d'
-import { CYCLE_NETWORK_ATTRIBUTION, CYCLE_NETWORK_TILE_URL } from '@/lib/mapOverlays'
+import { CYCLE_CELL_DEG, CYCLE_NETWORK_ATTRIBUTION, CYCLE_NETWORK_MIN_ZOOM, cellsForBounds } from '@/lib/mapOverlays'
+import { routingAuthHeaders } from '@/lib/routingAuth'
 import { POI_CATEGORY_STYLE, drawPoiIcon, poiIconId } from '@/lib/poiStyle'
 import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
 
@@ -194,17 +195,18 @@ function ensureRouteLayers(map: Map) {
 }
 
 /**
- * Free stand-in for Strava's popularity heatmap: OSM signed cycle-network
- * relations rendered by Waymarked Trails (no API key). Purely visual — it
- * never feeds routing, only helps the rider see where cyclists actually go.
- * Inserted below the route stack so the route line always stays on top.
+ * Red ciclista señalizada (EuroVelo, Vías Verdes, redes locales, BTT) desde OSM,
+ * en celdas GeoJSON cacheadas por el Worker. Solo visual: nunca alimenta el routing.
+ * Se inserta bajo la ruta para que la línea de la ruta quede siempre encima.
  */
+const cycleCellCache = new globalThis.Map<string, GeoJSON.Feature[]>()
+const cycleCellPending = new Set<string>()
+
 function ensureCycleNetworkLayer(map: Map) {
   if (!map.getSource('cycle-network')) {
     map.addSource('cycle-network', {
-      type: 'raster',
-      tiles: [CYCLE_NETWORK_TILE_URL],
-      tileSize: 256,
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
       attribution: CYCLE_NETWORK_ATTRIBUTION,
     })
   }
@@ -213,10 +215,20 @@ function ensureCycleNetworkLayer(map: Map) {
     map.addLayer(
       {
         id: 'cycle-network-layer',
-        type: 'raster',
+        type: 'line',
         source: 'cycle-network',
-        paint: { 'raster-opacity': 0.65 },
-        layout: { visibility: 'none' },
+        layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': [
+            'case',
+            ['==', ['get', 'kind'], 'mtb'],
+            '#b45309',
+            ['match', ['get', 'network'], 'icn', '#7c3aed', 'ncn', '#9333ea', 'rcn', '#2563eb', '#0891b2'],
+          ],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 3.5],
+          'line-opacity': 0.75,
+          'line-dasharray': ['case', ['==', ['get', 'kind'], 'mtb'], ['literal', [2, 1.5]], ['literal', [1, 0]]],
+        },
       },
       beforeId,
     )
@@ -226,6 +238,49 @@ function ensureCycleNetworkLayer(map: Map) {
 function setCycleNetworkVisible(map: Map, visible: boolean) {
   if (!map.getLayer('cycle-network-layer')) return
   map.setLayoutProperty('cycle-network-layer', 'visibility', visible ? 'visible' : 'none')
+  if (visible) void refreshCycleNetwork(map)
+}
+
+function paintCycleCells(map: Map) {
+  const source = map.getSource('cycle-network') as maplibregl.GeoJSONSource | undefined
+  if (!source) return
+  const features: GeoJSON.Feature[] = []
+  for (const list of cycleCellCache.values()) features.push(...list)
+  source.setData({ type: 'FeatureCollection', features })
+}
+
+async function refreshCycleNetwork(map: Map) {
+  if (!map.getLayer('cycle-network-layer')) return
+  if (map.getLayoutProperty('cycle-network-layer', 'visibility') !== 'visible') return
+  if (map.getZoom() < CYCLE_NETWORK_MIN_ZOOM) return
+  const api = import.meta.env.VITE_PEDALMAP_API_URL?.replace(/\/+$/, '')
+  if (!api) return
+  const b = map.getBounds()
+  const cells = cellsForBounds(b.getSouth(), b.getWest(), b.getNorth(), b.getEast())
+  const todo = cells.filter(([lat, lon]) => {
+    const key = `${lat.toFixed(2)},${lon.toFixed(2)}`
+    return !cycleCellCache.has(key) && !cycleCellPending.has(key)
+  })
+  if (!todo.length) return
+  const headers = await routingAuthHeaders({ Accept: 'application/json' })
+  await Promise.all(
+    todo.map(async ([lat, lon]) => {
+      const key = `${lat.toFixed(2)},${lon.toFixed(2)}`
+      cycleCellPending.add(key)
+      try {
+        const half = CYCLE_CELL_DEG / 2
+        const res = await fetch(`${api}/osm/cycle-routes/cell?lat=${lat + half}&lon=${lon + half}`, { headers })
+        if (!res.ok) return
+        const data = (await res.json()) as { features?: GeoJSON.Feature[] }
+        cycleCellCache.set(key, data.features ?? [])
+      } catch {
+        // celda sin datos: se reintentará al mover el mapa
+      } finally {
+        cycleCellPending.delete(key)
+      }
+    }),
+  )
+  paintCycleCells(map)
 }
 
 /** Shared marker layers for the route's static OSM POIs. */
@@ -1194,6 +1249,10 @@ export function MapView({
       ro.observe(container)
 
       let poiPopup: maplibregl.Popup | null = null
+      map.on('moveend', () => {
+        if (map) void refreshCycleNetwork(map)
+      })
+
       map.on('click', (e: MapMouseEvent) => {
         // Tocar un punto de interés abre sus detalles y NO añade un punto de ruta.
         const layers = POI_LAYERS.filter((id) => map?.getLayer(id))

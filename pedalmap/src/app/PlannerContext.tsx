@@ -75,6 +75,14 @@ interface PlannerContextValue {
   circularDistanceMeters: number
   targetElevationGainMeters: number
   circularSeed: number
+  /** «Cerca de ti»: ruta que pasa por los puntos dados (p. ej. una ruta señalizada OSM). */
+  planAlongPoints: (input: { points: LatLng[]; bikeType?: BikeType; title: string }) => Promise<RouteDraft | null>
+  /** «Listas para hoy»: bucle desde `start` que sale hacia `headingDeg` (de dónde viene el viento). */
+  planReadyLoop: (input: {
+    start: { position: LatLng; name: string }
+    distanceMeters: number
+    headingDeg?: number
+  }) => Promise<RouteDraft | null>
   wantAlternatives: boolean
   setRouteType: (t: RouteType) => void
   setBikeType: (t: BikeType) => void
@@ -393,8 +401,27 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     }
   }, [manualSegmentDraft, editDraft, routeSegments])
 
+  // Alias para que runCalculate pueda recibir valores explícitos (Listas para hoy).
+  const routeTypeState = routeType
+  const bikeTypeState = bikeType
+  const waypointsState = waypoints
+  const circularDistanceState = circularDistanceMeters
+
   const value = useMemo<PlannerContextValue>(() => {
-    async function runCalculate(seed = circularSeed): Promise<RouteDraft | null> {
+    async function runCalculate(
+      seed = circularSeed,
+      override?: {
+        routeType: RouteType
+        waypoints: Waypoint[]
+        circularDistanceMeters?: number
+        headingDeg?: number
+        bikeType?: BikeType
+      },
+    ): Promise<RouteDraft | null> {
+      const bikeType = override?.bikeType ?? bikeTypeState
+      const routeType = override?.routeType ?? routeTypeState
+      const waypoints = override?.waypoints ?? waypointsState
+      const circularDistanceMeters = override?.circularDistanceMeters ?? circularDistanceState
       const liveAuthUser = isFirebaseConfigured() ? getFirebaseAuth().currentUser : user
       if (!liveAuthUser || liveAuthUser.isAnonymous) {
         setStatus('error')
@@ -451,6 +478,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
               ? targetElevationGainMeters
               : undefined,
           circularSeed: routeType === 'circular' ? seed : undefined,
+          circularHeadingDeg: routeType === 'circular' ? override?.headingDeg : undefined,
           wantAlternatives:
             // Always ask the engine for 2–3 opciones on point-to-point (checkbox is UX-only).
             routeType === 'a_to_b' ||
@@ -1056,6 +1084,34 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       },
       async calculate() {
         return runCalculate(circularSeed)
+      },
+      async planAlongPoints({ points, bikeType: nextBike, title }) {
+        if (points.length < 2) return null
+        const wps: Waypoint[] = points.map((p, i) => ({
+          id: i === 0 ? 'start' : i === points.length - 1 ? 'end' : `via-${i}`,
+          kind: i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'via',
+          order: i,
+          name: i === 0 ? `Inicio · ${title}` : i === points.length - 1 ? `Fin · ${title}` : `Paso ${i}`,
+          position: p,
+        }))
+        setRouteTypeState('a_to_b')
+        setWaypoints(wps)
+        if (nextBike) setBikeTypeState(nextBike)
+        return runCalculate(0, { routeType: 'a_to_b', waypoints: wps, bikeType: nextBike })
+      },
+      async planReadyLoop({ start, distanceMeters, headingDeg }) {
+        const startWp: Waypoint = { id: 'start', kind: 'start', order: 0, name: start.name, position: start.position }
+        setRouteTypeState('circular')
+        setWaypoints([startWp])
+        setCircularDistanceMetersState(distanceMeters)
+        setTargetElevationGainMetersState(0)
+        setCircularSeed(0)
+        return runCalculate(0, {
+          routeType: 'circular',
+          waypoints: [startWp],
+          circularDistanceMeters: distanceMeters,
+          headingDeg,
+        })
       },
       async calculateAnotherVariant() {
         const nextSeed = circularSeed + 1

@@ -136,6 +136,7 @@ export class ValhallaProvider implements RoutingProvider {
           circularDistanceMeters: request.circularDistanceMeters,
           targetElevationGainMeters: request.targetElevationGainMeters,
           circularSeed: request.circularSeed,
+          circularHeadingDeg: request.circularHeadingDeg,
           language: request.language ?? 'es',
           wantAlternatives: Boolean(request.wantAlternatives),
         }),

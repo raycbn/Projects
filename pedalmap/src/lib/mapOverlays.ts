@@ -1,19 +1,29 @@
 /**
- * Free, public-data map overlays — the presentation half of PedalMap's
- * Strava-lite "where cyclists actually go" signal (see valhallaSurfaces.ts /
- * routeOptions.ts for the routing-side counterpart).
- *
- * We cannot use Strava's heatmap tiles (their license only allows tracing
- * into OSM, not use inside another product). Waymarked Trails renders the
- * same OSM signed cycle-network relations (EuroVelo, Vías Verdes, redes
- * locales) that feed our own cycleNetworkPercent stat — no API key, no
- * scraping, fully attributable.
+ * Capas de mapa con datos públicos. La «Red ciclista» (EuroVelo, Vías Verdes,
+ * redes locales, BTT) se dibuja con nuestras propias celdas GeoJSON servidas por
+ * el Worker desde OpenStreetMap (ODbL, uso comercial con atribución). Antes usábamos
+ * las teselas de Waymarked Trails, que desde 2026 solo permiten uso no comercial.
+ * No usamos la heatmap de Strava: su licencia no lo permite en otro producto.
  */
 
-export const CYCLE_NETWORK_TILE_URL = 'https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png'
+export const CYCLE_NETWORK_ATTRIBUTION = 'Redes ciclistas: © OpenStreetMap contributors'
+/** Debe coincidir con CELL_DEG del Worker (osmCycleRoutes.ts). */
+export const CYCLE_CELL_DEG = 0.25
+/** Por debajo de este zoom no se piden celdas (demasiadas rutas largas). */
+export const CYCLE_NETWORK_MIN_ZOOM = 9
+const MAX_CELLS = 12
 
-export const CYCLE_NETWORK_ATTRIBUTION =
-  'Redes ciclistas: © Waymarked Trails (waymarkedtrails.org) · datos OSM'
+/** Esquinas SO de las celdas que cubren el encuadre (o [] si son demasiadas). */
+export function cellsForBounds(south: number, west: number, north: number, east: number): Array<[number, number]> {
+  const s0 = Math.floor(south / CYCLE_CELL_DEG)
+  const s1 = Math.floor(north / CYCLE_CELL_DEG)
+  const w0 = Math.floor(west / CYCLE_CELL_DEG)
+  const w1 = Math.floor(east / CYCLE_CELL_DEG)
+  if ((s1 - s0 + 1) * (w1 - w0 + 1) > MAX_CELLS) return []
+  const out: Array<[number, number]> = []
+  for (let a = s0; a <= s1; a += 1) for (let b = w0; b <= w1; b += 1) out.push([a * CYCLE_CELL_DEG, b * CYCLE_CELL_DEG])
+  return out
+}
 
 const STORAGE_KEY = 'pedalmap_show_cycle_network_overlay'
 

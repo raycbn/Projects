@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { NearbyDiscovery } from '@/components/route/NearbyDiscovery'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { usePlanner } from '@/app/PlannerContext'
@@ -496,6 +497,10 @@ export function RoutePlanner() {
           rideRecommendations={rideRecommendations ?? undefined}
         />
       ) : (
+        <>
+        {!draft && waypoints.length === 0 && status !== 'editing' ? (
+          <NearbyDiscovery onPlanned={(result) => goToReady(result)} />
+        ) : null}
         <PlannerFormView
           modeChips={modeChips}
           routeType={routeType}
@@ -554,6 +559,7 @@ export function RoutePlanner() {
           onSelectRide={handleSelectRide}
           rideRecommendations={rideRecommendations ?? undefined}
         />
+        </>
       )}
     </>
   )

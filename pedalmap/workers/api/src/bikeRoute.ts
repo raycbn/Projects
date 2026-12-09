@@ -30,6 +30,12 @@ interface BikeRouteRequest {
   targetElevationGainMeters?: number
   language?: string
   circularSeed?: number
+  /**
+   * Circular only: compass direction (0–359, 0 = north) the loop should head out to.
+   * «Listas para hoy» passes the wind's origin so the rider fights the wind fresh and
+   * comes home with it at their back.
+   */
+  circularHeadingDeg?: number
   /** When true on A→B, ask Valhalla for up to 2 alternate geometries (3 options total). */
   wantAlternatives?: boolean
 }
@@ -970,6 +976,7 @@ export async function handleBikeRoute(
     targetElevationGainMeters,
     language = 'es',
     circularSeed = 0,
+    circularHeadingDeg,
     wantAlternatives = false,
   } = body
 
@@ -1024,6 +1031,18 @@ export async function handleBikeRoute(
       const start = waypoints[0]
       const wantElev = Boolean(targetElevationGainMeters && targetElevationGainMeters > 0)
       const seed = circularSeed || 0
+      // Base bearing of the first leg. The loop is a triangle start→via1(b)→via2(b+120)→start,
+      // whose centre lies at b+60, so b = heading−60 makes the loop head out towards `heading`.
+      const heading = Number(circularHeadingDeg)
+      const headingSet = Number.isFinite(heading)
+      const bearing0 = headingSet ? (((heading - 60 + seed * 23) % 360) + 360) % 360 : (seed * 47) % 360
+      // Without a heading, alternative attempts fan out all round (±180°); with one they
+      // stay within ±40° so every candidate still heads out into the wind.
+      const turn = (deg: number) => {
+        const signed = ((((deg + 180) % 360) + 360) % 360) - 180
+        const delta = headingSet ? Math.round(signed / 4.5) : signed
+        return (((bearing0 + delta) % 360) + 360) % 360
+      }
 
       const DISTANCE_TOLERANCE = 0.15
       const ELEVATION_TOLERANCE = 0.5
@@ -1039,10 +1058,10 @@ export async function handleBikeRoute(
           legFactor: number
           costing: Record<string, number | string>
         }> = [
-          { bearing: (seed * 47) % 360, legFactor: 5.0, costing },
-          { bearing: (seed * 47 + 90) % 360, legFactor: 4.2, costing },
-          { bearing: (seed * 47 + 180) % 360, legFactor: 4.6, costing },
-          { bearing: (seed * 47 + 270) % 360, legFactor: 3.8, costing },
+          { bearing: bearing0, legFactor: 5.0, costing },
+          { bearing: turn(90), legFactor: 4.2, costing },
+          { bearing: turn(180), legFactor: 4.6, costing },
+          { bearing: turn(270), legFactor: 3.8, costing },
         ]
 
         if (!wantElev || !targetElevationGainMeters) return base
@@ -1053,18 +1072,18 @@ export async function handleBikeRoute(
 
         if (elevPerKm < 8) {
           base.push(
-            { bearing: (seed * 47 + 35) % 360, legFactor: 5.5, costing: flat },
-            { bearing: (seed * 47 + 215) % 360, legFactor: 5.8, costing: flat },
+            { bearing: turn(35), legFactor: 5.5, costing: flat },
+            { bearing: turn(215), legFactor: 5.8, costing: flat },
           )
         } else if (elevPerKm > 18) {
           base.push(
-            { bearing: (seed * 47 + 35) % 360, legFactor: 3.5, costing: hills },
-            { bearing: (seed * 47 + 215) % 360, legFactor: 3.2, costing: hills },
+            { bearing: turn(35), legFactor: 3.5, costing: hills },
+            { bearing: turn(215), legFactor: 3.2, costing: hills },
           )
         } else {
           base.push(
-            { bearing: (seed * 47 + 35) % 360, legFactor: 4.5, costing: hills },
-            { bearing: (seed * 47 + 215) % 360, legFactor: 4.0, costing: hills },
+            { bearing: turn(35), legFactor: 4.5, costing: hills },
+            { bearing: turn(215), legFactor: 4.0, costing: hills },
           )
         }
 
@@ -1146,15 +1165,15 @@ export async function handleBikeRoute(
         if (needLessElev) {
           const flat = flatVariant(costing)
           extra.push(
-            { bearing: (seed * 47 + 45) % 360, legFactor: 6.0, costing: flat },
-            { bearing: (seed * 47 + 135) % 360, legFactor: 6.5, costing: flat },
-            { bearing: (seed * 47 + 225) % 360, legFactor: 7.0, costing: flat },
+            { bearing: turn(45), legFactor: 6.0, costing: flat },
+            { bearing: turn(135), legFactor: 6.5, costing: flat },
+            { bearing: turn(225), legFactor: 7.0, costing: flat },
           )
         } else {
           const hills = costingVariant(costing, 'hills')
           extra.push(
-            { bearing: (seed * 47 + 45) % 360, legFactor: 3.0, costing: hills },
-            { bearing: (seed * 47 + 135) % 360, legFactor: 2.8, costing: hills },
+            { bearing: turn(45), legFactor: 3.0, costing: hills },
+            { bearing: turn(135), legFactor: 2.8, costing: hills },
           )
         }
 

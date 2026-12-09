@@ -340,6 +340,8 @@ export interface RoutingRequest {
   targetElevationGainMeters?: number
   /** ORS round_trip seed (direction variety). */
   circularSeed?: number
+  /** Circular: rumbo de salida (0–359). «Listas para hoy» pasa de dónde sopla el viento. */
+  circularHeadingDeg?: number
   /** Ask ORS for alternative_routes when true. */
   wantAlternatives?: boolean
 }
