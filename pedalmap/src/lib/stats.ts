@@ -1,4 +1,5 @@
 import type { Difficulty, ElevationPoint, LatLng, RouteStats } from '@/domain/types'
+import { APP_LOCALE } from '@/lib/locale'
 
 const EARTH_RADIUS_M = 6371000
 
@@ -336,18 +337,18 @@ export function buildStatsFromProfile(
   }
 }
 
-export function formatDistance(meters: number, locale = 'es-ES'): string {
+export function formatDistance(meters: number, locale = APP_LOCALE): string {
   if (meters < 1000) return `${Math.round(meters)} m`
   return `${(meters / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km`
 }
 
-export function formatElevation(meters: number, locale = 'es-ES'): string {
+export function formatElevation(meters: number, locale = APP_LOCALE): string {
   const sign = meters >= 0 ? '+' : ''
   return `${sign}${Math.round(meters).toLocaleString(locale)} m`
 }
 
 /** Planned (map/DEM) climb: an estimate, shown as «≈ +700 m». */
-export function formatPlannedElevation(meters: number, locale = 'es-ES'): string {
+export function formatPlannedElevation(meters: number, locale = APP_LOCALE): string {
   return `≈ ${formatElevation(meters, locale)}`
 }
 
@@ -366,7 +367,7 @@ export function formatDuration(seconds: number, localeMode: 'short' | 'live' = '
   return `${h} h ${m.toString().padStart(2, '0')} min`
 }
 
-export function formatSpeedKmh(metersPerSecond: number, locale = 'es-ES'): string {
+export function formatSpeedKmh(metersPerSecond: number, locale = APP_LOCALE): string {
   const kmh = metersPerSecond * 3.6
   return `${kmh.toLocaleString(locale, { maximumFractionDigits: 1 })} km/h`
 }

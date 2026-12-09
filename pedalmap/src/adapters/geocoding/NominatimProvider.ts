@@ -2,6 +2,7 @@ import type { GeocodingProvider } from '@/adapters/geocoding/GeocodingProvider'
 import type { LatLng, PlaceSuggestion } from '@/domain/types'
 import { GeocodingError } from '@/domain/types'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
+import { homeCenter } from '@/lib/homeRegion'
 
 /**
  * Nominatim (OSM) geocoder for low-volume MVP usage.
@@ -43,8 +44,13 @@ export class NominatimProvider implements GeocodingProvider {
       format: 'jsonv2',
       addressdetails: '0',
       limit: String(options?.limit ?? 5),
-      countrycodes: 'es',
     })
+    // Sin filtro de país: se priorizan (no se limitan) resultados cerca del usuario o,
+    // si no sabemos dónde está, de su zona según el dispositivo.
+    const near = options?.proximity ?? homeCenter()
+    const d = options?.proximity ? 1.5 : 4
+    params.set('viewbox', [near.lng - d, near.lat + d, near.lng + d, near.lat - d].map((v) => v.toFixed(3)).join(','))
+    params.set('bounded', '0')
 
     if (this.email) params.set('email', this.email)
 

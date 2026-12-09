@@ -1,3 +1,5 @@
+import { APP_LOCALE } from '@/lib/locale'
+
 /** Weather providers return route-local wall-clock timestamps such as "2026-08-10T07:00". */
 
 export function parseMeteoLocal(iso: string): Date {
@@ -75,12 +77,12 @@ export function isMeteoStampUpcoming(
 
 export function formatWeatherDay(iso: string): string {
   const d = parseMeteoLocal(iso)
-  return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
 export function formatWeatherDayLong(iso: string): string {
   const d = parseMeteoLocal(iso)
-  return d.toLocaleDateString('es-ES', {
+  return d.toLocaleDateString(APP_LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -91,7 +93,7 @@ export function formatWeatherHour(iso: string): string {
   const m = iso.match(/T(\d{2}):(\d{2})/)
   if (m) return `${m[1]}:${m[2]}`
   const d = parseMeteoLocal(iso)
-  return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 export function formatWeatherHourRange(start: string, end: string): string {

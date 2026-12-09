@@ -105,7 +105,7 @@ export async function approximatePlaceName(
 
   if (!label) {
     const p = (await fetchJson(
-      `https://photon.komoot.io/reverse?lat=${position.lat.toFixed(3)}&lon=${position.lng.toFixed(3)}&lang=es`,
+      `https://photon.komoot.io/reverse?lat=${position.lat.toFixed(3)}&lon=${position.lng.toFixed(3)}`,
       timeoutMs,
     )) as { features?: Array<{ properties?: PhotonProps }> } | null
     label = approximateLabelFromPhoton(p?.features?.[0]?.properties)

@@ -20,6 +20,7 @@ import {
 } from '@/lib/shareCard'
 import { track } from '@/lib/analytics'
 import { canSaveRoute } from '@/services/EntitlementService'
+import { APP_LOCALE } from '@/lib/locale'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -243,7 +244,7 @@ export function ActivityDetailPage() {
           </p>
           <h1 className="route-title mt-2">{activity.title}</h1>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
-            {new Date(activity.startedAt).toLocaleString('es-ES')} · análisis Free incluido
+            {new Date(activity.startedAt).toLocaleString(APP_LOCALE)} · análisis Free incluido
           </p>
         </div>
         <Link to="/actividades">

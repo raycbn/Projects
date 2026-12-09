@@ -1,5 +1,6 @@
 import type { BikeType, ElevationPoint, RouteStats } from '@/domain/types'
 import { scoreLabel } from '@/lib/bikeSurfaceProfile'
+import { APP_LOCALE } from '@/lib/locale'
 
 /** Grade above which a ramp starts to matter, by bike. */
 const STEEP_GRADE: Record<BikeType, number> = {
@@ -51,7 +52,7 @@ export function applySteepnessToStats(
   if (steepM < 300 || share < 2) return stats
   const penalty = Math.min(15, Math.round(share * 1.5))
   const score = Math.max(0, suitability.score - penalty)
-  const km = (steepM / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })
+  const km = (steepM / 1000).toLocaleString(APP_LOCALE, { maximumFractionDigits: 1 })
   const note =
     bikeType === 'mtb'
       ? `${km} km con rampas de más del ${limit} %: puede tocar empujar.`

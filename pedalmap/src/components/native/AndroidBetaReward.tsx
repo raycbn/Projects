@@ -4,6 +4,7 @@ import { getFirebaseAuth } from '@/lib/firebase'
 import { syncServerPlan } from '@/lib/planSync'
 import { isNativeApp } from '@/lib/platform'
 import { isAndroidBetaOpen } from '@/lib/androidBeta'
+import { APP_LOCALE } from '@/lib/locale'
 
 const DONE_KEY = 'pm_android_beta_claimed'
 
@@ -68,7 +69,7 @@ export function AndroidBetaReward() {
   }, [user])
 
   if (!until) return null
-  const date = new Date(until).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+  const date = new Date(until).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div
       role="status"

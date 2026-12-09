@@ -18,6 +18,7 @@ import { CYCLE_CELL_DEG, CYCLE_NETWORK_ATTRIBUTION, CYCLE_NETWORK_MIN_ZOOM, cell
 import { routingAuthHeaders } from '@/lib/routingAuth'
 import { POI_CATEGORY_STYLE, drawPoiIcon, poiIconId } from '@/lib/poiStyle'
 import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
+import { homeCenter } from '@/lib/homeRegion'
 
 /**
  * Vite bundles MapLibre into a chunk, so its relative worker URL breaks
@@ -1144,7 +1145,7 @@ export function MapView({
       map = new maplibregl.Map({
         container,
         style: style as string,
-        center: [-3.7038, 40.4168],
+        center: [homeCenter().lng, homeCenter().lat],
         zoom: 10,
         pitch: terrain3dRef.current ? 45 : 0,
         maxPitch: 85,

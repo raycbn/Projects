@@ -59,6 +59,7 @@ import {
   type RoutePreference,
   type SavedRoute,
 } from '@/domain/types'
+import { APP_LOCALE } from '@/lib/locale'
 
 export function ProfilePage() {
   usePageMeta({
@@ -556,8 +557,8 @@ export function ProfilePage() {
   const native = isNativeApp()
   const registered = Boolean(user && !user.isAnonymous)
   const memberSince =
-    toDateOrNull(profile?.createdAt)?.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) ??
-    toDateOrNull(user?.metadata?.creationTime)?.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) ??
+    toDateOrNull(profile?.createdAt)?.toLocaleDateString(APP_LOCALE, { month: 'long', year: 'numeric' }) ??
+    toDateOrNull(user?.metadata?.creationTime)?.toLocaleDateString(APP_LOCALE, { month: 'long', year: 'numeric' }) ??
     null
 
   if (!user) {
@@ -979,7 +980,7 @@ export function ProfilePage() {
               icon={isPremium ? '⭐' : '🚲'}
               label={
                 trialing
-                  ? `Prueba Premium${toDateOrNull(trialEnd) ? ` · hasta ${toDateOrNull(trialEnd)!.toLocaleDateString('es-ES')}` : ''}`
+                  ? `Prueba Premium${toDateOrNull(trialEnd) ? ` · hasta ${toDateOrNull(trialEnd)!.toLocaleDateString(APP_LOCALE)}` : ''}`
                   : isPremium
                     ? 'PedalMap Premium activo'
                     : 'Plan Free'

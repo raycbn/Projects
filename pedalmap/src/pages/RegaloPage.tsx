@@ -9,11 +9,12 @@ import { authHref } from '@/lib/publicAccess'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { giftService, type GiftConfig } from '@/services/GiftService'
 import { printPage } from '@/lib/printPage'
+import { APP_LOCALE } from '@/lib/locale'
 
 const POLL_DELAYS_MS = [0, 1500, 2500, 4000, 6000, 8000]
 
 function priceLabel(cents: number): string {
-  return `${(cents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
+  return `${(cents / 100).toLocaleString(APP_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
 }
 
 type CodeState =

@@ -9,6 +9,7 @@ import {
   type RoutePoiCategory,
 } from '@/domain/routePoiCatalog'
 import { POI_CATEGORY_STYLE } from '@/lib/poiStyle'
+import { APP_LOCALE } from '@/lib/locale'
 
 type Filter = 'all' | RoutePoiCategory
 
@@ -299,7 +300,7 @@ function Attribution({
   coverageLabels: string[]
 }) {
   const formattedDate = snapshotAt
-    ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(snapshotAt))
+    ? new Intl.DateTimeFormat(APP_LOCALE, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(snapshotAt))
     : undefined
 
   return (

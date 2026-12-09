@@ -11,6 +11,8 @@
  * `WEATHER_OPEN_METEO_ENABLED=true`, apagado hasta tener permiso por escrito.
  */
 
+import { timeZoneForPoint } from './timeZones'
+
 export interface ProviderHour {
   /** Hora local de la zona `timezone`, formato `YYYY-MM-DDTHH:00`. */
   time: string
@@ -56,18 +58,9 @@ export function selectWeatherProvider(env: WeatherProviderEnv | undefined): Weat
   return openMeteoEnabled(env) ? openMeteoProvider : metNorwayProvider
 }
 
-/**
- * Zona horaria aproximada para las coordenadas (MET devuelve UTC).
- * PedalMap es para España: Canarias en hora canaria, Portugal continental y
- * Madeira/Azores en las suyas, y el resto (península, Baleares, Francia…) en
- * Europe/Madrid, que comparte desfase con Europa central occidental.
- */
+/** Zona horaria aproximada para las coordenadas (MET devuelve UTC). */
 export function approxTimeZone(lat: number, lng: number): string {
-  if (lat >= 27 && lat <= 29.6 && lng >= -18.6 && lng <= -13) return 'Atlantic/Canary'
-  if (lat >= 32.3 && lat <= 33.3 && lng >= -17.6 && lng <= -16) return 'Atlantic/Madeira'
-  if (lat >= 36.5 && lat <= 40 && lng >= -31.5 && lng <= -24.5) return 'Atlantic/Azores'
-  if (lat >= 36.9 && lat <= 41.87 && lng >= -9.6 && lng <= -7.55) return 'Europe/Lisbon'
-  return 'Europe/Madrid'
+  return timeZoneForPoint(lat, lng)
 }
 
 /** Convierte un instante UTC a `YYYY-MM-DDTHH:00` en la zona indicada. */
