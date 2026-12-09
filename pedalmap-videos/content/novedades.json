@@ -60,6 +60,16 @@
    "desde": "2026-12-09",
    "hasta": null,
    "nota": "PR #107, #108 y #109 (enlace corto de Strava) mergeados el 9/12. Apuntada por la tarea de historias; la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes y la beta Android tiene su propio post el 11/12, así que no se anuncia aparte."
+  },
+  {
+   "fecha": "2026-12-09",
+   "titulo": "Los enlaces de PedalMap se abren en la app Android: rutas, perfiles de ciclistas, actividades, tarjeta regalo y Premium",
+   "url": "https://pedalmap.es/android-beta",
+   "para_quien": "probadores de la app Android",
+   "promo": false,
+   "desde": "2026-12-09",
+   "hasta": null,
+   "nota": "Sesión A01 del plan (App Links verificados). Solo afecta a quien tiene la app instalada (prueba cerrada); encaja como argumento extra en los posts de la beta Android."
   }
  ]
 }

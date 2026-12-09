@@ -50,14 +50,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- App Links verificados (A01). Las etiquetas <data> de un mismo filtro se combinan:
+                 https × {pedalmap.es, www.pedalmap.es} × cada ruta. Mantener en sintonía con
+                 src/lib/deepLinks.ts y /.well-known/assetlinks.json (lo comprueba deepLinks.test.ts). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="pedalmap.es" android:pathPattern="/route/.*" />
-                <data android:scheme="https" android:host="pedalmap.es" android:pathPattern="/ruta/.*" />
-                <data android:scheme="https" android:host="www.pedalmap.es" android:pathPattern="/route/.*" />
-                <data android:scheme="https" android:host="www.pedalmap.es" android:pathPattern="/ruta/.*" />
+                <data android:scheme="https" />
+                <data android:host="pedalmap.es" />
+                <data android:host="www.pedalmap.es" />
+                <data android:pathPrefix="/route/" />
+                <data android:pathPrefix="/ruta/" />
+                <data android:pathPrefix="/ciclista/" />
+                <data android:pathPrefix="/actividades/" />
+                <data android:path="/regalo" />
+                <data android:path="/premium" />
             </intent-filter>
 
             <!-- Custom scheme for shortcuts: pedalmap://shortcut/... -->
