@@ -1,5 +1,7 @@
 import { getFirebaseAuth } from '@/lib/firebase'
 import { APP_LOCALE } from '@/lib/locale'
+import { apiErrorMessage } from '@/i18n/apiError'
+import { getLocale, t } from '@/i18n/i18n'
 
 /**
  * Tarjeta regalo PedalMap Premium (S09): habla con el Worker (`/gift/*`, S08).
@@ -88,12 +90,16 @@ export const giftService = {
   },
 
   async startCheckout(): Promise<{ url: string }> {
-    const res = await fetch(`${apiBase()}/gift/checkout`, { method: 'POST', headers: await authHeader(), body: '{}' })
+    const res = await fetch(`${apiBase()}/gift/checkout`, {
+      method: 'POST',
+      headers: await authHeader(),
+      body: JSON.stringify({ locale: getLocale() }),
+    })
     const data = await readJson(res)
     if (!res.ok) {
-      throw new GiftError(String(data.error || 'No se pudo iniciar el pago.'), String(data.code || ''))
+      throw new GiftError(apiErrorMessage(data, 'gift.startError'), String(data.code || ''))
     }
-    if (!isStripeCheckoutUrl(data.url)) throw new GiftError('La URL de pago recibida no es válida.')
+    if (!isStripeCheckoutUrl(data.url)) throw new GiftError(t('apiErr.checkout_unavailable'))
     return { url: data.url }
   },
 
@@ -104,7 +110,7 @@ export const giftService = {
     const data = await readJson(res)
     if (res.status === 202) return { status: 'pending' }
     if (!res.ok || typeof data.giftCode !== 'string') {
-      throw new GiftError(String(data.error || 'No se pudo recuperar el código.'), String(data.code || ''))
+      throw new GiftError(apiErrorMessage(data, 'gift.codeError'), String(data.code || ''))
     }
     return {
       status: 'ready',
@@ -121,7 +127,7 @@ export const giftService = {
     })
     const data = await readJson(res)
     if (!res.ok || typeof data.premiumUntil !== 'string') {
-      throw new GiftError(String(data.error || 'No se pudo canjear el código.'), String(data.code || ''))
+      throw new GiftError(apiErrorMessage(data, 'giftRedeem.error'), String(data.code || ''))
     }
     return { premiumUntil: data.premiumUntil, alreadyRedeemed: data.alreadyRedeemed === true }
   },

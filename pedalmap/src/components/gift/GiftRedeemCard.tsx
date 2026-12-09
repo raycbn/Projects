@@ -10,6 +10,7 @@ import {
   giftService,
   isCompleteGiftCode,
 } from '@/services/GiftService'
+import { useT } from '@/i18n/i18n'
 
 interface Props {
   signedIn: boolean
@@ -21,6 +22,7 @@ interface Props {
 
 /** Canje de tarjeta regalo en /premium (S09). */
 export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, className }: Props) {
+  const { t } = useT()
   const [code, setCode] = useState(() => formatGiftCodeInput(initialCode))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,7 +32,7 @@ export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, classNa
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (!isCompleteGiftCode(code)) {
-      setError('El código tiene este formato: PM-XXXX-XXXX-XXXX.')
+      setError(t('giftRedeem.format'))
       return
     }
     setBusy(true)
@@ -43,7 +45,7 @@ export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, classNa
       await syncServerPlan().catch(() => null)
       onRedeemed?.(result.premiumUntil)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo canjear el código.')
+      setError(err instanceof Error ? err.message : t('giftRedeem.error'))
     } finally {
       setBusy(false)
     }
@@ -56,24 +58,23 @@ export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, classNa
       className={`scroll-mt-24 rounded-[1.75rem] border border-[var(--color-fog)] bg-white p-6 ${className ?? ''}`}
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-        Tarjeta regalo
+        {t('gift.kicker')}
       </p>
       <h2 id="canjear-titulo" className="mt-1 font-display text-2xl font-bold text-[var(--color-forest)]">
-        Canjear tarjeta regalo
+        {t('gift.h4LinkShort')}
       </h2>
       <p className="mt-2 text-sm text-[var(--color-stone)]">
-        ¿Te han regalado PedalMap Premium? Pega tu código y tendrás 12 meses de Premium (incluye Fuel), sin
-        renovación automática.
+        {t('giftRedeem.lead')}
       </p>
 
       {until ? (
         <p role="status" className="mt-4 rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-sm font-semibold text-[var(--color-forest)]">
-          ¡Listo! Tienes Premium hasta el {formatPremiumUntil(until)}.
+          {t('giftRedeem.done', { date: formatPremiumUntil(until) })}
         </p>
       ) : (
         <form onSubmit={(e) => void submit(e)} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor="gift-code">
-            Código de la tarjeta regalo
+            {t('giftRedeem.codeLabel')}
           </label>
           <input
             id="gift-code"
@@ -91,7 +92,7 @@ export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, classNa
           />
           {signedIn ? (
             <Button type="submit" disabled={busy || !code}>
-              {busy ? 'Canjeando…' : 'Canjear'}
+              {busy ? t('giftRedeem.redeeming') : t('giftRedeem.redeem')}
             </Button>
           ) : (
             <Link
@@ -99,16 +100,16 @@ export function GiftRedeemCard({ signedIn, initialCode = '', onRedeemed, classNa
               onClick={() => track('signup_started', { source: 'gift_redeem', action: 'canjear tarjeta regalo' })}
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-signal)] px-4 text-sm font-semibold text-[var(--color-ink)]"
             >
-              Crear cuenta y canjear
+              {t('giftRedeem.signUp')}
             </Link>
           )}
         </form>
       )}
       {!signedIn && !until ? (
         <p className="mt-2 text-xs text-[var(--color-stone)]">
-          Necesitas una cuenta gratis para guardar el Premium a tu nombre. ¿Ya tienes?{' '}
+          {t('giftRedeem.needAccount')}{' '}
           <Link to={authHref('login', returnPath)} className="font-semibold underline">
-            Inicia sesión
+            {t('gift.signIn')}
           </Link>
           .
         </p>

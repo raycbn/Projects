@@ -15,6 +15,8 @@
 import type { Env } from './types'
 import { adminGetDocument, getAccessToken, parseServiceAccount } from './firestore'
 import { sendMail, type MailMessage } from './mail'
+import { userLocale, type EmailLocale } from './emailLocale'
+import { lifecycleEmailTranslated } from './lifecycleEmailsI18n'
 
 export type LifecycleKind = 'welcome' | 'first_route' | 'trial_ending' | 'winback' | 'payment_failed' | 'android_beta'
 
@@ -66,7 +68,9 @@ const FOOTER_OPT_OUT = (appUrl: string) =>
 export function lifecycleEmail(
   kind: LifecycleKind,
   vars: LifecycleVars,
+  locale: EmailLocale = 'es',
 ): Pick<MailMessage, 'subject' | 'text'> {
+  if (locale !== 'es') return lifecycleEmailTranslated(locale, kind, vars)
   const app = vars.appUrl.replace(/\/+$/, '')
   const sign = ['', '— El equipo de PedalMap']
   switch (kind) {
@@ -262,7 +266,7 @@ export async function sendLifecycleEmail(env: Env, req: LifecycleRequest, now = 
     }
 
     const appUrl = (env.APP_URL || 'https://pedalmap.es').replace(/\/+$/, '')
-    const result = await sendMail(env, { to, ...lifecycleEmail(req.kind, { appUrl, ...req.vars }) })
+    const result = await sendMail(env, { to, ...lifecycleEmail(req.kind, { appUrl, ...req.vars }, userLocale(user)) })
     if (result.sent) return 'sent'
     // Libera la reserva para que un reintento posterior pueda enviarlo.
     await fetch(docUrl, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined)

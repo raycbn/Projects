@@ -1,6 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { getFirebaseAuth } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
+import { apiErrorMessage } from '@/i18n/apiError'
+import { getLocale, t } from '@/i18n/i18n'
 
 /** Suscripción de Play Console: producto y planes base (ver store/play/FICHA_PLAY_STORE.md). */
 export const PLAY_PRODUCT_ID = 'pedalmap_premium'
@@ -88,7 +90,7 @@ async function verifyOnServer(purchaseToken: string): Promise<{ plan: 'premium' 
     body: JSON.stringify({ purchaseToken }),
   })
   const data = (await res.json().catch(() => ({}))) as { error?: string; plan?: 'premium' | 'free'; premiumUntil?: string | null }
-  if (!res.ok) throw new Error(data.error || 'No se pudo activar la compra.')
+  if (!res.ok) throw new Error(apiErrorMessage(data, 'svcErr.playActivate'))
   return { plan: data.plan ?? 'free', premiumUntil: data.premiumUntil ?? null }
 }
 
@@ -141,14 +143,14 @@ export async function loadGiftOffer(): Promise<PlayOffer | null> {
 async function issueGiftOnServer(purchaseToken: string): Promise<string> {
   const base = apiBase()
   const user = getFirebaseAuth().currentUser
-  if (!base || !user) throw new Error('Inicia sesión para comprar el regalo.')
+  if (!base || !user) throw new Error(t('apiErr.auth_required'))
   const res = await fetch(`${base}/play/gift`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${await user.getIdToken()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ purchaseToken }),
+    body: JSON.stringify({ purchaseToken, locale: getLocale() }),
   })
   const data = (await res.json().catch(() => ({}))) as { error?: string; giftCode?: string }
-  if (!res.ok || !data.giftCode) throw new Error(data.error || 'No se pudo emitir el código.')
+  if (!res.ok || !data.giftCode) throw new Error(apiErrorMessage(data, 'apiErr.gift_unavailable'))
   return data.giftCode
 }
 

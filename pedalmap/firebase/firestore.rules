@@ -324,8 +324,10 @@ service cloud.firestore {
       allow update: if isOwner(userId)
         && request.resource.data.plan == resource.data.plan
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'bikePreferences', 'notifications', 'plannerDraft', 'usage', 'updatedAt'
+          'bikePreferences', 'notifications', 'plannerDraft', 'usage', 'updatedAt', 'locale'
         ])
+        && (!('locale' in request.resource.data)
+          || request.resource.data.locale in ['es', 'ca', 'pt', 'fr', 'en'])
         && usageOk(userId);
       // Client-side deletion stays disabled until a trusted account-deletion endpoint
       // can remove the profile and related data without resetting quota state.

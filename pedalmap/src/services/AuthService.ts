@@ -470,6 +470,11 @@ export class AuthService {
     )
   }
 
+  /** Idioma de la app, para que los correos lleguen en el mismo idioma. */
+  async updateLocale(uid: string, locale: string): Promise<void> {
+    await setDoc(doc(getDb(), 'users', uid), { locale, updatedAt: serverTimestamp() }, { merge: true })
+  }
+
   /** Client-side usage counters (Spark — no Cloud Functions required). */
   async recordRouteCreated(uid: string): Promise<void> {
     const ref = doc(getDb(), 'users', uid)

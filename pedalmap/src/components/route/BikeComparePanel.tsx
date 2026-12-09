@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import type { BikeCompareRow } from '@/lib/bikeCompare'
 import { formatDistance, formatElevation } from '@/lib/stats'
 import { Button } from '@/components/ui/Button'
+import { useT } from '@/i18n/i18n'
 
 interface BikeComparePanelProps {
   rows: BikeCompareRow[]
@@ -11,10 +12,11 @@ interface BikeComparePanelProps {
 }
 
 export function BikeComparePanel({ rows, busy, onPick, onClose }: BikeComparePanelProps) {
+  const { t } = useT()
   if (busy) {
     return (
       <div className="rounded-2xl bg-[var(--color-mist)]/70 px-4 py-4 text-sm text-[var(--color-forest)] animate-pulse-soft">
-        Comparando Carretera · Gravel · MTB con los mismos puntos…
+        {t('bikeCmp.busy')}
       </div>
     )
   }
@@ -25,14 +27,14 @@ export function BikeComparePanel({ rows, busy, onPick, onClose }: BikeComparePan
     <section className="space-y-3 rounded-2xl bg-[var(--color-mist)]/60 px-3 py-3 ring-1 ring-[var(--color-fog)]">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          Comparador de bici
+          {t('bikeCmp.title')}
         </h2>
         <Button size="sm" variant="ghost" onClick={onClose}>
-          Cerrar
+          {t('common.close')}
         </Button>
       </div>
       <p className="text-xs text-[var(--color-stone)]">
-        Misma ruta recalculada con tres perfiles. Elige la que mejor encaje.
+        {t('bikeCmp.lead')}
       </p>
       <ul className="space-y-2">
         {rows.map((row, index) => (

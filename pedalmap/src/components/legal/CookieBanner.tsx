@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getConsent, setConsent, type ConsentValue } from '@/lib/consent'
 import { isNativeApp } from '@/lib/platform'
+import { useT } from '@/i18n/i18n'
 
 type CookieBannerProps = {
   /** Show a compact, persistent settings entry on full-screen app routes without a footer. */
@@ -9,6 +10,7 @@ type CookieBannerProps = {
 }
 
 export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps) {
+  const { t } = useT()
   const [bannerOpen, setBannerOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false)
@@ -67,9 +69,9 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
             setSettingsOpen(true)
           }}
           className="fixed right-3 top-[calc(var(--header-h)+0.5rem)] z-[65] rounded-full bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-stone)] shadow ring-1 ring-black/10 backdrop-blur"
-          aria-label="Abrir preferencias de cookies"
+          aria-label={t('cookies.openPrefs')}
         >
-          Cookies
+          {t('cookies.button')}
         </button>
       ) : null}
 
@@ -78,25 +80,24 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
           className={`fixed inset-x-0 z-[70] mx-auto max-w-lg px-3 ${bottomClass}`}
           role="dialog"
           aria-modal="false"
-          aria-label="Consentimiento de cookies"
+          aria-label={t('cookies.consent')}
         >
           <div className="rounded-2xl bg-[var(--color-panel)] p-4 text-sm text-white shadow-2xl ring-1 ring-white/15">
-            <p className="font-semibold">Cookies y analítica</p>
+            <p className="font-semibold">{t('cookies.title')}</p>
             <p className="mt-1 text-white/80">
-              Usamos almacenamiento técnico para el funcionamiento de PedalMap. La analítica es opcional
-              y solo se activa si la autorizas. Más información en{' '}
-              <Link className="underline" to="/cookies">cookies</Link> y{' '}
-              <Link className="underline" to="/privacidad">privacidad</Link>.
+              {t('cookies.body')}{' '}
+              <Link className="underline" to="/cookies">{t('cookies.cookiesLink')}</Link> {t('cookies.and')}{' '}
+              <Link className="underline" to="/privacidad">{t('cookies.privacyLink')}</Link>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => save('accepted')} className="min-h-11 rounded-xl bg-white px-4 py-2 font-semibold text-[var(--color-ink)]">
-                Aceptar analítica
+                {t('cookies.accept')}
               </button>
               <button type="button" onClick={() => save('rejected')} className="min-h-11 rounded-xl border border-white/30 px-4 py-2 font-semibold text-white">
-                Rechazar opcionales
+                {t('cookies.reject')}
               </button>
               <button type="button" onClick={() => { setAnalyticsAllowed(false); setSettingsOpen(true); setBannerOpen(false) }} className="min-h-11 rounded-xl px-3 py-2 font-semibold text-white underline">
-                Personalizar
+                {t('cookies.customize')}
               </button>
             </div>
           </div>
@@ -112,7 +113,7 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
         >
           <div className="rounded-2xl bg-[var(--color-panel)] p-4 text-sm text-white shadow-2xl ring-1 ring-white/15">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="cookie-preferences-title" className="font-semibold">Preferencias de cookies</h2>
+              <h2 id="cookie-preferences-title" className="font-semibold">{t('cookies.prefsTitle')}</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -121,13 +122,13 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
                 }}
                 className="min-h-9 rounded-lg px-2 text-white/80 underline"
               >
-                Cerrar
+                {t('common.close')}
               </button>
             </div>
             <div className="mt-3 rounded-xl bg-white/10 p-3">
-              <p className="font-semibold">Almacenamiento técnico</p>
+              <p className="font-semibold">{t('cookies.technical')}</p>
               <p className="mt-1 text-xs text-white/75">
-                Necesario para la sesión y las funciones esenciales. Siempre activo.
+                {t('cookies.technicalBody')}
               </p>
             </div>
             <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-white/10 p-3">
@@ -138,18 +139,18 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
                 className="h-5 w-5 accent-white"
               />
               <span>
-                <span className="block font-semibold">Analítica opcional</span>
+                <span className="block font-semibold">{t('cookies.analytics')}</span>
                 <span className="block text-xs text-white/75">
-                  Permite medir el uso del sitio para mejorar el servicio. Puedes revocarla cuando quieras.
+                  {t('cookies.analyticsBody')}
                 </span>
               </span>
             </label>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => save(analyticsAllowed ? 'accepted' : 'rejected')} className="min-h-11 rounded-xl bg-white px-4 py-2 font-semibold text-[var(--color-ink)]">
-                Guardar preferencias
+                {t('cookies.save')}
               </button>
               <button type="button" onClick={() => save('rejected')} className="min-h-11 rounded-xl border border-white/30 px-4 py-2 font-semibold text-white">
-                Rechazar opcionales
+                {t('cookies.reject')}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { normalizeEmailLocale, type EmailLocale } from './emailLocale'
 import type { Env } from './types'
 import { hasLiveStripeSecret } from './stripeKey'
 import { json, resolveAppUrl } from './types'
@@ -279,7 +280,7 @@ function isStripeCheckoutUrl(value: unknown): value is string {
 }
 
 /** Checkout params for a one-off 39,99 € payment (pure, for tests). */
-export function giftCheckoutParams(input: { uid: string; email?: string | null; appUrl: string }): Record<string, string> {
+export function giftCheckoutParams(input: { uid: string; email?: string | null; appUrl: string; locale?: string }): Record<string, string> {
   return {
     mode: 'payment',
     'line_items[0][quantity]': '1',
@@ -293,10 +294,12 @@ export function giftCheckoutParams(input: { uid: string; email?: string | null; 
     'metadata[kind]': GIFT_KIND,
     'metadata[firebaseUid]': input.uid,
     'metadata[durationDays]': String(GIFT_DURATION_DAYS),
+    'metadata[locale]': normalizeEmailLocale(input.locale),
     'payment_intent_data[metadata][kind]': GIFT_KIND,
     'payment_intent_data[metadata][firebaseUid]': input.uid,
     ...(input.email ? { customer_email: input.email } : {}),
-    locale: 'es',
+    // Stripe Checkout no tiene catalán: es el idioma más cercano.
+    locale: normalizeEmailLocale(input.locale) === 'ca' ? 'es' : normalizeEmailLocale(input.locale),
   }
 }
 
@@ -308,7 +311,13 @@ export async function handleGiftCheckout(request: Request, env: Env): Promise<Re
   if (!hasLiveStripeSecret(env)) {
     return json({ error: 'La facturación no está disponible temporalmente.', code: 'billing_unavailable' }, 503)
   }
-  const params = giftCheckoutParams({ uid: identity.uid, email: identity.email, appUrl: resolveAppUrl(env, request) })
+  const reqBody = (await request.json().catch(() => ({}))) as { locale?: unknown }
+  const params = giftCheckoutParams({
+    uid: identity.uid,
+    email: identity.email,
+    appUrl: resolveAppUrl(env, request),
+    locale: typeof reqBody.locale === 'string' ? reqBody.locale : undefined,
+  })
   const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
     headers: {
@@ -339,41 +348,113 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 }
 
+const GIFT_EMAIL: Record<EmailLocale, {
+  thanks: string; code: string; value: string; valueHtml: string; redeem: string; redeemShort: string
+  cta: string; keep: string; kicker: string; subject: string; lang: string
+}> = {
+  es: {
+    thanks: '¡Gracias por regalar PedalMap Premium!',
+    code: 'Código',
+    value: 'Vale por 12 meses de PedalMap Premium (incluye Fuel), sin renovación automática.',
+    valueHtml: 'Vale por <strong>12 meses de PedalMap Premium</strong> (incluye Fuel), sin renovación automática.',
+    redeem: 'Para canjearlo, la persona a la que se lo regalas entra en pedalmap.es, crea su cuenta gratis y lo pega en Premium → «Canjear tarjeta regalo»:',
+    redeemShort: 'Para canjearlo: entra en pedalmap.es, crea una cuenta gratis y pega el código en Premium → «Canjear tarjeta regalo».',
+    cta: 'Canjear el código',
+    keep: 'Guarda este correo: el código solo se puede usar una vez.',
+    kicker: 'Tarjeta regalo',
+    subject: 'Tu tarjeta regalo de PedalMap Premium',
+    lang: 'es',
+  },
+  ca: {
+    thanks: 'Gràcies per regalar PedalMap Premium!',
+    code: 'Codi',
+    value: 'Val per 12 mesos de PedalMap Premium (inclou Fuel), sense renovació automàtica.',
+    valueHtml: 'Val per <strong>12 mesos de PedalMap Premium</strong> (inclou Fuel), sense renovació automàtica.',
+    redeem: 'Per bescanviar-lo, la persona a qui el regales entra a pedalmap.es, crea el seu compte gratuït i l’enganxa a Premium → «Bescanviar targeta regal»:',
+    redeemShort: 'Per bescanviar-lo: entra a pedalmap.es, crea un compte gratuït i enganxa el codi a Premium → «Bescanviar targeta regal».',
+    cta: 'Bescanviar el codi',
+    keep: 'Guarda aquest correu: el codi només es pot fer servir una vegada.',
+    kicker: 'Targeta regal',
+    subject: 'La teva targeta regal de PedalMap Premium',
+    lang: 'ca',
+  },
+  pt: {
+    thanks: 'Obrigado por ofereceres PedalMap Premium!',
+    code: 'Código',
+    value: 'Vale 12 meses de PedalMap Premium (inclui Fuel), sem renovação automática.',
+    valueHtml: 'Vale <strong>12 meses de PedalMap Premium</strong> (inclui Fuel), sem renovação automática.',
+    redeem: 'Para o resgatar, a pessoa a quem o ofereces entra em pedalmap.es, cria a sua conta grátis e cola-o em Premium → «Resgatar cartão-presente»:',
+    redeemShort: 'Para o resgatar: entra em pedalmap.es, cria uma conta grátis e cola o código em Premium → «Resgatar cartão-presente».',
+    cta: 'Resgatar o código',
+    keep: 'Guarda este email: o código só pode ser usado uma vez.',
+    kicker: 'Cartão-presente',
+    subject: 'O teu cartão-presente PedalMap Premium',
+    lang: 'pt',
+  },
+  fr: {
+    thanks: 'Merci d’offrir PedalMap Premium !',
+    code: 'Code',
+    value: 'Valable pour 12 mois de PedalMap Premium (Fuel inclus), sans renouvellement automatique.',
+    valueHtml: 'Valable pour <strong>12 mois de PedalMap Premium</strong> (Fuel inclus), sans renouvellement automatique.',
+    redeem: 'Pour l’utiliser, la personne à qui vous l’offrez se rend sur pedalmap.es, crée un compte gratuit et colle le code dans Premium → « Utiliser une carte cadeau » :',
+    redeemShort: 'Pour l’utiliser : rendez-vous sur pedalmap.es, créez un compte gratuit et collez le code dans Premium → « Utiliser une carte cadeau ».',
+    cta: 'Utiliser le code',
+    keep: 'Conservez cet e-mail : le code n’est utilisable qu’une seule fois.',
+    kicker: 'Carte cadeau',
+    subject: 'Votre carte cadeau PedalMap Premium',
+    lang: 'fr',
+  },
+  en: {
+    thanks: 'Thanks for gifting PedalMap Premium!',
+    code: 'Code',
+    value: 'Good for 12 months of PedalMap Premium (Fuel included), no auto-renewal.',
+    valueHtml: 'Good for <strong>12 months of PedalMap Premium</strong> (Fuel included), no auto-renewal.',
+    redeem: 'To redeem it, the person you give it to goes to pedalmap.es, creates a free account and pastes it in Premium → "Redeem gift card":',
+    redeemShort: 'To redeem it: go to pedalmap.es, create a free account and paste the code in Premium → "Redeem gift card".',
+    cta: 'Redeem the code',
+    keep: 'Keep this email: the code can only be used once.',
+    kicker: 'Gift card',
+    subject: 'Your PedalMap Premium gift card',
+    lang: 'en',
+  },
+}
+
 /** Email the buyer gets once the code exists (pure, for tests). */
-export function giftCodeEmail(input: { to: string; code: string; appUrl: string }): MailMessage {
+export function giftCodeEmail(input: { to: string; code: string; appUrl: string; locale?: string }): MailMessage {
+  const c = GIFT_EMAIL[normalizeEmailLocale(input.locale)]
   const appUrl = (input.appUrl || 'https://pedalmap.es').replace(/\/+$/, '')
   const redeemUrl = `${appUrl}/premium?codigo=${encodeURIComponent(input.code)}#canjear`
   const text = [
-    '¡Gracias por regalar PedalMap Premium!',
+    c.thanks,
     '',
-    `Código: ${input.code}`,
+    `${c.code}: ${input.code}`,
     '',
-    'Vale por 12 meses de PedalMap Premium (incluye Fuel), sin renovación automática.',
-    'Para canjearlo, la persona a la que se lo regalas entra en pedalmap.es, crea su cuenta gratis y lo pega en Premium → «Canjear tarjeta regalo»:',
+    c.value,
+    c.redeem,
     redeemUrl,
     '',
-    'Guarda este correo: el código solo se puede usar una vez.',
+    c.keep,
     '',
     '— PedalMap',
   ].join('\n')
   const code = escapeHtml(input.code)
   const url = escapeHtml(redeemUrl)
-  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#1f3a2e">
+  const html = `<!doctype html><html lang="${c.lang}"><body style="margin:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#1f3a2e">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px">
-<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b4572a;margin:0">Tarjeta regalo</p>
-<h1 style="font-size:26px;margin:8px 0 12px">¡Gracias por regalar PedalMap Premium!</h1>
-<p style="font-size:15px;line-height:1.5;margin:0 0 18px">Vale por <strong>12 meses de PedalMap Premium</strong> (incluye Fuel), sin renovación automática.</p>
+<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b4572a;margin:0">${c.kicker}</p>
+<h1 style="font-size:26px;margin:8px 0 12px">${c.thanks}</h1>
+<p style="font-size:15px;line-height:1.5;margin:0 0 18px">${c.valueHtml}</p>
 <div style="background:#1f3a2e;color:#fff;border-radius:18px;padding:22px;text-align:center">
-<p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7">Código</p>
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7">${c.code}</p>
 <p style="margin:0;font-size:26px;font-weight:bold;letter-spacing:.08em;font-family:'Courier New',monospace">${code}</p>
 </div>
-<p style="font-size:15px;line-height:1.5;margin:18px 0">Para canjearlo: entra en pedalmap.es, crea una cuenta gratis y pega el código en Premium → «Canjear tarjeta regalo».</p>
-<p style="margin:0 0 18px"><a href="${url}" style="display:inline-block;background:#b4572a;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:bold">Canjear el código</a></p>
-<p style="font-size:13px;color:#5b6b62;margin:0">Guarda este correo: el código solo se puede usar una vez.</p>
+<p style="font-size:15px;line-height:1.5;margin:18px 0">${c.redeemShort}</p>
+<p style="margin:0 0 18px"><a href="${url}" style="display:inline-block;background:#b4572a;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:bold">${c.cta}</a></p>
+<p style="font-size:13px;color:#5b6b62;margin:0">${c.keep}</p>
 </div></body></html>`
   return {
     to: input.to,
-    subject: `Tu tarjeta regalo de PedalMap Premium: ${input.code}`,
+    subject: `${c.subject}: ${input.code}`,
     text,
     html,
   }
@@ -412,7 +493,12 @@ export async function processGiftCheckoutSession(
   if (issued.created && to) {
     // Only the call that issued the code sends it, so webhook retries never duplicate the email.
     try {
-      await sendMail(env, giftCodeEmail({ to, code: issued.code, appUrl: env.APP_URL || 'https://pedalmap.es' }))
+      await sendMail(env, giftCodeEmail({
+        to,
+        code: issued.code,
+        appUrl: env.APP_URL || 'https://pedalmap.es',
+        locale: typeof metadata.locale === 'string' ? metadata.locale : undefined,
+      }))
     } catch {
       console.warn('[gift] code email failed')
     }

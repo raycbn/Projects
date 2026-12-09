@@ -19,6 +19,8 @@ import { routingAuthHeaders } from '@/lib/routingAuth'
 import { POI_CATEGORY_STYLE, drawPoiIcon, poiIconId } from '@/lib/poiStyle'
 import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
 import { homeCenter } from '@/lib/homeRegion'
+import { t } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 /**
  * Vite bundles MapLibre into a chunk, so its relative worker URL breaks
@@ -302,8 +304,8 @@ function formatKm(meters: unknown): string {
 export function poiPopupHtml(props: Record<string, unknown>, lngLat: { lng: number; lat: number }): string {
   const category = String(props.category ?? '') as keyof typeof POI_CATEGORY_STYLE
   const style = POI_CATEGORY_STYLE[category]
-  const name = escapeHtml(props.name || props.label)
-  const label = escapeHtml(props.label)
+  const name = escapeHtml(props.name || dataLabel(String(props.label ?? '')))
+  const label = escapeHtml(dataLabel(String(props.label ?? '')))
   const along = formatKm(props.distanceAlongRouteMeters)
   const from = formatKm(props.distanceFromRouteMeters)
   const osm = typeof props.osmUrl === 'string' && props.osmUrl.startsWith('https://www.openstreetmap.org/') ? props.osmUrl : ''
@@ -314,12 +316,12 @@ export function poiPopupHtml(props: Record<string, unknown>, lngLat: { lng: numb
       <div><div style="font-weight:700;color:#0d3b2b;font-size:14px;line-height:1.2">${name}</div>
       <div style="font-size:11px;color:#5b6b63">${label}</div></div>
     </div>
-    <div style="margin-top:6px;font-size:12px;color:#33433b">A ${along} del inicio · ${from} fuera del trazado</div>
+    <div style="margin-top:6px;font-size:12px;color:#33433b">${escapeHtml(t('mapPoi.where', { along, from }))}</div>
     <div style="margin-top:8px;display:flex;gap:10px;font-size:12px;font-weight:600">
-      <a href="${directions}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">Cómo llegar</a>
-      ${osm ? `<a href="${escapeHtml(osm)}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">Ver en OpenStreetMap</a>` : ''}
+      <a href="${directions}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">${escapeHtml(t('common.directions'))}</a>
+      ${osm ? `<a href="${escapeHtml(osm)}" target="_blank" rel="noopener noreferrer" style="color:#0d6b4b">${escapeHtml(t('roadbook.osm'))}</a>` : ''}
     </div>
-    <div style="margin-top:6px;font-size:10px;color:#7a8a82">Datos © OpenStreetMap. Horarios y potabilidad sin verificar.</div>
+    <div style="margin-top:6px;font-size:10px;color:#7a8a82">${escapeHtml(t('mapPoi.note'))}</div>
   </div>`
 }
 
@@ -1500,7 +1502,7 @@ export function MapView({
         ref={containerRef}
         className="absolute inset-0 h-full w-full"
         role="application"
-        aria-label="Mapa de rutas ciclistas"
+        aria-label={t('mapView.aria')}
       />
       {showTerrainToggle ? (
         <button
@@ -1508,9 +1510,9 @@ export function MapView({
           onClick={toggleTerrain}
           className="absolute bottom-3 right-3 z-10 min-h-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow ring-1 ring-[var(--color-fog)]"
           aria-pressed={terrain3d}
-          title={terrain3d ? 'Cambiar a mapa plano' : 'Cambiar a mapa 3D con relieve'}
+          title={terrain3d ? t('mapView.toFlat') : t('mapView.to3d')}
         >
-          {terrain3d ? '3D · relieve' : 'Plano'}
+          {terrain3d ? t('mapView.is3d') : t('mapView.isFlat')}
         </button>
       ) : null}
       {surfaceOverlay?.features?.length && !hasWindOverlay ? (

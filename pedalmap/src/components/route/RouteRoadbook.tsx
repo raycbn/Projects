@@ -6,6 +6,7 @@ import { formatDistance, formatElevation } from '@/lib/stats'
 import { buildRoadbookModel } from '@/lib/roadbook'
 import { printPage } from '@/lib/printPage'
 import { APP_LOCALE } from '@/lib/locale'
+import { t } from '@/i18n/i18n'
 
 interface RouteRoadbookProps {
   route: RouteDraft
@@ -24,7 +25,7 @@ function formatKilometer(distanceMeters: number): string {
 }
 
 function formatDuration(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return 'No disponible'
+  if (!Number.isFinite(seconds) || seconds <= 0) return t('roadbook.na')
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
@@ -58,12 +59,12 @@ export function RouteRoadbook({
     <section className="space-y-3 rounded-2xl bg-[var(--color-mist)]/60 p-4 ring-1 ring-[var(--color-fog)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="label-caps text-[var(--color-trail)]">Preparación de salida</p>
+          <p className="label-caps text-[var(--color-trail)]">{t('roadbook.kicker')}</p>
           <h2 className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
-            Roadbook imprimible
+            {t('roadbook.title')}
           </h2>
           <p className="mt-1 text-xs text-[var(--color-stone)]">
-            Resumen, maniobras, subidas y puntos cartografiados en un documento A4.
+            {t('roadbook.lead')}
           </p>
         </div>
         <Button
@@ -73,17 +74,17 @@ export function RouteRoadbook({
           aria-controls="pedalmap-roadbook-document"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? 'Ocultar roadbook' : 'Preparar roadbook'}
+          {open ? t('roadbook.hide') : t('roadbook.prepare')}
         </Button>
       </div>
 
       <div id="pedalmap-roadbook-document" className="roadbook-document" hidden={!open}>
         <div className="roadbook-screen-only flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 ring-1 ring-[var(--color-fog)]">
           <p className="text-xs text-[var(--color-stone)]">
-            Usa «Guardar como PDF» en el diálogo de impresión del navegador.
+            {t('roadbook.pdfTip')}
           </p>
           <Button size="sm" onClick={() => void printPage(`Roadbook ${model.title}`)} disabled={loadingPois}>
-            {loadingPois ? 'Cargando puntos…' : 'Imprimir / Guardar PDF'}
+            {loadingPois ? t('roadbook.loadingPoints') : t('roadbook.print')}
           </Button>
         </div>
 
@@ -97,27 +98,25 @@ export function RouteRoadbook({
           </p>
           {model.manualSegmentCount > 0 && (
             <p className="rounded-xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-2 text-xs leading-relaxed text-[#9a3412]">
-              Ruta híbrida: {model.manualSegmentCount} {model.manualSegmentCount === 1 ? 'tramo dibujado manualmente' : 'tramos dibujados manualmente'}.
-              Esos trazados no están validados por el motor de routing y no tienen altitud, superficie ni maniobras verificadas.
-              El desnivel es parcial y la duración no incorpora la pendiente real de esos tramos.
+              {model.manualSegmentCount === 1 ? t('readyPage.hybridOne') : t('readyPage.hybridMany', { n: model.manualSegmentCount })}{' '}
+              {t('readyPage.hybridBody')}
             </p>
           )}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Metric label="Distancia" value={formatDistance(route.stats.distanceMeters)} />
-            <Metric label="Desnivel positivo" value={formatElevation(route.stats.elevationGainMeters)} />
-            <Metric label="Desnivel negativo" value={formatElevation(route.stats.elevationLossMeters)} />
-            <Metric label="Duración estimada" value={formatDuration(route.stats.estimatedDurationSeconds)} />
+            <Metric label={t('roadbook.distance')} value={formatDistance(route.stats.distanceMeters)} />
+            <Metric label={t('roadbook.gain')} value={formatElevation(route.stats.elevationGainMeters)} />
+            <Metric label={t('roadbook.loss')} value={formatElevation(route.stats.elevationLossMeters)} />
+            <Metric label={t('roadbook.duration')} value={formatDuration(route.stats.estimatedDurationSeconds)} />
           </div>
           {hasSurfaceData ? (
             <p className="text-xs text-[var(--color-stone)]">
-              Superficie cartografiada: {Math.round(surfaceStats?.pavedPercent ?? 0)}% pavimentado ·{' '}
-              {Math.round(surfaceStats?.unpavedPercent ?? 0)}% sin pavimentar.
+              {t('roadbook.surface', { paved: Math.round(surfaceStats?.pavedPercent ?? 0), unpaved: Math.round(surfaceStats?.unpavedPercent ?? 0) })}
             </p>
           ) : null}
         </header>
 
         <section className="roadbook-section">
-          <h2 className="roadbook-heading">1. Salida y puntos de paso</h2>
+          <h2 className="roadbook-heading">1. {t('roadbook.s1')}</h2>
           {model.waypoints.length ? (
             <ol className="space-y-1">
               {model.waypoints.map((point) => (
@@ -128,16 +127,16 @@ export function RouteRoadbook({
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-[var(--color-stone)]">La ruta no contiene waypoints con nombre.</p>
+            <p className="text-sm text-[var(--color-stone)]">{t('roadbook.noWaypoints')}</p>
           )}
         </section>
 
         <section className="roadbook-section">
-          <h2 className="roadbook-heading">2. Indicaciones de navegación</h2>
+          <h2 className="roadbook-heading">2. {t('roadbook.s2')}</h2>
           {model.maneuvers.length ? (
             <>
               <p className="mb-2 text-xs text-[var(--color-stone)]">
-                Progresivas en kilómetros tomadas de las maniobras reales del proveedor de routing.
+                {t('roadbook.kmNote')}
               </p>
               <ol className="roadbook-table">
                 {model.maneuvers.map((maneuver, index) => (
@@ -149,7 +148,7 @@ export function RouteRoadbook({
                         <p className="roadbook-muted">{maneuver.streetNames.join(' · ')}</p>
                       ) : null}
                       {maneuver.roundaboutExitCount ? (
-                        <p className="roadbook-muted">Salida {maneuver.roundaboutExitCount} de la rotonda</p>
+                        <p className="roadbook-muted">{t('roadbook.roundabout', { n: maneuver.roundaboutExitCount })}</p>
                       ) : null}
                     </div>
                   </li>
@@ -159,7 +158,7 @@ export function RouteRoadbook({
           ) : model.fallbackInstructions.length ? (
             <>
               <p className="mb-2 text-xs text-[var(--color-stone)]">
-                El proveedor no ha facilitado progresivas fiables; se conserva el orden, sin asignar kilómetros.
+                {t('roadbook.noKm')}
               </p>
               <ol className="list-decimal space-y-1 pl-5 text-sm">
                 {model.fallbackInstructions.map((instruction, index) => (
@@ -169,27 +168,27 @@ export function RouteRoadbook({
             </>
           ) : (
             <p className="text-sm text-[var(--color-stone)]">
-              Esta ruta no contiene maniobras paso a paso. Sigue el trazado del mapa/GPS y comprueba la ruta antes de salir.
+              {t('roadbook.noManeuvers')}
             </p>
           )}
         </section>
 
         <section className="roadbook-section">
-          <h2 className="roadbook-heading">3. Subidas detectadas</h2>
+          <h2 className="roadbook-heading">3. {t('roadbook.s3')}</h2>
           {model.profileResolution === 'coarse' ? (
             <p className="text-sm text-[var(--color-stone)]">
-              No se muestran subidas: la resolución del perfil de elevación es insuficiente.
+              {t('roadbook.coarse')}
             </p>
           ) : model.climbs.length ? (
             <div className="space-y-2">
               {model.climbs.map((climb, index) => (
                 <article key={climb.id} className="roadbook-card">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <strong>Subida {index + 1} · Km {formatKilometer(climb.startDistanceMeters)}–{formatKilometer(climb.endDistanceMeters)}</strong>
+                    <strong>{t('roadbook.climb', { n: index + 1 })} · Km {formatKilometer(climb.startDistanceMeters)}–{formatKilometer(climb.endDistanceMeters)}</strong>
                     <span>{climb.lengthMeters >= 1000 ? `${(climb.lengthMeters / 1000).toLocaleString(APP_LOCALE, { maximumFractionDigits: 1 })} km` : `${Math.round(climb.lengthMeters)} m`}</span>
                   </div>
                   <p className="mt-1 text-sm">
-                    +{climb.gainMeters} m · media {climb.averageGradePercent}% · máxima en ventana 200 m {climb.maxGradePercent}%
+                    {t('roadbook.climbStats', { gain: climb.gainMeters, avg: climb.averageGradePercent, max: climb.maxGradePercent })}
                   </p>
                   <p className="mt-1 text-xs text-[var(--color-stone)]">
                     {climb.segments.map((segment) => `${formatKilometer(segment.startDistanceMeters)}–${formatKilometer(segment.endDistanceMeters)} km: ${segment.averageGradePercent}%`).join(' · ')}
@@ -199,26 +198,26 @@ export function RouteRoadbook({
             </div>
           ) : (
             <p className="text-sm text-[var(--color-stone)]">
-              No se han detectado subidas sostenidas con el umbral de análisis de PedalMap. Esto no significa que el recorrido sea llano.
+              {t('roadbook.noClimbs')}
             </p>
           )}
           <p className="roadbook-muted mt-2">
-            Detección estimativa sobre el perfil de elevación; no identifica ni certifica puertos oficiales.
+            {t('roadbook.climbNote')}
           </p>
         </section>
 
         <section className="roadbook-section">
-          <h2 className="roadbook-heading">4. Puntos de interés cercanos</h2>
+          <h2 className="roadbook-heading">4. {t('roadbook.s4')}</h2>
           {loadingPois ? (
-            <p className="text-sm text-[var(--color-stone)]">Cargando catálogo de puntos de interés…</p>
+            <p className="text-sm text-[var(--color-stone)]">{t('roadbook.loadingPoi')}</p>
           ) : !coverageAvailable ? (
             <p className="text-sm text-[var(--color-stone)]">
-              No hay cobertura disponible del catálogo de POI para esta ruta.
+              {t('roadbook.noCoverage')}
             </p>
           ) : model.points.length ? (
             <>
               <p className="mb-2 text-xs text-[var(--color-stone)]">
-                Ordenados por kilómetro de la ruta. La distancia al trazado es en línea recta, no un desvío navegable.
+                {t('roadbook.poiNote')}
               </p>
               <ol className="roadbook-table">
                 {model.points.map((point) => (
@@ -227,10 +226,10 @@ export function RouteRoadbook({
                     <div>
                       <p><strong>{point.name}</strong> · {point.categoryLabel}</p>
                       <p className="roadbook-muted">
-                        A {formatDistance(point.distanceFromRouteMeters)} del trazado · {point.subtype}
+                        {t('roadbook.fromLine', { d: formatDistance(point.distanceFromRouteMeters) })} · {point.subtype}
                       </p>
                       <a className="roadbook-link" href={point.osmUrl} target="_blank" rel="noopener noreferrer">
-                        Ver objeto en OpenStreetMap
+                        {t('roadbook.osm')}
                       </a>
                     </div>
                   </li>
@@ -238,35 +237,35 @@ export function RouteRoadbook({
               </ol>
               {model.omittedPoints ? (
                 <p className="roadbook-muted mt-2">
-                  Se muestran 50 de {model.totalPoints} puntos próximos; el resto se omite para mantener el documento legible.
+                  {t('roadbook.omitted', { total: model.totalPoints })}
                 </p>
               ) : null}
             </>
           ) : (
-            <p className="text-sm text-[var(--color-stone)]">No se han encontrado POI dentro de los radios de búsqueda de PedalMap.</p>
+            <p className="text-sm text-[var(--color-stone)]">{t('roadbook.noPoi')}</p>
           )}
           {coverageAvailable ? (
             <p className="roadbook-muted mt-2">
-              Cobertura: {coverageLabels.join(', ')}{snapshotDate ? ` · extracto publicado ${snapshotDate}` : ''}.
-              {' '}© OpenStreetMap contributors / Geofabrik · base derivada bajo ODbL 1.0.
+              {t('roadbook.coverage', { list: coverageLabels.join(', ') })}{snapshotDate ? ` · ${t('roadbook.snapshot', { date: snapshotDate })}` : ''}.
+              {' '}© OpenStreetMap contributors / Geofabrik · ODbL 1.0.
             </p>
           ) : null}
         </section>
 
         <section className="roadbook-section">
-          <h2 className="roadbook-heading">5. Comprobaciones antes de salir</h2>
+          <h2 className="roadbook-heading">5. {t('roadbook.s5')}</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>Comprueba meteorología, alertas, cortes y estado actual de la vía antes de iniciar la salida.</li>
-            <li>Los datos cartográficos no certifican legalidad, seguridad, firme transitable ni ausencia de obras o tráfico.</li>
-            <li>Una fuente etiquetada en OSM no garantiza que funcione hoy ni que el agua sea potable.</li>
-            <li>Los locales pueden estar cerrados; una tienda de bicicletas no implica servicio de reparación.</li>
-            <li>Una estación cercana no confirma que la línea o el tren admitan bicicletas.</li>
-            <li>Este roadbook no calcula escapatorias de emergencia ni sustituye un plan de retorno.</li>
+            <li>{t('roadbook.c1')}</li>
+            <li>{t('roadbook.c2')}</li>
+            <li>{t('roadbook.c3')}</li>
+            <li>{t('roadbook.c4')}</li>
+            <li>{t('roadbook.c5')}</li>
+            <li>{t('roadbook.c6')}</li>
           </ul>
         </section>
 
         <footer className="roadbook-footer">
-          Documento generado a partir de los datos de ruta disponibles en PedalMap. Revisa el trazado y las condiciones reales antes de salir.
+          {t('roadbook.footer')}
         </footer>
       </div>
     </section>

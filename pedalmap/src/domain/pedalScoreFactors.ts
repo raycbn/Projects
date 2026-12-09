@@ -17,13 +17,19 @@ import {
   surfaceFitFromPaved,
   unavailableFactor,
 } from '@/domain/pedalScoreHelpers'
+import { getLocale, t } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
+
+function bikeLabel(type: keyof typeof BIKE_LABEL): string {
+  return getLocale() === 'es' ? BIKE_LABEL[type] : t(`bike.${type}.label`)
+}
 
 export function scoreDistance(input: PedalScoreInput): PedalScoreBreakdownItem {
   const maxPoints = PEDAL_SCORE_WEIGHTS.distance
   const target = input.targetDistanceMeters
   const actual = input.stats.distanceMeters
   if (!target || !(target > 0) || !Number.isFinite(actual)) {
-    return unavailableFactor('distance', maxPoints, 'Sin distancia objetivo en esta salida.')
+    return unavailableFactor('distance', maxPoints, t('scoreDetail.noTargetDist'))
   }
   const points = Math.round(closenessScore(actual, target, 0.4) * maxPoints)
   return pedalScoreItem(
@@ -31,7 +37,7 @@ export function scoreDistance(input: PedalScoreInput): PedalScoreBreakdownItem {
     clamp(points, 0, maxPoints),
     maxPoints,
     true,
-    `Objetivo ${formatKm(target)}, ruta ${formatKm(actual)} (${signedPercent(actual, target)}).`,
+    t('scoreDetail.dist', { target: formatKm(target), actual: formatKm(actual), pct: signedPercent(actual, target) }),
   )
 }
 
@@ -40,7 +46,7 @@ export function scoreElevation(input: PedalScoreInput): PedalScoreBreakdownItem 
   const target = input.targetElevationGainMeters
   const actual = input.stats.elevationGainMeters
   if (!target || !(target > 0) || !Number.isFinite(actual)) {
-    return unavailableFactor('elevation', maxPoints, 'Sin desnivel objetivo en esta salida.')
+    return unavailableFactor('elevation', maxPoints, t('scoreDetail.noTargetGain'))
   }
   const points = Math.round(closenessScore(actual, target, 0.5) * maxPoints)
   return pedalScoreItem(
@@ -48,7 +54,7 @@ export function scoreElevation(input: PedalScoreInput): PedalScoreBreakdownItem 
     clamp(points, 0, maxPoints),
     maxPoints,
     true,
-    `Objetivo ${Math.round(target)} m, ruta ${Math.round(actual)} m (${signedPercent(actual, target)}).`,
+    t('scoreDetail.gain', { target: Math.round(target), actual: Math.round(actual), pct: signedPercent(actual, target) }),
   )
 }
 
@@ -59,13 +65,13 @@ export function scoreSurface(input: PedalScoreInput): PedalScoreBreakdownItem {
   if (typeof suitability === 'number' && Number.isFinite(suitability)) {
     const points = Math.round((clamp(suitability, 0, 100) / 100) * maxPoints)
     const paved = surface?.pavedPercent
-    const extra = typeof paved === 'number' ? ` Pavimento ${Math.round(paved)}%.` : ''
+    const extra = typeof paved === 'number' ? ` ${t('scoreDetail.paved', { pct: Math.round(paved) })}` : ''
     return pedalScoreItem(
       'surface',
       points,
       maxPoints,
       true,
-      `Idoneidad de superficie ${Math.round(suitability)}/100 para ${BIKE_LABEL[input.bikeType]}.${extra}`,
+      `${t('scoreDetail.suit', { score: Math.round(suitability), bike: bikeLabel(input.bikeType) })}${extra}`,
     )
   }
   if (typeof surface?.pavedPercent === 'number') {
@@ -77,15 +83,15 @@ export function scoreSurface(input: PedalScoreInput): PedalScoreBreakdownItem {
       points,
       maxPoints,
       true,
-      `Pavimento ${Math.round(paved)}% · sin asfaltar ${Math.round(unpaved)}% (${BIKE_LABEL[input.bikeType]}).`,
+      t('scoreDetail.mix', { paved: Math.round(paved), unpaved: Math.round(unpaved), bike: bikeLabel(input.bikeType) }),
     )
   }
-  return unavailableFactor('surface', maxPoints, 'Esta ruta no incluye datos de superficie.')
+  return unavailableFactor('surface', maxPoints, t('scoreDetail.noSurface'))
 }
 export function scorePreferences(input: PedalScoreInput): PedalScoreBreakdownItem {
   const maxPoints = PEDAL_SCORE_WEIGHTS.preferences
   if (!input.preferences.length) {
-    return unavailableFactor('preferences', maxPoints, 'No hay preferencias activas.')
+    return unavailableFactor('preferences', maxPoints, t('scoreDetail.noPrefs'))
   }
   const parts: Array<{ ok: number; detail: string }> = []
   for (const pref of input.preferences) {
@@ -96,7 +102,7 @@ export function scorePreferences(input: PedalScoreInput): PedalScoreBreakdownIte
     return unavailableFactor(
       'preferences',
       maxPoints,
-      'Las preferencias activas no se pueden evaluar con los datos de esta ruta.',
+      t('scoreDetail.prefsNA'),
     )
   }
   const avg = parts.reduce((sum, p) => sum + p.ok, 0) / parts.length
@@ -119,7 +125,7 @@ export function scoreBikeFit(input: PedalScoreInput): PedalScoreBreakdownItem {
       points,
       maxPoints,
       true,
-      `Perfil ${BIKE_LABEL[input.bikeType]} · ${suitability.label.replace('_', ' ')} (${Math.round(suitability.score)}).`,
+      t('scoreDetail.profile', { bike: bikeLabel(input.bikeType), label: dataLabel(suitability.label.replace('_', ' ')), score: Math.round(suitability.score) }),
     )
   }
   if (typeof input.stats.surfaceStats?.pavedPercent === 'number') {
@@ -131,10 +137,10 @@ export function scoreBikeFit(input: PedalScoreInput): PedalScoreBreakdownItem {
       points,
       maxPoints,
       true,
-      `Ajuste estimado para ${BIKE_LABEL[input.bikeType]} según pavimento ${Math.round(paved)}%.`,
+      t('scoreDetail.estFit', { bike: bikeLabel(input.bikeType), pct: Math.round(paved) }),
     )
   }
-  return unavailableFactor('bikeFit', maxPoints, 'No hay datos de idoneidad para este tipo de bici.')
+  return unavailableFactor('bikeFit', maxPoints, t('scoreDetail.noFit'))
 }
 
 export function scoreWater(input: PedalScoreInput): PedalScoreBreakdownItem {
@@ -142,7 +148,7 @@ export function scoreWater(input: PedalScoreInput): PedalScoreBreakdownItem {
   const points = input.enrichment?.waterPoints
   const dry = longestDryStretchMeters(input.stats.distanceMeters, points)
   if (!points?.length || dry === undefined) {
-    return unavailableFactor('water', maxPoints, 'Sin puntos de agua conocidos en esta ruta.')
+    return unavailableFactor('water', maxPoints, t('scoreDetail.noWater'))
   }
   const ratio = clamp(1 - dry / Math.max(input.stats.distanceMeters, 1), 0, 1)
   return pedalScoreItem(
@@ -150,7 +156,7 @@ export function scoreWater(input: PedalScoreInput): PedalScoreBreakdownItem {
     Math.round(ratio * maxPoints),
     maxPoints,
     true,
-    `${points.length} puntos de agua · tramo seco máx. ${Math.round(dry / 1000)} km.`,
+    t('scoreDetail.water', { n: points.length, km: Math.round(dry / 1000) }),
   )
 }
 
@@ -169,7 +175,7 @@ function scoreOnePreference(
   switch (pref) {
     case 'prefer_shorter': {
       const ok = relativeBetter(stats.distanceMeters, cohort?.minDistanceMeters, cohort?.maxDistanceMeters, true)
-      return ok === null ? null : { ok, detail: `Menor distancia: ${formatKm(stats.distanceMeters)}.` }
+      return ok === null ? null : { ok, detail: t('scoreDetail.shorter', { d: formatKm(stats.distanceMeters) }) }
     }
     case 'prefer_faster': {
       const ok = relativeBetter(
@@ -187,37 +193,37 @@ function scoreOnePreference(
         cohort?.maxElevationGainMeters,
         true,
       )
-      return ok === null ? null : { ok, detail: `Menor desnivel: ${Math.round(stats.elevationGainMeters)} m.` }
+      return ok === null ? null : { ok, detail: t('scoreDetail.flatter', { m: Math.round(stats.elevationGainMeters) }) }
     }
     case 'avoid_unpaved': {
       const paved = stats.surfaceStats?.pavedPercent
       if (typeof paved !== 'number') return null
-      return { ok: clamp(paved, 0, 100) / 100, detail: `Evitar sin asfaltar: pavimento ${Math.round(paved)}%.` }
+      return { ok: clamp(paved, 0, 100) / 100, detail: t('scoreDetail.avoidUnpaved', { pct: Math.round(paved) }) }
     }
     case 'prefer_unpaved': {
       const unpaved = stats.surfaceStats?.unpavedPercent
       if (typeof unpaved !== 'number') return null
-      return { ok: clamp(unpaved, 0, 100) / 100, detail: `Priorizar caminos: ${Math.round(unpaved)}% sin asfaltar.` }
+      return { ok: clamp(unpaved, 0, 100) / 100, detail: t('scoreDetail.preferTracks', { pct: Math.round(unpaved) }) }
     }
     case 'prefer_bike_lanes': {
       const share = cyclewayPercent(stats, input.surfaceEdges)
       if (share === undefined) return null
-      return { ok: clamp(share / 25, 0, 1), detail: `Carril bici ≈ ${Math.round(share)}% del trazado.` }
+      return { ok: clamp(share / 25, 0, 1), detail: t('scoreDetail.cycleway', { pct: Math.round(share) }) }
     }
     case 'prefer_secondary_roads': {
       const share = wayPercent(stats, isSecondaryWay)
       if (share === undefined) return null
-      return { ok: clamp(share / 50, 0, 1), detail: `Vías secundarias ≈ ${Math.round(share)}%.` }
+      return { ok: clamp(share / 50, 0, 1), detail: t('scoreDetail.secondary', { pct: Math.round(share) }) }
     }
     case 'avoid_primary_roads': {
       const share = wayPercent(stats, isPrimaryWay)
       if (share === undefined) return null
-      return { ok: clamp(1 - share / 40, 0, 1), detail: `Vías principales ≈ ${Math.round(share)}%.` }
+      return { ok: clamp(1 - share / 40, 0, 1), detail: t('scoreDetail.primary', { pct: Math.round(share) }) }
     }
     case 'avoid_traffic': {
       const share = wayPercent(stats, (row) => isPrimaryWay(row) || isFerry(row))
       if (share === undefined) return null
-      return { ok: clamp(1 - share / 40, 0, 1), detail: `Tráfico / ferry ≈ ${Math.round(share)}%.` }
+      return { ok: clamp(1 - share / 40, 0, 1), detail: t('scoreDetail.traffic', { pct: Math.round(share) }) }
     }
     default:
       return null

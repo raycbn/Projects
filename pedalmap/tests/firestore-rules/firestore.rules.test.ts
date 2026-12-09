@@ -902,6 +902,15 @@ describe('Firestore Rules — S10 emails de ciclo de vida', () => {
       setDoc(doc(owner, 'users/cyclist-a'), { notifications: { followAlertsEmail: true, lifecycleEmails: false } }, { merge: true }),
     )
   })
+
+  it('el dueño puede guardar su idioma para los correos, solo con valores conocidos', async () => {
+    await seed('users/cyclist-a', { uid: 'cyclist-a', email: 'a@example.com', plan: 'free' })
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(setDoc(doc(owner, 'users/cyclist-a'), { locale: 'fr' }, { merge: true }))
+    await assertFails(setDoc(doc(owner, 'users/cyclist-a'), { locale: 'xx' }, { merge: true }))
+    const other = registeredContext('cyclist-b').firestore()
+    await assertFails(setDoc(doc(other, 'users/cyclist-a'), { locale: 'en' }, { merge: true }))
+  })
 })
 
 describe('Firestore Rules — denuncias y bloqueos (UGC)', () => {

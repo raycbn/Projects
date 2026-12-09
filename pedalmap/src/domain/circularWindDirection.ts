@@ -3,6 +3,8 @@ import { haversineMeters } from '@/lib/routeGeometry'
 import { windRelativeFactor } from '@/lib/wind'
 import { buildWeatherTimeline, type RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 import type { RouteWeatherForecast } from '@/services/WeatherService'
+import { t } from '@/i18n/i18n'
+import { dataLabel } from '@/i18n/dataLabels'
 
 export type CircularDirectionName = 'horario' | 'antihorario'
 
@@ -134,18 +136,18 @@ export function evaluateCircularWindDirections(
       { lat: coordinates[coordinates.length - 1][1], lng: coordinates[coordinates.length - 1][0] },
     ) > MAX_LOOP_GAP_METERS
   ) {
-    return unavailable('not_closed', 'El trazado no cierra suficientemente para comparar ambos sentidos.')
+    return unavailable('not_closed', t('cwd.notClosed'))
   }
 
   if (!timeline.hours?.length || !timeline.timezone || !timeline.startTime || timeline.degraded) {
-    return unavailable('insufficient_data', 'No hay una previsión completa para comparar los dos sentidos.')
+    return unavailable('insufficient_data', t('cwd.noForecast'))
   }
   if (timeline.points.some((point) =>
     point.forecastIntervalHours != null && point.forecastIntervalHours !== 1,
   )) {
     return unavailable(
       'coarse_forecast',
-      'La previsión disponible ya no es horaria. No recomendamos un sentido usando muestras espaciadas cada seis horas.',
+      t('cwd.notHourly'),
     )
   }
 
@@ -163,7 +165,7 @@ export function evaluateCircularWindDirections(
   }
   const startTime = new Date(timeline.startTime)
   if (Number.isNaN(startTime.getTime())) {
-    return unavailable('insufficient_data', 'No se conoce la hora de salida seleccionada.')
+    return unavailable('insufficient_data', t('cwd.noTime'))
   }
 
   const originalTimeline = buildWeatherTimeline(geometry, forecast, stats, { startTime })
@@ -180,14 +182,14 @@ export function evaluateCircularWindDirections(
   ].some((point) => point.forecastIntervalHours !== 1)) {
     return unavailable(
       'coarse_forecast',
-      'La previsión disponible ya no es horaria. No recomendamos un sentido usando muestras espaciadas cada seis horas.',
+      t('cwd.notHourly'),
     )
   }
 
   const original = metricForTimeline(originalTimeline, originalDirection)
   const reversed = metricForTimeline(reversedTimeline, reversedDirection)
   if (!original || !reversed) {
-    return unavailable('insufficient_data', 'Faltan muestras horarias suficientes a lo largo de la ruta.')
+    return unavailable('insufficient_data', t('cwd.fewSamples'))
   }
 
   // The return half is weighted for the specific cycling use case: avoid a hard headwind late in the ride.
@@ -199,7 +201,7 @@ export function evaluateCircularWindDirections(
       reversed,
       recommended: null,
       advantageKmh,
-      message: 'La diferencia entre ambos sentidos es pequeña con la previsión actual.',
+      message: t('cwd.small'),
     }
   }
 
@@ -211,8 +213,8 @@ export function evaluateCircularWindDirections(
     recommended,
     advantageKmh: Math.abs(advantageKmh),
     message: recommended === 'reversed'
-      ? `La previsión favorece el sentido ${reversedDirection} para reducir la carga de viento en la vuelta.`
-      : `La previsión favorece el sentido ${originalDirection} para reducir la carga de viento en la vuelta.`,
+      ? t('cwd.favors', { dir: dataLabel(reversedDirection) })
+      : t('cwd.favors', { dir: dataLabel(originalDirection) }),
   }
 }
 

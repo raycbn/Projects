@@ -339,9 +339,9 @@ function errorResponse(err: unknown): Response {
 
 /** POST /play/verify — body { purchaseToken }. */
 export async function handlePlayVerify(request: Request, env: Env, uid: string): Promise<Response> {
-  let body: { purchaseToken?: unknown } = {}
+  let body: { purchaseToken?: unknown; locale?: unknown } = {}
   try {
-    body = (await request.json()) as { purchaseToken?: unknown }
+    body = (await request.json()) as { purchaseToken?: unknown; locale?: unknown }
   } catch {
     /* vacío */
   }
@@ -393,6 +393,7 @@ export async function issuePlayGiftCard(
   uid: string,
   email: string | null,
   purchaseToken: string,
+  locale?: string,
 ): Promise<{ code: string; created: boolean }> {
   if (!isGiftCardsEnabled(env)) throw new PlayBillingError('La tarjeta regalo no está disponible.', 'not_configured', 404)
   if (!purchaseToken || purchaseToken.length > 4096) throw new PlayBillingError('Compra no válida.', 'invalid_token')
@@ -421,7 +422,7 @@ export async function issuePlayGiftCard(
   }
   if (issued.created && email) {
     try {
-      await sendMail(env, giftCodeEmail({ to: email, code: issued.code, appUrl: env.APP_URL || 'https://pedalmap.es' }))
+      await sendMail(env, giftCodeEmail({ to: email, code: issued.code, appUrl: env.APP_URL || 'https://pedalmap.es', locale }))
     } catch {
       console.warn('[play gift] code email failed')
     }
@@ -431,14 +432,14 @@ export async function issuePlayGiftCard(
 
 /** POST /play/gift — body { purchaseToken } → { giftCode }. */
 export async function handlePlayGift(request: Request, env: Env, uid: string, email: string | null): Promise<Response> {
-  let body: { purchaseToken?: unknown } = {}
+  let body: { purchaseToken?: unknown; locale?: unknown } = {}
   try {
-    body = (await request.json()) as { purchaseToken?: unknown }
+    body = (await request.json()) as { purchaseToken?: unknown; locale?: unknown }
   } catch {
     /* vacío */
   }
   try {
-    const issued = await issuePlayGiftCard(env, uid, email, String(body.purchaseToken ?? ''))
+    const issued = await issuePlayGiftCard(env, uid, email, String(body.purchaseToken ?? ''), typeof body.locale === 'string' ? body.locale : undefined)
     return json({ ok: true, giftCode: issued.code, durationDays: GIFT_DURATION_DAYS }, 200, { 'Cache-Control': 'no-store' })
   } catch (err) {
     return errorResponse(err)

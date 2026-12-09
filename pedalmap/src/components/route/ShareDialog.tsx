@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { shareUrl } from '@/lib/share'
 import { track } from '@/lib/analytics'
+import { useT } from '@/i18n/i18n'
 
 interface ShareDialogProps {
   url: string
@@ -10,6 +11,7 @@ interface ShareDialogProps {
 }
 
 export function ShareDialog({ url, title, onClose }: ShareDialogProps) {
+  const { t } = useT()
   const [status, setStatus] = useState<string | null>(null)
 
   return (
@@ -21,7 +23,7 @@ export function ShareDialog({ url, title, onClose }: ShareDialogProps) {
     >
       <div className="w-full max-w-md animate-rise rounded-t-3xl bg-white p-6 shadow-xl safe-pb sm:rounded-3xl">
         <h2 id="share-title" className="font-display text-2xl font-extrabold text-[var(--color-forest)]">
-          Compartir ruta
+          {t('share.title')}
         </h2>
         <p className="mt-2 break-all rounded-xl bg-[var(--color-mist)] px-3 py-2 text-sm">{url}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -31,18 +33,18 @@ export function ShareDialog({ url, title, onClose }: ShareDialogProps) {
                 track('route_shared', { method: result })
                 setStatus(
                   result === 'shared'
-                    ? 'Compartido'
+                    ? t('share.shared')
                     : result === 'copied'
-                      ? 'Enlace copiado'
-                      : 'No se pudo compartir',
+                      ? t('share.copied')
+                      : t('share.failed'),
                 )
               })
             }}
           >
-            Copiar / Compartir
+            {t('share.copyShare')}
           </Button>
           <Button variant="ghost" onClick={onClose}>
-            Cerrar
+            {t('common.close')}
           </Button>
         </div>
         {status && <p className="mt-3 text-sm text-[var(--color-trail)]">{status}</p>}

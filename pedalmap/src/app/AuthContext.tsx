@@ -12,6 +12,7 @@ import { consumeCustomTokenFromUrl } from '@/lib/authBridge'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { syncServerPlan } from '@/lib/planSync'
 import { Capacitor } from '@capacitor/core'
+import { getLocale, onLocaleChange } from '@/i18n/i18n'
 
 /** DEV-ONLY: fake host user so the embedded Fuel flow can be tested without
  *  touching production Firebase. Stripped by the runtime guard below and never
@@ -57,6 +58,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
   const firebaseReady = isFirebaseConfigured()
+
+  // Guarda el idioma de la app en el perfil para que los correos lleguen en ese idioma.
+  const profileLocale = profile?.locale
+  const profileUid = user && !user.isAnonymous && profile ? user.uid : null
+  useEffect(() => {
+    if (!profileUid) return
+    const sync = () => {
+      const current = getLocale()
+      if (current !== profileLocale) {
+        void authService.updateLocale(profileUid, current).catch((error) => console.warn('[auth] locale', error))
+      }
+    }
+    sync()
+    return onLocaleChange(sync)
+  }, [profileUid, profileLocale])
 
   useEffect(() => {
     // DEV-ONLY override: fake host auth (Free/Premium) so the PedalMap -> Fuel

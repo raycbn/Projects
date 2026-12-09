@@ -1,5 +1,6 @@
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
+import { apiErrorMessage } from '@/i18n/apiError'
 
 export type CheckoutInterval = 'month' | 'year'
 export type CheckoutProduct = 'solo' | 'grupeta'
@@ -62,7 +63,7 @@ export class StripeService {
     })
     const data = (await response.json()) as { url?: string; error?: string }
     if (!response.ok) {
-      throw new Error(data.error || 'No se pudo iniciar el pago.')
+      throw new Error(apiErrorMessage(data, 'gift.startError'))
     }
     if (!isHostedStripeUrl(data.url, 'checkout.stripe.com')) {
       throw new Error('La URL de Checkout recibida no es válida.')
@@ -81,7 +82,7 @@ export class StripeService {
     })
     const data = (await response.json()) as { url?: string; error?: string }
     if (!response.ok) {
-      throw new Error(data.error || 'No se pudo abrir el portal de facturación.')
+      throw new Error(apiErrorMessage(data, 'apiErr.portal_unavailable'))
     }
     if (!isHostedStripeUrl(data.url, 'billing.stripe.com')) {
       throw new Error('La URL del portal de facturación recibida no es válida.')
