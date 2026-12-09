@@ -101,7 +101,7 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           FT="npx -y firebase-tools@15.26.0"
-          $FT hosting:channel:deploy pre --expires 30d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json"
+          $FT hosting:channel:deploy pre --expires 30d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json" || { cat "$RUNNER_TEMP/channel.json"; exit 1; }
           URL=$(node -e "const j=require(process.argv[1]);const r=j.result||{};const v=Object.values(r)[0]||{};console.log(v.url||'')" "$RUNNER_TEMP/channel.json")
           test -n "$URL"
           for p in / /route-planner /premium /fuel; do
