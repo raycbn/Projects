@@ -57,4 +57,5 @@ SOCIAL_CAMPAIGN_START = "2026-08-12"
 
 # Daily SEO social publish ~10:00 Europe/Madrid (08:00 UTC winter / adjust if needed)
 [triggers]
-crons = ["0 8 * * *"]
+# Segundo cron: campaña de la beta Android en lotes (ANDROID_BETA_CRON en lifecycleEmails.ts).
+crons = ["0 8 * * *", "20 9-18 * * *"]
