@@ -57,6 +57,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Android/Play reabierto (8/12): cuenta personal, ficha, contenido, suscripciones y tarjeta regalo en Play; AAB 1.0.12 en la prueba cerrada «Alpha» (España), grupo `pedalmap-probadores@googlegroups.com`.
 - [x] Prueba cerrada «Alpha» aprobada por Google y activa el 8/12/2026 (versión 1.0.12). Desde ya, las AAB nuevas van con `status=completed`.
 - [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
+- [ ] **Declaración de apps de salud** en Play Console (Contenido de la app → «Apps de salud», por Health Connect). Desde el 9/12 Play rechaza enviar versiones a revisión sin ella. La AAB 1.0.34 (A01) está subida como **borrador** en «Alpha»: tras completar la declaración, enviarla a revisión (o la próxima sesión la sube ya con `status=completed`).
 
 ## Sesiones
 
