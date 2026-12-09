@@ -28,9 +28,10 @@ on:
         options: [draft, completed]
         default: draft
       health_connect:
-        description: "Incluir permisos de Health Connect en esta build (p. ej. borrador en internal para activar la declaración en Play)"
-        type: boolean
-        default: false
+        description: "Health Connect en esta build: auto (variable PEDALMAP_HEALTH_CONNECT), si o no"
+        type: choice
+        options: [auto, si, "no"]
+        default: auto
 
 concurrency:
   group: pedalmap-android-${{ github.ref }}
@@ -60,7 +61,7 @@ jobs:
       VERSION_NAME: 1.0.${{ github.run_number }}
       # Permisos de Health Connect en el AAB: activar la variable del repositorio
       # PEDALMAP_HEALTH_CONNECT=true solo tras la declaración de Health Connect en Play Console.
-      HEALTH_CONNECT: ${{ (inputs.health_connect && 'true') || vars.PEDALMAP_HEALTH_CONNECT || 'false' }}
+      HEALTH_CONNECT: ${{ (inputs.health_connect == 'si' && 'true') || (inputs.health_connect == 'no' && 'false') || vars.PEDALMAP_HEALTH_CONNECT || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, submodules: true }
