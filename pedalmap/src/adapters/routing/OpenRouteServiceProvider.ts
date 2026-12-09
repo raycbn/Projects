@@ -329,7 +329,8 @@ export class OpenRouteServiceProvider implements RoutingProvider {
             coordinates,
             elevation: true,
             instructions: true,
-            language: request.language ?? 'es',
+            // ORS no tiene catalán: indicaciones en español.
+            language: request.language && request.language !== 'ca' ? request.language : 'es',
             preference: strategy.preferenceMode ?? preferenceMode(request.preferences),
             extra_info: ['surface', 'waytype'],
             options: buildOrsOptionsFromStrategy(

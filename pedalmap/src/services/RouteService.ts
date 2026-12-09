@@ -13,6 +13,7 @@ import { rankRouteOptions } from '@/lib/routeOptions'
 import { approximatePlaceName, isCurrentLocationLabel } from '@/lib/approximatePlace'
 import { shortPlaceNameForTitle } from '@/lib/shortPlaceName'
 import { applySteepnessToStats } from '@/lib/steepness'
+import { getLocale } from '@/i18n/i18n'
 
 export interface CalculateRouteInput {
   waypoints: Waypoint[]
@@ -47,7 +48,7 @@ export class RouteService {
       preferences: input.preferences,
       // Trazar en mapa uses the same point-to-point engine as A → B.
       routeType: input.routeType === 'map_trace' ? 'a_to_b' : input.routeType,
-      language: 'es',
+      language: getLocale(),
       circularDistanceMeters: input.circularDistanceMeters,
       targetElevationGainMeters: input.targetElevationGainMeters,
       circularSeed: input.circularSeed,

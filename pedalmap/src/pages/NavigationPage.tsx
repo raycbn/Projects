@@ -20,6 +20,7 @@ import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
 import { routeService } from '@/services/RouteService'
 import type { Waypoint } from '@/domain/types'
 import { APP_LOCALE } from '@/lib/locale'
+import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -33,9 +34,10 @@ const EMPTY_GPS_COORDINATES: [number, number][] = []
  * Guided ride: follow planned geometry + next instruction + off-route warning.
  */
 export function NavigationPage() {
+  const { t, tRich } = useT()
   usePageMeta({
-    title: 'Navegación | PedalMap',
-    description: 'Sigue tu ruta PedalMap con GPS, indicaciones y aviso si te sales.',
+    title: `${t('nav2.title')} | PedalMap`,
+    description: t('nav2.metaDesc'),
     path: '/navegacion',
     noindex: true,
   })
@@ -152,7 +154,7 @@ export function NavigationPage() {
     return [
       {
         id: 'start',
-        name: 'Inicio',
+        name: t('planner.start'),
         kind: 'start',
         order: 0,
         position: { lng: start[0], lat: start[1] },
@@ -182,14 +184,14 @@ export function NavigationPage() {
         waypoints: [
           {
             id: 'here',
-            name: 'Aquí',
+            name: t('nav2.here'),
             kind: 'start',
             order: 0,
             position: { lat: position.lat, lng: position.lng },
           },
           {
             id: 'end',
-            name: 'Destino',
+            name: t('planner.destination'),
             kind: 'end',
             order: 1,
             position: { lat: end[1], lng: end[0] },
@@ -218,10 +220,10 @@ export function NavigationPage() {
       setStep(0)
       setOffRouteAlert(false)
       offRouteSince.current = null
-      setRerouteMsg('Ruta recalculada desde tu posición.')
+      setRerouteMsg(t('nav2.rerouted'))
     } catch (err) {
       console.error('[nav] reroute', err)
-      setRerouteMsg('No se pudo recalcular. Sigue hacia el trazado o vuelve al planificador.')
+      setRerouteMsg(t('nav2.rerouteError'))
     } finally {
       setRerouteBusy(false)
     }
@@ -231,14 +233,13 @@ export function NavigationPage() {
     return (
       <main className="mx-auto max-w-lg px-4 py-10 pb-28">
         <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Navegación
+          {t('nav2.title')}
         </h1>
         <p className="mt-2 text-sm text-[var(--color-stone)]">
-          Primero crea una ruta y pulsa <strong>Navegar</strong> o <strong>Iniciar GPS</strong> desde
-          el planificador.
+          {tRich('nav2.noRoute', { navigate: <strong>{t('nav2.navigate')}</strong>, gps: <strong>{t('record.start')}</strong> })}
         </p>
         <Link to="/route-planner" className="mt-6 inline-block">
-          <Button>Ir a crear ruta</Button>
+          <Button>{t('nav2.goCreate')}</Button>
         </Link>
       </main>
     )
@@ -247,11 +248,11 @@ export function NavigationPage() {
   const distanceLabel =
     position && nearest
       ? nearest.distanceMeters < 40
-        ? 'En el trazado'
-        : `${formatDistance(nearest.distanceMeters)} al track`
+        ? t('nav2.onRoute')
+        : t('nav2.offRoute', { d: formatDistance(nearest.distanceMeters) })
       : supported
-        ? 'Buscando GPS…'
-        : 'Sin GPS'
+        ? t('nav2.searchingGps')
+        : t('nav2.noGps')
 
   return (
     <div className="planner-shell flex flex-col overflow-hidden">
@@ -259,7 +260,7 @@ export function NavigationPage() {
         <Suspense
           fallback={
             <p className="flex h-full items-center justify-center p-4 text-sm text-[var(--color-stone)]">
-              Cargando mapa…
+              {t('trace.loadingMap')}
             </p>
           }
         >
@@ -275,7 +276,7 @@ export function NavigationPage() {
         </Suspense>
         {!position && supported && !error && (
           <p className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 rounded-xl bg-white/95 px-3 py-2 text-center text-sm font-medium text-[var(--color-forest)] shadow">
-            Activando GPS… acepta el permiso de ubicación si el móvil lo pide.
+            {t('nav2.activating')}
           </p>
         )}
         {offRouteAlert && (
@@ -289,7 +290,7 @@ export function NavigationPage() {
               disabled={rerouteBusy || !position}
               onClick={() => void handleReroute()}
             >
-              {rerouteBusy ? 'Recalculando…' : 'Recalcular desde aquí'}
+              {rerouteBusy ? t('nav2.recalculating') : t('nav2.recalcHere')}
             </Button>
           </div>
         )}
@@ -300,7 +301,7 @@ export function NavigationPage() {
           <div>
             <p className="label-caps text-[var(--color-trail)]">Siguiente</p>
             <p className="mt-1 font-display text-lg font-bold text-[var(--color-forest)]">
-              {currentInstruction || 'Sigue el trazado de la ruta'}
+              {currentInstruction || t('nav2.followRoute')}
             </p>
           </div>
           <p className="text-right text-xs text-[var(--color-stone)]">
@@ -319,7 +320,7 @@ export function NavigationPage() {
 
         {(error || !supported) && (
           <p className="text-xs text-[var(--color-danger)]">
-            {error || 'Este dispositivo no soporta geolocalización.'}
+            {error || t('nav2.noGeolocation')}
           </p>
         )}
         {rerouteMsg ? <p className="text-xs text-[var(--color-stone)]">{rerouteMsg}</p> : null}
@@ -330,7 +331,7 @@ export function NavigationPage() {
             variant={voice ? 'secondary' : 'ghost'}
             onClick={() => setVoice((v) => !v)}
           >
-            {voice ? 'Voz on' : 'Voz off'}
+            {voice ? t('nav2.voiceOn') : t('nav2.voiceOff')}
           </Button>
           <Button
             size="sm"
@@ -341,7 +342,7 @@ export function NavigationPage() {
               setStep((s) => Math.max(0, s - 1))
             }}
           >
-            Anterior
+            {t('common.previous')}
           </Button>
           <Button
             size="sm"
@@ -352,11 +353,11 @@ export function NavigationPage() {
               setStep((s) => Math.min(instructions.length - 1, s + 1))
             }}
           >
-            Siguiente
+            {t('common.next')}
           </Button>
           <Link to="/actividad">
             <Button size="sm" variant="secondary">
-              Grabar actividad
+              {t('nav2.recordActivity')}
             </Button>
           </Link>
         </div>

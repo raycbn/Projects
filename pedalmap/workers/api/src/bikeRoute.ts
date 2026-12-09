@@ -651,7 +651,7 @@ async function routeLocations(
     costing_options: { bicycle: costing },
     directions_options: {
       units: 'kilometers',
-      language: language === 'en' ? 'en-US' : 'es-ES',
+      language: valhallaLanguage(language),
     },
     elevation_interval: elevationInterval,
     ...(alternates && alternates > 0
@@ -1313,5 +1313,21 @@ export async function handleBikeRoute(
       { error: 'No se pudo calcular la ruta en este momento.', code: 'provider_error' },
       502,
     )
+  }
+}
+
+/** Idioma de las indicaciones de Valhalla para el idioma de la app. */
+export function valhallaLanguage(language: string | undefined): string {
+  switch ((language || 'es').toLowerCase().split('-')[0]) {
+    case 'en':
+      return 'en-US'
+    case 'ca':
+      return 'ca-ES'
+    case 'pt':
+      return 'pt-PT'
+    case 'fr':
+      return 'fr-FR'
+    default:
+      return 'es-ES'
   }
 }
