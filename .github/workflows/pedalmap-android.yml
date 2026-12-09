@@ -54,6 +54,9 @@ jobs:
       # versionCode creciente y único por ejecución (el 1 se usó en builds locales).
       VERSION_CODE: ${{ github.run_number }}0
       VERSION_NAME: 1.0.${{ github.run_number }}
+      # Permisos de Health Connect en el AAB: activar la variable del repositorio
+      # PEDALMAP_HEALTH_CONNECT=true solo tras la declaración de Health Connect en Play Console.
+      HEALTH_CONNECT: ${{ vars.PEDALMAP_HEALTH_CONNECT || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, submodules: true }
@@ -103,7 +106,8 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest bundleRelease \
-            -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+            -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" \
+            -PhealthConnect="$HEALTH_CONNECT"
           ls -l app/build/outputs/bundle/release/
           echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
 

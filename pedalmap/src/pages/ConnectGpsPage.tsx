@@ -9,6 +9,8 @@ import {
   type GpsProviderStatus,
 } from '@/services/GpsSyncService'
 import { stravaService } from '@/services/StravaService'
+import { healthConnectService } from '@/services/HealthConnectService'
+import { activityRepository } from '@/services/ActivityRepository'
 
 /**
  * Single-purpose screen: how to get rides into PedalMap.
@@ -28,6 +30,38 @@ export function ConnectGpsPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [cloudConnected, setCloudConnected] = useState(false)
   const [cloudConfigured, setCloudConfigured] = useState(false)
+  const [hc, setHc] = useState<Awaited<ReturnType<typeof healthConnectService.availability>>>(null)
+
+  useEffect(() => {
+    void healthConnectService.availability().then(setHc)
+  }, [])
+
+  async function connectHealth() {
+    if (!user || user.isAnonymous) return
+    setBusy('cloud')
+    setMessage(null)
+    try {
+      if (hc?.status === 'update_required') {
+        await healthConnectService.openSettings()
+        return
+      }
+      const granted = hc?.granted || (await healthConnectService.connect())
+      if (!granted) {
+        setMessage('Sin permiso no podemos leer tus salidas de Health Connect.')
+        return
+      }
+      setHc((prev) => (prev ? { ...prev, granted: true } : prev))
+      const r = await healthConnectService.syncRecent((input) => activityRepository.importFinished(user.uid, input), new Set())
+      setMessage(
+        `${r.imported} salidas nuevas desde Health Connect` +
+          (r.consentRequired ? ` · ${r.consentRequired} piden permiso del recorrido en Health Connect` : ''),
+      )
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'No se pudo leer Health Connect')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -182,6 +216,28 @@ export function ConnectGpsPage() {
             ) : null}
           </li>
         ))}
+
+        {hc && hc.declared && hc.status !== 'unavailable' ? (
+          <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
+            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Apps del móvil (Health Connect)</h2>
+            <p className="mt-1 text-sm text-[var(--color-stone)]">
+              {hc.granted
+                ? 'Conectado · al abrir Actividades traemos tus nuevas salidas de Samsung Health, Fitbit y otras apps.'
+                : 'Trae las salidas en bici que guardan Samsung Health, Fitbit, Google Fit y otras apps del móvil.'}
+            </p>
+            {user && !user.isAnonymous ? (
+              <Button className="mt-4" disabled={busy === 'cloud'} onClick={() => void connectHealth()}>
+                {busy === 'cloud'
+                  ? 'Leyendo…'
+                  : hc.status === 'update_required'
+                    ? 'Actualizar Health Connect'
+                    : hc.granted
+                      ? 'Traer salidas'
+                      : 'Conectar Health Connect'}
+              </Button>
+            ) : null}
+          </li>
+        ) : null}
 
         <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
