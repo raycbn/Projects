@@ -11,15 +11,17 @@ import {
 import { stravaService } from '@/services/StravaService'
 import { healthConnectService } from '@/services/HealthConnectService'
 import { activityRepository } from '@/services/ActivityRepository'
+import { useT } from '@/i18n/i18n'
 
 /**
  * Single-purpose screen: how to get rides into PedalMap.
  * Wires official Wahoo OAuth when Worker secrets exist.
  */
 export function ConnectGpsPage() {
+  const { t } = useT()
   usePageMeta({
-    title: 'Conectar GPS | PedalMap',
-    description: 'Graba en el móvil o trae salidas desde tu ciclocomputador a PedalMap.',
+    title: `${t('connect.title')} | PedalMap`,
+    description: t('connect.metaDesc'),
     path: '/actividades/conectar',
     noindex: true,
   })
@@ -47,17 +49,17 @@ export function ConnectGpsPage() {
       }
       const granted = hc?.granted || (await healthConnectService.connect())
       if (!granted) {
-        setMessage('Sin permiso no podemos leer tus salidas de Health Connect.')
+        setMessage(t('connect.hcNoPermission'))
         return
       }
       setHc((prev) => (prev ? { ...prev, granted: true } : prev))
       const r = await healthConnectService.syncRecent((input) => activityRepository.importFinished(user.uid, input), new Set())
       setMessage(
-        `${r.imported} salidas nuevas desde Health Connect` +
-          (r.consentRequired ? ` · ${r.consentRequired} piden permiso del recorrido en Health Connect` : ''),
+        t('connect.hcImported', { n: r.imported }) +
+          (r.consentRequired ? ` · ${t('connect.hcConsent', { n: r.consentRequired })}` : ''),
       )
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo leer Health Connect')
+      setMessage(err instanceof Error ? err.message : t('connect.hcReadError'))
     } finally {
       setBusy(null)
     }
@@ -93,8 +95,8 @@ export function ConnectGpsPage() {
     providers.find((p) => p.id === id) ??
     ({ id, label, configured: id === 'wahoo', connected: false, externalUserId: null } satisfies GpsProviderStatus)
   const brands = [
-    { status: brand('wahoo', 'Wahoo'), hint: 'ELEMNT, BOLT, ROAM y rodillos KICKR.' },
-    { status: brand('polar', 'Polar'), hint: 'Relojes y ciclocomputadores Polar (Polar Flow).' },
+    { status: brand('wahoo', 'Wahoo'), hint: t('connect.wahooHint') },
+    { status: brand('polar', 'Polar'), hint: t('connect.polarHint') },
   ].filter((b) => b.status.configured || b.status.connected)
 
   async function connect(provider: GpsProviderId) {
@@ -102,12 +104,12 @@ export function ConnectGpsPage() {
     setMessage(null)
     try {
       if (!gpsSyncService.isApiReady()) {
-        throw new Error('Falta la API de PedalMap. Recarga la página.')
+        throw new Error(t('connect.noApi'))
       }
       const { url } = await gpsSyncService.startConnect(provider)
       window.location.href = url
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo abrir la conexión')
+      setMessage(err instanceof Error ? err.message : t('connect.openError'))
       setBusy(null)
     }
   }
@@ -119,9 +121,9 @@ export function ConnectGpsPage() {
       setProviders((prev) =>
         prev.map((p) => (p.id === provider ? { ...p, connected: false, externalUserId: null } : p)),
       )
-      setMessage(`${provider} desconectado.`)
+      setMessage(t('connect.disconnected', { provider }))
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo desconectar')
+      setMessage(err instanceof Error ? err.message : t('connect.disconnectError'))
     } finally {
       setBusy(null)
     }
@@ -131,9 +133,9 @@ export function ConnectGpsPage() {
     setBusy(provider)
     try {
       const result = await gpsSyncService.sync(provider)
-      setMessage(`Sync: ${result.imported} nuevas · ${result.skipped} ya estaban.`)
+      setMessage(t('connect.syncResult', { imported: result.imported, skipped: result.skipped }))
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Sync falló')
+      setMessage(err instanceof Error ? err.message : t('connect.syncError'))
     } finally {
       setBusy(null)
     }
@@ -145,7 +147,7 @@ export function ConnectGpsPage() {
       const { url } = await stravaService.startConnect()
       window.location.assign(url)
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo activar el puente')
+      setMessage(err instanceof Error ? err.message : t('connect.bridgeError'))
       setBusy(null)
     }
   }
@@ -153,21 +155,21 @@ export function ConnectGpsPage() {
   return (
     <main className="mx-auto max-w-lg px-4 py-10 pb-28">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-        Actividades
+        {t('connect.kicker')}
       </p>
       <h1 className="mt-2 font-display text-3xl font-extrabold text-[var(--color-forest)]">
-        Conectar GPS
+        {t('connect.title')}
       </h1>
       <p className="mt-2 text-[var(--color-stone)]">
-        Graba en el móvil, conecta tu GPS o importa un GPX. Las salidas llegan solas y se analizan en PedalMap.
+        {t('connect.intro')}
       </p>
 
       {!user || user.isAnonymous ? (
         <p className="mt-6 text-sm text-[var(--color-stone)]">
           <Link to="/login" className="font-semibold text-[var(--color-trail)]">
-            Inicia sesión
+            {t('connect.signIn')}
           </Link>{' '}
-          para sincronizar salidas en la nube.
+          {t('connect.signInRest')}
         </p>
       ) : null}
 
@@ -180,13 +182,13 @@ export function ConnectGpsPage() {
       <ul className="mt-8 space-y-4">
         <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-            GPS del móvil
+            {t('connect.phoneGps')}
           </h2>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
-            Graba la salida en PedalMap con la pantalla activa. Ideal sin ciclocomputador.
+            {t('connect.phoneGpsBody')}
           </p>
           <Link to="/actividad" className="mt-4 inline-block">
-            <Button>Iniciar grabación</Button>
+            <Button>{t('connect.startRecording')}</Button>
           </Link>
         </li>
 
@@ -194,22 +196,22 @@ export function ConnectGpsPage() {
           <li key={p.id} className="rounded-3xl bg-[var(--color-forest)] p-5 text-white">
             <h2 className="font-display text-xl font-bold">{p.label}</h2>
             <p className="mt-1 text-sm text-white/80">
-              {p.connected ? 'Conectado · tus nuevas salidas llegan solas a PedalMap.' : `${hint} Autoriza una vez y cada salida llega sola.`}
+              {p.connected ? t('connect.connected') : `${hint} ${t('connect.authorizeOnce')}`}
             </p>
             {user && !user.isAnonymous ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {p.connected ? (
                   <>
                     <Button type="button" variant="secondary" disabled={busy === p.id} onClick={() => void sync(p.id)}>
-                      {busy === p.id ? 'Sincronizando…' : 'Traer salidas'}
+                      {busy === p.id ? t('connect.syncing') : t('connect.fetchRides')}
                     </Button>
                     <Button type="button" variant="ghost" disabled={busy === p.id} onClick={() => void disconnect(p.id)}>
-                      Desconectar
+                      {t('connect.disconnect')}
                     </Button>
                   </>
                 ) : (
                   <Button type="button" disabled={busy === p.id} onClick={() => void connect(p.id)}>
-                    {busy === p.id ? `Abriendo ${p.label}…` : `Conectar ${p.label}`}
+                    {busy === p.id ? t('connect.opening', { name: p.label }) : t('connect.connectTo', { name: p.label })}
                   </Button>
                 )}
               </div>
@@ -219,21 +221,21 @@ export function ConnectGpsPage() {
 
         {hc && hc.declared && hc.status !== 'unavailable' ? (
           <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
-            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">Apps del móvil (Health Connect)</h2>
+            <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">{t('connect.hcTitle')}</h2>
             <p className="mt-1 text-sm text-[var(--color-stone)]">
               {hc.granted
-                ? 'Conectado · al abrir Actividades traemos tus nuevas salidas de Samsung Health, Fitbit y otras apps.'
-                : 'Trae las salidas en bici que guardan Samsung Health, Fitbit, Google Fit y otras apps del móvil.'}
+                ? t('connect.hcConnected')
+                : t('connect.hcIntro')}
             </p>
             {user && !user.isAnonymous ? (
               <Button className="mt-4" disabled={busy === 'cloud'} onClick={() => void connectHealth()}>
                 {busy === 'cloud'
-                  ? 'Leyendo…'
+                  ? t('connect.reading')
                   : hc.status === 'update_required'
-                    ? 'Actualizar Health Connect'
+                    ? t('connect.hcUpdate')
                     : hc.granted
-                      ? 'Traer salidas'
-                      : 'Conectar Health Connect'}
+                      ? t('connect.fetchRides')
+                      : t('connect.connectTo', { name: 'Health Connect' })}
               </Button>
             ) : null}
           </li>
@@ -241,14 +243,13 @@ export function ConnectGpsPage() {
 
         <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-            Importar GPX / FIT
+            {t('connect.importTitle')}
           </h2>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
-            Sube un archivo desde Mis actividades. GPX nativo; FIT conviene exportarlo a GPX desde
-            Garmin Connect o Wahoo.
+            {t('connect.importBody')}
           </p>
           <Link to="/actividades#importar" className="mt-4 inline-block">
-            <Button variant="secondary">Ir a importar</Button>
+            <Button variant="secondary">{t('connect.goImport')}</Button>
           </Link>
         </li>
 
@@ -259,23 +260,23 @@ export function ConnectGpsPage() {
           <p className="mt-1 text-sm text-[var(--color-stone)]">
             {cloudConfigured
               ? cloudConnected
-                ? 'Sincronización activa: cada salida que tu reloj suba a Strava llega sola a PedalMap. Solo la ves tú.'
-                : 'Tu reloj ya sube las salidas a Strava. Conéctalo una vez y llegarán solas a PedalMap (solo las verás tú).'
-              : 'Mientras estas marcas abren su API, usa GPX o la grabación en el móvil.'}
+                ? t('connect.stravaOn')
+                : t('connect.stravaOff')
+              : t('connect.stravaUnavailable')}
           </p>
           {user && !user.isAnonymous && cloudConfigured ? (
             <div className="mt-4">
               {cloudConnected ? (
-                <p className="text-sm font-semibold text-[var(--color-trail)]">Puente conectado</p>
+                <p className="text-sm font-semibold text-[var(--color-trail)]">{t('connect.bridgeOn')}</p>
               ) : (
                 <Button disabled={busy === 'cloud'} onClick={() => void connectCloud()}>
-                  {busy === 'cloud' ? 'Abriendo…' : 'Activar sincronización'}
+                  {busy === 'cloud' ? t('connect.openingShort') : t('connect.enableSync')}
                 </Button>
               )}
             </div>
           ) : null}
           <Link to="/ruta" className="mt-4 inline-block text-sm font-semibold text-[var(--color-trail)]">
-            Exportar ruta a tu GPS →
+            {t('connect.exportRoute')} →
           </Link>
         </li>
       </ul>
@@ -284,7 +285,7 @@ export function ConnectGpsPage() {
         to="/actividades"
         className="mt-8 inline-block text-sm font-semibold text-[var(--color-trail)] underline-offset-2 hover:underline"
       >
-        ← Volver a actividades
+        ← {t('connect.backToActivities')}
       </Link>
     </main>
   )

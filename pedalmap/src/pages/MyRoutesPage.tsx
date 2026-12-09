@@ -24,11 +24,13 @@ import { alertService } from '@/services/AlertService'
 import { routeRepository } from '@/services/RouteRepository'
 import { weatherService } from '@/services/WeatherService'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useT } from '@/i18n/i18n'
 
 export function MyRoutesPage() {
+  const { t } = useT()
   usePageMeta({
-    title: 'Mis rutas | PedalMap',
-    description: 'Consulta, edita, comparte y exporta tus rutas ciclistas guardadas.',
+    title: `${t('nav.myRoutes')} | PedalMap`,
+    description: t('myRoutes.metaDesc'),
     path: '/my-routes',
     noindex: true,
   })
@@ -140,7 +142,7 @@ export function MyRoutesPage() {
         )
       } catch (error) {
         console.error(error)
-        setAlertHint('No se pudo actualizar el aviso.')
+        setAlertHint(t('myRoutes.alertUpdateError'))
       } finally {
         setWindBusyId(null)
       }
@@ -150,13 +152,13 @@ export function MyRoutesPage() {
     const entitlement = canEnableWindAlertOnRoute(profile, routes, route.id)
     if (!entitlement.ok) {
       if (entitlement.reason === 'alerts_off') {
-        setAlertHint('Activa los avisos en Perfil primero.')
+        setAlertHint(t('myRoutes.alertsOff'))
       } else if (entitlement.reason === 'alert_route_limit') {
         setAlertHint(
-          `Free avisa en ${FREE_TRIALS.windAlertRoutes} ruta. Quita el aviso de otra o pasa a Premium.`,
+          t('myRoutes.alertLimit', { n: FREE_TRIALS.windAlertRoutes }),
         )
       } else {
-        setAlertHint('No se puede activar el aviso en esta ruta.')
+        setAlertHint(t('myRoutes.alertNotAllowed'))
       }
       return
     }
@@ -170,7 +172,7 @@ export function MyRoutesPage() {
       track('wind_alert_opt_in', { scope: 'route' })
     } catch (error) {
       console.error(error)
-      setAlertHint('No se pudo activar el aviso.')
+      setAlertHint(t('myRoutes.alertEnableError'))
     } finally {
       setWindBusyId(null)
     }
@@ -187,9 +189,9 @@ export function MyRoutesPage() {
   if (!firebaseReady) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Mis rutas</h1>
+        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('nav.myRoutes')}</h1>
         <p className="mt-3 text-[var(--color-stone)]">
-          Configura Firebase en `.env` para guardar y listar rutas en la nube.
+          {t('myRoutes.firebaseMissing')}
         </p>
       </main>
     )
@@ -198,12 +200,12 @@ export function MyRoutesPage() {
   if (!user || user.isAnonymous) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Mis rutas</h1>
+        <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('nav.myRoutes')}</h1>
         <p className="mt-3 text-[var(--color-stone)]">
-          Inicia sesión para sincronizar tus rutas entre dispositivos.
+          {t('myRoutes.signInToSync')}
         </p>
         <Link to="/login" className="mt-4 inline-block">
-          <Button>Entrar</Button>
+          <Button>{t('auth.signIn')}</Button>
         </Link>
       </main>
     )
@@ -217,14 +219,14 @@ export function MyRoutesPage() {
     <main className="mx-auto max-w-5xl px-4 py-10 pb-24">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Mis rutas</h1>
+          <h1 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('nav.myRoutes')}</h1>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
-            {routes.length} guardada{routes.length === 1 ? '' : 's'}
-            {alertsMasterOn ? ' · avisos de viento activos' : ''}
+            {t(routes.length === 1 ? 'myRoutes.savedOne' : 'myRoutes.savedMany', { n: routes.length })}
+            {alertsMasterOn ? ` · ${t('myRoutes.alertsOn')}` : ''}
           </p>
         </div>
         <Link to="/route-planner">
-          <Button>Nueva ruta</Button>
+          <Button>{t('myRoutes.newRoute')}</Button>
         </Link>
       </div>
 
@@ -241,9 +243,9 @@ export function MyRoutesPage() {
 
       {!alertsMasterOn && routes.length > 0 && (
         <p className="mb-4 text-sm text-[var(--color-stone)]">
-          ¿Quieres aviso cuando haya cola de viento?{' '}
+          {t('myRoutes.wantAlert')}{' '}
           <Link to="/perfil" className="font-semibold text-[var(--color-trail)] hover:underline">
-            Activar en Perfil
+            {t('myRoutes.enableInProfile')}
           </Link>
         </p>
       )}
@@ -253,7 +255,7 @@ export function MyRoutesPage() {
           {alertHint}{' '}
           {alertHint.includes('Premium') && (
             <Link to="/premium" className="font-semibold underline-offset-2 hover:underline">
-              Ver Premium
+              {t('myRoutes.seePremium')}
             </Link>
           )}
         </p>
@@ -278,7 +280,7 @@ export function MyRoutesPage() {
                 setRoutes((prev) =>
                   prev.map((r) => (r.id === route.id ? { ...r, isPublic: false } : r)),
                 )
-                setAlertHint('Ruta privada · fuera de Explorar y perfil público.')
+                setAlertHint(t('myRoutes.nowPrivate'))
               } else {
                 const published = await routeRepository.publishForShare(user.uid, route, {
                   routeId: route.id,
@@ -290,12 +292,12 @@ export function MyRoutesPage() {
                       : r,
                   ),
                 )
-                setAlertHint('Ruta pública · visible en Explorar, perfil y Cheers.')
+                setAlertHint(t('myRoutes.nowPublic'))
                 track('route_shared', { via: 'my_routes_toggle', public: true })
               }
             } catch (error) {
               console.error('[my-routes] visibility', error)
-              setAlertHint('No se pudo cambiar la visibilidad. Inténtalo de nuevo.')
+              setAlertHint(t('myRoutes.visibilityError'))
             } finally {
               setVisibilityBusyId(null)
             }
@@ -317,7 +319,7 @@ export function MyRoutesPage() {
               )
             } catch (error) {
               console.error('[my-routes] share', error)
-              setAlertHint('No se pudo crear el enlace público. Inténtalo de nuevo.')
+              setAlertHint(t('myRoutes.linkError'))
             }
           }}
           onDuplicate={async (route) => {
@@ -327,7 +329,7 @@ export function MyRoutesPage() {
           }}
           onDelete={async (route) => {
             if (!user) return
-            if (!confirm('¿Eliminar esta ruta?')) return
+            if (!confirm(t('myRoutes.confirmDelete'))) return
             await routeRepository.remove(route.id, user.uid)
             setRoutes((prev) => prev.filter((r) => r.id !== route.id))
           }}
@@ -335,7 +337,7 @@ export function MyRoutesPage() {
             console.log('[gpx] EXPORT BUTTON CLICK source=MyRoutesPage')
             console.log('[gpx] auth=' + (profile?.uid ? 'authenticated uid=' + profile.uid : 'guest'))
             if (!profile && !canExportGpx(null)) {
-              alert('Tu GPX Free de esta semana ya está usado. Premium = ilimitado.')
+              alert(t('myRoutes.gpxUsed'))
               return
             }
             void (async () => {
@@ -346,8 +348,8 @@ export function MyRoutesPage() {
                 if (!claim?.allowed) {
                   alert(
                     claim?.error === 'quota_unavailable'
-                      ? 'No se pudo verificar la cuota GPX. Inténtalo de nuevo en unos minutos.'
-                      : 'Tu GPX Free de esta semana ya está usado. Premium = ilimitado.',
+                      ? t('myRoutes.gpxQuotaError')
+                      : t('myRoutes.gpxUsed'),
                   )
                   return
                 }
