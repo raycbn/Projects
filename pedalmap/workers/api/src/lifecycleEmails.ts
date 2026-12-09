@@ -401,12 +401,14 @@ export const ANDROID_BETA_EMAIL_UNTIL = '2027-03-31T23:59:59Z'
 /**
  * Cuenta de Workers gratuita: máximo 50 subpeticiones por ejecución (también en cron).
  * Cada usuario cuesta hasta 6 (ya enviado, probador, token, perfil, reserva, Resend),
- * así que la campaña va en su propio cron (ANDROID_BETA_CRON, cada hora de 9 a 18 UTC)
- * y procesa pocos usuarios por ejecución, siguiendo un cursor guardado en Firestore.
+ * así que la campaña va en su propio cron (ANDROID_BETA_CRON, cada 30 min de 8 a 20 UTC)
+ * y procesa pocos usuarios por ejecución, siguiendo un cursor guardado en Firestore,
+ * con un tope diario (ANDROID_BETA_DAILY_CAP) para no pasar del límite de Resend.
  * Antes iba al final del cron diario, que ya agotaba el cupo: no salía ningún correo.
  */
-export const ANDROID_BETA_CRON = '20 9-18 * * *'
+export const ANDROID_BETA_CRON = '*/30 8-20 * * *'
 export const ANDROID_BETA_USERS_PER_RUN = 6
+export const ANDROID_BETA_DAILY_CAP = 60
 const ANDROID_BETA_CURSOR_DOC = 'betaProgram/androidEmailCursor'
 
 export async function runAndroidBetaCampaign(
@@ -427,7 +429,13 @@ export async function runAndroidBetaCampaign(
   const base = `https://firestore.googleapis.com/v1/${root}`
 
   const cursorDoc = await adminGetDocument(projectId, token, ANDROID_BETA_CURSOR_DOC)
-  const after = (cursorDoc?.fields as Record<string, { stringValue?: string }> | undefined)?.lastUser?.stringValue || ''
+  const cf = cursorDoc?.fields as
+    | Record<string, { stringValue?: string; integerValue?: string }>
+    | undefined
+  const after = cf?.lastUser?.stringValue || ''
+  const today = now.toISOString().slice(0, 10)
+  const sentToday = cf?.day?.stringValue === today ? Number(cf?.sentToday?.integerValue ?? 0) : 0
+  if (sentToday >= ANDROID_BETA_DAILY_CAP) return { sent: 0, checked: 0, skipped: 'daily_cap' }
 
   const structuredQuery: Record<string, unknown> = {
     from: [{ collectionId: 'users' }],
@@ -451,6 +459,7 @@ export async function runAndroidBetaCampaign(
   let sent = 0
   let checked = 0
   for (const name of names) {
+    if (sentToday + sent >= ANDROID_BETA_DAILY_CAP) break
     const uid = name.split('/').pop()
     if (!uid) continue
     checked += 1
@@ -466,11 +475,17 @@ export async function runAndroidBetaCampaign(
   // (así entran también los usuarios nuevos; a los ya avisados no se les reenvía).
   const wrapped = names.length < ANDROID_BETA_USERS_PER_RUN
   const next = wrapped ? '' : names[names.length - 1]
-  await fetch(`${base}/${ANDROID_BETA_CURSOR_DOC}?updateMask.fieldPaths=lastUser&updateMask.fieldPaths=updatedAt`, {
+  const mask = ['lastUser', 'updatedAt', 'day', 'sentToday'].map((f) => `updateMask.fieldPaths=${f}`).join('&')
+  await fetch(`${base}/${ANDROID_BETA_CURSOR_DOC}?${mask}`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      fields: { lastUser: { stringValue: next }, updatedAt: { timestampValue: now.toISOString() } },
+      fields: {
+        lastUser: { stringValue: next },
+        updatedAt: { timestampValue: now.toISOString() },
+        day: { stringValue: today },
+        sentToday: { integerValue: String(sentToday + sent) },
+      },
     }),
   }).catch(() => undefined)
   return { sent, checked, wrapped }

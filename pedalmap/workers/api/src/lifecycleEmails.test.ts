@@ -23,6 +23,7 @@ import {
   lifecycleRequestsFromStripe,
   needsFirstRouteNudge,
   ANDROID_BETA_CRON,
+  ANDROID_BETA_DAILY_CAP,
   ANDROID_BETA_USERS_PER_RUN,
   runAndroidBetaCampaign,
   runLifecycleCron,
@@ -334,5 +335,17 @@ describe('campaña beta Android', () => {
     const perUser = 6
     expect(2 + 2 + ANDROID_BETA_USERS_PER_RUN * perUser).toBeLessThanOrEqual(50)
     expect(ANDROID_BETA_CRON).not.toBe('0 8 * * *')
+  })
+
+  it('respeta el tope diario de correos', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith(':runQuery') ? res(200, [{ document: { name: 'x/users/a' } }]) : res(200))
+    mocks.adminGetDocument.mockImplementation(async (_p: string, _t: string, path: string) =>
+      path === 'betaProgram/androidEmailCursor'
+        ? { fields: { day: { stringValue: '2026-12-11' }, sentToday: { integerValue: String(ANDROID_BETA_DAILY_CAP) } } }
+        : null)
+    const out = await runAndroidBetaCampaign(env, new Date('2026-12-11T15:00:00Z'))
+    expect(out.skipped).toBe('daily_cap')
+    expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 })
