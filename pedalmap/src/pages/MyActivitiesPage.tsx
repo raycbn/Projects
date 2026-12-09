@@ -21,12 +21,14 @@ import {
 import { parseGpx } from '@/lib/gpx'
 import { track } from '@/lib/analytics'
 import { APP_LOCALE } from '@/lib/locale'
+import { useT } from '@/i18n/i18n'
 
 export function MyActivitiesPage() {
+  const { t, tRich } = useT()
   usePageMeta({
-    title: 'Mis actividades | PedalMap',
+    title: `${t('activities.title')} | PedalMap`,
     description:
-      'Historial GPS nativo + sync de ciclocomputador con análisis Free en PedalMap.',
+      t('activities.metaDesc'),
     path: '/actividades',
     noindex: true,
   })
@@ -70,7 +72,7 @@ export function MyActivitiesPage() {
   async function pullCloudRides(announce = true) {
     if (!user || user.isAnonymous) return
     setCloudBusy(true)
-    if (announce) setMessage('Trayendo salidas a PedalMap…')
+    if (announce) setMessage(t('activities.fetching'))
     try {
       const result = await stravaService.syncRecentToPedalMap(user.uid, (uid, input) =>
         activityRepository.importFinished(uid, input),
@@ -78,15 +80,15 @@ export function MyActivitiesPage() {
       await reload()
       setMessage(
         result.imported > 0
-          ? `${result.imported} salidas nuevas en PedalMap` +
-              (result.skipped ? ` · ${result.skipped} ya estaban o no eran de bici` : '') +
-              '. Ábrelas aquí abajo.'
+          ? t('activities.importedN', { n: result.imported }) +
+              (result.skipped ? ` · ${t('activities.skippedN', { n: result.skipped })}` : '') +
+              t('activities.openBelow')
           : result.skipped
-            ? 'No había salidas nuevas de bici que importar. Cuando termines la próxima, pulsa «Traer salidas».'
-            : 'No se encontraron salidas recientes. Termina una ruta en tu GPS y vuelve a sincronizar.',
+            ? t('activities.noNewBike')
+            : t('activities.noneRecent'),
       )
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudieron traer las salidas')
+      setMessage(err instanceof Error ? err.message : t('activities.fetchError'))
     } finally {
       setCloudBusy(false)
     }
@@ -98,32 +100,27 @@ export function MyActivitiesPage() {
     if (gpsFlag === 'connected') {
       setMessage(
         provider === 'wahoo'
-          ? 'Wahoo conectado. Trayendo tus salidas a PedalMap…'
-          : provider
-            ? `${provider} conectado. Las nuevas salidas se cargarán solas en PedalMap.`
-            : 'GPS conectado. Las nuevas salidas se cargarán solas en PedalMap.',
+          ? t('activities.wahooConnected')
+          : t('activities.providerConnected', { provider: provider || 'GPS' }),
       )
     }
     if (gpsFlag === 'error') {
-      setMessage(`No se pudo conectar el GPS (${params.get('reason') || 'error'}).`)
+      setMessage(t('activities.gpsConnectError', { reason: params.get('reason') || 'error' }))
     }
 
     const stravaFlag = params.get('strava')
     if (stravaFlag === 'connected') {
       setCloudConnected(true)
-      setMessage('Sincronización activa. Trayendo tus salidas a PedalMap…')
+      setMessage(t('activities.syncOnFetching'))
     }
     if (stravaFlag === 'error') {
       const reason = params.get('reason') || 'error'
       const messages: Record<string, string> = {
-        missing_activity_scope:
-          'Hay que autorizar también «Ver tus actividades» en Strava. Vuelve a activar la sincronización y marca ese permiso.',
-        app_inactive_subscription:
-          'Strava bloquea la API: la cuenta que creó la app PedalMap necesita Strava Premium (Standard Tier es de pago desde julio 2026).',
-        forbidden_probe:
-          'Strava rechazó el acceso tras autorizar. Si tu API es Standard Tier, activa Premium en la cuenta desarrolladora y reintenta.',
+        missing_activity_scope: t('activities.stravaScope'),
+        app_inactive_subscription: t('activities.stravaInactive'),
+        forbidden_probe: t('activities.stravaForbidden'),
       }
-      setMessage(messages[reason] || `No se pudo activar la sincronización (${reason}).`)
+      setMessage(messages[reason] || t('activities.syncEnableErrorReason', { reason }))
     }
   }, [params])
 
@@ -211,8 +208,8 @@ export function MyActivitiesPage() {
               await reload()
               setMessage(
                 result.imported > 0
-                  ? `${brandLabel} listo · ${result.imported} salidas nuevas en PedalMap.`
-                  : `${brandLabel} listo. No había salidas nuevas; las próximas llegarán solas.`,
+                  ? t('activities.brandReadyN', { brand: brandLabel, n: result.imported })
+                  : t('activities.brandReadyNone', { brand: brandLabel }),
               )
               const st = await gpsSyncService.status()
               if (!cancelled) setProviders(st)
@@ -222,8 +219,8 @@ export function MyActivitiesPage() {
             if (!cancelled) {
               setMessage(
                 err instanceof Error
-                  ? `${brandLabel} conectado, pero el sync falló: ${err.message}`
-                  : `${brandLabel} conectado, pero el sync falló. Prueba «Traer salidas».`,
+                  ? t('activities.brandSyncFailedDetail', { brand: brandLabel, detail: err.message })
+                  : t('activities.brandSyncFailed', { brand: brandLabel }),
               )
             }
           }
@@ -235,7 +232,7 @@ export function MyActivitiesPage() {
         if (!cancelled) setItems(list)
       } catch (err) {
         console.error('[activities]', err)
-        if (!cancelled) setError('No se pudieron cargar las actividades.')
+        if (!cancelled) setError(t('activities.loadError'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -252,13 +249,13 @@ export function MyActivitiesPage() {
     setMessage(null)
     try {
       if (!gpsSyncService.isApiReady()) {
-        throw new Error('Falta la API de PedalMap. Recarga la página o vuelve a entrar.')
+        throw new Error(t('connect.noApi'))
       }
       const { url } = await gpsSyncService.startConnect(provider)
       // Full navigation (more reliable on mobile than assign after await).
       window.location.href = url
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo abrir la conexión GPS')
+      setMessage(err instanceof Error ? err.message : t('connect.openError'))
       setBusyProvider(null)
     }
   }
@@ -272,7 +269,7 @@ export function MyActivitiesPage() {
       )
       setMessage(`${provider} desconectado.`)
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo desconectar')
+      setMessage(err instanceof Error ? err.message : t('connect.disconnectError'))
     } finally {
       setBusyProvider(null)
     }
@@ -286,7 +283,7 @@ export function MyActivitiesPage() {
       await reload()
       setMessage(`Sync ${provider}: ${result.imported} nuevas · ${result.skipped} ya estaban.`)
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Sync falló')
+      setMessage(err instanceof Error ? err.message : t('connect.syncError'))
     } finally {
       setBusyProvider(null)
     }
@@ -295,7 +292,7 @@ export function MyActivitiesPage() {
   async function connectCloudBridge() {
     setCloudBusy(true)
     setMessage(
-      'Abriendo autorización… en unos segundos vuelves a PedalMap y las salidas se importan aquí.',
+      t('activities.openingAuth'),
     )
     try {
       const { url } = await stravaService.startConnect()
@@ -305,7 +302,7 @@ export function MyActivitiesPage() {
       setMessage(
         err instanceof Error
           ? err.message
-          : 'No se pudo activar la sincronización con la nube del GPS.',
+          : t('activities.cloudSyncError'),
       )
       setCloudBusy(false)
     }
@@ -316,9 +313,9 @@ export function MyActivitiesPage() {
     try {
       await stravaService.disconnect()
       setCloudConnected(false)
-      setMessage('Sincronización desactivada. Tus actividades en PedalMap se quedan.')
+      setMessage(t('activities.syncOff'))
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'No se pudo desactivar')
+      setMessage(err instanceof Error ? err.message : t('activities.disableError'))
     } finally {
       setCloudBusy(false)
     }
@@ -326,13 +323,13 @@ export function MyActivitiesPage() {
 
   async function importGpxFile(file: File) {
     if (!user || user.isAnonymous) {
-      setMessage('Inicia sesión para importar actividades.')
+      setMessage(t('activities.signInToImport'))
       return
     }
     const lower = file.name.toLowerCase()
     if (lower.endsWith('.fit')) {
       setMessage(
-        'FIT: exporta a GPX desde Garmin Connect / Wahoo y súbelo aquí. PedalMap importa GPX nativo.',
+        t('activities.fitHint'),
       )
       return
     }
@@ -370,13 +367,13 @@ export function MyActivitiesPage() {
       await reload()
       setMessage(
         created
-          ? `Importada «${activity.title}» · ábrela abajo`
-          : `«${activity.title}» ya estaba · desnivel actualizado`,
+          ? t('activities.imported', { title: activity.title })
+          : t('activities.alreadyHere', { title: activity.title }),
       )
       track('gpx_imported', { distance_m: activity.stats.distanceMeters })
     } catch (err) {
       console.error('[activities] import', err)
-      setMessage(err instanceof Error ? err.message : 'No se pudo importar el GPX')
+      setMessage(err instanceof Error ? err.message : t('activities.importError'))
     } finally {
       setImportBusy(false)
     }
@@ -384,7 +381,7 @@ export function MyActivitiesPage() {
 
   async function handleDeleteActivity(activityId: string) {
     if (!user || user.isAnonymous) return
-    if (!confirm('¿Eliminar esta salida? No se puede deshacer.')) return
+    if (!confirm(t('activities.confirmDelete'))) return
     setDeleteBusyId(activityId)
     try {
       await activityRepository.remove(activityId, user.uid)
@@ -392,7 +389,7 @@ export function MyActivitiesPage() {
       track('activity_deleted', { via: 'list' })
     } catch (err) {
       console.error('[activities] delete', err)
-      setMessage('No se pudo eliminar la salida.')
+      setMessage(t('activities.deleteError'))
     } finally {
       setDeleteBusyId(null)
     }
@@ -443,14 +440,14 @@ export function MyActivitiesPage() {
             GPS
           </p>
           <h1 className="mt-2 font-display text-3xl font-extrabold text-[var(--color-forest)]">
-            Mis actividades
+            {t('activities.title')}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-[var(--color-stone)]">
-            Graba en PedalMap o trae salidas de tu ciclocomputador. El análisis Free se queda aquí.
+            {t('activities.intro')}
           </p>
         </div>
         <Link to="/actividad" className="w-full shrink-0 sm:w-auto">
-          <Button className="w-full sm:w-auto">Nueva actividad</Button>
+          <Button className="w-full sm:w-auto">{t('activities.new')}</Button>
         </Link>
       </div>
 
@@ -459,16 +456,15 @@ export function MyActivitiesPage() {
         className="mt-6 scroll-mt-24 rounded-2xl bg-white/90 p-4 ring-1 ring-[var(--color-fog)]"
       >
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          Importar GPX / FIT
+          {t('connect.importTitle')}
         </h2>
         <p className="mt-1 text-sm text-[var(--color-stone)]">
-          Sube un track terminado. GPX se importa directo; FIT conviene convertirlo a GPX en Garmin
-          Connect o Wahoo.
+          {t('activities.importBody')}
         </p>
         {user && !user.isAnonymous ? (
           <label className="mt-3 inline-flex cursor-pointer items-center gap-2">
             <span className="rounded-xl bg-[var(--color-signal)] px-3 py-2 text-sm font-semibold text-[var(--color-ink)]">
-              {importBusy ? 'Importando…' : 'Elegir archivo'}
+              {importBusy ? t('activities.importing') : t('activities.chooseFile')}
             </span>
             <input
               type="file"
@@ -485,9 +481,9 @@ export function MyActivitiesPage() {
         ) : (
           <p className="mt-3 text-sm text-[var(--color-stone)]">
             <Link to="/login" className="font-semibold text-[var(--color-trail)]">
-              Inicia sesión
+              {t('connect.signIn')}
             </Link>{' '}
-            para importar.
+            {t('activities.toImport')}
           </p>
         )}
       </section>
@@ -497,20 +493,19 @@ export function MyActivitiesPage() {
         className="mt-6 scroll-mt-24 rounded-2xl bg-[var(--color-mist)]/50 p-4 ring-1 ring-[var(--color-fog)]"
       >
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          Conectar tu GPS
+          {t('activities.connectYourGps')}
         </h2>
         <p className="mt-1 text-sm text-[var(--color-stone)]">
-          Wahoo tiene API oficial. El resto de marcas puede llegar vía sincronización a PedalMap
-          (abajo).
+          {t('activities.wahooOfficial')}
         </p>
         {authLoading ? (
-        <p className="mt-6 text-sm text-[var(--color-stone)]">Comprobando sesión…</p>
+        <p className="mt-6 text-sm text-[var(--color-stone)]">{t('activities.checkingSession')}</p>
       ) : !user || user.isAnonymous ? (
           <p className="mt-3 text-sm text-[var(--color-stone)]">
             <Link to="/login" className="font-semibold text-[var(--color-trail)]">
-              Inicia sesión
+              {t('connect.signIn')}
             </Link>{' '}
-            con una cuenta real para vincular el GPS.
+            {t('activities.toLinkGps')}
           </p>
         ) : (
           <div className="mt-4 space-y-3">
@@ -520,10 +515,10 @@ export function MyActivitiesPage() {
                   <p className="font-display text-xl font-bold">Wahoo</p>
                   <p className="mt-1 text-sm text-white/80">
                     {gpsStatusLoading
-                      ? 'Comprobando conexión…'
+                      ? t('activities.checkingConnection')
                       : wahoo.connected
-                        ? 'Conectado · las nuevas salidas se cargan solas'
-                        : 'API oficial · conecta y olvídate de exportar a mano'}
+                        ? t('activities.wahooConnectedShort')
+                        : t('activities.wahooPitch')}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -536,7 +531,7 @@ export function MyActivitiesPage() {
                         disabled={busyProvider === 'wahoo'}
                         onClick={() => void syncNow('wahoo')}
                       >
-                        Sincronizar ahora
+                        {t('activities.syncNow')}
                       </Button>
                       <Button
                         type="button"
@@ -546,7 +541,7 @@ export function MyActivitiesPage() {
                         disabled={busyProvider === 'wahoo'}
                         onClick={() => void disconnect('wahoo')}
                       >
-                        Quitar
+                        {t('planner.remove')}
                       </Button>
                     </>
                   ) : (
@@ -557,7 +552,7 @@ export function MyActivitiesPage() {
                       disabled={busyProvider === 'wahoo' || gpsStatusLoading}
                       onClick={() => void connect('wahoo')}
                     >
-                      {busyProvider === 'wahoo' ? 'Abriendo Wahoo…' : 'Conectar Wahoo'}
+                      {busyProvider === 'wahoo' ? t('connect.opening', { name: 'Wahoo' }) : t('connect.connectTo', { name: 'Wahoo' })}
                     </Button>
                   )}
                 </div>
@@ -577,60 +572,52 @@ export function MyActivitiesPage() {
         className="mt-4 scroll-mt-24 rounded-2xl bg-white/90 p-4 ring-1 ring-[var(--color-fog)]"
       >
         <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-          iGPSPORT, Garmin y otros GPS
+          {t('activities.otherGpsTitle')}
         </h2>
         <p className="mt-1 text-sm text-[var(--color-stone)]">
-          Si tu ciclocomputador ya sube la salida a la nube, PedalMap puede{' '}
-          <strong className="font-semibold text-[var(--color-forest)]">traerla aquí</strong> y
-          mostrarte el análisis Free (tiempo en movimiento, VAM, potencia estimada, splits…). Tú
-          sigues en PedalMap: planificar, guardar y revisar — sin quedarte en otra app.
+          {tRich('activities.otherGpsBody', { here: <strong className="font-semibold text-[var(--color-forest)]">{t('activities.bringHere')}</strong> })}
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--color-stone)]">
-          <li>iGPSPORT, Garmin, Magene, Bryton y la mayoría que ya sincronizan a la nube</li>
-          <li>Tras autorizar, vuelves siempre a esta pantalla</li>
-          <li>Las salidas aparecen abajo, en Mis actividades</li>
+          <li>{t('activities.bullet1')}</li>
+          <li>{t('activities.bullet2')}</li>
+          <li>{t('activities.bullet3')}</li>
         </ul>
 
         {!user || user.isAnonymous ? (
           <p className="mt-3 text-sm text-[var(--color-stone)]">
             <Link to="/login" className="font-semibold text-[var(--color-trail)]">
-              Inicia sesión
+              {t('connect.signIn')}
             </Link>{' '}
-            para activar la sincronización.
+            {t('activities.toEnableSync')}
           </p>
         ) : !cloudConfigured ? (
           <p className="mt-4 rounded-xl bg-[var(--color-mist)] px-3 py-2 text-sm text-[var(--color-stone)]">
-            La sincronización en nube aún no está activa en el servidor. Cuando el dueño de PedalMap
-            termine de configurar las claves, aquí aparecerá el botón.
+            {t('activities.cloudNotReady')}
           </p>
         ) : !cloudConnected ? (
           <div className="mt-4 space-y-2">
             <Button disabled={cloudBusy} onClick={() => void connectCloudBridge()}>
-              {cloudBusy ? 'Abriendo…' : 'Activar sincronización → PedalMap'}
+              {cloudBusy ? t('connect.openingShort') : `${t('connect.enableSync')} → PedalMap`}
             </Button>
             <p className="text-xs text-[var(--color-stone)]">
-              Autorizas un momento la nube compatible de tu GPS y{' '}
-              <strong className="font-semibold text-[var(--color-forest)]">vuelves siempre a PedalMap</strong>
-              . No te quedas en otra app: el destino de las salidas eres tú, aquí.
+              {tRich('activities.authBody', { back: <strong className="font-semibold text-[var(--color-forest)]">{t('activities.alwaysBack')}</strong> })}
             </p>
           </div>
         ) : (
           <div className="mt-4 space-y-3">
             <p className="text-sm font-semibold text-[var(--color-forest)]">
-              Sincronización activa · destino: PedalMap
+              {t('activities.syncActive')}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button disabled={cloudBusy} onClick={() => void pullCloudRides(true)}>
-                {cloudBusy ? 'Importando…' : 'Traer salidas a PedalMap'}
+                {cloudBusy ? t('activities.importing') : t('activities.bringToPedalmap')}
               </Button>
               <Button variant="ghost" disabled={cloudBusy} onClick={() => void disconnectCloudBridge()}>
-                Desactivar sync
+                {t('activities.disableSync')}
               </Button>
             </div>
             <p className="text-xs text-[var(--color-stone)]">
-              Flujo habitual: termina la salida en tu GPS → deja que suba a la nube → pulsa «Traer
-              salidas» (o vuelve aquí) y revisa el análisis en PedalMap. Si ves un error de permisos,
-              desactiva y vuelve a activar la sync aceptando ver actividades.
+              {t('activities.flow')}
             </p>
           </div>
         )}
@@ -645,21 +632,21 @@ export function MyActivitiesPage() {
       {!user || user.isAnonymous ? (
         <p className="mt-6 text-sm text-[var(--color-stone)]">
           <Link to="/login" className="font-semibold text-[var(--color-trail)]">
-            Inicia sesión
+            {t('connect.signIn')}
           </Link>{' '}
-          para grabar y ver actividades GPS.
+          {t('activities.toRecord')}
         </p>
       ) : loading ? (
-        <p className="mt-6 text-sm text-[var(--color-stone)]">Cargando…</p>
+        <p className="mt-6 text-sm text-[var(--color-stone)]">{t('common.loading')}</p>
       ) : error ? (
         <p className="mt-6 text-sm text-red-700">{error}</p>
       ) : items.length === 0 ? (
         <p className="mt-6 text-sm text-[var(--color-stone)]">
-          Aún no hay actividades.{' '}
+          {t('activities.empty')}{' '}
           <Link to="/actividad" className="font-semibold text-[var(--color-trail)]">
-            Empieza a grabar
+            {t('activities.startRecording')}
           </Link>{' '}
-          o activa la sincronización arriba.
+          {t('activities.orEnableSync')}
         </p>
       ) : (
         <ul className="mt-6 space-y-3">
@@ -675,7 +662,7 @@ export function MyActivitiesPage() {
                       <p className="route-title-card">{a.title}</p>
                       <p className="text-xs text-[var(--color-stone)]">
                         {new Date(a.startedAt).toLocaleString(APP_LOCALE)}
-                        {a.source === 'strava' ? ' · importada' : a.source && a.source !== 'gps' ? ` · ${a.source}` : ''}
+                        {a.source === 'strava' ? ` · ${t('activities.importedTag')}` : a.source && a.source !== 'gps' ? ` · ${a.source}` : ''}
                         {a.status !== 'finished' ? ` · ${a.status}` : ''}
                       </p>
                     </div>
@@ -684,7 +671,7 @@ export function MyActivitiesPage() {
                     </p>
                   </div>
                   <p className="mt-2 text-sm text-[var(--color-stone)]">
-                    {formatDuration(a.stats.movingTimeSeconds ?? a.stats.durationSeconds)} mov. ·{' '}
+                    {formatDuration(a.stats.movingTimeSeconds ?? a.stats.durationSeconds)} {t('activities.movingShort')} ·{' '}
                     {formatElevation(a.stats.elevationGainMeters)}
                     {a.stats.averageSpeedMetersPerSecond !== undefined
                       ? ` · ${formatSpeedKmh(a.stats.averageSpeedMetersPerSecond)}`
@@ -701,7 +688,7 @@ export function MyActivitiesPage() {
                   disabled={deleteBusyId === a.id}
                   onClick={() => void handleDeleteActivity(a.id)}
                 >
-                  {deleteBusyId === a.id ? '…' : 'Eliminar'}
+                  {deleteBusyId === a.id ? '…' : t('routeCard.delete')}
                 </button>
               </div>
             </li>
