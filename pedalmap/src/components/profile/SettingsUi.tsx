@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import clsx from 'clsx'
+import { useT } from '@/i18n/i18n'
 
 /** Grupo de ajustes estilo iOS/Android: título pequeño + tarjeta con filas separadas. */
 export function SettingsGroup({
@@ -157,6 +158,7 @@ export function LinkRow({
 
 /** Aviso flotante para confirmar guardados desde cualquier sección. */
 export function Toast({ message, onClose }: { message: string | null; onClose: () => void }) {
+  const { t } = useT()
   return (
     <div
       aria-live="polite"
@@ -168,7 +170,7 @@ export function Toast({ message, onClose }: { message: string | null; onClose: (
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar aviso"
+            aria-label={t('settings.closeToast')}
             className="shrink-0 rounded-lg px-1.5 text-white/70 hover:text-white"
           >
             ✕

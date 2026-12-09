@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { ACCOUNT_DELETE_CONFIRMATION, deleteAccount } from '@/services/AccountService'
+import { useT } from '@/i18n/i18n'
 
 type Props = { onDeleted: () => Promise<void> }
 
 export function DeleteAccountSection({ onDeleted }: Props) {
+  const { t } = useT()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState('')
@@ -20,7 +22,7 @@ export function DeleteAccountSection({ onDeleted }: Props) {
       await onDeleted().catch(() => undefined)
       navigate('/?cuenta=eliminada', { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo eliminar la cuenta.')
+      setError(e instanceof Error ? e.message : t('deleteAccount.error'))
     } finally {
       setBusy(false)
     }
@@ -31,19 +33,18 @@ export function DeleteAccountSection({ onDeleted }: Props) {
       className="space-y-3 rounded-3xl bg-white/80 p-5 ring-1 ring-red-200"
       data-testid="delete-account-section"
     >
-      <h2 className="font-display text-xl font-bold text-red-800">Eliminar cuenta</h2>
+      <h2 className="font-display text-xl font-bold text-red-800">{t('footer.deleteAccount')}</h2>
       <p className="text-sm text-[var(--color-stone)]">
-        Borra tu cuenta y todos tus datos: rutas, actividades, favoritos, perfil y conexiones. Si
-        tienes Premium, se cancela y no se te volverá a cobrar. No se puede deshacer.
+        {t('deleteAccount.body')}
       </p>
       {!open ? (
         <Button variant="ghost" onClick={() => setOpen(true)} data-testid="delete-account-open">
-          Eliminar mi cuenta
+          {t('deleteAccount.open')}
         </Button>
       ) : (
         <div className="space-y-2">
           <label className="block text-sm font-semibold text-[var(--color-forest)]" htmlFor="delete-confirm">
-            Escribe {ACCOUNT_DELETE_CONFIRMATION} para confirmar
+            {t('deleteAccount.typeToConfirm', { word: ACCOUNT_DELETE_CONFIRMATION })}
           </label>
           <input
             id="delete-confirm"
@@ -64,10 +65,10 @@ export function DeleteAccountSection({ onDeleted }: Props) {
               disabled={busy || confirm.trim() !== ACCOUNT_DELETE_CONFIRMATION}
               data-testid="delete-account-confirm"
             >
-              {busy ? 'Eliminando…' : 'Eliminar definitivamente'}
+              {busy ? t('activity.deleting') : t('deleteAccount.confirm')}
             </Button>
             <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>
-              Cancelar
+              {t('common.cancel')}
             </Button>
           </div>
         </div>

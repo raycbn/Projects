@@ -8,6 +8,7 @@ import { authHref } from '@/lib/publicAccess'
 import { track } from '@/lib/analytics'
 import type { PublicProfile } from '@/domain/types'
 import type { FollowListKind } from '@/components/profile/ProfileHero'
+import { useT } from '@/i18n/i18n'
 
 type Props = {
   uid: string
@@ -20,6 +21,7 @@ type Props = {
 
 /** Hoja con la lista de seguidores o seguidos y botón seguir/dejar de seguir. */
 export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange }: Props) {
+  const { t } = useT()
   const { user, profile } = useAuth()
   const signedIn = Boolean(user && !user.isAnonymous)
   const [rows, setRows] = useState<PublicProfile[] | null>(null)
@@ -48,7 +50,7 @@ export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange 
       } catch {
         if (!cancelled) {
           setRows([])
-          setError('No se pudo cargar la lista.')
+          setError(t('follow.loadError'))
         }
       }
     })()
@@ -88,25 +90,25 @@ export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange 
       })
       onFollowChange?.(target.uid, !isFollowing)
     } catch {
-      setError('No se pudo actualizar. Inténtalo de nuevo.')
+      setError(t('follow.updateError'))
     } finally {
       setBusy(null)
     }
   }
 
-  const title = kind === 'followers' ? 'Seguidores' : 'Siguiendo'
+  const title = kind === 'followers' ? t('hero.followers') : t('hero.following')
   const isOwn = user?.uid === uid
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Cerrar" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative flex max-h-[80vh] w-full max-w-md flex-col rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl sm:rounded-3xl">
         <div className="flex items-center justify-between border-b border-[var(--color-fog)] px-5 py-4">
           <div>
             <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">{title}</h2>
-            <p className="text-xs text-[var(--color-stone)]">{isOwn ? 'Tu perfil' : ownerName}</p>
+            <p className="text-xs text-[var(--color-stone)]">{isOwn ? t('follow.yourProfile') : ownerName}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-full p-2 text-lg text-[var(--color-stone)] hover:bg-[var(--color-mist)]">
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded-full p-2 text-lg text-[var(--color-stone)] hover:bg-[var(--color-mist)]">
             ✕
           </button>
         </div>
@@ -116,7 +118,7 @@ export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange 
             <div className="px-3 py-6 text-center text-sm text-[var(--color-stone)]">
               Entra en tu cuenta para ver quién sigue a {ownerName}.
               <Link to={authHref('login', window.location.pathname)} className="mt-3 block font-semibold text-[var(--color-trail)]">
-                Entrar
+                {t('auth.signIn')}
               </Link>
             </div>
           ) : rows === null ? (
@@ -130,16 +132,16 @@ export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange 
               {error ??
                 (kind === 'followers'
                   ? isOwn
-                    ? 'Aún no te sigue nadie. Comparte tu perfil para que te encuentren.'
-                    : 'Aún no tiene seguidores.'
+                    ? t('follow.noFollowersOwn')
+                    : t('follow.noFollowers')
                   : isOwn
-                    ? 'Todavía no sigues a nadie. Busca ciclistas en Explorar.'
-                    : 'Todavía no sigue a nadie.')}
+                    ? t('follow.noFollowingOwn')
+                    : t('follow.noFollowing'))}
             </p>
           ) : (
             <ul className="divide-y divide-[var(--color-fog)]">
               {rows.map((p) => {
-                const name = resolvePublicDisplayName(p.displayName, null) || 'Ciclista'
+                const name = resolvePublicDisplayName(p.displayName, null) || t('profile.cyclist')
                 const photo = profilePhoto(p)
                 const self = p.uid === user?.uid
                 const following = mine.has(p.uid)
@@ -169,7 +171,7 @@ export function FollowListSheet({ uid, kind, ownerName, onClose, onFollowChange 
                             : 'bg-[var(--color-forest)] text-white hover:bg-[var(--color-ink)]'
                         }`}
                       >
-                        {busy === p.uid ? '…' : following ? 'Siguiendo' : 'Seguir'}
+                        {busy === p.uid ? '…' : following ? t('hero.following') : t('nearby.follow')}
                       </button>
                     ) : null}
                   </li>

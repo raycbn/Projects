@@ -4,11 +4,13 @@ import { useBlockedUsers } from '@/hooks/useBlockedUsers'
 import { moderationService } from '@/services/ModerationService'
 import { communityService } from '@/services/CommunityService'
 import { profilePhoto } from '@/services/ProfileMediaService'
+import { useT } from '@/i18n/i18n'
 
 type Row = { uid: string; name: string; photoURL?: string | null }
 
 /** Lista de ciclistas bloqueados con opción de desbloquear. */
 export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessage: (m: string) => void }) {
+  const { t } = useT()
   const blocked = useBlockedUsers(uid)
   const [rows, setRows] = useState<Row[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -23,7 +25,7 @@ export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessag
     void Promise.all(
       ids.map(async (id) => {
         const pub = await communityService.getPublicProfile(id).catch(() => null)
-        return { uid: id, name: pub?.displayName || 'Ciclista', photoURL: profilePhoto(pub) }
+        return { uid: id, name: pub?.displayName || t('profile.cyclist'), photoURL: profilePhoto(pub) }
       }),
     ).then((r) => {
       if (!cancelled) setRows(r)
@@ -37,9 +39,9 @@ export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessag
     setBusy(row.uid)
     try {
       await moderationService.unblock(uid, row.uid)
-      onMessage(`Has desbloqueado a ${row.name}.`)
+      onMessage(t('blocked.unblocked', { name: row.name }))
     } catch {
-      onMessage('No se pudo desbloquear. Inténtalo de nuevo.')
+      onMessage(t('blocked.error'))
     } finally {
       setBusy(null)
     }
@@ -48,7 +50,7 @@ export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessag
   if (!rows.length) {
     return (
       <p className="px-4 py-3 text-sm text-[var(--color-stone)]">
-        No has bloqueado a nadie. Puedes bloquear desde el perfil o las rutas de otro ciclista.
+        {t('blocked.none')}
       </p>
     )
   }
@@ -73,7 +75,7 @@ export function BlockedUsersSettings({ uid, onMessage }: { uid: string; onMessag
             onClick={() => void unblock(row)}
             className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--color-trail)] ring-1 ring-[var(--color-fog)] hover:bg-[var(--color-mist)] disabled:opacity-50"
           >
-            {busy === row.uid ? 'Desbloqueando…' : 'Desbloquear'}
+            {busy === row.uid ? t('blocked.unblocking') : t('blocked.unblock')}
           </button>
         </li>
       ))}

@@ -1,5 +1,6 @@
 import type { Activity, SavedRoute } from '@/domain/types'
 import { isoWeekKey } from '@/lib/freemium'
+import { t } from '@/i18n/i18n'
 
 export type PeriodStats = {
   rides: number
@@ -108,44 +109,44 @@ export function evaluateMilestones(input: {
   return [
     {
       id: 'first_ride',
-      label: 'Primera salida',
-      hint: 'Registra o importa tu primera rodada',
+      label: t('milestone.first'),
+      hint: t('milestone.firstHint'),
       unlocked: finished.length >= 1,
     },
     {
       id: 'rides_10',
-      label: '10 salidas',
-      hint: 'Constancia encima del sillín',
+      label: t('milestone.ten'),
+      hint: t('milestone.tenHint'),
       unlocked: finished.length >= 10,
     },
     {
       id: 'km_100',
-      label: '100 km',
-      hint: 'Suma 100 km en total',
+      label: t('milestone.km100'),
+      hint: t('milestone.km100Hint'),
       unlocked: kmTotal >= 100,
     },
     {
       id: 'km_500',
-      label: '500 km',
-      hint: 'Medio millar en el cuentakilómetros',
+      label: t('milestone.km500'),
+      hint: t('milestone.km500Hint'),
       unlocked: kmTotal >= 500,
     },
     {
       id: 'public_route',
-      label: 'Ruta pública',
-      hint: 'Publica una ruta en Explorar',
+      label: t('milestone.public'),
+      hint: t('milestone.publicHint'),
       unlocked: publicRoutes >= 1,
     },
     {
       id: 'followers_5',
-      label: '5 seguidores',
-      hint: 'Tu comunidad empieza a crecer',
+      label: t('milestone.followers'),
+      hint: t('milestone.followersHint'),
       unlocked: input.followersCount >= 5,
     },
     {
       id: 'gps_connected',
-      label: 'GPS conectado',
-      hint: 'Vincula Garmin, Wahoo o similar',
+      label: t('milestone.gps'),
+      hint: t('milestone.gpsHint'),
       unlocked: Boolean(input.hasGpsConnection),
     },
   ]

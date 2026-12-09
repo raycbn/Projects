@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { RouteThumb } from '@/components/athlete/RouteThumb'
 import type { ThumbPoint } from '@/lib/routeThumb'
 import { instagramUrl, MILESTONE_ICONS, stravaUrl } from '@/lib/profileExtras'
+import { useT } from '@/i18n/i18n'
 
 export type FollowListKind = 'followers' | 'following'
 
@@ -52,6 +53,7 @@ export function ProfileHero({
   onPickBanner,
   children,
 }: Props) {
+  const { t } = useT()
   const avatarInput = useRef<HTMLInputElement>(null)
   const bannerInput = useRef<HTMLInputElement>(null)
 
@@ -90,14 +92,14 @@ export function ProfileHero({
               className="absolute bottom-3 right-3 flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/70 disabled:opacity-60"
             >
               <span aria-hidden>📷</span>
-              {busy === 'banner' ? 'Subiendo…' : banner ? 'Cambiar portada' : 'Poner portada'}
+              {busy === 'banner' ? t('hero.uploading') : banner ? t('hero.changeBanner') : t('hero.addBanner')}
             </button>
             <input
               ref={bannerInput}
               type="file"
               accept="image/*"
               className="hidden"
-              aria-label="Elegir imagen de portada"
+              aria-label={t('hero.pickBanner')}
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 if (f) onPickBanner(f)
@@ -124,7 +126,7 @@ export function ProfileHero({
                   type="button"
                   onClick={() => avatarInput.current?.click()}
                   disabled={busy === 'avatar'}
-                  aria-label={photo ? 'Cambiar foto de perfil' : 'Poner foto de perfil'}
+                  aria-label={photo ? t('hero.changePhoto') : t('hero.addPhoto')}
                   className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-forest)] text-base text-white shadow ring-2 ring-white transition hover:bg-[var(--color-ink)] disabled:opacity-60"
                 >
                   {busy === 'avatar' ? '…' : '📷'}
@@ -134,7 +136,7 @@ export function ProfileHero({
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  aria-label="Elegir foto de perfil"
+                  aria-label={t('hero.pickPhoto')}
                   onChange={(e) => {
                     const f = e.target.files?.[0]
                     if (f) onPickAvatar(f)
@@ -157,9 +159,9 @@ export function ProfileHero({
         </div>
 
         <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--color-fog)] rounded-2xl bg-[var(--color-mist)]/70 py-1 text-center">
-          <CounterButton value={counts.followers} label="Seguidores" onClick={onOpenList ? () => onOpenList('followers') : undefined} />
-          <CounterButton value={counts.following} label="Siguiendo" onClick={onOpenList ? () => onOpenList('following') : undefined} />
-          <CounterButton value={counts.routes} label="Rutas públicas" onClick={onOpenRoutes} />
+          <CounterButton value={counts.followers} label={t('hero.followers')} onClick={onOpenList ? () => onOpenList('followers') : undefined} />
+          <CounterButton value={counts.following} label={t('hero.following')} onClick={onOpenList ? () => onOpenList('following') : undefined} />
+          <CounterButton value={counts.routes} label={t('hero.publicRoutes')} onClick={onOpenRoutes} />
         </div>
 
         {children}
@@ -184,6 +186,7 @@ function CounterButton({ value, label, onClick }: { value: number; label: string
 }
 
 function ExtrasRow({ extras }: { extras: Props['extras'] }) {
+  const { t } = useT()
   if (!extras) return null
   const badges = (extras.milestones ?? []).filter((id) => MILESTONE_ICONS[id])
   const chip =
@@ -210,7 +213,7 @@ function ExtrasRow({ extras }: { extras: Props['extras'] }) {
         </a>
       ) : null}
       {badges.length ? (
-        <span className="inline-flex min-h-7 items-center gap-0.5 rounded-full px-1" aria-label={`${badges.length} logros: ${badges.map((id) => MILESTONE_ICONS[id].label).join(', ')}`}>
+        <span className="inline-flex min-h-7 items-center gap-0.5 rounded-full px-1" aria-label={`${t('hero.badges', { n: badges.length })} ${badges.map((id) => MILESTONE_ICONS[id].label).join(', ')}`}>
           {badges.map((id) => (
             <span key={id} title={MILESTONE_ICONS[id].label} aria-hidden className="text-sm leading-none">
               {MILESTONE_ICONS[id].icon}
