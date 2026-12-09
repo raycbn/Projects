@@ -9,7 +9,7 @@ import { track } from '@/lib/analytics'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuth } from '@/app/AuthContext'
 import { stripeService } from '@/services/StripeService'
-import { canPurchaseInApp, IN_APP_PURCHASE_UNAVAILABLE } from '@/lib/storePolicy'
+import { canPurchaseInApp } from '@/lib/storePolicy'
 import { PlayPremiumPurchase } from '@/components/premium/PlayPremiumPurchase'
 import { isPlayBillingAvailable, PLAY_GRUPETA_PRODUCT_ID } from '@/services/PlayBillingService'
 import { grupetaService, type GrupetaPackView } from '@/services/GrupetaService'
@@ -17,16 +17,18 @@ import { fetchServerEntitlements, syncServerPlan } from '@/lib/planSync'
 import {
   ANNUAL_TRIAL_DAYS,
   GRUPETA_MEMBER_SEATS,
-  GRUPETA_PRICE_MONTH,
-  GRUPETA_PRICE_YEAR,
   GRUPETA_SEAT_LIMIT,
 } from '@/domain/types'
 import { GRUPETA_ANNUAL_SAVINGS, SOLO_ANNUAL_SAVINGS } from '@/lib/paywallValue'
+import { useT } from '@/i18n/i18n'
+import { formatEur } from '@/lib/money'
+import { PRICES_CENTS } from '@/lib/paywallValue'
 
 export function PremiumPage() {
+  const { t } = useT()
   usePageMeta({
     title: 'PedalMap Premium',
-    description: `Rutas ilimitadas, GPX a tu GPS, Objetivo avanzado y Fuel incluido. Prueba ${ANNUAL_TRIAL_DAYS} días con el plan anual · 39,99 €/año (ahorra ${SOLO_ANNUAL_SAVINGS} %) o 4,99 €/mes. Pack Grupeta: 4 plazas.`,
+    description: t('premium.metaDesc', { days: ANNUAL_TRIAL_DAYS, year: formatEur(PRICES_CENTS.soloYear), month: formatEur(PRICES_CENTS.soloMonth), pct: SOLO_ANNUAL_SAVINGS }),
     path: '/premium',
   })
 
@@ -43,14 +45,14 @@ export function PremiumPage() {
     if (params.get('checkout') === 'success') {
       if (params.get('pack') === 'grupeta') {
         return params.get('trial') === '1'
-          ? `Pack Grupeta listo. Activando prueba de ${ANNUAL_TRIAL_DAYS} días… Luego asigna hasta ${GRUPETA_MEMBER_SEATS} emails.`
-          : `Pack Grupeta listo. Activando… Luego asigna hasta ${GRUPETA_MEMBER_SEATS} emails.`
+          ? t('premium.packReadyTrial', { days: ANNUAL_TRIAL_DAYS, n: GRUPETA_MEMBER_SEATS })
+          : t('premium.packReady', { n: GRUPETA_MEMBER_SEATS })
       }
       return params.get('trial') === '1'
-        ? `Checkout completado. Activando tu prueba de ${ANNUAL_TRIAL_DAYS} días…`
-        : 'Checkout completado. Activando Premium…'
+        ? t('premium.checkoutTrial', { days: ANNUAL_TRIAL_DAYS })
+        : t('premium.checkoutDone')
     }
-    if (params.get('checkout') === 'cancel') return 'Checkout cancelado.'
+    if (params.get('checkout') === 'cancel') return t('premium.checkoutCancelled')
     return null
   })
   const [pack, setPack] = useState<GrupetaPackView | null>(null)
@@ -135,10 +137,10 @@ export function PremiumPage() {
       if (ent?.plan === 'premium' && packReady) {
         setMessage(
           grupetaCheckout
-            ? `Pack Grupeta activo. Asigna hasta ${GRUPETA_MEMBER_SEATS} emails de tu grupeta abajo.`
+            ? t('premium.packActive', { n: GRUPETA_MEMBER_SEATS })
             : startedWithTrial
-              ? `¡Prueba de ${ANNUAL_TRIAL_DAYS} días activa! Premium listo: Objetivo, GPX y guardados ilimitados.`
-              : '¡Premium activado! Ya puedes usar Objetivo, GPX y guardados ilimitados.',
+              ? t('premium.trialActive', { days: ANNUAL_TRIAL_DAYS })
+              : t('premium.activated'),
         )
         setSyncingPlan(false)
         track('premium_activated', {
@@ -155,7 +157,7 @@ export function PremiumPage() {
       }
       if (tries >= 12) {
         setMessage(
-          'Checkout OK. Si Premium no aparece en unos minutos, revisa el webhook Stripe o recarga el perfil.',
+          t('premium.checkoutSlow'),
         )
         setSyncingPlan(false)
         return
@@ -189,19 +191,19 @@ export function PremiumPage() {
     if (product === 'grupeta' && !canBuyPack) {
       setMessage(
         isPackOwner || isPackMember || isPremium
-          ? 'Ya tienes Premium o un Pack activo. Usa el portal para gestionar la suscripción.'
-          : 'No se puede contratar el Pack ahora.',
+          ? t('premium.alreadyHave')
+          : t('premium.packUnavailableNow'),
       )
       return
     }
     if (product === 'solo' && !canBuySolo) {
-      setMessage('Ya eres Premium. Gestiona la suscripción en el portal.')
+      setMessage(t('premium.alreadyPremium'))
       return
     }
     if (!stripeReady) {
       track('premium_clicked', { source: 'premium_page_preview', product })
       setMessage(
-        'Falta el Worker API (VITE_PEDALMAP_API_URL) o VITE_STRIPE_ENABLED. Sin Blaze: usa Cloudflare Workers.',
+        t('premium.noWorker'),
       )
       return
     }
@@ -214,7 +216,7 @@ export function PremiumPage() {
       const msg =
         error instanceof Error
           ? error.message
-          : 'No se pudo abrir Stripe Checkout. Revisa el Worker y los precios.'
+          : t('premium.checkoutError')
       setMessage(msg)
       if (msg.toLowerCase().includes('portal') || msg.toLowerCase().includes('suscripción')) {
         // Offer portal path when already subscribed.
@@ -226,7 +228,7 @@ export function PremiumPage() {
 
   async function openPortal() {
     if (!stripeReady) {
-      setMessage('Portal disponible cuando el Worker Stripe esté activo.')
+      setMessage(t('premium.portalLater'))
       return
     }
     setBusy(true)
@@ -238,7 +240,7 @@ export function PremiumPage() {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'No hay suscripción Stripe asociada a esta cuenta.',
+          : t('premium.noStripeSub'),
       )
     } finally {
       setBusy(false)
@@ -254,15 +256,15 @@ export function PremiumPage() {
       const res = await grupetaService.setMemberEmails(emails)
       setPack(res.pack)
       const pending = res.pendingSignup?.length
-        ? ` Pendientes de registrarse: ${res.pendingSignup.join(', ')}.`
+        ? ` ${t('premium.pendingSignup', { emails: res.pendingSignup.join(', ') })}`
         : ''
       const granted = res.grantedNow?.length
-        ? ` Premium ya activo para: ${res.grantedNow.join(', ')}.`
+        ? ` ${t('premium.grantedNow', { emails: res.grantedNow.join(', ') })}`
         : ''
-      setMessage(`Plazas guardadas.${granted}${pending}`)
+      setMessage(`${t('premium.seatsSaved')}${granted}${pending}`)
       await syncServerPlan().catch(() => null)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'No se pudieron guardar las plazas.')
+      setMessage(error instanceof Error ? error.message : t('premium.seatsError'))
     } finally {
       setSeatsBusy(false)
     }
@@ -275,21 +277,21 @@ export function PremiumPage() {
         PedalMap Premium
       </h1>
       <p className="mt-3 max-w-xl text-[var(--color-stone)] leading-relaxed">
-        Free ya deja probar: 1 GPX a la semana y 1 Objetivo al mes. Premium quita los topes.
-        El anual incluye {ANNUAL_TRIAL_DAYS} días de prueba.
+        {t('premium.intro')}
+        {t('premium.annualTrial', { days: ANNUAL_TRIAL_DAYS })}
       </p>
       {!signedIn ? (
         <SignupCta
           className="mt-5 max-w-xl"
           source="premium"
-          action="empezar con el plan gratuito o pasarte a Premium"
+          action={t('premium.signupAction')}
           returnPath="/premium"
         />
       ) : null}
 
       {isPremium && (
         <p className="mt-4 text-sm font-medium text-[var(--color-forest)]">
-          Tu cuenta es Premium{profile?.email ? ` (${profile.email})` : ''}.
+          {t('premium.yourAccount')}{profile?.email ? ` (${profile.email})` : ''}.
         </p>
       )}
 
@@ -299,50 +301,50 @@ export function PremiumPage() {
             Free
           </p>
           <ul className="mt-4 space-y-2 text-sm text-[var(--color-forest)]/90">
-            <li>Hasta 5 rutas guardadas</li>
-            <li>15 creaciones / mes</li>
-            <li>1 GPX / semana · 1 Objetivo / mes</li>
-            <li>2 filtros a la vez</li>
-            <li>1 ruta con aviso de viento</li>
+            <li>{t('premium.free1')}</li>
+            <li>{t('premium.free2')}</li>
+            <li>{t('premium.free3')}</li>
+            <li>{t('premium.free4')}</li>
+            <li>{t('premium.free5')}</li>
           </ul>
         </div>
 
         <div className="rounded-[1.75rem] bg-[var(--color-panel)] p-6 text-white">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-signal)]">
-            Premium individual
+            {t('premium.solo')}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-white/85">
-            <li>Rutas y guardados ilimitados</li>
-            <li>GPX ilimitado a Garmin / Wahoo / apps</li>
-            <li>Objetivo ilimitado</li>
-            <li>Filtros sin techo</li>
-            <li>Avisos de viento en todas tus rutas</li>
+            <li>{t('premium.p1')}</li>
+            <li>{t('premium.p2')}</li>
+            <li>{t('premium.p3')}</li>
+            <li>{t('premium.p4')}</li>
+            <li>{t('premium.p5')}</li>
             <li>
               <Link to="/fuel" className="underline decoration-white/30 underline-offset-2 hover:decoration-white">
-                Fuel incluido
+                {t('premium.fuelIncluded')}
               </Link>
-              : plan de comida y bebida para cada salida
+              {t('premium.fuelRest')}
             </li>
           </ul>
           {purchasesEnabled ? (
             <>
           <p className="mt-5 text-sm text-white/65">
-            {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego 39,99 €/año{' '}
+            {t('premium.trialThen', { days: ANNUAL_TRIAL_DAYS, price: formatEur(PRICES_CENTS.soloYear) })}{' '}
             <span
               className="ml-1 inline-block rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-panel)]"
               data-testid="solo-annual-savings"
             >
-              Ahorra {SOLO_ANNUAL_SAVINGS} %
+              {t('premium.save', { pct: SOLO_ANNUAL_SAVINGS })}
             </span>
           </p>
-          <p className="mt-1 text-xs text-white/45">o 4,99 €/mes sin prueba</p>
+          <p className="mt-1 text-xs text-white/45">{t('premium.orMonthly', { price: formatEur(PRICES_CENTS.soloMonth) })}</p>
           <div className="mt-4 space-y-2">
             <Button
               className="w-full"
               disabled={busy || !canBuySolo}
               onClick={() => void startCheckout('year', 'solo')}
             >
-              Probar {ANNUAL_TRIAL_DAYS} días · Anual
+              {t('premium.tryAnnual', { days: ANNUAL_TRIAL_DAYS })}
             </Button>
             <Button
               variant="ghost"
@@ -350,7 +352,7 @@ export function PremiumPage() {
               disabled={busy || !canBuySolo}
               onClick={() => void startCheckout('month', 'solo')}
             >
-              Mensual 4,99 €
+              {t('premium.monthly', { price: formatEur(PRICES_CENTS.soloMonth) })}
             </Button>
             {isPremium && (
               <Button
@@ -359,7 +361,7 @@ export function PremiumPage() {
                 disabled={busy}
                 onClick={() => void openPortal()}
               >
-                Gestionar suscripción
+                {t('profile.manageSub')}
               </Button>
             )}
           </div>
@@ -368,7 +370,7 @@ export function PremiumPage() {
             <PlayPremiumPurchase signedIn={signedIn} isPremium={isPremium} onMessage={setMessage} />
           ) : (
             <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85" data-testid="native-purchase-notice">
-              {IN_APP_PURCHASE_UNAVAILABLE}
+              {t('store.premiumUnavailable')}
             </p>
           )}
         </div>
@@ -376,8 +378,8 @@ export function PremiumPage() {
 
       {(message || syncingPlan) && (
         <p className="mt-6 rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-sm text-[var(--color-forest)]">
-          {syncingPlan && !message?.includes('activo') && !message?.includes('Prueba') && !message?.includes('Pack')
-            ? 'Activando Premium…'
+          {syncingPlan && params.get('pack') !== 'grupeta'
+            ? t('premium.activating')
             : message}
         </p>
       )}
@@ -389,29 +391,29 @@ export function PremiumPage() {
         }`}
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-signal)]">
-          Pack Grupeta
+          {t('profile.grupeta')}
         </p>
         <ul className="mt-4 space-y-2 text-sm text-white/85">
-          <li>{GRUPETA_SEAT_LIMIT} plazas Premium (tú + {GRUPETA_MEMBER_SEATS})</li>
-          <li>Asignas los emails después del pago</li>
-          <li>Mismas ventajas: GPX, Objetivo, filtros, viento</li>
-          <li>Fuel incluido para las {GRUPETA_SEAT_LIMIT} plazas</li>
-          <li>¿Tienes un código promocional? Lo introduces en el pago</li>
-          <li>Hecho en España</li>
+          <li>{t('premium.g1', { total: GRUPETA_SEAT_LIMIT, n: GRUPETA_MEMBER_SEATS })}</li>
+          <li>{t('premium.g2')}</li>
+          <li>{t('premium.g3')}</li>
+          <li>{t('premium.g4', { total: GRUPETA_SEAT_LIMIT })}</li>
+          <li>{t('premium.g5')}</li>
+          <li>{t('premium.madeInSpain')}</li>
         </ul>
         {purchasesEnabled ? (
           <>
         <p className="mt-5 text-sm text-white/65">
-          {ANNUAL_TRIAL_DAYS} días gratis con el anual · luego {GRUPETA_PRICE_YEAR} €/año{' '}
+          {t('premium.trialThen', { days: ANNUAL_TRIAL_DAYS, price: formatEur(PRICES_CENTS.grupetaYear) })}{' '}
           <span
             className="ml-1 inline-block rounded-full bg-[var(--color-signal)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-panel)]"
             data-testid="grupeta-annual-savings"
           >
-            Ahorra {GRUPETA_ANNUAL_SAVINGS} %
+            {t('premium.save', { pct: GRUPETA_ANNUAL_SAVINGS })}
           </span>
         </p>
         <p className="mt-1 text-xs text-white/45">
-          o {GRUPETA_PRICE_MONTH} €/mes sin prueba
+          {t('premium.orMonthly', { price: formatEur(PRICES_CENTS.grupetaMonth) })}
         </p>
           </>
         ) : null}
@@ -428,7 +430,7 @@ export function PremiumPage() {
                 onActivated={() => void grupetaService.getPack().then((r) => setPack(r.pack)).catch(() => null)}
               />
             ) : (
-              <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">El Pack Grupeta no está disponible en la app.</p>
+              <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">{t('premium.packNotInApp')}</p>
             )
           ) : (
           <div className="mt-4 space-y-2">
@@ -437,7 +439,7 @@ export function PremiumPage() {
               disabled={busy || !canBuyPack}
               onClick={() => void startCheckout('year', 'grupeta')}
             >
-              Probar {ANNUAL_TRIAL_DAYS} días · Pack anual
+              {t('premium.tryPackAnnual', { days: ANNUAL_TRIAL_DAYS })}
             </Button>
             <Button
               variant="ghost"
@@ -445,11 +447,11 @@ export function PremiumPage() {
               disabled={busy || !canBuyPack}
               onClick={() => void startCheckout('month', 'grupeta')}
             >
-              Pack mensual {GRUPETA_PRICE_MONTH} €
+              {t('premium.packMonthly', { price: formatEur(PRICES_CENTS.grupetaMonth) })}
             </Button>
             {isPremium ? (
               <p className="text-xs text-white/55">
-                Ya tienes Premium. Cancela o gestiona en el portal si quieres pasar al Pack.
+                {t('premium.switchToPack')}
               </p>
             ) : null}
           </div>
@@ -457,7 +459,7 @@ export function PremiumPage() {
         ) : isPackMember ? (
           <div className="mt-5 space-y-2">
             <p className="text-sm text-white/85">
-              Formas parte de un Pack Grupeta activo. Disfrutas Premium gracias a tu grupeta.
+              {t('premium.packMember')}
             </p>
             {purchasesEnabled ? (
             <Button
@@ -467,21 +469,21 @@ export function PremiumPage() {
                 disabled={busy}
                 onClick={() => void openPortal()}
               >
-                Portal de facturación
+                {t('premium.billingPortal')}
               </Button>
             ) : null}
           </div>
         ) : (
           <div className="mt-5 space-y-3">
             <p className="text-sm font-semibold text-[var(--color-signal)]">
-              Pack activo ({pack?.status}
-              {pack?.interval ? ` · ${pack.interval === 'year' ? 'anual' : 'mensual'}` : ''}).
-              Asigna hasta {GRUPETA_MEMBER_SEATS} emails:
+              {t('premium.packStatus')} ({pack?.status}
+              {pack?.interval ? ` · ${pack.interval === 'year' ? t('premium.annual') : t('premium.monthlyWord')}` : ''}).
+              {t('premium.assignUpTo', { n: GRUPETA_MEMBER_SEATS })}
             </p>
             {seatDrafts.map((value, idx) => (
               <label key={idx} className="block space-y-1">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
-                  Compañero {idx + 1}
+                  {t('premium.mate', { n: idx + 1 })}
                 </span>
                 <input
                   type="email"
@@ -491,13 +493,13 @@ export function PremiumPage() {
                     next[idx] = e.target.value
                     setSeatDrafts(next)
                   }}
-                  placeholder="email@ejemplo.com"
+                  placeholder={t('premium.emailPh')}
                   className="min-h-11 w-full rounded-xl border-0 bg-white/10 px-3 text-sm text-white ring-1 ring-white/20 outline-none placeholder:text-white/40 focus:ring-2 focus:ring-[var(--color-signal)]"
                 />
               </label>
             ))}
             <p className="text-xs text-white/50">
-              Tu email ({profile?.email || 'cuenta'}) ya ocupa 1 plaza.
+              {t('premium.yourSeat', { email: profile?.email || t('profile.account').toLowerCase() })}
             </p>
             <div className="space-y-2">
               <Button
@@ -506,7 +508,7 @@ export function PremiumPage() {
                 disabled={seatsBusy}
                 onClick={() => void saveSeats()}
               >
-                {seatsBusy ? 'Guardando…' : 'Guardar plazas'}
+                {seatsBusy ? t('profile.saving') : t('premium.saveSeats')}
               </Button>
               {purchasesEnabled ? (
               <Button
@@ -516,7 +518,7 @@ export function PremiumPage() {
                   disabled={busy}
                   onClick={() => void openPortal()}
                 >
-                  Portal de facturación
+                  {t('premium.billingPortal')}
                 </Button>
               ) : null}
             </div>
@@ -529,21 +531,21 @@ export function PremiumPage() {
         signedIn={signedIn}
         initialCode={giftCodeParam}
         onRedeemed={(until) => {
-          setMessage(`Tarjeta regalo canjeada: Premium activo hasta el ${formatPremiumUntil(until)}.`)
+          setMessage(t('premium.giftRedeemed', { date: formatPremiumUntil(until) }))
         }}
       />
       {purchasesEnabled || isPlayBillingAvailable() ? (
       <p className="mt-4 text-sm text-[var(--color-stone)]">
         ¿Buscas un regalo para alguien que sale en bici?{' '}
         <Link to="/regalo" className="font-semibold text-[var(--color-forest)] underline">
-          Regala un año de Premium por 39,99 €
+          {t('premium.giftYear', { price: formatEur(PRICES_CENTS.soloYear) })}
         </Link>
         .
       </p>
       ) : null}
 
       <Link to="/route-planner" className="mt-8 inline-block">
-        <Button variant="ghost">Volver a crear ruta</Button>
+        <Button variant="ghost">{t('premium.backToCreate')}</Button>
       </Link>
     </main>
   )

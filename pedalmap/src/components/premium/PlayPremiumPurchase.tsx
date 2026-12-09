@@ -11,14 +11,16 @@ import {
   restorePlayPurchases,
   type PlayOffer,
 } from '@/services/PlayBillingService'
+import { t } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 /** ISO 8601 (P7D, P1W, P1M…) → texto. */
 function trialLabel(period: string): string {
   const m = /^P(\d+)([DWMY])$/.exec(period)
-  if (!m) return 'Prueba gratis'
+  if (!m) return t('play.freeTrial')
   const n = Number(m[1])
-  const unit = { D: n === 1 ? 'día' : 'días', W: n === 1 ? 'semana' : 'semanas', M: n === 1 ? 'mes' : 'meses', Y: n === 1 ? 'año' : 'años' }[m[2] as 'D']
-  return `${n} ${unit} gratis`
+  const unit = m[2] as 'D' | 'W' | 'M' | 'Y'
+  return t(`play.trial${unit}${n === 1 ? 'One' : 'Many'}` as MessageKey, { n })
 }
 
 type Props = {
@@ -50,7 +52,7 @@ export function PlayPremiumPurchase({
     let cancelled = false
     loadPlayOffers(productId)
       .then((list) => !cancelled && setOffers(pickOffers(list)))
-      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Google Play no está disponible.'))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : t('play.unavailable')))
     return () => {
       cancelled = true
     }
@@ -62,9 +64,9 @@ export function PlayPremiumPurchase({
       const r = await purchasePremium(offer)
       await syncServerPlan().catch(() => null)
       onActivated?.()
-      onMessage(r.plan === 'premium' ? '¡Premium activado! Gracias por apoyar PedalMap.' : 'Pago recibido; Premium se activará en unos minutos.')
+      onMessage(r.plan === 'premium' ? t('play.activated') : t('play.received'))
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'El pago no se completó.'
+      const msg = e instanceof Error ? e.message : t('play.notCompleted')
       if (!/cancelad/i.test(msg)) onMessage(msg)
     } finally {
       setBusy(false)
@@ -76,9 +78,9 @@ export function PlayPremiumPurchase({
     try {
       const r = await restorePlayPurchases()
       await syncServerPlan().catch(() => null)
-      onMessage(r.premium ? 'Suscripción restaurada: Premium activo.' : 'No hay suscripciones activas de Google Play en esta cuenta.')
+      onMessage(r.premium ? t('play.restored') : t('play.noneActive'))
     } catch (e) {
-      onMessage(e instanceof Error ? e.message : 'No se pudieron restaurar las compras.')
+      onMessage(e instanceof Error ? e.message : t('play.restoreError'))
     } finally {
       setBusy(false)
     }
@@ -91,7 +93,7 @@ export function PlayPremiumPurchase({
           href={PLAY_MANAGE_SUBSCRIPTION_URL}
           className="flex min-h-11 w-full items-center justify-center rounded-xl border border-white/30 text-sm font-semibold text-white"
         >
-          Gestionar suscripción en Google Play
+          {t('play.manage')}
         </a>
       </div>
     )
@@ -102,7 +104,7 @@ export function PlayPremiumPurchase({
   }
 
   if (!offers) {
-    return <p className="mt-5 text-sm text-white/65" role="status">Cargando precios de Google Play…</p>
+    return <p className="mt-5 text-sm text-white/65" role="status">{t('play.loadingPrices')}</p>
   }
 
   const year = offers.year
@@ -114,14 +116,14 @@ export function PlayPremiumPurchase({
     <div className="mt-5 space-y-2" data-testid="play-purchase">
       {y ? (
         <p className="text-sm text-white/65">
-          {y.trialPeriod ? `${trialLabel(y.trialPeriod)} · luego ` : ''}
-          {y.price}/año
+          {y.trialPeriod ? `${trialLabel(y.trialPeriod)} · ${t('play.then')} ` : ''}
+          {y.price}{t('play.perYear')}
         </p>
       ) : null}
-      {mo ? <p className="text-xs text-white/45">o {mo.price}/mes</p> : null}
+      {mo ? <p className="text-xs text-white/45">{t('play.orMonth', { price: mo.price })}</p> : null}
       {year ? (
         <Button className="w-full" disabled={busy || !signedIn} onClick={() => void buy(year)}>
-          {y?.trialPeriod ? `Probar ${trialLabel(y.trialPeriod)} · ${label ? `${label} anual` : 'Anual'}` : `${label ? `${label} anual` : 'Anual'} ${y?.price}`}
+          {y?.trialPeriod ? `${t('play.try', { trial: trialLabel(y.trialPeriod) })} · ${label ? `${label} ${t('premium.annual')}` : t('play.annual')}` : `${label ? `${label} ${t('premium.annual')}` : t('play.annual')} ${y?.price}`}
         </Button>
       ) : null}
       {month ? (
@@ -131,16 +133,15 @@ export function PlayPremiumPurchase({
           disabled={busy || !signedIn}
           onClick={() => void buy(month)}
         >
-          {label ? `${label} mensual` : 'Mensual'} {mo?.price}
+          {label ? `${label} ${t('premium.monthlyWord')}` : t('play.monthly')} {mo?.price}
         </Button>
       ) : null}
-      {!signedIn ? <p className="text-xs text-white/55">Crea una cuenta gratis para suscribirte.</p> : null}
+      {!signedIn ? <p className="text-xs text-white/55">{t('play.signUpToSubscribe')}</p> : null}
       <button type="button" className="w-full py-2 text-xs text-white/60 underline" disabled={busy} onClick={() => void restore()}>
-        Restaurar compras
+        {t('play.restore')}
       </button>
       <p className="text-[11px] leading-snug text-white/45">
-        El pago se hace con tu cuenta de Google Play. La suscripción se renueva sola hasta que la
-        canceles en Play Store.
+        {t('play.renewNote')}
       </p>
     </div>
   )

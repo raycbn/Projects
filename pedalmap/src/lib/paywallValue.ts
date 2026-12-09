@@ -1,3 +1,5 @@
+import { getLocale, t } from '@/i18n/i18n'
+import { APP_LOCALE } from '@/lib/locale'
 /**
  * S11 · Precios y paywall contextual.
  *
@@ -29,7 +31,7 @@ export const GRUPETA_ANNUAL_SAVINGS = annualSavingsPercent(
 )
 
 export function savingsLabel(percent: number): string {
-  return percent > 0 ? `ahorra ${percent} %` : ''
+  return percent > 0 ? t('paywall.save', { pct: percent }) : ''
 }
 
 export type RouteValueInput = {
@@ -39,11 +41,14 @@ export type RouteValueInput = {
 
 function formatKm(meters: number): string {
   const km = meters / 1000
+  if (getLocale() !== 'es') return new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigits: km >= 100 ? 0 : 1 }).format(km)
+  if (getLocale() !== 'es') return new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigits: km >= 100 ? 0 : 1 }).format(km)
   return km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace('.', ',').replace(/,0$/, '')
 }
 
 function formatMeters(meters: number): string {
   // Agrupación manual: el locale es-ES no agrupa números de 4 cifras.
+  if (getLocale() !== 'es') return new Intl.NumberFormat(APP_LOCALE).format(Math.round(meters))
   return String(Math.round(meters)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
@@ -54,7 +59,7 @@ export function routeSummary(route: RouteValueInput): string {
   const gain = route?.elevationGainMeters
   const km = `${formatKm(dist)} km`
   return typeof gain === 'number' && Number.isFinite(gain) && gain >= 20
-    ? `${km} y ${formatMeters(gain)} m de desnivel`
+    ? t('paywall.summary', { km, gain: formatMeters(gain) })
     : km
 }
 
@@ -67,18 +72,18 @@ export function routeValueMessage(reason: string | null | undefined, route: Rout
   if (!summary) return ''
   switch (reason) {
     case 'gpx_export':
-      return `Tu ruta de ${summary} está lista: con Premium te la llevas ahora a Garmin, Wahoo o tu app, sin esperar a la semana que viene.`
+      return t('paywall.gpx', { s: summary })
     case 'save_limit':
-      return `Guarda esta ruta de ${summary} sin borrar otras: Premium no tiene límite de guardadas.`
+      return t('paywall.saveLimit', { s: summary })
     case 'route_option_premium':
-      return `Para esta ruta de ${summary}, Premium te enseña la 3.ª variante completa para comparar antes de salir.`
+      return t('paywall.option', { s: summary })
     case 'wind_alert_limit':
-      return `Con Premium vigilas el viento en esta ruta de ${summary} y en todas las demás.`
+      return t('paywall.wind', { s: summary })
     case 'free_circular_limit':
     case 'circular_premium':
     case 'create_limit':
     case 'filter_limit':
-      return `Tu última ruta: ${summary}. Con Premium sigues creando y ajustando sin techo este mes.`
+      return t('paywall.create', { s: summary })
     default:
       return ''
   }
@@ -87,5 +92,5 @@ export function routeValueMessage(reason: string | null | undefined, route: Rout
 /** Línea de precio del muro: anual con ahorro, mensual y que Fuel va incluido. */
 export function paywallPriceLine(): string {
   const save = savingsLabel(SOLO_ANNUAL_SAVINGS)
-  return `39,99 €/año${save ? ` (${save})` : ''} o 4,99 €/mes · Premium incluye Fuel`
+  return t('paywall.price', { save: save ? ` (${save})` : '' })
 }
