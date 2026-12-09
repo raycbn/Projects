@@ -1,12 +1,14 @@
 import { NavLink } from 'react-router-dom'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
+import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 /**
  * Barra inferior al estilo Android (Material 3): 5 destinos con icono + texto,
  * indicador en «píldora» y objetivos táctiles de 48 dp. Solo en la app nativa.
  */
-type Item = { to: string; label: string; icon: ReactNode; end?: boolean }
+type Item = { to: string; label: MessageKey; icon: ReactNode; end?: boolean }
 
 const stroke = {
   fill: 'none',
@@ -19,7 +21,7 @@ const stroke = {
 const ITEMS: Item[] = [
   {
     to: '/',
-    label: 'Inicio',
+    label: 'nav.home',
     end: true,
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
@@ -29,7 +31,7 @@ const ITEMS: Item[] = [
   },
   {
     to: '/route-planner',
-    label: 'Crear',
+    label: 'nav.create',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <circle cx="6" cy="18" r="2.5" />
@@ -40,7 +42,7 @@ const ITEMS: Item[] = [
   },
   {
     to: '/my-routes',
-    label: 'Mis rutas',
+    label: 'nav.myRoutes',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
@@ -50,7 +52,7 @@ const ITEMS: Item[] = [
   },
   {
     to: '/fuel',
-    label: 'Fuel',
+    label: 'nav.fuel',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <path d="M8 3h8l-1 4H9z" />
@@ -61,7 +63,7 @@ const ITEMS: Item[] = [
   },
   {
     to: '/perfil',
-    label: 'Perfil',
+    label: 'nav.profile',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <circle cx="12" cy="8" r="4" />
@@ -72,10 +74,11 @@ const ITEMS: Item[] = [
 ]
 
 export function NativeTabBar() {
+  const { t } = useT()
   return (
     <nav
       className="native-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--color-fog)] bg-white safe-pb"
-      aria-label="Navegación principal"
+      aria-label={t('nav.mainNavigation')}
       data-testid="native-tabbar"
     >
       {ITEMS.map((item) => (
@@ -98,7 +101,7 @@ export function NativeTabBar() {
                 {item.icon}
               </span>
               <span className={isActive ? 'text-[var(--color-forest)]' : 'text-[var(--color-stone)]'}>
-                {item.label}
+                {t(item.label)}
               </span>
             </>
           )}

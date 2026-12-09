@@ -57,6 +57,7 @@ export type AnalyticsEvent =
   | 'android_beta_step'
   | 'android_beta_banner'
   | 'nearby_opened'
+  | 'language_changed'
   | 'ready_loop_clicked'
   | 'osm_route_clicked'
 
