@@ -50,7 +50,7 @@ service cloud.firestore {
       return (!('links' in data) || data.links == null
           || (data.links is map
             && data.links.keys().hasOnly(['strava', 'instagram'])
-            && (!('strava' in data.links) || (data.links.strava is string && data.links.strava.matches('^[0-9]{1,12}$')))
+            && (!('strava' in data.links) || (data.links.strava is string && data.links.strava.matches('^([0-9]{1,12}|app:[A-Za-z0-9]{6,24})$')))
             && (!('instagram' in data.links) || (data.links.instagram is string && data.links.instagram.matches('^[A-Za-z0-9._]{1,30}$')))))
         && (!('bike' in data) || data.bike == null
           || (data.bike is map

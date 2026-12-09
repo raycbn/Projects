@@ -15,6 +15,11 @@ describe('profile extras', () => {
     expect(parseStravaId('https://evil.example/athletes/1')).toBeNull()
     expect(parseStravaId('')).toBeNull()
     expect(stravaUrl('123456')).toBe('https://www.strava.com/athletes/123456')
+    expect(parseStravaId('Check out Ray Vega on Strava\nhttps://strava.app.link/JYMjnMtOI8b')).toBe('app:JYMjnMtOI8b')
+    expect(parseStravaId('strava.app.link/JYMjnMtOI8b')).toBe('app:JYMjnMtOI8b')
+    expect(parseStravaId('https://strava.app.link/ab')).toBeNull()
+    expect(parseStravaId('https://evil.app.link/JYMjnMtOI8b')).toBeNull()
+    expect(stravaUrl('app:JYMjnMtOI8b')).toBe('https://strava.app.link/JYMjnMtOI8b')
   })
 
   it('parses Instagram handles and rejects anything else', () => {

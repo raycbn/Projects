@@ -32,7 +32,7 @@ import { isPlayBillingAvailable, PLAY_MANAGE_SUBSCRIPTION_URL } from '@/services
 import { isNativeApp } from '@/lib/platform'
 import { toDateOrNull } from '@/lib/toDate'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
-import { parseInstagramHandle, parseStravaId, publishableMilestones, sameList } from '@/lib/profileExtras'
+import { parseInstagramHandle, parseStravaId, publishableMilestones, sameList, stravaInputValue } from '@/lib/profileExtras'
 import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
 import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
 import { ProfileHero, type FollowListKind } from '@/components/profile/ProfileHero'
@@ -264,7 +264,7 @@ export function ProfilePage() {
         setBioDraft(pub?.bio || '')
         setCityDraft(pub?.city || '')
         setNameDraft(pub?.displayName || '')
-        setStravaDraft(pub?.links?.strava || '')
+        setStravaDraft(stravaInputValue(pub?.links?.strava))
         setInstagramDraft(pub?.links?.instagram ? `@${pub.links.instagram}` : '')
         setBikeModelDraft(pub?.bike?.model || '')
         void profileMediaService.getBanner(user.uid).then((b) => {
@@ -322,7 +322,7 @@ export function ProfilePage() {
     const strava = stravaDraft.trim() ? parseStravaId(stravaDraft) : null
     const instagram = instagramDraft.trim() ? parseInstagramHandle(instagramDraft) : null
     if (stravaDraft.trim() && !strava) {
-      setMessage('Pega el enlace de tu perfil de Strava (strava.com/athletes/…) o tu número de atleta.')
+      setMessage('Pega el enlace de tu perfil de Strava (el de «Compartir perfil» en la app, strava.app.link/…, o strava.com/athletes/…).')
       return false
     }
     if (instagramDraft.trim() && !instagram) {

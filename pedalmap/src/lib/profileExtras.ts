@@ -7,12 +7,18 @@
 export type ProfileLinks = { strava?: string; instagram?: string }
 export type ProfileBike = { model?: string }
 
-/** «https://www.strava.com/athletes/123?x» | «123» → «123». */
+/**
+ * Strava: id de atleta («strava.com/athletes/123», «123») → «123», o enlace corto
+ * de la app («strava.app.link/JYMjnMtOI8b», también con el texto «Check out… on Strava»)
+ * → «app:JYMjnMtOI8b».
+ */
 export function parseStravaId(input: string): string | null {
   const t = input.trim()
   if (!t) return null
-  const m = t.match(/strava\.com\/athletes\/(\d{1,12})/i) ?? t.match(/^(\d{1,12})$/)
-  return m ? m[1] : null
+  const athlete = t.match(/strava\.com\/athletes\/(\d{1,12})/i) ?? t.match(/^(\d{1,12})$/)
+  if (athlete) return athlete[1]
+  const short = t.match(/strava\.app\.link\/([A-Za-z0-9]{6,24})(?![A-Za-z0-9])/i)
+  return short ? `app:${short[1]}` : null
 }
 
 /** «@ray.vega» | «instagram.com/ray.vega/» → «ray.vega». */
@@ -25,7 +31,14 @@ export function parseInstagramHandle(input: string): string | null {
 }
 
 export function stravaUrl(id: string): string {
+  if (id.startsWith('app:')) return `https://strava.app.link/${encodeURIComponent(id.slice(4))}`
   return `https://www.strava.com/athletes/${encodeURIComponent(id)}`
+}
+
+/** Valor guardado → texto para el campo de edición. */
+export function stravaInputValue(id: string | undefined | null): string {
+  if (!id) return ''
+  return id.startsWith('app:') ? stravaUrl(id) : id
 }
 
 export function instagramUrl(handle: string): string {
