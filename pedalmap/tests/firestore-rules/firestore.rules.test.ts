@@ -454,7 +454,7 @@ describe('Firestore Rules — identidad y comunidad', () => {
     const ownerDb = registeredContext('cyclist-a').firestore()
     await assertSucceeds(
       updateDoc(doc(ownerDb, 'publicProfiles/cyclist-a'), {
-        links: { strava: '123456', instagram: 'ray.vega' },
+        links: { strava: 'app:JYMjnMtOI8b', instagram: 'ray.vega' },
         bike: { model: 'Canyon Endurace' },
         milestones: ['first_ride', 'km_100'],
         featuredRouteId: 'route-1',
