@@ -1,0 +1,4 @@
+set -x
+curl -sA "PedalMap-probe" https://download.geofabrik.de/europe/france.html | grep -o 'href="[^"]*"' | grep -i -E "alsace|rhone|html" | head -20
+for u in europe/spain/andalucia/andalucia-latest-free.gpkg.zip europe/spain/andalucia-latest-free.gpkg.zip europe/spain/andalucia/andalucia.geojson europe/france/alsace/alsace-latest-free.gpkg.zip europe/france/alsace-latest-free.gpkg.zip europe/france/alsace.geojson europe/france/alsace/alsace.geojson europe/portugal/portugal-latest-free.gpkg.zip europe/portugal-latest-free.gpkg.zip europe/portugal/portugal.geojson europe/portugal.geojson europe/andorra/andorra-latest-free.gpkg.zip europe/andorra-latest-free.gpkg.zip europe/france/alsace-latest-free.shp.zip; do
+  printf "%s " $u; curl -sIA "PedalMap-probe" -o /dev/null -w "%{http_code} %{size_download}\n" https://download.geofabrik.de/$u; done
