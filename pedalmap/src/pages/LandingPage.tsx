@@ -9,8 +9,6 @@ import {
   FREE_TRIALS,
   ANNUAL_TRIAL_DAYS,
   GRUPETA_MEMBER_SEATS,
-  GRUPETA_PRICE_MONTH,
-  GRUPETA_PRICE_YEAR,
   GRUPETA_SEAT_LIMIT,
 } from '@/domain/types'
 import { landingFaqs } from '@/content/faqs'
@@ -22,26 +20,39 @@ import {
   softwareApplicationJsonLd,
   webSiteJsonLd,
 } from '@/lib/jsonLd'
+import { useT } from '@/i18n/i18n'
+import { formatEur } from '@/lib/money'
+import { PRICES_CENTS } from '@/lib/paywallValue'
+import type { MessageKey } from '@/i18n/messages/es'
 
 export function LandingPage() {
+  const { t } = useT()
   const { profile } = useAuth()
   const isPremium = profile?.plan === 'premium'
 
   usePageMeta({
-    title: 'PedalMap — planificador de rutas bici en España',
-    description:
-      'PedalMap es el planificador de rutas de bicicleta para España (no Petal Maps): mapa, desnivel, viento y superficie según tu bici. Free para empezar, Premium cuando lo necesites.',
+    title: t('landing.metaTitle'),
+    description: t('landing.metaDesc'),
     path: '/',
   })
+
+  const faqs = useMemo(
+    () =>
+      landingFaqs.map((_, i) => ({
+        q: t(`landingFaq.${i}.q` as MessageKey),
+        a: t(`landingFaq.${i}.a` as MessageKey, { saved: FREE_LIMITS.maxRoutesSaved, created: FREE_LIMITS.maxRoutesCreatedPerMonth }),
+      })),
+    [t],
+  )
 
   const jsonLd = useMemo(
     () => [
       organizationJsonLd(),
       webSiteJsonLd(),
       softwareApplicationJsonLd(),
-      faqPageJsonLd(landingFaqs),
+      faqPageJsonLd(faqs),
     ],
-    [],
+    [faqs],
   )
   useJsonLd('landing', jsonLd)
 
@@ -55,7 +66,7 @@ export function LandingPage() {
               'linear-gradient(115deg, rgba(7,21,16,0.78), rgba(13,59,43,0.28)), url(https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=2000&q=80)',
           }}
           role="img"
-          aria-label="Ciclistas en carretera entre paisaje abierto"
+          aria-label={t('landing.heroAlt')}
         />
         <div className="relative mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-end px-4 pb-16 pt-24 md:justify-center md:px-6">
           <p className="animate-rise font-display text-[clamp(2.1rem,9.5vw,4.25rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-white drop-shadow md:text-7xl">
@@ -65,26 +76,25 @@ export function LandingPage() {
             className="mt-4 max-w-2xl animate-rise text-balance text-3xl font-semibold text-white md:text-4xl"
             style={{ animationDelay: '80ms' }}
           >
-            Crea tu próxima ruta en bici.
+            {t('landing.h1')}
           </h1>
           <p
             className="mt-4 max-w-xl animate-rise text-lg text-white/85"
             style={{ animationDelay: '140ms' }}
           >
-            Planifica con el suelo adecuado a tu modalidad, mira el viento y sal con la ruta lista.
-            Empieza gratis.
+            {t('landing.lead')}
           </p>
           <p
             className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/70 animate-rise"
             style={{ animationDelay: '170ms' }}
           >
-            {BRAND_CLAIMS.map((c) => (
-              <span key={c}>{c}</span>
+            {BRAND_CLAIMS.map((_, i) => (
+              <span key={i}>{t(`landing.claim${i}` as MessageKey)}</span>
             ))}
           </p>
           <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: '200ms' }}>
             <Link to="/route-planner">
-              <Button className="!px-6 !py-3 text-base">Crear una ruta</Button>
+              <Button className="!px-6 !py-3 text-base">{t('landing.create')}</Button>
             </Link>
             {!isPremium ? (
               <Link to="/premium">
@@ -92,7 +102,7 @@ export function LandingPage() {
                   variant="ghost"
                   className="!border-white/55 !bg-white/10 !px-6 !py-3 !text-white backdrop-blur-sm"
                 >
-                  Ver Premium
+                  {t('myRoutes.seePremium')}
                 </Button>
               </Link>
             ) : null}
@@ -101,7 +111,7 @@ export function LandingPage() {
                 variant="ghost"
                 className="!border-white/55 !bg-white/10 !px-6 !py-3 !text-white backdrop-blur-sm"
               >
-                Explorar
+                {t('landing.explore')}
               </Button>
             </Link>
           </div>
@@ -109,15 +119,15 @@ export function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
-        <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">Cómo funciona</h2>
+        <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('gift.howTitle')}</h2>
         <p className="mt-2 max-w-2xl text-[var(--color-stone)]">
-          Tres pasos claros para salir a rodar con la ruta preparada.
+          {t('landing.stepsLead')}
         </p>
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {[
-            ['01', 'Elige puntos y bici', 'Origen, destino u Objetivo. Cada modalidad prioriza su suelo.'],
-            ['02', 'Calcula', 'Distancia, desnivel, viento y la mejor superficie para tu bici.'],
-            ['03', 'Guarda, GPX o GPS', 'Sincroniza, exporta GPX o inicia el seguimiento.'],
+            ['01', t('landing.s1t'), t('landing.s1')],
+            ['02', t('landing.s2t'), t('landing.s2')],
+            ['03', t('landing.s3t'), t('landing.s3')],
           ].map(([num, title, text]) => (
             <li key={num}>
               <p className="font-display text-4xl font-extrabold text-[var(--color-fog)]">{num}</p>
@@ -130,28 +140,28 @@ export function LandingPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Misma ruta. Con y sin PedalMap.
+          {t('landing.cmpTitle')}
         </h2>
         <p className="mt-2 max-w-2xl text-[var(--color-stone)]">
-          Antes improvisas. Después sales con viento, superficie y GPX listos.
+          {t('landing.cmpLead')}
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <div className="rounded-3xl bg-white/70 p-5 ring-1 ring-[var(--color-fog)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">Antes</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-stone)]">{t('landing.before')}</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--color-stone)]">
-              <li>· Tres apps para mapa, viento y export</li>
-              <li>· GPX a ojo y desnivel sorpresa</li>
-              <li>· «¿Hacia dónde sopla hoy?»</li>
+              <li>· {t('landing.b1')}</li>
+              <li>· {t('landing.b2')}</li>
+              <li>· {t('landing.b3')}</li>
             </ul>
           </div>
           <div className="rounded-3xl bg-[var(--color-forest)] p-5 text-white">
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-signal)]">
-              Con PedalMap
+              {t('landing.with')}
             </p>
             <ul className="mt-3 space-y-2 text-sm text-white/85">
-              <li>· Una ruta con suelo para tu bici</li>
-              <li>· Viento sobre la línea y mejor ventana</li>
-              <li>· GPX / GPS y compartir con un toque</li>
+              <li>· {t('landing.w1')}</li>
+              <li>· {t('landing.w2')}</li>
+              <li>· {t('landing.w3')}</li>
             </ul>
           </div>
         </div>
@@ -159,22 +169,22 @@ export function LandingPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Guías para empezar
+          {t('landing.guides')}
         </h2>
         <p className="mt-2 max-w-2xl text-[var(--color-stone)]">
-          Rutas, GPX y ciudades — el atajo a lo que más buscan los ciclistas en Google.
+          {t('landing.guidesLead')}
         </p>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {[
-            ['/crear-ruta-bicicleta', 'Crear ruta bicicleta'],
-            ['/crear-ruta-gpx', 'Crear ruta GPX'],
-            ['/calcular-desnivel-ruta-bici', 'Calcular desnivel'],
-            ['/alternativa-komoot', 'Alternativa a Komoot'],
-            ['/rutas-bicicleta-madrid', 'Rutas bici Madrid'],
-            ['/rutas-bicicleta-barcelona', 'Rutas bici Barcelona'],
-            ['/exportar-gpx-garmin', 'GPX a Garmin'],
-            ['/pasar-ruta-wahoo', 'Pasar ruta a Wahoo'],
-            ['/blog', 'Blog ciclista'],
+            ['/crear-ruta-bicicleta', t('landing.g1')],
+            ['/crear-ruta-gpx', t('landing.g2')],
+            ['/calcular-desnivel-ruta-bici', t('landing.g3')],
+            ['/alternativa-komoot', t('landing.g4')],
+            ['/rutas-bicicleta-madrid', t('landing.g5')],
+            ['/rutas-bicicleta-barcelona', t('landing.g6')],
+            ['/exportar-gpx-garmin', t('landing.g7')],
+            ['/pasar-ruta-wahoo', t('landing.g8')],
+            ['/blog', t('landing.g9')],
           ].map(([to, label]) => (
             <li key={to}>
               <Link
@@ -193,11 +203,10 @@ export function LandingPage() {
       <section className="bg-[var(--color-mist)] px-4 py-16 md:px-6">
         <div className="mx-auto max-w-6xl">
           <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-            Free para empezar. Premium cuando lo pidas.
+            {t('landing.plansTitle')}
           </h2>
           <p className="mt-2 max-w-2xl text-[var(--color-stone)]">
-            Sin tarjeta para probar. Los límites Free están pensados para salidas reales; Premium quita
-            el techo. Pack Grupeta para salir juntos.
+            {t('landing.plansLead')}
           </p>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             <div className="rounded-3xl bg-white/80 p-6 ring-1 ring-[var(--color-fog)]">
@@ -205,53 +214,53 @@ export function LandingPage() {
                 Free
               </p>
               <ul className="mt-4 space-y-2 text-sm text-[var(--color-stone)]">
-                <li>· Hasta {FREE_LIMITS.maxRoutesSaved} rutas guardadas</li>
-                <li>· {FREE_LIMITS.maxRoutesCreatedPerMonth} creaciones al mes</li>
-                <li>· {FREE_TRIALS.gpxPerWeek} GPX / semana · {FREE_TRIALS.circularPerMonth} Objetivo / mes</li>
-                <li>· {FREE_LIMITS.maxActivePreferences} filtros a la vez</li>
-                <li>· A→B, ida-vuelta, viento y superficie</li>
+                <li>· {t('landing.f1', { n: FREE_LIMITS.maxRoutesSaved })}</li>
+                <li>· {t('landing.f2', { n: FREE_LIMITS.maxRoutesCreatedPerMonth })}</li>
+                <li>· {t('landing.f3', { gpx: FREE_TRIALS.gpxPerWeek, obj: FREE_TRIALS.circularPerMonth })}</li>
+                <li>· {t('landing.f4', { n: FREE_LIMITS.maxActivePreferences })}</li>
+                <li>· {t('landing.f5')}</li>
               </ul>
               <Link to="/route-planner" className="mt-6 inline-block">
-                <Button>Probar gratis</Button>
+                <Button>{t('landing.tryFree')}</Button>
               </Link>
             </div>
             <div className="rounded-3xl bg-[var(--color-panel)] p-6 text-white">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-signal)]">
-                Premium individual
+                {t('premium.solo')}
               </p>
               <ul className="mt-4 space-y-2 text-sm text-white/85">
-                <li>· Rutas y filtros ilimitados</li>
-                <li>· Objetivo y GPX ilimitados</li>
-                <li>· Avisos de viento en todas tus rutas</li>
-                <li>· {ANNUAL_TRIAL_DAYS} días de prueba con el anual · 39,99 €/año</li>
-                <li>· o 4,99 €/mes</li>
+                <li>· {t('landing.p1')}</li>
+                <li>· {t('landing.p2')}</li>
+                <li>· {t('premium.p5')}</li>
+                <li>· {t('landing.p4', { days: ANNUAL_TRIAL_DAYS, price: formatEur(PRICES_CENTS.soloYear) })}</li>
+                <li>· {t('landing.orMonth', { price: formatEur(PRICES_CENTS.soloMonth) })}</li>
               </ul>
               {isPremium ? (
                 <p className="mt-6 text-sm font-semibold text-[var(--color-signal)]">
-                  Ya eres Premium
+                  {t('landing.alreadyPremium')}
                 </p>
               ) : (
                 <Link to="/premium" className="mt-6 inline-block">
                   <Button className="!bg-[var(--color-signal)] !text-[var(--color-ink)]">
-                    Ir a Premium
+                    {t('landing.goPremium')}
                   </Button>
                 </Link>
               )}
             </div>
             <div className="rounded-3xl bg-white/80 p-6 ring-1 ring-[var(--color-fog)] md:bg-[var(--color-panel)] md:text-white md:ring-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)] md:text-[var(--color-signal)]">
-                Pack Grupeta
+                {t('profile.grupeta')}
               </p>
               <ul className="mt-4 space-y-2 text-sm text-[var(--color-stone)] md:text-white/85">
-                <li>· {GRUPETA_SEAT_LIMIT} plazas Premium (tú + {GRUPETA_MEMBER_SEATS})</li>
-                <li>· Asignas emails tras el pago</li>
-                <li>· Mismas ventajas ilimitadas</li>
-                <li>· {ANNUAL_TRIAL_DAYS} días de prueba · {GRUPETA_PRICE_YEAR} €/año</li>
-                <li>· o {GRUPETA_PRICE_MONTH} €/mes</li>
+                <li>· {t('premium.g1', { total: GRUPETA_SEAT_LIMIT, n: GRUPETA_MEMBER_SEATS })}</li>
+                <li>· {t('premium.g2')}</li>
+                <li>· {t('landing.gr3')}</li>
+                <li>· {t('landing.gr4', { days: ANNUAL_TRIAL_DAYS, price: formatEur(PRICES_CENTS.grupetaYear) })}</li>
+                <li>· {t('landing.orMonth', { price: formatEur(PRICES_CENTS.grupetaMonth) })}</li>
               </ul>
               <Link to="/premium#grupeta" className="mt-6 inline-block">
                 <Button className="md:!bg-[var(--color-signal)] md:!text-[var(--color-ink)]">
-                  Ver Pack Grupeta
+                  {t('landing.seeGrupeta')}
                 </Button>
               </Link>
             </div>
@@ -261,28 +270,16 @@ export function LandingPage() {
 
       <section className="bg-[var(--color-panel)] px-4 py-16 text-white md:px-6">
         <div className="mx-auto max-w-6xl">
-          <h2 className="font-display text-3xl font-extrabold">Todo lo que necesitas para salir</h2>
+          <h2 className="font-display text-3xl font-extrabold">{t('landing.featTitle')}</h2>
           <p className="mt-2 max-w-2xl text-white/70">
-            Routing real, viento, elevación y exportación — sin mapas falsos.
+            {t('landing.featLead')}
           </p>
           <ul className="mt-10 grid gap-8 sm:grid-cols-2">
             {[
-              [
-                'Crear rutas',
-                'Motor ciclista afinado por modalidad y tipo de suelo, con idoneidad clara.',
-              ],
-              [
-                'Viento y elevación',
-                'Previsión de MET Norway sobre la línea y perfil de desnivel sincronizado con el mapa.',
-              ],
-              [
-                'Guardar y compartir',
-                'Tus recorridos en la nube, con enlace de solo lectura cuando quieras.',
-              ],
-              [
-                'GPS y GPX',
-                'Actividad en el móvil o exporta a OsmAnd, Organic Maps, Garmin Connect o Wahoo.',
-              ],
+              [t('landing.ft1'), t('landing.fd1')],
+              [t('landing.ft2'), t('landing.fd2')],
+              [t('landing.ft3'), t('landing.fd3')],
+              [t('landing.ft4'), t('landing.fd4')],
             ].map(([title, text]) => (
               <li key={title}>
                 <h3 className="font-display text-xl font-bold text-[var(--color-signal)]">{title}</h3>
@@ -295,10 +292,10 @@ export function LandingPage() {
 
       <section className="mx-auto max-w-3xl px-4 py-16 md:px-6">
         <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">
-          Preguntas frecuentes
+          {t('landing.faq')}
         </h2>
         <div className="mt-6 space-y-3">
-          {landingFaqs.map((item) => (
+          {faqs.map((item) => (
             <details
               key={item.q}
               className="group rounded-2xl bg-white/80 p-4 ring-1 ring-[var(--color-fog)]"
@@ -315,11 +312,11 @@ export function LandingPage() {
       <section className="px-4 pb-24 md:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 rounded-3xl bg-[var(--color-forest)] px-6 py-8 text-white md:flex-row md:items-center">
           <div>
-            <h2 className="font-display text-2xl font-extrabold">¿Listo para trazar tu salida?</h2>
-            <p className="mt-1 text-white/75">Abre el mapa y crea tu primera ruta en segundos.</p>
+            <h2 className="font-display text-2xl font-extrabold">{t('landing.ctaTitle')}</h2>
+            <p className="mt-1 text-white/75">{t('landing.ctaLead')}</p>
           </div>
           <Link to="/route-planner">
-            <Button>Crear una ruta</Button>
+            <Button>{t('landing.create')}</Button>
           </Link>
         </div>
       </section>
