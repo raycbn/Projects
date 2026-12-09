@@ -1664,6 +1664,17 @@ function importIndexId(externalId: string): string {
   return externalId.replace(/[/\\]/g, '_')
 }
 
+/** Polar no emite refresh token (el acceso dura años): basta con el access token. */
+export function isUsableGpsConnection(
+  provider: GpsProvider,
+  accessToken: string | undefined,
+  refreshToken: string | undefined,
+  expiresAt: number,
+): boolean {
+  if (!accessToken || !expiresAt) return false
+  return provider === 'polar' || Boolean(refreshToken)
+}
+
 export async function readGpsConnection(
   env: Env,
   uid: string,
@@ -1692,12 +1703,12 @@ export async function readGpsConnection(
     json.fields?.expiresAt?.integerValue ?? json.fields?.expiresAt?.doubleValue ?? 0,
   )
   const externalUserId = json.fields?.externalUserId?.stringValue || ''
-  if (!accessToken || !refreshToken || !expiresAt) return null
+  if (!isUsableGpsConnection(provider, accessToken, refreshToken, expiresAt)) return null
   return {
     provider,
     externalUserId,
-    accessToken,
-    refreshToken,
+    accessToken: accessToken as string,
+    refreshToken: refreshToken ?? '',
     expiresAt,
     scope: json.fields?.scope?.stringValue,
   }
