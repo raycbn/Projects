@@ -1,0 +1,62 @@
+name: PedalMap · pre-producción
+
+# Rama del rediseño → canal fijo «pre» de Firebase Hosting (datos reales, no toca live).
+on:
+  push:
+    branches: [claude/rediseno-pre]
+    paths: ["pedalmap/**", ".github/workflows/pedalmap-pre.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: pedalmap-pre
+  cancel-in-progress: true
+
+env:
+  VITE_PEDALMAP_API_URL: https://pedalmap-api.broken-dietician.workers.dev
+  VITE_ROUTING_PROXY_URL: https://pedalmap-api.broken-dietician.workers.dev
+  VITE_USE_ROUTING_PROXY: "true"
+  VITE_ROUTING_PROVIDER: composite
+  VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
+  VITE_PEDALMAP_STAGE: pre
+
+jobs:
+  deploy-pre:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      VITE_FIREBASE_API_KEY: "AIzaSyBVm-ldZ499JHm0_mt6bQUKX7C-F1tP7gY"
+      VITE_FIREBASE_AUTH_DOMAIN: "pedalmap-79b3a.firebaseapp.com"
+      VITE_FIREBASE_PROJECT_ID: "pedalmap-79b3a"
+      VITE_FIREBASE_STORAGE_BUCKET: "pedalmap-79b3a.firebasestorage.app"
+      VITE_FIREBASE_MESSAGING_SENDER_ID: "1024592974606"
+      VITE_FIREBASE_APP_ID: "1:1024592974606:web:0707aff628062d501b7d5f"
+      VITE_FIREBASE_MEASUREMENT_ID: "G-893WH8KX8L"
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: Projects, submodules: true }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Projects/pedalmap/package-lock.json
+      - name: Tests web
+        working-directory: Projects/pedalmap
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc -p tsconfig.app.json --noEmit
+          npx vitest run
+      - name: Build y deploy al canal «pre»
+        working-directory: Projects/pedalmap
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          bash scripts/build-production.sh
+          FT="npx -y firebase-tools@15.26.0"
+          $FT hosting:channel:deploy pre --expires 30d --project pedalmap-79b3a --json > "$RUNNER_TEMP/channel.json"
+          URL=$(node -e "const j=require(process.argv[1]);const r=j.result||{};const v=Object.values(r)[0]||{};console.log(v.url||'')" "$RUNNER_TEMP/channel.json")
+          test -n "$URL"
+          for p in / /route-planner /premium /fuel; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); echo "$p → $code"; test "$code" = "200"
+          done
+          echo "### Pre-producción: $URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "PRE_URL=$URL"
