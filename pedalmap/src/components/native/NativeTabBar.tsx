@@ -25,39 +25,27 @@ const ITEMS: Item[] = [
     end: true,
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
-        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-      </svg>
-    ),
-  },
-  {
-    to: '/route-planner',
-    label: 'nav.create',
-    icon: (
-      <svg viewBox="0 0 24 24" {...stroke}>
-        <circle cx="6" cy="18" r="2.5" />
-        <circle cx="18" cy="6" r="2.5" />
-        <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+        <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
       </svg>
     ),
   },
   {
     to: '/my-routes',
-    label: 'nav.myRoutes',
+    label: 'nav.routes',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
-        <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
-        <path d="M9 4v13.5M15 6.5V20" />
+        <path d="M4 19c4-8 8 0 16-12" />
+        <circle cx="4" cy="19" r="2" />
+        <circle cx="20" cy="7" r="2" />
       </svg>
     ),
   },
   {
-    to: '/fuel',
-    label: 'nav.fuel',
+    to: '/actividades',
+    label: 'nav.rides',
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
-        <path d="M8 3h8l-1 4H9z" />
-        <path d="M9 7v1.5a5 5 0 0 0-2 4V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6.5a5 5 0 0 0-2-4V7" />
-        <path d="M10 14h4" />
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
       </svg>
     ),
   },
@@ -67,46 +55,54 @@ const ITEMS: Item[] = [
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <circle cx="12" cy="8" r="4" />
-        <path d="M4 21a8 8 0 0 1 16 0" />
+        <path d="M4 21c1-5 15-5 16 0" />
       </svg>
     ),
   },
 ]
 
+function Tab({ item }: { item: Item }) {
+  const { t } = useT()
+  return (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      className="flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px]"
+    >
+      {({ isActive }) => (
+        <>
+          <span className={clsx('[&>svg]:h-[22px] [&>svg]:w-[22px]', isActive ? 'text-[var(--k-text)]' : 'text-[var(--k-mut)]')}>
+            {item.icon}
+          </span>
+          <span className={isActive ? 'font-bold text-[var(--k-text)]' : 'font-medium text-[var(--k-mut)]'}>
+            {t(item.label)}
+          </span>
+        </>
+      )}
+    </NavLink>
+  )
+}
+
+/** Barra inferior K: flotante, con REC (grabar salida) en el centro. Solo en la app nativa. */
 export function NativeTabBar() {
   const { t } = useT()
   return (
     <nav
-      className="native-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--color-fog)] bg-white safe-pb"
+      className="pmk native-tabbar fixed inset-x-4 bottom-3 z-40 grid h-[66px] grid-cols-5 items-center rounded-3xl border border-[var(--k-line)] bg-[var(--k-nav)] backdrop-blur-md safe-mb"
       aria-label={t('nav.mainNavigation')}
       data-testid="native-tabbar"
     >
-      {ITEMS.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          className="group flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 text-[11px] font-semibold"
-        >
-          {({ isActive }) => (
-            <>
-              <span
-                className={clsx(
-                  'flex h-8 w-14 items-center justify-center rounded-full transition-colors [&>svg]:h-6 [&>svg]:w-6',
-                  isActive
-                    ? 'bg-[var(--color-signal)] text-[var(--color-ink)]'
-                    : 'text-[var(--color-stone)]',
-                )}
-              >
-                {item.icon}
-              </span>
-              <span className={isActive ? 'text-[var(--color-forest)]' : 'text-[var(--color-stone)]'}>
-                {t(item.label)}
-              </span>
-            </>
-          )}
-        </NavLink>
-      ))}
+      <Tab item={ITEMS[0]} />
+      <Tab item={ITEMS[1]} />
+      <NavLink
+        to="/actividad"
+        aria-label={t('nav.record')}
+        className="-mt-[22px] flex size-[54px] items-center justify-center justify-self-center rounded-[18px] bg-[var(--k-fab)] shadow-[0_6px_18px_var(--k-fabShadow)]"
+      >
+        <span className="size-4 rounded-full bg-[var(--k-fabDot)] shadow-[0_0_0_4px_var(--k-fabRing)]" />
+      </NavLink>
+      <Tab item={ITEMS[2]} />
+      <Tab item={ITEMS[3]} />
     </nav>
   )
 }

@@ -398,6 +398,23 @@ export function HomeApp() {
             : t('home.signInStats')}
       </p>
 
+      <Link
+        to="/fuel"
+        className="mx-4 mt-3 flex items-center gap-3 rounded-3xl border border-[var(--k-line)] bg-[var(--k-card)] px-4 py-3"
+      >
+        <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-[var(--k-bg2)]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--k-acc)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M8 3h8l-1 4H9z" />
+            <path d="M9 7v1.5a5 5 0 0 0-2 4V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6.5a5 5 0 0 0-2-4V7" />
+          </svg>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-bold" style={grot}>{t('home.fuelTitle')}</span>
+          <span className="truncate text-xs text-[var(--k-mut)]">{t('home.fuelBody')}</span>
+        </span>
+        <span aria-hidden="true" className="text-[var(--k-mut)]">›</span>
+      </Link>
+
       {editGoal ? (
         <form
           className="mx-4 mt-2 flex items-end gap-2 rounded-2xl border border-[var(--k-line)] bg-[var(--k-card)] p-3"

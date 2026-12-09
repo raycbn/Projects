@@ -58,12 +58,7 @@ export function LandingPage() {
   )
   useJsonLd('landing', jsonLd)
 
-  // Pre-producción: en pantalla de móvil se ve el inicio de la app para poder revisarlo.
-  const native =
-    isNativeApp() ||
-    (import.meta.env.VITE_PEDALMAP_STAGE === 'pre' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(max-width: 767px)').matches === true)
+  const native = isNativeApp()
 
   return (
     <main className="pmk bg-[var(--k-bg)] text-[var(--k-text)]">

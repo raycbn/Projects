@@ -387,6 +387,11 @@ html.native .native-tabbar * {
   --k-hero: #12291f;
   --k-heroT: rgba(18, 41, 31, 0.75);
   --k-heroB: rgba(18, 41, 31, 0.97);
+  --k-nav: rgba(255, 255, 255, 0.95);
+  --k-fab: #0d3b2b;
+  --k-fabShadow: rgba(13, 59, 43, 0.25);
+  --k-fabDot: #e06a52;
+  --k-fabRing: rgba(255, 255, 255, 0.12);
 }
 @media (prefers-color-scheme: dark) {
   .pmk {
@@ -404,8 +409,15 @@ html.native .native-tabbar * {
     --k-hero: #0e1714;
     --k-heroT: rgba(14, 23, 20, 0.75);
     --k-heroB: rgba(14, 23, 20, 0.96);
+    --k-nav: rgba(21, 33, 28, 0.94);
+    --k-fab: #c8e27c;
+    --k-fabShadow: rgba(200, 226, 124, 0.18);
+    --k-fabDot: #d9654c;
+    --k-fabRing: rgba(14, 23, 20, 0.15);
   }
 }
 .pmk { --k-bg2: #e8eee9; }
 @media (prefers-color-scheme: dark) { .pmk { --k-bg2: #121d19; } }
 .font-k { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
+
+.safe-mb { margin-bottom: env(safe-area-inset-bottom, 0px); }
