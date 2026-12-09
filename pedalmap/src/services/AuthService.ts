@@ -3,7 +3,11 @@ import {
   EmailAuthProvider,
   GoogleAuthProvider,
   getRedirectResult,
+  isSignInWithEmailLink,
   linkWithCredential,
+  OAuthProvider,
+  sendSignInLinkToEmail,
+  signInWithEmailLink,
   linkWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -57,6 +61,20 @@ export function prefersGoogleRedirect(): boolean {
 /** Consume Firebase redirect result at most once per page load (React remounts). */
 let redirectCompletion: Promise<User | null> | null = null
 
+const EMAIL_LINK_STORAGE = 'pm_email_link'
+
+function errorCode(error: unknown): string {
+  return typeof error === 'object' && error && 'code' in error ? String((error as { code?: string }).code || '') : ''
+}
+
+function microsoftProvider(): OAuthProvider {
+  const provider = new OAuthProvider('microsoft.com')
+  provider.setCustomParameters({ prompt: 'select_account' })
+  provider.addScope('email')
+  provider.addScope('profile')
+  return provider
+}
+
 export function authErrorMessage(error: unknown, fallback: string): string {
   const code =
     typeof error === 'object' && error && 'code' in error
@@ -65,15 +83,22 @@ export function authErrorMessage(error: unknown, fallback: string): string {
   switch (code) {
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
-      return 'Inicio con Google cancelado.'
+      return 'Inicio de sesión cancelado.'
     case 'auth/popup-blocked':
-      return 'El navegador bloqueó la ventana de Google. Reinténtalo; usaremos redirección.'
+      return 'El navegador bloqueó la ventana de acceso. Reinténtalo; usaremos redirección.'
     case 'auth/unauthorized-domain':
       return 'Este dominio no está autorizado en Firebase Auth.'
     case 'auth/network-request-failed':
       return 'Sin conexión. Revisa la red e inténtalo de nuevo.'
     case 'auth/account-exists-with-different-credential':
-      return 'Ya existe una cuenta con este email usando otro método.'
+      return 'Ya existe una cuenta con este email usando otro método. Entra con ese método (por ejemplo Google o tu contraseña).'
+    case 'auth/operation-not-allowed':
+      return 'Este método de acceso aún no está activado.'
+    case 'auth/invalid-action-code':
+    case 'auth/expired-action-code':
+      return 'El enlace ha caducado o ya se usó. Pide uno nuevo.'
+    case 'auth/invalid-email':
+      return 'Revisa el email: no parece válido.'
     default:
       return fallback
   }
@@ -182,11 +207,96 @@ export class AuthService {
     return redirectCompletion
   }
 
+  /** Microsoft (cuentas personales y de trabajo). Web: popup, con redirección de respaldo. */
+  async signInMicrosoft(): Promise<User | null> {
+    track('signup_started', { method: 'microsoft', ...pendingAuthTrackProps() })
+    const auth = getFirebaseAuth()
+    const provider = microsoftProvider()
+    const current = auth.currentUser
+    if (current?.isAnonymous) {
+      try {
+        const linked = await linkWithPopup(current, provider)
+        await this.ensureProfile(linked.user)
+        trackSignupCompleted('microsoft_link')
+        return linked.user
+      } catch (error) {
+        const code = errorCode(error)
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') throw error
+        if (code === 'auth/operation-not-allowed') throw error
+        // Cuenta ya existente u otro fallo de enlace: entrar normalmente.
+      }
+    }
+    try {
+      const result = await signInWithPopup(auth, provider)
+      await this.ensureProfile(result.user)
+      trackSignupCompleted('microsoft')
+      return result.user
+    } catch (error) {
+      if (errorCode(error) === 'auth/popup-blocked') {
+        await signInWithRedirect(auth, provider)
+        return null
+      }
+      throw error
+    }
+  }
+
+  /** Envía un enlace para entrar sin contraseña. `continueUrl` es donde aterriza el enlace. */
+  async sendEmailSignInLink(email: string, continueUrl: string): Promise<void> {
+    track('signup_started', { method: 'email_link', ...pendingAuthTrackProps() })
+    await sendSignInLinkToEmail(getFirebaseAuth(), email.trim(), { url: continueUrl, handleCodeInApp: true })
+    try {
+      localStorage.setItem(EMAIL_LINK_STORAGE, email.trim())
+    } catch {
+      /* se pedirá el email al abrir el enlace */
+    }
+  }
+
+  isEmailSignInLink(link: string): boolean {
+    return isSignInWithEmailLink(getFirebaseAuth(), link)
+  }
+
+  /** Email guardado al pedir el enlace (mismo dispositivo/navegador). */
+  pendingEmailForLink(): string | null {
+    try {
+      return localStorage.getItem(EMAIL_LINK_STORAGE)
+    } catch {
+      return null
+    }
+  }
+
+  async completeEmailSignInLink(email: string, link: string): Promise<User> {
+    const auth = getFirebaseAuth()
+    const current = auth.currentUser
+    let user: User | null = null
+    if (current?.isAnonymous) {
+      try {
+        const linked = await linkWithCredential(current, EmailAuthProvider.credentialWithLink(email.trim(), link))
+        user = linked.user
+        trackSignupCompleted('email_link_link')
+      } catch (error) {
+        const code = errorCode(error)
+        if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') throw error
+      }
+    }
+    if (!user) {
+      const result = await signInWithEmailLink(auth, email.trim(), link)
+      user = result.user
+      trackSignupCompleted('email_link')
+    }
+    try {
+      localStorage.removeItem(EMAIL_LINK_STORAGE)
+    } catch {
+      /* nada */
+    }
+    await this.ensureProfile(user)
+    return user
+  }
+
   /** Exchange a Worker-minted custom token for a Firebase session (auth bridge return). */
-  async completeCustomToken(customToken: string): Promise<User> {
+  async completeCustomToken(customToken: string, method = 'google'): Promise<User> {
     const result = await signInWithCustomToken(getFirebaseAuth(), customToken)
     await this.ensureProfile(result.user)
-    trackSignupCompleted('google')
+    trackSignupCompleted(method)
     return result.user
   }
 

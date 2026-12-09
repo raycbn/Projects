@@ -32,6 +32,9 @@ import { LoginPage, RegisterPage, ForgotPasswordPage } from '@/pages/AuthPages'
 import { PrivacyPage, CookiesPage, TermsPage, DeleteAccountInfoPage } from '@/pages/LegalPages'
 import { SeoContentPage } from '@/pages/SeoContentPage'
 import { seoPages } from '@/content/seoPages'
+import { parseAppReturn } from '@/lib/appAuthHandoff'
+import { completeAppReturn } from '@/lib/appAuthComplete'
+import { postLoginPath } from '@/lib/pendingAuthAction'
 
 // Load application features only when their route is opened. This keeps the
 // logged-out landing page and the initial app shell independent of the map,
@@ -42,6 +45,8 @@ const PlannerDemoPage = lazy(() => import('@/pages/PlannerDemoPage').then((m) =>
 const ReadyRoutePage = lazy(() => import('@/pages/ReadyRoutePage').then((m) => ({ default: m.ReadyRoutePage })))
 const MyRoutesPage = lazy(() => import('@/pages/MyRoutesPage').then((m) => ({ default: m.MyRoutesPage })))
 const SorteoPage = lazy(() => import('@/pages/SorteoPage').then((m) => ({ default: m.SorteoPage })))
+const AuthAppBridgePage = lazy(() => import('@/pages/AuthAppBridgePage').then((m) => ({ default: m.AuthAppBridgePage })))
+const EmailLinkPage = lazy(() => import('@/pages/EmailLinkPage').then((m) => ({ default: m.EmailLinkPage })))
 const AuthBridgePage = lazy(() => import('@/pages/AuthBridgePage').then((m) => ({ default: m.AuthBridgePage })))
 const AndroidBetaPage = lazy(() => import('@/pages/AndroidBetaPage').then((m) => ({ default: m.AndroidBetaPage })))
 const RegaloPage = lazy(() => import('@/pages/RegaloPage').then((m) => ({ default: m.RegaloPage })))
@@ -93,6 +98,19 @@ function DeepLinkHandler() {
       // Deduplicate
       if (handledUrls.current.has(url)) {
         console.log('[deep-link] duplicate ignored=', url)
+        return
+      }
+
+      // Vuelta del login en el navegador (Microsoft / enlace por email): pedalmap://auth?ct=…
+      const cipher = parseAppReturn(url)
+      if (cipher) {
+        handledUrls.current.add(url)
+        void completeAppReturn(cipher)
+          .then(() => navigate(postLoginPath(), { replace: true }))
+          .catch((error) => {
+            console.warn('[deep-link] auth return failed', error)
+            window.alert('No se pudo completar el inicio de sesión. Vuelve a intentarlo desde «Entrar».')
+          })
         return
       }
 
@@ -223,6 +241,8 @@ export default function App() {
               <Route path="ciclista/:uid" element={<PublicCyclistPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="auth/bridge" element={<AuthBridgePage />} />
+              <Route path="auth/app" element={<AuthAppBridgePage />} />
+              <Route path="auth/enlace" element={<EmailLinkPage />} />
               <Route path="register" element={<RegisterPage />} />
               <Route path="sorteo" element={<RequireAuth><SorteoPage /></RequireAuth>} />
               <Route path="forgot-password" element={<ForgotPasswordPage />} />

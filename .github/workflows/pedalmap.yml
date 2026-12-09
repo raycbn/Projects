@@ -21,6 +21,8 @@ env:
   VITE_USE_ROUTING_PROXY: "true"
   VITE_ROUTING_PROVIDER: composite
   VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
+  # Métodos de acceso opcionales ya activados en Firebase Auth (p. ej. "microsoft,emailLink").
+  VITE_AUTH_PROVIDERS: ${{ vars.PEDALMAP_AUTH_PROVIDERS || '' }}
 
 jobs:
   test:

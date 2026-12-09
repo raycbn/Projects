@@ -7,6 +7,10 @@ import { authErrorMessage } from '@/services/AuthService'
 import { postLoginPath } from '@/lib/pendingAuthAction'
 import { safeAuthReturnPath } from '@/lib/authReturnPath'
 import { markSorteoSignup } from '@/lib/sorteoSignup'
+import { isAuthProviderEnabled } from '@/lib/authProviders'
+import { APP_AUTH_ORIGIN, browserLoginUrl, rememberHandoffKey } from '@/lib/appAuthHandoff'
+import { authService } from '@/services/AuthService'
+import { Capacitor } from '@capacitor/core'
 
 type Mode = 'login' | 'register' | 'forgot'
 
@@ -42,6 +46,58 @@ export function AuthForm({ mode }: AuthFormProps) {
   }, [fromSorteo])
 
   const visibleError = error || authError
+  const native = Capacitor.isNativePlatform()
+  const microsoftEnabled = isAuthProviderEnabled('microsoft')
+  const emailLinkEnabled = isAuthProviderEnabled('emailLink')
+
+  async function signInMicrosoft() {
+    setError(null)
+    clearAuthError()
+    if (fromSorteo) markSorteoSignup()
+    if (native) {
+      // Sin SDK nativo de Microsoft: se entra en el navegador y la sesión vuelve cifrada.
+      window.location.assign(browserLoginUrl('microsoft', rememberHandoffKey()))
+      return
+    }
+    setLoading(true)
+    try {
+      const user = await authService.signInMicrosoft()
+      if (user) navigate(afterAuthPath, { replace: true })
+    } catch (err) {
+      console.error(err)
+      setError(authErrorMessage(err, 'No se pudo iniciar sesión con Microsoft.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function sendMagicLink() {
+    setError(null)
+    clearAuthError()
+    setMessage(null)
+    if (!email.trim()) {
+      setError('Escribe tu email y te enviamos un enlace para entrar sin contraseña.')
+      return
+    }
+    if (fromSorteo) markSorteoSignup()
+    setLoading(true)
+    try {
+      const url = new URL('/auth/enlace', native ? APP_AUTH_ORIGIN : window.location.origin)
+      if (native) {
+        url.searchParams.set('app', '1')
+        url.searchParams.set('k', rememberHandoffKey())
+      } else if (returnPath) {
+        url.searchParams.set('return', returnPath)
+      }
+      await authService.sendEmailSignInLink(email, url.toString())
+      setMessage(`Te hemos enviado un enlace a ${email.trim()}. Ábrelo desde este móvil u ordenador para entrar.`)
+    } catch (err) {
+      console.error('[auth] email link', err)
+      setError(authErrorMessage(err, 'No se pudo enviar el enlace. Inténtalo de nuevo.'))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -146,6 +202,21 @@ export function AuthForm({ mode }: AuthFormProps) {
           >
             Continuar con Google
           </Button>
+          {microsoftEnabled ? (
+            <Button type="button" variant="secondary" className="w-full" disabled={loading} onClick={() => void signInMicrosoft()}>
+              Continuar con Microsoft
+            </Button>
+          ) : null}
+          {emailLinkEnabled ? (
+            <button
+              type="button"
+              className="w-full text-center text-sm font-semibold text-[var(--color-trail)] underline disabled:opacity-60"
+              disabled={loading}
+              onClick={() => void sendMagicLink()}
+            >
+              Sin contraseña: envíame un enlace al email
+            </button>
+          ) : null}
 
         </div>
       )}

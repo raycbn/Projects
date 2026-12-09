@@ -47,6 +47,8 @@ jobs:
       VITE_FIREBASE_MESSAGING_SENDER_ID: "1024592974606"
       VITE_FIREBASE_APP_ID: "1:1024592974606:web:0707aff628062d501b7d5f"
       VITE_FIREBASE_MEASUREMENT_ID: "G-893WH8KX8L"
+      # Métodos de acceso opcionales ya activados en Firebase Auth (p. ej. "microsoft,emailLink").
+      VITE_AUTH_PROVIDERS: ${{ vars.PEDALMAP_AUTH_PROVIDERS || '' }}
       VITE_ROUTING_PROVIDER: composite
       VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/liberty
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
