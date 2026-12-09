@@ -21,6 +21,7 @@ import {
 import { track } from '@/lib/analytics'
 import { canSaveRoute } from '@/services/EntitlementService'
 import { APP_LOCALE } from '@/lib/locale'
+import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -31,6 +32,7 @@ const MapView = lazy(() =>
  * (moving time, elev loss, grade, VAM, estimated power/kcal, km splits).
  */
 export function ActivityDetailPage() {
+  const { t } = useT()
   const { activityId = '' } = useParams()
   const navigate = useNavigate()
   const { user, profile, firebaseReady } = useAuth()
@@ -43,8 +45,8 @@ export function ActivityDetailPage() {
   const [hint, setHint] = useState<string | null>(null)
 
   usePageMeta({
-    title: activity ? `${activity.title} | PedalMap` : 'Actividad | PedalMap',
-    description: 'Análisis de tu salida: tiempo en movimiento, potencia estimada, VAM y splits.',
+    title: activity ? `${activity.title} | PedalMap` : `${t('activity.title')} | PedalMap`,
+    description: t('activity.metaDesc'),
     path: activityId ? `/actividades/${activityId}` : '/actividades',
   })
 
@@ -59,11 +61,11 @@ export function ActivityDetailPage() {
         const row = await activityRepository.getById(activityId)
         if (cancelled) return
         if (!row) {
-          setError('No encontramos esa actividad.')
+          setError(t('activity.notFound'))
           return
         }
         if (user && !user.isAnonymous && row.userId !== user.uid && row.isPublic !== true) {
-          setError('Esta actividad pertenece a otra cuenta.')
+          setError(t('activity.otherAccount'))
           return
         }
         // Public activities are readable by anyone (rules + opt-in). Private only by owner.
@@ -71,13 +73,13 @@ export function ActivityDetailPage() {
           row.isPublic !== true &&
           (!user || user.isAnonymous || row.userId !== user.uid)
         ) {
-          setError('Esta actividad no es pública.')
+          setError(t('activity.notPublic'))
           return
         }
         setActivity(row)
       } catch (err) {
         console.error('[activity detail]', err)
-        if (!cancelled) setError('No se pudo cargar la actividad.')
+        if (!cancelled) setError(t('activity.loadError'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -104,7 +106,7 @@ export function ActivityDetailPage() {
     return [
       {
         id: 'start',
-        name: 'Inicio',
+        name: t('planner.start'),
         kind: 'start',
         order: 0,
         position: { lng: start[0], lat: start[1] },
@@ -139,16 +141,16 @@ export function ActivityDetailPage() {
       )
       setHint(
         result === 'whatsapp'
-          ? 'WhatsApp abierto · tarjeta descargada'
+          ? t('activity.waOpened')
           : result === 'copied'
-            ? 'Mensaje copiado'
-            : 'Tarjeta lista',
+            ? t('activity.messageCopied')
+            : t('activity.cardReady'),
       )
       track('activity_shared', { via: 'whatsapp' })
     } catch (err) {
       closeWhatsAppPlaceholder(waWindow)
       console.error('[activity share]', err)
-      setHint('No se pudo compartir.')
+      setHint(t('activity.shareError'))
     } finally {
       setShareBusy(false)
     }
@@ -156,19 +158,19 @@ export function ActivityDetailPage() {
 
   async function handlePublishExplore() {
     if (!activity || !geometry || !user || user.isAnonymous) {
-      setHint('Inicia sesión para publicar en Explorar.')
+      setHint(t('activity.signInToPublish'))
       return
     }
     const entitlement = canSaveRoute(profile)
     if (!entitlement.ok) {
-      setHint('Has alcanzado el límite de rutas guardadas en Free.')
+      setHint(t('ready.freeLimit'))
       return
     }
     setPublishBusy(true)
     setHint(null)
     try {
       const draft: RouteDraft = {
-        title: activity.title || 'Salida publicada',
+        title: activity.title || t('activity.publishedDefault'),
         type: 'a_to_b',
         bikeType: activity.bikeType,
         preferences: [],
@@ -188,11 +190,11 @@ export function ActivityDetailPage() {
         },
       }
       const published = await routeRepository.publishForShare(user.uid, draft)
-      setHint(`Publicada en Explorar · /route/${published.shareSlug}`)
+      setHint(t('activity.published', { path: `/route/${published.shareSlug}` }))
       track('route_shared', { via: 'activity_publish', public: true })
     } catch (err) {
       console.error('[activity publish]', err)
-      setHint('No se pudo publicar. Revisa el límite Free de rutas guardadas.')
+      setHint(t('activity.publishError'))
     } finally {
       setPublishBusy(false)
     }
@@ -200,7 +202,7 @@ export function ActivityDetailPage() {
 
   async function handleDelete() {
     if (!activity || !user || user.isAnonymous || activity.userId !== user.uid) return
-    if (!confirm('¿Eliminar esta salida? No se puede deshacer.')) return
+    if (!confirm(t('activities.confirmDelete'))) return
     setDeleteBusy(true)
     try {
       await activityRepository.remove(activity.id, user.uid)
@@ -208,7 +210,7 @@ export function ActivityDetailPage() {
       navigate('/actividades', { replace: true })
     } catch (err) {
       console.error('[activity delete]', err)
-      setHint('No se pudo eliminar la salida.')
+      setHint(t('activities.deleteError'))
       setDeleteBusy(false)
     }
   }
@@ -226,7 +228,7 @@ export function ActivityDetailPage() {
       <main className="mx-auto max-w-3xl px-4 py-8">
         <p className="text-sm text-red-700">{error || 'Actividad no disponible.'}</p>
         <Link to="/actividades" className="mt-4 inline-block">
-          <Button variant="ghost">Volver</Button>
+          <Button variant="ghost">{t('common.back')}</Button>
         </Link>
       </main>
     )
@@ -240,7 +242,7 @@ export function ActivityDetailPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-            Salida guardada
+            {t('activity.saved')}
           </p>
           <h1 className="route-title mt-2">{activity.title}</h1>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
@@ -248,7 +250,7 @@ export function ActivityDetailPage() {
           </p>
         </div>
         <Link to="/actividades">
-          <Button variant="ghost">Historial</Button>
+          <Button variant="ghost">{t('activity.history')}</Button>
         </Link>
       </div>
 
@@ -258,7 +260,7 @@ export function ActivityDetailPage() {
           disabled={shareBusy}
           onClick={() => void handleWhatsAppShare()}
         >
-          {shareBusy ? 'Preparando…' : 'WhatsApp'}
+          {shareBusy ? t('nearby.preparing') : 'WhatsApp'}
         </Button>
         <Button
           variant="ghost"
@@ -278,10 +280,10 @@ export function ActivityDetailPage() {
               { alsoInstagram: true },
             )
               .then(() => {
-                setHint('Tarjeta descargada · abre Instagram y súbela a Stories')
+                setHint(t('activity.igCard'))
                 track('activity_shared', { via: 'instagram' })
               })
-              .catch(() => setHint('No se pudo preparar la tarjeta'))
+              .catch(() => setHint(t('activity.cardError')))
               .finally(() => setShareBusy(false))
           }}
         >
@@ -289,7 +291,7 @@ export function ActivityDetailPage() {
         </Button>
         {user && activity.userId === user.uid && activity.source === 'strava' ? (
           <span className="inline-flex min-h-11 items-center text-xs text-[var(--color-stone)]">
-            Importada de Strava: solo la ves tú (norma de Strava).
+            {t('activity.stravaPrivate')}
           </span>
         ) : user && activity.userId === user.uid ? (
           <Button
@@ -298,7 +300,7 @@ export function ActivityDetailPage() {
               const next = !activity.isPublic
               if (next && !profile?.notifications?.activitiesPublic) {
                 setHint(
-                  'Activa «Actividad pública» en Perfil antes de hacer pública esta salida.',
+                  t('activity.enablePublicFirst'),
                 )
                 return
               }
@@ -306,12 +308,12 @@ export function ActivityDetailPage() {
                 .setPublic(activity.id, next)
                 .then(() => {
                   setActivity({ ...activity, isPublic: next })
-                  setHint(next ? 'Salida pública en tu perfil' : 'Salida privada')
+                  setHint(next ? t('activity.nowPublic') : t('activity.nowPrivate'))
                 })
-                .catch(() => setHint('No se pudo cambiar la visibilidad'))
+                .catch(() => setHint(t('activity.visibilityError')))
             }}
           >
-            {activity.isPublic ? 'Hacer privada' : 'Hacer pública'}
+            {activity.isPublic ? t('routeCard.makePrivate') : t('routeCard.makePublic')}
           </Button>
         ) : null}
         {user && !user.isAnonymous && activity.userId === user.uid ? (
@@ -321,7 +323,7 @@ export function ActivityDetailPage() {
             disabled={deleteBusy}
             onClick={() => void handleDelete()}
           >
-            {deleteBusy ? 'Eliminando…' : 'Eliminar'}
+            {deleteBusy ? t('activity.deleting') : t('routeCard.delete')}
           </Button>
         ) : null}
         {user && !user.isAnonymous && geometry ? (
@@ -330,7 +332,7 @@ export function ActivityDetailPage() {
             disabled={publishBusy}
             onClick={() => void handlePublishExplore()}
           >
-            {publishBusy ? 'Publicando…' : 'Publicar en Explorar'}
+            {publishBusy ? t('activity.publishing') : t('activity.publish')}
           </Button>
         ) : null}
       </div>
@@ -340,7 +342,7 @@ export function ActivityDetailPage() {
         <Suspense
           fallback={
             <p className="flex h-full items-center justify-center text-sm text-[var(--color-stone)]">
-              Mapa…
+              {t('activity.mapLoading')}
             </p>
           }
         >
@@ -355,22 +357,21 @@ export function ActivityDetailPage() {
 
       <section className="mt-6">
         <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-          Más que lo básico
+          {t('activity.moreThanBasics')}
         </h2>
         <p className="mt-1 text-sm text-[var(--color-stone)]">
-          En Free: tiempo en movimiento, desnivel −, pendiente, VAM, potencia estimada, kcal y
-          splits por km — sin pagar análisis premium de terceros.
+          {t('activity.freeIncludes')}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Metric label="Distancia" value={formatDistance(s.distanceMeters)} />
+          <Metric label={t('summary.distance')} value={formatDistance(s.distanceMeters)} />
           <Metric
-            label="En movimiento"
+            label={t('activity.moving')}
             value={formatDuration(s.movingTimeSeconds ?? s.durationSeconds)}
           />
-          <Metric label="Tiempo total" value={formatDuration(s.durationSeconds)} />
-          <Metric label="Desnivel +" value={formatElevation(s.elevationGainMeters)} />
+          <Metric label={t('activity.totalTime')} value={formatDuration(s.durationSeconds)} />
+          <Metric label={t('activity.gain')} value={formatElevation(s.elevationGainMeters)} />
           <Metric
-            label="Desnivel −"
+            label={t('activity.loss')}
             value={
               s.elevationLossMeters !== undefined
                 ? formatElevation(-Math.abs(s.elevationLossMeters))
@@ -378,7 +379,7 @@ export function ActivityDetailPage() {
             }
           />
           <Metric
-            label="Vel. media"
+            label={t('activity.avgSpeed')}
             value={
               s.averageSpeedMetersPerSecond !== undefined
                 ? formatSpeedKmh(s.averageSpeedMetersPerSecond)
@@ -386,40 +387,40 @@ export function ActivityDetailPage() {
             }
           />
           <Metric
-            label="Vel. máx"
+            label={t('activity.maxSpeed')}
             value={
               s.maxSpeedMetersPerSecond !== undefined
                 ? formatSpeedKmh(s.maxSpeedMetersPerSecond)
                 : '—'
             }
           />
-          <Metric label="Potencia" value={power !== undefined ? `${power} W` : '—'} />
+          <Metric label={t('activity.power')} value={power !== undefined ? `${power} W` : '—'} />
           <Metric
             label="VAM"
             value={s.vamMetersPerHour !== undefined ? `${s.vamMetersPerHour} m/h` : '—'}
           />
           <Metric
-            label="Pend. media"
+            label={t('activity.avgGrade')}
             value={s.averageGradePercent !== undefined ? `${s.averageGradePercent} %` : '—'}
           />
           <Metric
-            label="Pend. máx"
+            label={t('activity.maxGrade')}
             value={s.maxGradePercent !== undefined ? `${s.maxGradePercent} %` : '—'}
           />
           <Metric
-            label="Energía"
+            label={t('activity.energy')}
             value={
               s.estimatedCaloriesKcal !== undefined ? `${s.estimatedCaloriesKcal} kcal` : '—'
             }
           />
           {s.averageHeartRateBpm !== undefined && (
-            <Metric label="FC media" value={`${s.averageHeartRateBpm} ppm`} />
+            <Metric label={t('activity.avgHr')} value={`${s.averageHeartRateBpm} ppm`} />
           )}
           {s.averageCadenceRpm !== undefined && (
-            <Metric label="Cadencia" value={`${s.averageCadenceRpm} rpm`} />
+            <Metric label={t('activity.cadence')} value={`${s.averageCadenceRpm} rpm`} />
           )}
           {s.coastingPercent !== undefined && (
-            <Metric label="Rodando suave" value={`${s.coastingPercent} %`} />
+            <Metric label={t('activity.coasting')} value={`${s.coastingPercent} %`} />
           )}
         </div>
       </section>
@@ -427,7 +428,7 @@ export function ActivityDetailPage() {
       {s.splits && s.splits.length > 0 && (
         <section className="mt-8">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-            Splits por km
+            {t('activity.splits')}
           </h2>
           <ul className="mt-3 divide-y divide-[var(--color-fog)]">
             {s.splits.map((split) => (
@@ -435,7 +436,7 @@ export function ActivityDetailPage() {
                 key={split.index}
                 className="flex items-center justify-between gap-3 py-2 text-sm"
               >
-                <span className="font-semibold text-[var(--color-forest)]">Km {split.index}</span>
+                <span className="font-semibold text-[var(--color-forest)]">{t('activity.km', { n: split.index })}</span>
                 <span className="text-[var(--color-stone)]">
                   {formatDuration(split.durationSeconds)} ·{' '}
                   {formatSpeedKmh(split.averageSpeedMetersPerSecond)}
@@ -451,7 +452,7 @@ export function ActivityDetailPage() {
 
       <div className="mt-8">
         <Link to="/actividad">
-          <Button>Nueva salida GPS</Button>
+          <Button>{t('activity.newGps')}</Button>
         </Link>
       </div>
       {!user || activity.userId !== user.uid ? (
