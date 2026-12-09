@@ -1,5 +1,6 @@
 import type { Difficulty, ElevationPoint, LatLng, RouteStats } from '@/domain/types'
 import { APP_LOCALE } from '@/lib/locale'
+import { t } from '@/i18n/i18n'
 
 const EARTH_RADIUS_M = 6371000
 
@@ -375,12 +376,12 @@ export function formatSpeedKmh(metersPerSecond: number, locale = APP_LOCALE): st
 export function difficultyLabel(difficulty: Difficulty): string {
   switch (difficulty) {
     case 'easy':
-      return 'Fácil'
+      return t('difficulty.easy')
     case 'moderate':
-      return 'Moderada'
+      return t('difficulty.moderate')
     case 'hard':
-      return 'Difícil'
+      return t('difficulty.hard')
     case 'expert':
-      return 'Experta'
+      return t('difficulty.expert')
   }
 }
