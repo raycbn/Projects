@@ -32,3 +32,12 @@ describe('Polar connection lookup', () => {
     expect(STORED_GPS_PROVIDERS).toContain('polar')
   })
 })
+
+describe('Polar stored token', () => {
+  it('accepts a Polar connection without refresh token, but not other providers', async () => {
+    const { isUsableGpsConnection } = await import('../firestore')
+    expect(isUsableGpsConnection('polar', 'tok', '', 2_000_000_000)).toBe(true)
+    expect(isUsableGpsConnection('wahoo', 'tok', '', 2_000_000_000)).toBe(false)
+    expect(isUsableGpsConnection('polar', '', '', 2_000_000_000)).toBe(false)
+  })
+})
