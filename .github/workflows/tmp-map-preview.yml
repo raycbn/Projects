@@ -8,22 +8,18 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Render
+      - name: Autorizar dominio de pre-producción
         working-directory: tools/map-preview
         run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npm init -y >/dev/null
-          npm i playwright@1.49.1 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
-          node shoot.mjs
-      - name: Commit screenshots
-        run: |
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add -f tools/map-preview/out/*.png
-          git commit -m "tmp: map preview screenshots [skip ci]"
-          git push
+          npm i google-auth-library@9 >/dev/null
+          node authdomain.mjs
