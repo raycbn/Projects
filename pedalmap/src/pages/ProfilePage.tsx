@@ -29,6 +29,7 @@ import { stripeService } from '@/services/StripeService'
 import { canPurchaseInApp } from '@/lib/storePolicy'
 import { isPlayBillingAvailable, PLAY_MANAGE_SUBSCRIPTION_URL } from '@/services/PlayBillingService'
 import { isNativeApp } from '@/lib/platform'
+import { toDateOrNull } from '@/lib/toDate'
 import { getBikeModality } from '@/lib/bikeSurfaceProfile'
 import { LinkRow, SettingsGroup, Toast, ToggleRow } from '@/components/profile/SettingsUi'
 import { BlockedUsersSettings } from '@/components/profile/BlockedUsersSettings'
@@ -406,9 +407,10 @@ export function ProfilePage() {
   const isPremium = trialing || profile?.plan === 'premium'
   const native = isNativeApp()
   const registered = Boolean(user && !user.isAnonymous)
-  const memberSince = profile?.createdAt
-    ? new Date(profile.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
-    : null
+  const memberSince =
+    toDateOrNull(profile?.createdAt)?.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) ??
+    toDateOrNull(user?.metadata?.creationTime)?.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) ??
+    null
 
   if (!user) {
     return (
@@ -785,7 +787,7 @@ export function ProfilePage() {
               icon={isPremium ? '⭐' : '🚲'}
               label={
                 trialing
-                  ? `Prueba Premium${trialEnd ? ` · hasta ${new Date(trialEnd).toLocaleDateString('es-ES')}` : ''}`
+                  ? `Prueba Premium${toDateOrNull(trialEnd) ? ` · hasta ${toDateOrNull(trialEnd)!.toLocaleDateString('es-ES')}` : ''}`
                   : isPremium
                     ? 'PedalMap Premium activo'
                     : 'Plan Free'
