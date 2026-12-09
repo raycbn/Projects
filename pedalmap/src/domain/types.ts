@@ -206,6 +206,10 @@ export interface SavedRoute extends RouteDraft {
 export interface BikePreferences {
   bikeType: BikeType
   preferences: RoutePreference[]
+  /** Objetivo semanal de km del inicio (por defecto 100). */
+  weeklyGoalKm?: number
+  /** Reto mensual de desnivel positivo en metros (por defecto 5.000). */
+  monthlyClimbGoalM?: number
 }
 
 export type UserPlan = 'free' | 'premium'

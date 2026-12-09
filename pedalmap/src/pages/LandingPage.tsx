@@ -24,6 +24,8 @@ import { useT } from '@/i18n/i18n'
 import { formatEur } from '@/lib/money'
 import { PRICES_CENTS } from '@/lib/paywallValue'
 import type { MessageKey } from '@/i18n/messages/es'
+import { isNativeApp } from '@/lib/platform'
+import { HomeApp } from '@/components/home/HomeApp'
 
 export function LandingPage() {
   const { t } = useT()
@@ -56,8 +58,17 @@ export function LandingPage() {
   )
   useJsonLd('landing', jsonLd)
 
+  // Pre-producción: en pantalla de móvil se ve el inicio de la app para poder revisarlo.
+  const native =
+    isNativeApp() ||
+    (import.meta.env.VITE_PEDALMAP_STAGE === 'pre' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(max-width: 767px)').matches === true)
+
   return (
     <main>
+      {native ? <HomeApp /> : null}
+      {native ? null : (
       <section className="relative min-h-[88vh]">
         <div
           className="absolute inset-0 overflow-hidden bg-cover bg-center"
@@ -117,6 +128,7 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
         <h2 className="font-display text-3xl font-extrabold text-[var(--color-forest)]">{t('gift.howTitle')}</h2>

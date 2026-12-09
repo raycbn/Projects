@@ -6,6 +6,7 @@ import { usePlanner } from '@/app/PlannerContext'
 import { useAuth } from '@/app/AuthContext'
 import { routeRepository } from '@/services/RouteRepository'
 import { stashReadyRoute } from '@/lib/readyRouteHandoff'
+import { applyPlannerPreset, isPlannerPreset } from '@/lib/plannerPresets'
 
 export function RoutePlannerPage() {
   usePageMeta({
@@ -17,7 +18,28 @@ export function RoutePlannerPage() {
 
   const [params] = useSearchParams()
   const { firebaseReady } = useAuth()
-  const { setDraftFromImport, startEditing, clearRoute } = usePlanner()
+  const {
+    setDraftFromImport,
+    startEditing,
+    clearRoute,
+    bikeType,
+    setRouteType,
+    setCircularDistanceMeters,
+    setPreferences,
+    setBikeType,
+  } = usePlanner()
+
+  // Arranques rápidos del inicio (?preset=una-hora|sin-trafico|llano|gravel)
+  useEffect(() => {
+    const preset = params.get('preset')
+    if (!isPlannerPreset(preset)) return
+    applyPlannerPreset(preset, { bikeType, setRouteType, setCircularDistanceMeters, setPreferences, setBikeType })
+    const next = new URLSearchParams(params)
+    next.delete('preset')
+    const qs = next.toString()
+    window.history.replaceState({}, '', qs ? `?${qs}` : window.location.pathname)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params])
 
   // Support Mis rutas → Editar (?routeId=&edit=1)
   useEffect(() => {

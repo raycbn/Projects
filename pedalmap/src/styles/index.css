@@ -370,3 +370,39 @@ html.native .native-tabbar * {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Rediseño K: tokens del inicio (siguen el tema claro/oscuro del móvil). */
+.pmk {
+  --k-bg: #f1f4f1;
+  --k-card: #ffffff;
+  --k-line: #e3e9e5;
+  --k-line2: #d3ddd6;
+  --k-text: #0b1a13;
+  --k-mut: #5b6d64;
+  --k-acc: #2f9b6a;
+  --k-acc2: #2f9b6a;
+  --k-ring: #2f9b6a;
+  --k-btn: #0d3b2b;
+  --k-btnText: #e9f3cf;
+  --k-hero: #12291f;
+  --k-heroT: rgba(18, 41, 31, 0.75);
+  --k-heroB: rgba(18, 41, 31, 0.97);
+}
+@media (prefers-color-scheme: dark) {
+  .pmk {
+    --k-bg: #0e1714;
+    --k-card: #15211c;
+    --k-line: #22302a;
+    --k-line2: #2c3b34;
+    --k-text: #e3ebe6;
+    --k-mut: #93a69b;
+    --k-acc: #8fcf9f;
+    --k-acc2: #8fcf9f;
+    --k-ring: #c8e27c;
+    --k-btn: #c8e27c;
+    --k-btnText: #0e1714;
+    --k-hero: #0e1714;
+    --k-heroT: rgba(14, 23, 20, 0.75);
+    --k-heroB: rgba(14, 23, 20, 0.96);
+  }
+}
