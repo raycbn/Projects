@@ -18,7 +18,7 @@
     else if (l.type === 'fill' && /building/.test(id)) { p['fill-color'] = C.building; delete p['fill-outline-color']; p['fill-opacity'] = 1 }
     else if (l.type === 'fill' && /wood|forest|park|grass|scrub|meadow|nature|landcover/.test(id)) { p['fill-color'] = C.park; p['fill-opacity'] = 1; delete p['fill-outline-color'] }
     else if (l.type === 'fill') { p['fill-color'] = C.land; delete p['fill-outline-color'] }
-    else if (l.type === 'line' && /boundary/.test(id)) p['line-color'] = C.boundary
+    else if (l.type === 'line' && /boundary/.test(id)) { p['line-color'] = C.boundary; p['line-opacity'] = 0.35 }
     else if (l.type === 'line' && /casing/.test(id)) p['line-color'] = C.roadCase
     else if (l.type === 'line' && /motorway|trunk|primary/.test(id)) p['line-color'] = C.roadMain
     else if (l.type === 'line') p['line-color'] = C.road
@@ -32,12 +32,12 @@
   style.layers.splice(firstRoad, 0, { id:'pm-hs', type:'hillshade', source:'pmdem', paint:{ 'hillshade-shadow-color':C.hs.shadow, 'hillshade-highlight-color':C.hs.highlight, 'hillshade-accent-color':C.hs.accent, 'hillshade-exaggeration':C.hs.ex } })
   const map = new maplibregl.Map({ container:'map', style, bounds:D.bounds, fitBoundsOptions:{ padding:{ top:112, bottom:56, left:34, right:74 } }, interactive:false, attributionControl:false, preserveDrawingBuffer:true })
   map.on('load', () => {
-    const segs = { type:'FeatureCollection', features: D.segments.map(s => ({ type:'Feature', properties:{ col:C.slope[s.c] }, geometry:{ type:'LineString', coordinates:s.coords } })) }
+    const segs = { type:'FeatureCollection', features: D.segments.map(s => ({ type:'Feature', properties:{ col:C.slope[s.c], c:s.c }, geometry:{ type:'LineString', coordinates:s.coords } })) }
     const full = { type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:D.line } }
     map.addSource('pm-full', { type:'geojson', data:full })
     map.addSource('pm-segs', { type:'geojson', data:segs })
     map.addLayer({ id:'pm-casing', type:'line', source:'pm-full', layout:{ 'line-join':'round', 'line-cap':'round' }, paint:{ 'line-color':C.casing, 'line-width':10 } })
-    map.addLayer({ id:'pm-route', type:'line', source:'pm-segs', layout:{ 'line-join':'round', 'line-cap':'round' }, paint:{ 'line-color':['get','col'], 'line-width':5.5 } })
+    map.addLayer({ id:'pm-route', type:'line', source:'pm-segs', layout:{ 'line-join':'round', 'line-cap':'round', 'line-sort-key':['get','c'] }, paint:{ 'line-color':['get','col'], 'line-width':5.5 } })
     map.addSource('pm-km', { type:'geojson', data:{ type:'FeatureCollection', features: D.kms.map(k => ({ type:'Feature', properties:{ t:String(k.km) }, geometry:{ type:'Point', coordinates:k.c } })) } })
     map.addLayer({ id:'pm-km-c', type:'circle', source:'pm-km', paint:{ 'circle-radius':10, 'circle-color':C.kmBg, 'circle-stroke-color':C.kmLine, 'circle-stroke-width':1 } })
     map.addLayer({ id:'pm-km-t', type:'symbol', source:'pm-km', layout:{ 'text-field':['get','t'], 'text-font':['Noto Sans Bold'], 'text-size':9, 'text-allow-overlap':true }, paint:{ 'text-color':C.kmText } })

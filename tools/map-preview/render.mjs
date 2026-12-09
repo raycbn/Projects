@@ -20,14 +20,14 @@ const hr = hres.range_height
 const dist = hr.map(x => x[0]), elev = hr.map(x => x[1] ?? 0)
 const km = dist.at(-1) / 1000
 // smooth elevation
-const sm = elev.map((_, i) => { let s = 0, n = 0; for (let j = i-3; j <= i+3; j++) if (elev[j] != null) { s += elev[j]; n++ } return s / n })
+const sm = elev.map((_, i) => { let s = 0, n = 0; for (let j = i-8; j <= i+8; j++) if (elev[j] != null) { s += elev[j]; n++ } return s / n })
 let gain = 0; for (let i = 1; i < sm.length; i++) if (sm[i] > sm[i-1]) gain += sm[i] - sm[i-1]
 const cls = g => g < 3 ? 0 : g < 6 ? 1 : g < 9 ? 2 : 3
 // segments every ~250 m
 const segments = [], profile = [{ d:0, h:sm[0], c:0 }]
 let s0 = 0
 for (let i = 1; i < rs.length; i++) {
-  if (dist[i] - dist[s0] >= 250 || i === rs.length - 1) {
+  if (dist[i] - dist[s0] >= 400 || i === rs.length - 1) {
     const g = (sm[i] - sm[s0]) / Math.max(dist[i] - dist[s0], 1) * 100, c = cls(g)
     segments.push({ c, coords: rs.slice(s0, i + 1) }); profile.push({ d: dist[i] / 1000, h: sm[i], c }); s0 = i } }
 const kms = []; for (let k = 10; k < km; k += 10) { const i = dist.findIndex(d => d >= k * 1000); kms.push({ km:k, c: rs[i] }) }
@@ -36,7 +36,7 @@ const topI = sm.indexOf(Math.max(...sm))
 let lowI = 0; for (let i = 0; i < topI; i++) if (sm[i] < sm[lowI]) lowI = i
 const climbKm = (dist[topI] - dist[lowI]) / 1000, climbG = (sm[topI] - sm[lowI]) / (dist[topI] - dist[lowI]) * 100
 const lons = rs.map(p => p[0]), lats = rs.map(p => p[1])
-const data = { line: rs, segments, kms, profile, km, top: rs[topI], me: rs[dist.findIndex(d => d >= 12000)],
+const data = { line: rs, segments, kms, profile, km, top: rs[topI], me: rs[dist.findIndex(d => d >= 5000)],
   bounds: [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
   climb: { x: ((dist[lowI] + dist[topI]) / 2) / dist.at(-1), label: `${climbG.toFixed(1).replace('.', ',')}% · ${Math.round(climbKm)} km` } }
 const fmt = n => Math.round(n).toLocaleString('es-ES')
