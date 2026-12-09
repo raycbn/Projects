@@ -198,4 +198,221 @@ export const seoPagesIntl: SeoPageContent[] = [
       { to: '/route-planner', label: 'Abrir el planificador' },
     ],
   },
+  {
+    path: '/fr/mont-ventoux-velo',
+    lang: 'fr',
+    kind: 'city',
+    title: 'Mont Ventoux à vélo : Bédoin, Malaucène, Sault | PedalMap',
+    description:
+      'Préparez l’ascension du Mont Ventoux par Bédoin, Malaucène ou Sault : pentes kilomètre par kilomètre, vent au sommet et GPX.',
+    heading: 'Mont Ventoux à vélo',
+    body: [
+      'Le Géant de Provence se gravit par trois versants : Bédoin (le plus célèbre, avec la forêt puis le désert de cailloux), Malaucène (aussi exigeant) et Sault (le plus régulier).',
+      'PedalMap trace l’approche depuis votre hébergement, détecte la montée et affiche la pente moyenne et maximale de chaque kilomètre.',
+      'Le mistral peut souffler très fort au sommet : regardez le vent prévu selon votre sens de roulage et la meilleure fenêtre de départ avant de partir.',
+    ],
+    related: [
+      { to: '/fr/itineraires-velo-alpes', label: 'Cols des Alpes' },
+      { to: '/fr/cols-pyrenees-velo', label: 'Cols des Pyrénées' },
+    ],
+  },
+  {
+    path: '/fr/cols-pyrenees-velo',
+    lang: 'fr',
+    kind: 'city',
+    title: 'Cols des Pyrénées à vélo : Tourmalet, Aubisque, Peyresourde | PedalMap',
+    description:
+      'Préparez le Tourmalet, l’Aubisque, le Soulor ou Peyresourde : dénivelé, pentes par kilomètre, vent et GPX.',
+    heading: 'Cols des Pyrénées à vélo',
+    body: [
+      'Le Tourmalet par Luz-Saint-Sauveur ou Sainte-Marie-de-Campan, l’Aubisque et le Soulor, Peyresourde, Aspin : les grands cols pyrénéens s’enchaînent facilement en boucle.',
+      'PedalMap détaille chaque ascension kilomètre par kilomètre et calcule le vent prévu selon votre sens de roulage.',
+      'Côté espagnol et andorran, PedalMap couvre aussi le Portalet, Envalira ou le coll de la Gallina.',
+    ],
+    related: [
+      { to: '/ca/rutes-bicicleta-andorra', label: 'Andorre' },
+      { to: '/fr/mont-ventoux-velo', label: 'Mont Ventoux' },
+    ],
+  },
+  {
+    path: '/pt/rotas-bicicleta-porto-douro',
+    lang: 'pt',
+    kind: 'city',
+    title: 'Rotas de bicicleta no Porto e no Douro | PedalMap',
+    description:
+      'Planeia rotas de bicicleta pelo Porto, a marginal até Matosinhos e o vale do Douro: desnível, vento e GPX.',
+    heading: 'Rotas de bicicleta no Porto e no Douro',
+    body: [
+      'A marginal do Porto até à Foz e Matosinhos é a saída plana clássica; o vento do Atlântico decide se o regresso é fácil ou duro.',
+      'Para mais desnível, o vale do Douro oferece estradas entre vinhas com subidas longas e regulares. O PedalMap deteta cada subida e mostra a inclinação por quilómetro.',
+      'Exporta o GPX para o teu GPS e vê onde há água e onde comer ao longo do percurso.',
+    ],
+    related: [
+      { to: '/pt/rotas-bicicleta-lisboa', label: 'Lisboa e Sintra' },
+      { to: '/pt/rotas-bicicleta-algarve', label: 'Algarve' },
+    ],
+  },
+  {
+    path: '/pt/rotas-bicicleta-algarve',
+    lang: 'pt',
+    kind: 'city',
+    title: 'Rotas de bicicleta no Algarve: costa e serra de Monchique | PedalMap',
+    description:
+      'Planeia rotas de bicicleta no Algarve: a costa, a ecovia e a subida à Fóia na serra de Monchique, com desnível e GPX.',
+    heading: 'Rotas de bicicleta no Algarve',
+    body: [
+      'O Algarve é um destino de inverno para ciclistas: estradas junto à costa, a Ecovia do Litoral e o interior serrano.',
+      'A subida à Fóia, o ponto mais alto da serra de Monchique, é o grande desafio da região. O PedalMap mostra a inclinação quilómetro a quilómetro.',
+      'Com o perfil gravel encontras caminhos de terra no barrocal; com estrada ficas no alcatrão.',
+    ],
+    related: [{ to: '/pt/rotas-bicicleta-porto-douro', label: 'Porto e Douro' }],
+  },
+  {
+    path: '/pt/rotas-de-bike-rio-de-janeiro',
+    lang: 'pt',
+    kind: 'city',
+    title: 'Rotas de bike no Rio de Janeiro: orla, Vista Chinesa | PedalMap',
+    description:
+      'Monte rotas de bike no Rio: ciclovias da orla, Lagoa, Vista Chinesa e Floresta da Tijuca, com altimetria e GPX.',
+    heading: 'Rotas de bike no Rio de Janeiro',
+    body: [
+      'A ciclovia da orla (Leme, Copacabana, Ipanema, Leblon) e a volta da Lagoa Rodrigo de Freitas são o pedal plano do dia a dia.',
+      'Para subir, a Vista Chinesa e as estradas da Floresta da Tijuca. O PedalMap detecta cada subida e mostra a inclinação por quilômetro.',
+      'Exporte o GPX e veja pontos de água e onde comer no percurso.',
+    ],
+    related: [{ to: '/pt/rotas-de-bike-sao-paulo', label: 'São Paulo' }],
+  },
+  {
+    path: '/rutas-bicicleta-buenos-aires',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Buenos Aires: bicisendas y Costanera | PedalMap',
+    description:
+      'Planificá rutas en bici en Buenos Aires: bicisendas, Costanera, Palermo y salidas a zona norte, con altimetría y GPX.',
+    heading: 'Rutas en bici en Buenos Aires',
+    body: [
+      'La red de bicisendas de la ciudad, los bosques de Palermo y la Costanera son ideales para rodar con el perfil urbana.',
+      'Para salir de ruta, la zona norte y el camino hacia el Delta suman kilómetros llanos; el viento manda, así que revisá el viento previsto según tu sentido.',
+      'Exportá el GPX a tu Garmin o Wahoo y mirá dónde hay agua y dónde comer en el recorrido.',
+    ],
+    related: [
+      { to: '/rutas-bicicleta-mendoza', label: 'Mendoza' },
+      { to: '/rutas-bicicleta-santiago-de-chile', label: 'Santiago de Chile' },
+    ],
+  },
+  {
+    path: '/rutas-bicicleta-mendoza',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Mendoza: Villavicencio, Potrerillos | PedalMap',
+    description:
+      'Planificá rutas en bici en Mendoza: los caracoles de Villavicencio, Potrerillos y los caminos del vino, con altimetría y GPX.',
+    heading: 'Rutas en bici en Mendoza',
+    body: [
+      'Mendoza combina caminos entre viñedos con grandes subidas hacia la cordillera: los caracoles de Villavicencio y la ruta a Potrerillos son clásicos.',
+      'PedalMap detecta cada subida y te muestra la pendiente kilómetro a kilómetro. En altura el clima cambia rápido: revisá el viento antes de salir.',
+    ],
+    related: [{ to: '/rutas-bicicleta-buenos-aires', label: 'Buenos Aires' }],
+  },
+  {
+    path: '/rutas-bicicleta-santiago-de-chile',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Santiago de Chile: Farellones, San Cristóbal | PedalMap',
+    description:
+      'Planifica rutas en bici en Santiago: cerro San Cristóbal, la subida a Farellones y el Cajón del Maipo, con altimetría y GPX.',
+    heading: 'Rutas en bici en Santiago de Chile',
+    body: [
+      'El cerro San Cristóbal es el entrenamiento de subida de la ciudad. Para algo más largo, Farellones por sus curvas o el Cajón del Maipo.',
+      'PedalMap detecta cada subida y muestra la pendiente por kilómetro, y calcula el viento según el sentido de tu ruta.',
+    ],
+    related: [{ to: '/rutas-bicicleta-buenos-aires', label: 'Buenos Aires' }],
+  },
+  {
+    path: '/rutas-bicicleta-medellin',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Medellín: Las Palmas, Santa Elena | PedalMap',
+    description:
+      'Planea rutas en bici en Medellín: el alto de Las Palmas, Santa Elena y el oriente antioqueño, con altimetría y GPX.',
+    heading: 'Rutas en bici en Medellín',
+    body: [
+      'Medellín es tierra de escaladores: el alto de Las Palmas, la subida a Santa Elena y las vías del oriente antioqueño.',
+      'PedalMap detecta cada subida y te da la pendiente kilómetro a kilómetro. Exporta el GPX y revisa los puntos de agua del recorrido.',
+    ],
+    related: [{ to: '/rutas-bicicleta-bogota', label: 'Bogotá' }],
+  },
+  {
+    path: '/rutas-bicicleta-lima',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Lima: Costa Verde y Pachacámac | PedalMap',
+    description:
+      'Planea rutas en bici en Lima: la Costa Verde, el malecón de Miraflores y las salidas al sur, con altimetría y GPX.',
+    heading: 'Rutas en bici en Lima',
+    body: [
+      'El malecón de Miraflores y la Costa Verde son la salida más conocida de Lima; hacia el sur, Pachacámac y la Panamericana suman kilómetros.',
+      'PedalMap te muestra el desnivel, el viento según tu sentido y los puntos de agua y comida cerca del recorrido.',
+    ],
+    related: [{ to: '/rutas-bicicleta-medellin', label: 'Medellín' }],
+  },
+  {
+    path: '/rutas-bicicleta-montevideo',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Montevideo: la Rambla y la costa | PedalMap',
+    description:
+      'Planificá rutas en bici en Montevideo: la Rambla, la costa este y las salidas por Canelones, con altimetría y GPX.',
+    heading: 'Rutas en bici en Montevideo',
+    body: [
+      'La Rambla de Montevideo recorre la costa durante kilómetros: perfecta para rodar con el perfil urbana o de ruta.',
+      'Hacia el este y por Canelones hay rutas tranquilas para sumar kilómetros. Con el viento del Río de la Plata, revisá el viento previsto según tu sentido.',
+    ],
+    related: [{ to: '/rutas-bicicleta-buenos-aires', label: 'Buenos Aires' }],
+  },
+  {
+    path: '/rutas-bicicleta-guadalajara-mexico',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Guadalajara: Vía RecreActiva, Chapala | PedalMap',
+    description:
+      'Planea rutas en bici en Guadalajara: la Vía RecreActiva, el bosque de la Primavera y la salida a Chapala, con altimetría y GPX.',
+    heading: 'Rutas en bici en Guadalajara',
+    body: [
+      'La Vía RecreActiva de los domingos y las ciclovías son el rodaje urbano de Guadalajara.',
+      'Para salir de ruta, el bosque de la Primavera o la carretera a Chapala. PedalMap detecta cada subida y muestra la pendiente por kilómetro.',
+    ],
+    related: [{ to: '/rutas-bicicleta-ciudad-de-mexico', label: 'Ciudad de México' }],
+  },
+  {
+    path: '/en/cycling-routes-portugal',
+    lang: 'en',
+    kind: 'city',
+    title: 'Cycling routes in Portugal: Lisbon, Sintra, Algarve, Douro | PedalMap',
+    description:
+      'Plan cycling routes in Portugal: Lisbon and Sintra, the Algarve and Monchique, Porto and the Douro valley. Elevation, wind and GPX.',
+    heading: 'Cycling routes in Portugal',
+    body: [
+      'Portugal is a year-round cycling destination: the coast road from Lisbon to Cascais and the Sintra hills, winter riding in the Algarve with the climb to Fóia, and long valley roads in the Douro.',
+      'PedalMap plans the route for your bike, shows every climb with its gradient per kilometre, and the forecast wind relative to your direction — the Atlantic wind decides a lot of rides here.',
+    ],
+    related: [
+      { to: '/en/cycling-route-planner', label: 'Cycling route planner' },
+      { to: '/en/cycling-routes-andorra-pyrenees', label: 'Andorra and the Pyrenees' },
+    ],
+  },
+  {
+    path: '/en/cycling-routes-andorra-pyrenees',
+    lang: 'en',
+    kind: 'city',
+    title: 'Cycling in Andorra and the Pyrenees: Envalira, Tourmalet | PedalMap',
+    description:
+      'Plan climbs in Andorra and the Pyrenees: Port d’Envalira, Coll de la Gallina, Tourmalet and Aubisque. Gradients, wind and GPX.',
+    heading: 'Cycling in Andorra and the Pyrenees',
+    body: [
+      'Andorra is a base for many pro riders: Port d’Envalira, Coll de la Gallina, Arcalís and Coll d’Ordino are all within a short ride. Across the border, the Tourmalet, Aubisque and Peyresourde.',
+      'PedalMap shows each climb kilometre by kilometre, plus wind and water stops along the route. Export the GPX to Garmin or Wahoo.',
+    ],
+    related: [{ to: '/en/cycling-routes-portugal', label: 'Cycling in Portugal' }],
+  },
 ]
