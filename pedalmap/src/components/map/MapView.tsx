@@ -1518,10 +1518,10 @@ export function MapView({
       {surfaceOverlay?.features?.length && !hasWindOverlay ? (
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-2 rounded-xl bg-white/90 px-2 py-1.5 text-[10px] text-[var(--color-forest)] shadow ring-1 ring-[var(--color-fog)]">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-[var(--color-forest)]" /> Asfalto
+            <span className="size-2 rounded-full bg-[var(--color-forest)]" /> {t('mapView.legendPaved')}
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-[#8b5a2b]" /> Tierra
+            <span className="size-2 rounded-full bg-[#8b5a2b]" /> {t('mapView.legendDirt')}
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-full bg-[#94a3b8]" /> ?
@@ -1530,11 +1530,11 @@ export function MapView({
       ) : null}
       {windCaption && (
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[min(88%,16rem)] rounded-xl bg-white/90 px-2.5 py-1.5 text-[10px] text-[var(--color-forest)] shadow-md ring-1 ring-[var(--color-fog)] sm:max-w-[min(92%,22rem)] sm:px-3 sm:py-2 sm:text-[11px]">
-          <p className="font-semibold">Viento en ruta</p>
+          <p className="font-semibold">{t('mapView.windTitle')}</p>
           <p className="text-[var(--color-stone)]">{windCaption}</p>
           <p className="mt-1 hidden text-[10px] text-[var(--color-stone)] sm:block">
-            Verde = cola · Azul = lateral · Naranja = cara
-            {showWindArrows ? ' · Flecha = hacia dónde sopla' : ''}
+            {t('mapView.windLegend')}
+            {showWindArrows ? ` · ${t('mapView.windArrow')}` : ''}
           </p>
         </div>
       )}

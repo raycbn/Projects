@@ -118,7 +118,7 @@ export function guidePoints(line: LatLng[], near: LatLng | null, maxPoints = MAX
 
 export class DiscoveryService {
   async currentPosition(timeoutMs = 10_000): Promise<LatLng> {
-    if (!('geolocation' in navigator)) throw new Error('Tu dispositivo no permite la ubicación.')
+    if (!('geolocation' in navigator)) throw new Error(t('plannerErr.noGeo'))
     return new Promise((resolve, reject) =>
       navigator.geolocation.getCurrentPosition(
         (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),

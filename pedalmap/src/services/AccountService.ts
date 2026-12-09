@@ -1,6 +1,7 @@
 import { getFirebaseAuth } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
 import { apiErrorMessage } from '@/i18n/apiError'
+import { t } from '@/i18n/i18n'
 
 export const ACCOUNT_DELETE_CONFIRMATION = 'ELIMINAR'
 
@@ -15,9 +16,9 @@ function apiBase(): string {
  */
 export async function deleteAccount(confirm: string): Promise<void> {
   const base = apiBase()
-  if (!base) throw new Error('El servicio no está disponible ahora mismo.')
+  if (!base) throw new Error(t('svcErr.unavailable'))
   const user = getFirebaseAuth().currentUser
-  if (!user) throw new Error('Debes iniciar sesión')
+  if (!user) throw new Error(t('apiErr.auth_required'))
   const token = await user.getIdToken(true)
   const res = await fetch(`${base}/account/delete`, {
     method: 'POST',

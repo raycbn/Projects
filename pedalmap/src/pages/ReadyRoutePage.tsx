@@ -1041,8 +1041,8 @@ export function ReadyRoutePage() {
                 className="w-full flex-col !py-3"
                 onClick={handleClick}
               >
-                <span className="text-sm font-semibold">Preparar nutrición e hidratación</span>
-                <span className="text-xs opacity-80">Plan personalizado para esta salida · con PedalMap Fuel</span>
+                <span className="text-sm font-semibold">{t('readyPage.fuelCta')}</span>
+                <span className="text-xs opacity-80">{t('readyPage.fuelCtaSub')}</span>
               </Button>
             )
           })()}

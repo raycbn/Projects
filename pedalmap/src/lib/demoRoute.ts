@@ -1,5 +1,6 @@
 import type { ElevationPoint, LatLng, RouteDraft } from '@/domain/types'
 import { buildStatsFromProfile, haversineMeters } from '@/lib/stats'
+import { t } from '@/i18n/i18n'
 
 /**
  * S05 · Planner de demostración sin cuenta.
@@ -108,7 +109,7 @@ export function demoRouteToDraft(raw: unknown): RouteDraft | null {
   const stats = buildStatsFromProfile(distanceMeters, profile, 'road')
 
   return {
-    title: `Ruta de ejemplo: ${file.start.name} → ${file.end.name}`,
+    title: t('routeTitle.demo', { from: file.start.name, to: file.end.name }),
     description: 'Ruta precalculada para probar PedalMap sin cuenta.',
     type: 'a_to_b',
     bikeType: 'road',

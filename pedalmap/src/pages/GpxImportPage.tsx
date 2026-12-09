@@ -5,8 +5,10 @@ import { parseGpx, importedGpxToDraft } from '@/lib/gpx'
 import { pickGpxFile } from '@/lib/documentPicker'
 import { usePlanner } from '@/app/PlannerContext'
 import { Button } from '@/components/ui/Button'
+import { useT } from '@/i18n/i18n'
 
 export function GpxImportPage() {
+  const { t } = useT()
   const navigate = useNavigate()
   const isNative = Capacitor.isNativePlatform()
   const { setDraftFromImport } = usePlanner()
@@ -20,7 +22,7 @@ export function GpxImportPage() {
       if (isNative) {
         const result = await pickGpxFile()
         if (!result) {
-          alert('No se seleccionó ningún archivo')
+          alert(t('gpxImport.noFile'))
           return
         }
         const imported = parseGpx(result.content)
@@ -42,7 +44,7 @@ export function GpxImportPage() {
               setDraftFromImport(draft)
               navigate('/route-planner')
             } catch {
-              alert('No se pudo importar el GPX. Comprueba que el archivo sea válido.')
+              alert(t('gpxImport.error'))
             }
           }
           reader.readAsText(file)
@@ -51,7 +53,7 @@ export function GpxImportPage() {
       }
     } catch (error) {
       console.error('[gpx import]', error)
-      setImportError('No se pudo importar el GPX. Comprueba que el archivo sea válido.')
+      setImportError(t('gpxImport.error'))
     } finally {
       setIsImporting(false)
     }
@@ -59,18 +61,18 @@ export function GpxImportPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Importar ruta GPX</h1>
+      <h1 className="text-2xl font-bold mb-4">{t('gpxImport.title')}</h1>
       {importError && (
         <div className="p-4 mb-4 text-red-700 bg-red-50 rounded border border-red-200">{importError}</div>
       )}
       <div className="space-y-4">
         <p className="text-muted-foreground">
           {isNative
-            ? 'Selecciona un archivo GPX desde tu dispositivo.'
-            : 'Selecciona un archivo GPX desde tu computadora.'}
+            ? t('gpxImport.pickDevice')
+            : t('gpxImport.pickComputer')}
         </p>
         <Button onClick={handlePickAndImport} disabled={isImporting} className="w-full">
-          {isImporting ? 'Importando...' : 'Seleccionar archivo GPX'}
+          {isImporting ? t('gpxImport.importing') : t('gpxImport.pick')}
         </Button>
       </div>
     </div>

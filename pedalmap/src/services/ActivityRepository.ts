@@ -25,6 +25,7 @@ import { getDb, isFirebaseConfigured } from '@/lib/firebase'
 import { computeActivityStats as computeRichActivityStats } from '@/lib/activityStats'
 import { computeElevationStats, CYCLING_ELEVATION_THRESHOLD_M, normalizeCyclingElevationProfile, pathDistanceMeters } from '@/lib/stats'
 import { stripUndefinedDeep } from '@/services/RouteRepository'
+import { t } from '@/i18n/i18n'
 
 function monthKeyNow(): string {
   const d = new Date()
@@ -163,7 +164,7 @@ export class ActivityRepository {
     const ref = doc(getDb(), 'activities', activityId)
     const snap = await getDoc(ref)
     if (!snap.exists() || snap.data().userId !== userId) {
-      throw new Error('No tienes permiso para eliminar esta salida')
+      throw new Error(t('perm.deleteRide'))
     }
     await deleteDoc(ref)
   }

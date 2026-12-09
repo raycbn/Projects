@@ -5,6 +5,7 @@ import {
   normalizeCyclingElevationProfile,
   pathDistanceMeters,
 } from '@/lib/stats'
+import { t } from '@/i18n/i18n'
 
 function escapeXml(value: string): string {
   return value
@@ -201,7 +202,7 @@ export function parseGpx(xml: string): ImportedGpx {
   const name =
     doc.querySelector('trk > name')?.textContent?.trim() ||
     doc.querySelector('metadata > name')?.textContent?.trim() ||
-    'Ruta importada'
+    t('routeTitle.imported')
   const description =
     doc.querySelector('trk > desc')?.textContent?.trim() ||
     doc.querySelector('metadata > desc')?.textContent?.trim() ||

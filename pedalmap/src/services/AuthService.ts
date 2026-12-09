@@ -31,6 +31,7 @@ import { applyPremiumAllowlist } from '@/lib/premiumAllowlist'
 import { utcMonthKey } from '@/lib/freemium'
 import { Capacitor } from '@capacitor/core'
 import { googleOAuthClientId } from '@/lib/googleIdentity'
+import { t } from '@/i18n/i18n'
 
 const googleProvider = new GoogleAuthProvider()
 googleProvider.setCustomParameters({ prompt: 'select_account' })
@@ -73,7 +74,7 @@ export function authErrorMessage(error: unknown, fallback: string): string {
     case 'auth/network-request-failed':
       return 'Sin conexión. Revisa la red e inténtalo de nuevo.'
     case 'auth/account-exists-with-different-credential':
-      return 'Ya existe una cuenta con este email usando otro método.'
+      return t('authForm.otherMethod')
     default:
       return fallback
   }

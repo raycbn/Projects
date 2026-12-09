@@ -218,7 +218,7 @@ export function ActivityDetailPage() {
   if (loading) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-sm text-[var(--color-stone)]">Cargando análisis…</p>
+        <p className="text-sm text-[var(--color-stone)]">{t('activity.loadingAnalysis')}</p>
       </main>
     )
   }
@@ -226,7 +226,7 @@ export function ActivityDetailPage() {
   if (error || !activity) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-sm text-red-700">{error || 'Actividad no disponible.'}</p>
+        <p className="text-sm text-red-700">{error || t('activity.unavailable')}</p>
         <Link to="/actividades" className="mt-4 inline-block">
           <Button variant="ghost">{t('common.back')}</Button>
         </Link>

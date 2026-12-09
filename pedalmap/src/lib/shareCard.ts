@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { formatDistance, formatDuration, formatElevation } from '@/lib/stats'
 import { canonicalizePublicRouteUrl } from '@/lib/share'
 import { shareRouteCardNative, shareRouteStoryNative } from '@/lib/nativeShare'
+import { t } from '@/i18n/i18n'
 
 /**
  * Render a square share card (PNG) for WhatsApp / native share.
@@ -13,7 +14,7 @@ export async function renderRouteShareCard(draft: RouteDraft, shareUrl?: string)
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas no disponible')
+  if (!ctx) throw new Error(t('shareCard.canvas'))
 
   const grad = ctx.createLinearGradient(0, 0, size, size)
   grad.addColorStop(0, '#0b241c')
@@ -39,14 +40,14 @@ export async function renderRouteShareCard(draft: RouteDraft, shareUrl?: string)
 
   const stats = draft.stats
   const rows: Array<[string, string]> = [
-    ['Distancia', formatDistance(stats.distanceMeters)],
-    ['Desnivel +', formatElevation(stats.elevationGainMeters)],
-    ['Tiempo', formatMinutes(stats.estimatedDurationSeconds)],
+    [t('roadbook.distance'), formatDistance(stats.distanceMeters)],
+    [t('shareCard.gain'), formatElevation(stats.elevationGainMeters)],
+    [t('shareCard.time'), formatMinutes(stats.estimatedDurationSeconds)],
   ]
   if (stats.surfaceStats?.suitability) {
-    rows.push(['Idoneidad', `${stats.surfaceStats.suitability.score}% · ${bikeLabel(draft.bikeType)}`])
+    rows.push([t('shareCard.suitability'), `${stats.surfaceStats.suitability.score}% · ${bikeLabel(draft.bikeType)}`])
   } else {
-    rows.push(['Bici', bikeLabel(draft.bikeType)])
+    rows.push([t('shareCard.bike'), bikeLabel(draft.bikeType)])
   }
 
   let y = 420
@@ -67,10 +68,10 @@ export async function renderRouteShareCard(draft: RouteDraft, shareUrl?: string)
   ctx.fillText(truncate(footer, 48), 72, size - 110)
   ctx.fillStyle = 'rgba(214,255,75,0.85)'
   ctx.font = '600 22px DM Sans, sans-serif'
-  ctx.fillText('Hecha con PedalMap · pedalmap.es', 72, size - 64)
+  ctx.fillText(t('shareCard.footer'), 72, size - 64)
 
   return await new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo generar la imagen'))), 'image/png')
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t('shareCard.imageError')))), 'image/png')
   })
 }
 
@@ -91,14 +92,14 @@ export function withShareUtm(url: string, medium = 'whatsapp'): string {
 export function buildRouteShareText(draft: RouteDraft, url: string): string {
   const shareUrl = withShareUtm(url)
   const lines = [
-    draft.title || 'Ruta PedalMap',
+    draft.title || t('shareCard.defaultTitle'),
     `${formatDistance(draft.stats.distanceMeters)} · ${formatElevation(draft.stats.elevationGainMeters)} · ${formatMinutes(draft.stats.estimatedDurationSeconds)} · ${bikeLabel(draft.bikeType)}`,
     '',
-    'Hecha con PedalMap · Hecho en España',
-    'Ábrela (mapa, desnivel y viento):',
+    t('shareCard.madeWith'),
+    t('shareCard.openIt'),
     shareUrl,
     '',
-    'Crea la tuya gratis → pedalmap.es',
+    t('shareCard.createYours'),
   ]
   return lines.join('\n')
 }
@@ -257,15 +258,11 @@ export async function shareRouteCard(
 function bikeLabel(bike: BikeType): string {
   switch (bike) {
     case 'road':
-      return 'Carretera'
     case 'mtb':
-      return 'MTB'
     case 'gravel':
-      return 'Gravel'
     case 'urban':
-      return 'Urbana'
     case 'ebike':
-      return 'E-bike'
+      return t(`bike.${bike}.label`)
     default:
       return bike
   }
@@ -407,7 +404,7 @@ export async function renderRouteStoryCard(draft: RouteDraft, shareUrl: string):
   canvas.width = w
   canvas.height = h
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas no disponible')
+  if (!ctx) throw new Error(t('shareCard.canvas'))
 
   const bg = ctx.createLinearGradient(0, 0, w, h)
   bg.addColorStop(0, '#0b241c')
@@ -469,13 +466,13 @@ export async function renderRouteStoryCard(draft: RouteDraft, shareUrl: string):
   } else {
     ctx.fillStyle = 'rgba(255,255,255,0.45)'
     ctx.font = '600 28px DM Sans, sans-serif'
-    ctx.fillText('Silueta no disponible', box.x + 48, box.y + box.h / 2)
+    ctx.fillText(t('shareCard.noOutline'), box.x + 48, box.y + box.h / 2)
   }
 
   const stats = [
-    ['Distancia', formatDistance(draft.stats.distanceMeters)],
-    ['Desnivel +', formatElevation(draft.stats.elevationGainMeters)],
-    ['Tiempo', formatMinutes(draft.stats.estimatedDurationSeconds)],
+    [t('roadbook.distance'), formatDistance(draft.stats.distanceMeters)],
+    [t('shareCard.gain'), formatElevation(draft.stats.elevationGainMeters)],
+    [t('shareCard.time'), formatMinutes(draft.stats.estimatedDurationSeconds)],
   ]
   let sx = 72
   const sy = 1220
@@ -496,14 +493,14 @@ export async function renderRouteStoryCard(draft: RouteDraft, shareUrl: string):
   const printed = displayShareUrl(withShareUtm(shareUrl, 'instagram'))
   ctx.fillStyle = 'rgba(255,255,255,0.55)'
   ctx.font = '600 22px DM Sans, sans-serif'
-  ctx.fillText('ENLACE (pégalo en la pegatina)', 72, 1480)
+  ctx.fillText(t('shareCard.linkSticker'), 72, 1480)
   ctx.fillStyle = '#d6ff4b'
   ctx.font = '700 28px Syne, DM Sans, sans-serif'
   wrapText(ctx, printed, 72, 1530, w - 144, 36)
 
   ctx.fillStyle = 'rgba(255,255,255,0.45)'
   ctx.font = '500 22px DM Sans, sans-serif'
-  ctx.fillText('Hecha con PedalMap · pedalmap.es', 72, 1840)
+  ctx.fillText(t('shareCard.footer'), 72, 1840)
 
   return await new Promise((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo generar la Story'))), 'image/png')

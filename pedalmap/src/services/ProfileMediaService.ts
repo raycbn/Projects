@@ -1,5 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { getDb, isFirebaseConfigured } from '@/lib/firebase'
+import { t } from '@/i18n/i18n'
 
 /**
  * Foto de perfil y portada sin Firebase Storage: la imagen se recorta y comprime
@@ -38,7 +39,7 @@ async function loadImage(file: Blob): Promise<HTMLImageElement> {
     img.decoding = 'async'
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve()
-      img.onerror = () => reject(new Error('No se pudo leer la imagen'))
+      img.onerror = () => reject(new Error(t('media.read')))
       img.src = url
     })
     return img
@@ -55,13 +56,13 @@ export async function compressImage(
   height: number,
   maxChars: number,
 ): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error('El archivo no es una imagen')
+  if (!file.type.startsWith('image/')) throw new Error(t('media.notImage'))
   const img = await loadImage(file)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('No se pudo procesar la imagen')
+  if (!ctx) throw new Error(t('media.process'))
   const { sx, sy, sw, sh } = coverCrop(img.naturalWidth, img.naturalHeight, width, height)
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height)
@@ -72,7 +73,7 @@ export async function compressImage(
     const url = canvas.toDataURL(type, quality)
     if (url.length <= maxChars) return url
   }
-  throw new ImageTooLargeError('La imagen es demasiado pesada incluso comprimida')
+  throw new ImageTooLargeError(t('media.tooBig'))
 }
 
 export class ProfileMediaService {
