@@ -28,6 +28,8 @@ export function HomeWebHero({ isPremium }: { isPremium: boolean }) {
           interactive={false}
           showTerrainToggle={false}
           terrain3d
+          hideControls
+          forceStyle="pm-dark"
           fitKey="hero-sample"
         />
       </Suspense>

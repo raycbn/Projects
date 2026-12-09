@@ -116,6 +116,10 @@ interface MapViewProps {
   onWaypointDrag?: (id: string, position: LatLng) => void
   className?: string
   fitKey?: string
+  /** Cabeceras decorativas: sin botones de zoom/pantalla completa/ubicación y créditos plegados. */
+  hideControls?: boolean
+  /** Fuerza un estilo concreto e ignora la elección del usuario (cabeceras con texto claro encima). */
+  forceStyle?: ResolvedMapStyle
 }
 
 const SURFACE_COLOR_EXPR: maplibregl.ExpressionSpecification = [
@@ -1131,6 +1135,8 @@ export function MapView({
   onWaypointDrag,
   className,
   fitKey,
+  hideControls = false,
+  forceStyle,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<Map | null>(null)
@@ -1154,7 +1160,7 @@ export function MapView({
     terrain3dProp !== undefined ? terrain3dProp : readMap3dPreference(true),
   )
   const showCycleNetworkRef = useRef(showCycleNetwork)
-  const resolvedStyleRef = useRef<ResolvedMapStyle>(resolveMapStyleChoice(getMapStyleChoice()))
+  const resolvedStyleRef = useRef<ResolvedMapStyle>(forceStyle ?? resolveMapStyleChoice(getMapStyleChoice()))
   const [styleChoice, setStyleChoiceState] = useState<MapStyleChoice>(getMapStyleChoice)
   const [stylePickerOpen, setStylePickerOpen] = useState(false)
   const hasWindOverlay = Boolean(windOverlay?.features?.length)
@@ -1196,15 +1202,22 @@ export function MapView({
         attributionControl: { compact: true },
       })
 
-      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-      map.addControl(new maplibregl.FullscreenControl(), 'top-right')
-      map.addControl(
-        new maplibregl.GeolocateControl({
-          positionOptions: { enableHighAccuracy: true },
-          trackUserLocation: false,
-        }),
-        'top-right',
-      )
+      if (!hideControls) {
+        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
+        map.addControl(new maplibregl.FullscreenControl(), 'top-right')
+        map.addControl(
+          new maplibregl.GeolocateControl({
+            positionOptions: { enableHighAccuracy: true },
+            trackUserLocation: false,
+          }),
+          'top-right',
+        )
+      } else {
+        const fold = () =>
+          container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
+        map.once('load', fold)
+        map.once('idle', fold)
+      }
 
       const paintFromRef = (fit: boolean) => {
         if (!map) return
@@ -1555,6 +1568,7 @@ export function MapView({
       raiseRouteOverlayLayers(m)
     }
     const apply = () => {
+      if (forceStyle) return
       const choice = getMapStyleChoice()
       setStyleChoiceState(choice)
       const next = resolveMapStyleChoice(choice)
@@ -1598,7 +1612,7 @@ export function MapView({
         role="application"
         aria-label={t('mapView.aria')}
       />
-      {interactive ? (
+      {interactive && !forceStyle ? (
         <div className="absolute bottom-14 right-3 z-10 flex flex-col items-end gap-2">
           {stylePickerOpen ? (
             <div

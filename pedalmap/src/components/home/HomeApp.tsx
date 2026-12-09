@@ -153,6 +153,8 @@ export function HomeApp() {
             interactive={false}
             showTerrainToggle={false}
             terrain3d
+            hideControls
+            forceStyle="pm-dark"
             fitKey={route?.id ?? 'home'}
           />
         </Suspense>
@@ -174,8 +176,9 @@ export function HomeApp() {
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-xs text-[#a9bcb1]">{t(greetingKey(now))}</span>
             <span className="truncate text-[17px] font-bold" style={grot}>
-              {firstName ? `${firstName} · ` : ''}
-              {t('home.level', { n: stats.level })} · {t(`home.levelName.${stats.level}` as MessageKey)}
+              {uid
+                ? `${firstName ? `${firstName} · ` : ''}${t('home.level', { n: stats.level })} · ${t(`home.levelName.${stats.level}` as MessageKey)}`
+                : 'PedalMap'}
             </span>
           </div>
           {stats.streakWeeks > 0 ? (
