@@ -4,7 +4,18 @@ import { setWorkerUrl } from 'maplibre-gl'
 import type { Map, MapMouseEvent, Marker } from 'maplibre-gl'
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson'
 import type { LatLng, RouteGeometry, Waypoint } from '@/domain/types'
-import { getMapStyleUrl, loadMapStyleSpec } from '@/lib/mapTiles'
+import {
+  MAP_STYLE_CHOICES,
+  MAP_STYLE_EVENT,
+  PM_STYLE_HILLSHADE,
+  buildMapStyle,
+  getMapStyleChoice,
+  isDarkMapStyle,
+  resolveMapStyleChoice,
+  setMapStyleChoice,
+  type MapStyleChoice,
+  type ResolvedMapStyle,
+} from '@/lib/mapStyles'
 import {
   MAP_HILLSHADE_LAYER_ID,
   MAP_HILLSHADE_SOURCE_ID,
@@ -20,6 +31,7 @@ import { POI_CATEGORY_STYLE, drawPoiIcon, poiIconId } from '@/lib/poiStyle'
 import { ROUTE_POI_CATEGORIES } from '@/domain/routePoiCatalog'
 import { homeCenter } from '@/lib/homeRegion'
 import { t } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 import { dataLabel } from '@/i18n/dataLabels'
 import { APP_LOCALE } from '@/lib/locale'
 
@@ -30,11 +42,33 @@ import { APP_LOCALE } from '@/lib/locale'
  */
 setWorkerUrl(`${import.meta.env.BASE_URL}assets/maplibre-gl-worker.mjs`)
 
-let cachedStyle: string | Record<string, unknown> | null = null
-async function resolveMapStyle(): Promise<string | Record<string, unknown>> {
-  if (cachedStyle) return cachedStyle
-  cachedStyle = await loadMapStyleSpec().catch(() => getMapStyleUrl())
-  return cachedStyle
+/** Asfalto en oscuro: claro para que se lea sobre el mapa grafito. */
+function applySurfaceTheme(map: Map, dark: boolean) {
+  if (!map.getLayer('route-surface-line')) return
+  try {
+    map.setPaintProperty('route-surface-line', 'line-color', [
+      'match',
+      ['get', 'kind'],
+      'paved',
+      dark ? '#e3ebe6' : '#0d3b2b',
+      'unpaved',
+      dark ? '#d9a066' : '#8b5a2b',
+      /* unknown */ '#94a3b8',
+    ])
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Los estilos PedalMap traen su propio relieve: no se duplica con el del 3D. */
+function syncHillshade(map: Map) {
+  if (map.getLayer(PM_STYLE_HILLSHADE) && map.getLayer(MAP_HILLSHADE_LAYER_ID)) {
+    try {
+      map.setLayoutProperty(MAP_HILLSHADE_LAYER_ID, 'visibility', 'none')
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /** Discrete wind colors — match() on string props is more reliable than float interpolate. */
@@ -636,6 +670,7 @@ export function setMapTerrainEnabled(map: Map, enabled: boolean) {
       map.setLayoutProperty(MAP_HILLSHADE_LAYER_ID, 'visibility', 'none')
     }
   }
+  syncHillshade(map)
   raiseRouteOverlayLayers(map)
 }
 
@@ -1119,6 +1154,9 @@ export function MapView({
     terrain3dProp !== undefined ? terrain3dProp : readMap3dPreference(true),
   )
   const showCycleNetworkRef = useRef(showCycleNetwork)
+  const resolvedStyleRef = useRef<ResolvedMapStyle>(resolveMapStyleChoice(getMapStyleChoice()))
+  const [styleChoice, setStyleChoiceState] = useState<MapStyleChoice>(getMapStyleChoice)
+  const [stylePickerOpen, setStylePickerOpen] = useState(false)
   const hasWindOverlay = Boolean(windOverlay?.features?.length)
   followUserRef.current = followUser
   geometryRef.current = geometry
@@ -1146,7 +1184,7 @@ export function MapView({
     let map: Map | null = null
     let ro: ResizeObserver | null = null
 
-    void resolveMapStyle().then((style) => {
+    void buildMapStyle(resolvedStyleRef.current).then((style) => {
       if (cancelled || !container) return
       map = new maplibregl.Map({
         container,
@@ -1175,6 +1213,7 @@ export function MapView({
         const ok = applyGeometry(map, geometryRef.current, shouldFit, terrain3dRef.current)
         if (shouldFit && ok && key) lastFittedKeyRef.current = key
         applySurfaceOverlay(map, surfaceRef.current)
+        applySurfaceTheme(map, isDarkMapStyle(resolvedStyleRef.current))
         applyWindOverlay(map, windRef.current)
         setWindArrowLayersVisible(map, showWindArrowsRef.current)
         ensureCycleNetworkLayer(map)
@@ -1492,6 +1531,57 @@ export function MapView({
     }
   }, [showUserLocation, followUser])
 
+  // Cambio de estilo de mapa (selector o tema del móvil en «Automático») sin perder capas.
+  useEffect(() => {
+    const reapplyAll = (m: Map) => {
+      try {
+        applyGeometry(m, geometryRef.current, false, terrain3dRef.current)
+        applyAlternateGeometries(m, altsRef.current)
+        applyManualRouteGeometries(m, manualRouteGeometriesRef.current)
+        applyManualDrawingGeometry(m, manualDrawingRef.current)
+        applySurfaceOverlay(m, surfaceRef.current)
+        applySurfaceTheme(m, isDarkMapStyle(resolvedStyleRef.current))
+        if (windRef.current?.features?.length && !m.getLayer('route-wind-segments')) rebuildWindLayers(m)
+        applyWindOverlay(m, windRef.current)
+        setWindArrowLayersVisible(m, showWindArrowsRef.current)
+        applyWaterOverlay(m, waterRef.current)
+        ensureCycleNetworkLayer(m)
+        setCycleNetworkVisible(m, showCycleNetworkRef.current)
+        void refreshCycleNetwork(m)
+        setMapTerrainEnabled(m, terrain3dRef.current)
+      } catch (err) {
+        console.warn('[maplibre] style swap', err)
+      }
+      raiseRouteOverlayLayers(m)
+    }
+    const apply = () => {
+      const choice = getMapStyleChoice()
+      setStyleChoiceState(choice)
+      const next = resolveMapStyleChoice(choice)
+      if (next === resolvedStyleRef.current) return
+      resolvedStyleRef.current = next
+      const m = mapRef.current
+      if (!m) return
+      void buildMapStyle(next).then((style) => {
+        if (mapRef.current !== m || resolvedStyleRef.current !== next) return
+        m.once('style.load', () => reapplyAll(m))
+        m.setStyle(style as maplibregl.StyleSpecification | string, { diff: false })
+      })
+    }
+    window.addEventListener(MAP_STYLE_EVENT, apply)
+    let mq: MediaQueryList | null = null
+    try {
+      mq = window.matchMedia('(prefers-color-scheme: dark)')
+      mq.addEventListener('change', apply)
+    } catch {
+      mq = null
+    }
+    return () => {
+      window.removeEventListener(MAP_STYLE_EVENT, apply)
+      mq?.removeEventListener('change', apply)
+    }
+  }, [])
+
   function toggleTerrain() {
     setTerrain3d((prev) => {
       const next = !prev
@@ -1508,6 +1598,54 @@ export function MapView({
         role="application"
         aria-label={t('mapView.aria')}
       />
+      {interactive ? (
+        <div className="absolute bottom-14 right-3 z-10 flex flex-col items-end gap-2">
+          {stylePickerOpen ? (
+            <div
+              role="radiogroup"
+              aria-label={t('mapStyle.title')}
+              className="w-52 rounded-2xl bg-white/97 p-1.5 shadow-lg ring-1 ring-[var(--color-fog)]"
+            >
+              <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
+                {t('mapStyle.title')}
+              </p>
+              {MAP_STYLE_CHOICES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={styleChoice === c}
+                  onClick={() => {
+                    setMapStyleChoice(c)
+                    setStylePickerOpen(false)
+                  }}
+                  className={`flex min-h-10 w-full flex-col items-start rounded-xl px-2.5 py-1.5 text-left text-xs ${
+                    styleChoice === c
+                      ? 'bg-[var(--color-forest)] text-white'
+                      : 'text-[var(--color-forest)] hover:bg-[var(--color-mist)]'
+                  }`}
+                >
+                  <span className="font-semibold">{t(`mapStyle.${c}` as MessageKey)}</span>
+                  {c === 'auto' ? (
+                    <span className={styleChoice === c ? 'text-white/75' : 'text-[var(--color-stone)]'}>
+                      {t('mapStyle.autoHint')}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setStylePickerOpen((v) => !v)}
+            aria-expanded={stylePickerOpen}
+            className="min-h-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow ring-1 ring-[var(--color-fog)]"
+            title={t('mapStyle.title')}
+          >
+            {t('mapStyle.button')}
+          </button>
+        </div>
+      ) : null}
       {showTerrainToggle ? (
         <button
           type="button"

@@ -10,6 +10,11 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - [ ] Fuel (`/fuel`)
 - [ ] Perfil (`/perfil`)
 
+## Navegación de la web en móvil (barra inferior)
+- [ ] Inicio, Crear, Explorar, Mis rutas, Salidas (`/actividades`), Nutrición (fuel.pedalmap.es) y Perfil
+- [ ] Cabecera con logo y «Entrar» / cuenta
+- [ ] Banner «¿Tienes Android?» de la beta, con cierre
+
 ## Inicio actual (`/`, web y app)
 - [ ] Portada: marca PEDALMAP, titular, texto, claims de marca
 - [ ] Botones: Crear ruta, Ver Premium (solo si no es Premium), Explorar
