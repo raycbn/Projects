@@ -1472,6 +1472,8 @@ export const fr: Messages = {
   'mapView.to3d': 'Passer en carte 3D avec relief',
   'mapView.is3d': '3D · relief',
   'mapView.isFlat': 'Plat',
+  'home.sample': "Parcours réel d’exemple",
+  'home.top': "m sommet",
   'home.morning': "Bonjour",
   'home.afternoon': "Bon après-midi",
   'home.evening': "Bonsoir",

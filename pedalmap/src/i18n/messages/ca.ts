@@ -1472,6 +1472,8 @@ export const ca: Messages = {
   'mapView.to3d': 'Canviar a mapa 3D amb relleu',
   'mapView.is3d': '3D · relleu',
   'mapView.isFlat': 'Pla',
+  'home.sample': "Ruta real d’exemple",
+  'home.top': "m cim",
   'home.morning': "Bon dia",
   'home.afternoon': "Bona tarda",
   'home.evening': "Bona nit",

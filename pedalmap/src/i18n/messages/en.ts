@@ -1472,6 +1472,8 @@ export const en: Messages = {
   'mapView.to3d': 'Switch to 3D terrain map',
   'mapView.is3d': '3D · terrain',
   'mapView.isFlat': 'Flat',
+  'home.sample': "Real sample route",
+  'home.top': "m top",
   'home.morning': "Good morning",
   'home.afternoon': "Good afternoon",
   'home.evening': "Good evening",

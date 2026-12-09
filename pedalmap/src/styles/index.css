@@ -406,3 +406,6 @@ html.native .native-tabbar * {
     --k-heroB: rgba(14, 23, 20, 0.96);
   }
 }
+.pmk { --k-bg2: #e8eee9; }
+@media (prefers-color-scheme: dark) { .pmk { --k-bg2: #121d19; } }
+.font-k { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }

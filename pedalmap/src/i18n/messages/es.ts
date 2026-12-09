@@ -1471,6 +1471,8 @@ export const es = {
   'mapView.to3d': 'Cambiar a mapa 3D con relieve',
   'mapView.is3d': '3D · relieve',
   'mapView.isFlat': 'Plano',
+  'home.sample': "Ruta real de ejemplo",
+  'home.top': "m cima",
   'home.morning': "Buenos días",
   'home.afternoon': "Buenas tardes",
   'home.evening': "Buenas noches",

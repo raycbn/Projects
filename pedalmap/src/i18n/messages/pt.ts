@@ -1473,6 +1473,8 @@ export const pt: Messages = {
   'mapView.to3d': 'Mudar para mapa 3D com relevo',
   'mapView.is3d': '3D · relevo',
   'mapView.isFlat': 'Plano',
+  'home.sample': "Rota real de exemplo",
+  'home.top': "m cume",
   'home.morning': "Bom dia",
   'home.afternoon': "Boa tarde",
   'home.evening': "Boa noite",
