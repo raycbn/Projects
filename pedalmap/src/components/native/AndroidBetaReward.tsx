@@ -59,7 +59,7 @@ export function AndroidBetaReward() {
             setUntil(data.premiumUntil)
             void syncServerPlan().catch(() => null)
           }
-        } else if (data.code === 'beta_full' || data.code === 'beta_closed') {
+        } else if (data.code === 'beta_full' || data.code === 'beta_closed' || data.code === 'beta_test_device') {
           markDone(user.uid)
         }
       } catch {
