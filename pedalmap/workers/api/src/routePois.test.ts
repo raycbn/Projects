@@ -54,3 +54,18 @@ describe('POIs en vivo (fuera del catálogo)', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 })
+
+describe('Overpass saturado', () => {
+  it('reintenta una vez la misma instancia si responde 502 «at capacity»', async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(new Response('at capacity', { status: 502 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ elements: [] })))
+    const out = await runOverpass('q', {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      upstreams: ['https://a.test'],
+      retryDelayMs: 0,
+    })
+    expect(out).toEqual([])
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+})
