@@ -1,4 +1,5 @@
-import { handleBetaClaim } from './betaProgram'
+import { handleBetaClaim, revokeAutomatedBetaClaims } from './betaProgram'
+import { isAutomatedTestAccount } from './automatedAccounts'
 import { handleAccountDelete } from './accountDeletion'
 import { handlePlayGift, handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
 import type { Env } from './types'
@@ -17,7 +18,7 @@ import {
 import { enforceRateLimit } from './rateLimit'
 import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
 import { handleMintCustomToken } from './customToken'
-import { handleEntitlements, handleClaimGpx, handleSyncPlan } from './entitlements'
+import { handleEntitlements, handleClaimGpx, handleSyncPlan, resolveEffectivePlan } from './entitlements'
 import { handleGetGrupetaPack, handleSetGrupetaSeats } from './grupetaPack'
 import { handleReconcile } from './reconcile'
 import { billingHealth } from './stripeKey'
@@ -417,6 +418,14 @@ export default {
       console.error('[cron play] failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
     }
     try {
+      const beta = await revokeAutomatedBetaClaims(env, 50, async (uid, email) => {
+        await resolveEffectivePlan(env, { uid, email, emailVerified: true, isAnonymous: false })
+      })
+      console.log('[cron beta automated revoke]', JSON.stringify(beta))
+    } catch (err) {
+      console.error('[cron beta automated revoke] failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
+    }
+    try {
       const deleted = await cleanupExpiredGuestIdentityMarkers(env, 100)
       console.log('[cron guest marker cleanup]', JSON.stringify({ deleted }))
     } catch (err) {
@@ -673,6 +682,10 @@ export default {
           key: identity.uid,
         })
         if (limited) return withCors(env, request, limited)
+        // Cuentas automáticas del informe previo al lanzamiento de Play: ni alta ni email.
+        if (isAutomatedTestAccount(identity.email)) {
+          return withCors(env, request, json({ ok: true, recorded: false, reason: 'automated_test_account' }))
+        }
         const body = await request.json().catch(() => ({}))
         const signup = await handleSignupEvent(env, identity.uid, body)
         // S10 · bienvenida: solo cuentas nuevas; lifecycleEmails evita duplicados.

@@ -17,7 +17,7 @@ vi.mock('./firestore', () => ({
 vi.mock('./businessEvents', () => ({ recordBusinessEvent: mocks.recordBusinessEvent }))
 vi.mock('./firebaseAuth', () => ({ verifyFirebaseIdToken: mocks.verifyFirebaseIdToken }))
 
-import { BETA_MAX_TESTERS, claimBetaReward, handleBetaClaim } from './betaProgram'
+import { BETA_MAX_TESTERS, claimBetaReward, handleBetaClaim, revokeAutomatedBetaClaims } from './betaProgram'
 
 const env = { FIREBASE_SERVICE_ACCOUNT: '{}', FIREBASE_PROJECT_ID: 'p' } as any
 const NOW = Date.parse('2026-12-10T10:00:00Z')
@@ -80,5 +80,55 @@ describe('beta Android · premio', () => {
       env,
     )
     expect(anon.status).toBe(403)
+  })
+})
+
+describe('beta Android · cuentas automáticas de Play', () => {
+  it('no da premio a cuentas del informe previo al lanzamiento', async () => {
+    mocks.verifyFirebaseIdToken.mockResolvedValue({ uid: 'bot', email: 'lancearmstrong.22951@gmail.com', isAnonymous: false })
+    const out = await handleBetaClaim(
+      new Request('https://api.test/beta/claim', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer x', 'X-PedalMap-Platform': 'android' },
+      }),
+      env,
+    )
+    expect(out.status).toBe(403)
+    expect(((await out.json()) as { code: string }).code).toBe('beta_test_device')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('retira el premio solo a las cuentas automáticas y devuelve la plaza', async () => {
+    const until = '2027-03-09T00:00:00.000Z'
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes('/betaTesters?')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            documents: [
+              { name: 'projects/p/databases/(default)/documents/betaTesters/bot', fields: { premiumUntil: { timestampValue: until } } },
+              { name: 'projects/p/databases/(default)/documents/betaTesters/human', fields: { premiumUntil: { timestampValue: until } } },
+            ],
+          }),
+        }
+      }
+      return res(200)
+    })
+    docs({
+      'users/bot': { fields: { email: { stringValue: 'andywells.10634@gmail.com' } } },
+      'users/human': { fields: { email: { stringValue: 'mguindeo@gmail.com' } } },
+      'subscriptions/bot': { fields: { giftPremiumUntil: { timestampValue: until } }, updateTime: 's1' },
+    })
+    const recompute = vi.fn().mockResolvedValue(undefined)
+    const out = await revokeAutomatedBetaClaims(env, 50, recompute)
+    expect(out).toEqual({ checked: 2, revoked: 1 })
+    const commit = fetchMock.mock.calls.find((c) => String(c[0]).endsWith(':commit'))!
+    const body = JSON.parse(commit[1].body)
+    expect(body.writes[0].delete).toContain('betaTesters/bot')
+    expect(body.writes[1].transform.fieldTransforms[0].increment.integerValue).toBe('-1')
+    expect(body.writes[2].updateMask.fieldPaths).toContain('giftPremiumUntil')
+    expect(body.writes[2].update.fields.giftPremiumUntil).toBeUndefined()
+    expect(recompute).toHaveBeenCalledWith('bot', 'andywells.10634@gmail.com')
   })
 })
