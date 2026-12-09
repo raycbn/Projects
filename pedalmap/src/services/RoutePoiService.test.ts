@@ -150,7 +150,7 @@ describe('RoutePoiService', () => {
     const fetchMock = vi.fn().mockResolvedValue(response(manifest))
     vi.stubGlobal('fetch', fetchMock)
 
-    const service = new RoutePoiService()
+    const service = new RoutePoiService(async () => null)
     const outside: RouteGeometry = {
       type: 'LineString',
       coordinates: [
@@ -170,7 +170,7 @@ describe('RoutePoiService', () => {
     const fetchMock = vi.fn().mockResolvedValue(response({ license: 'unknown', regions: [] }))
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await new RoutePoiService().fetchForRoute(geometry)
+    const result = await new RoutePoiService(async () => null).fetchForRoute(geometry)
     expect(result.degraded).toBe(true)
     expect(result.reason).toBe('catalog_unavailable')
     expect(result.pois).toEqual([])
