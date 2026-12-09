@@ -8,6 +8,7 @@ import type { FirebaseIdentity } from './firebaseAuth'
 import {
   deleteStravaConnection,
   readStravaConnection,
+  writeGpsProviderIndex,
   writeStravaConnection,
   type StravaConnection,
 } from './firestore'
@@ -83,7 +84,7 @@ function stravaApiFailure(data: StravaApiError, status: number): Response {
   )
 }
 
-function stravaConfigured(env: Env): boolean {
+export function stravaConfigured(env: Env): boolean {
   return Boolean(env.STRAVA_CLIENT_ID && env.STRAVA_CLIENT_SECRET)
 }
 
@@ -254,6 +255,10 @@ export async function handleStravaOAuthCallback(
     )
   }
 
+  if (tokenJson.athlete?.id) {
+    // Índice atleta → usuario para el webhook de subida automática.
+    await writeGpsProviderIndex(env, 'strava', String(tokenJson.athlete.id), uid).catch(() => undefined)
+  }
   await writeStravaConnection(env, uid, {
     athleteId: tokenJson.athlete?.id ?? 0,
     accessToken: tokenJson.access_token,
@@ -313,7 +318,7 @@ async function refreshIfNeeded(env: Env, uid: string, conn: StravaConnection): P
   return next
 }
 
-async function requireStrava(
+export async function requireStrava(
   env: Env,
   uid: string,
 ): Promise<StravaConnection | Response> {
@@ -342,6 +347,10 @@ export async function handleStravaStatus(
     return json({ ok: true, configured: false, connected: false })
   }
   const conn = await readStravaConnection(env, identity.uid)
+  if (conn?.athleteId) {
+    // Conexiones anteriores al webhook: se indexan al abrir Actividades.
+    await writeGpsProviderIndex(env, 'strava', String(conn.athleteId), identity.uid).catch(() => undefined)
+  }
   return json({
     ok: true,
     configured: true,
@@ -356,6 +365,8 @@ export async function handleStravaDisconnect(
 ): Promise<Response> {
   const anon = rejectAnonymous(identity)
   if (anon) return anon
+  const conn = await readStravaConnection(env, identity.uid)
+  if (conn?.athleteId) await writeGpsProviderIndex(env, 'strava', String(conn.athleteId), null).catch(() => undefined)
   await deleteStravaConnection(env, identity.uid)
   return json({ ok: true, connected: false })
 }
@@ -424,18 +435,34 @@ function bikeTypeFromStrava(type: string): 'road' | 'mtb' | 'gravel' | 'urban' |
   return 'road'
 }
 
-export async function handleStravaImportActivity(
-  env: Env,
-  identity: FirebaseIdentity,
-  activityId: string,
-): Promise<Response> {
-  const anon = rejectAnonymous(identity)
-  if (anon) return anon
-  const connOrErr = await requireStrava(env, identity.uid)
-  if (connOrErr instanceof Response) return connOrErr
-  const id = Number(activityId)
-  if (!Number.isFinite(id) || id <= 0) return json({ error: 'activity id inválido' }, 400)
-
+/** Descarga una actividad de Strava y la normaliza al modelo de PedalMap. */
+export async function buildStravaActivity(
+  accessToken: string,
+  id: number,
+  uid: string,
+): Promise<Response | {
+  userId: string
+  title: string
+  status: 'finished'
+  bikeType: 'road' | 'mtb' | 'gravel' | 'urban' | 'ebike'
+  source: 'strava'
+  externalId: string
+  startedAt: string
+  finishedAt: string
+  sportType: string
+  track: Array<{
+    position: { lat: number; lng: number }
+    elevationMeters?: number
+    recordedAt: string
+    heartRateBpm?: number
+    cadenceRpm?: number
+    powerWatts?: number
+    speedMetersPerSecond?: number
+  }>
+  stats: Record<string, number | undefined>
+}> {
+  const connOrErr = { accessToken }
+  const identity = { uid }
   const metaRes = await fetch(`${STRAVA_API}/activities/${id}`, {
     headers: { Authorization: `Bearer ${connOrErr.accessToken}` },
   })
@@ -489,11 +516,12 @@ export async function handleStravaImportActivity(
   }
 
   const finishedAt = new Date(startMs + (meta.elapsed_time || 0) * 1000).toISOString()
-  const activity = {
+  return {
     userId: identity.uid,
     title: meta.name || 'Salida Strava',
     status: 'finished' as const,
     bikeType: bikeTypeFromStrava(meta.sport_type || meta.type || 'Ride'),
+    sportType: meta.sport_type || meta.type || '',
     source: 'strava' as const,
     externalId: `strava:${id}`,
     startedAt: meta.start_date,
@@ -510,5 +538,22 @@ export async function handleStravaImportActivity(
     },
   }
 
+}
+
+export async function handleStravaImportActivity(
+  env: Env,
+  identity: FirebaseIdentity,
+  activityId: string,
+): Promise<Response> {
+  const anon = rejectAnonymous(identity)
+  if (anon) return anon
+  const connOrErr = await requireStrava(env, identity.uid)
+  if (connOrErr instanceof Response) return connOrErr
+  const id = Number(activityId)
+  if (!Number.isFinite(id) || id <= 0) return json({ error: 'activity id inválido' }, 400)
+
+  const built = await buildStravaActivity(connOrErr.accessToken, id, identity.uid)
+  if (built instanceof Response) return built
+  const activity = built
   return json({ ok: true, activity })
 }

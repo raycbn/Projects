@@ -286,7 +286,11 @@ export function ActivityDetailPage() {
         >
           Instagram
         </Button>
-        {user && activity.userId === user.uid ? (
+        {user && activity.userId === user.uid && activity.source === 'strava' ? (
+          <span className="inline-flex min-h-11 items-center text-xs text-[var(--color-stone)]">
+            Importada de Strava: solo la ves tú (norma de Strava).
+          </span>
+        ) : user && activity.userId === user.uid ? (
           <Button
             variant="ghost"
             onClick={() => {

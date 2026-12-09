@@ -55,15 +55,13 @@ export function ConnectGpsPage() {
     }
   }, [user])
 
-  const wahoo =
-    providers.find((p) => p.id === 'wahoo') ??
-    ({
-      id: 'wahoo' as const,
-      label: 'Wahoo',
-      configured: true,
-      connected: false,
-      externalUserId: null,
-    } satisfies GpsProviderStatus)
+  const brand = (id: 'wahoo' | 'polar', label: string): GpsProviderStatus =>
+    providers.find((p) => p.id === id) ??
+    ({ id, label, configured: id === 'wahoo', connected: false, externalUserId: null } satisfies GpsProviderStatus)
+  const brands = [
+    { status: brand('wahoo', 'Wahoo'), hint: 'ELEMNT, BOLT, ROAM y rodillos KICKR.' },
+    { status: brand('polar', 'Polar'), hint: 'Relojes y ciclocomputadores Polar (Polar Flow).' },
+  ].filter((b) => b.status.configured || b.status.connected)
 
   async function connect(provider: GpsProviderId) {
     setBusy(provider)
@@ -127,7 +125,7 @@ export function ConnectGpsPage() {
         Conectar GPS
       </h1>
       <p className="mt-2 text-[var(--color-stone)]">
-        Graba en el móvil, conecta Wahoo o importa un GPX. El análisis Free se queda en PedalMap.
+        Graba en el móvil, conecta tu GPS o importa un GPX. Las salidas llegan solas y se analizan en PedalMap.
       </p>
 
       {!user || user.isAnonymous ? (
@@ -158,46 +156,32 @@ export function ConnectGpsPage() {
           </Link>
         </li>
 
-        <li className="rounded-3xl bg-[var(--color-forest)] p-5 text-white">
-          <h2 className="font-display text-xl font-bold">Wahoo</h2>
-          <p className="mt-1 text-sm text-white/80">
-            {wahoo.connected
-              ? 'Conectado · las nuevas salidas se cargan solas'
-              : 'API oficial. Autoriza una vez y sincroniza salidas a PedalMap.'}
-          </p>
-          {user && !user.isAnonymous ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {wahoo.connected ? (
-                <>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={busy === 'wahoo'}
-                    onClick={() => void sync('wahoo')}
-                  >
-                    {busy === 'wahoo' ? 'Sincronizando…' : 'Traer salidas'}
+        {brands.map(({ status: p, hint }) => (
+          <li key={p.id} className="rounded-3xl bg-[var(--color-forest)] p-5 text-white">
+            <h2 className="font-display text-xl font-bold">{p.label}</h2>
+            <p className="mt-1 text-sm text-white/80">
+              {p.connected ? 'Conectado · tus nuevas salidas llegan solas a PedalMap.' : `${hint} Autoriza una vez y cada salida llega sola.`}
+            </p>
+            {user && !user.isAnonymous ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {p.connected ? (
+                  <>
+                    <Button type="button" variant="secondary" disabled={busy === p.id} onClick={() => void sync(p.id)}>
+                      {busy === p.id ? 'Sincronizando…' : 'Traer salidas'}
+                    </Button>
+                    <Button type="button" variant="ghost" disabled={busy === p.id} onClick={() => void disconnect(p.id)}>
+                      Desconectar
+                    </Button>
+                  </>
+                ) : (
+                  <Button type="button" disabled={busy === p.id} onClick={() => void connect(p.id)}>
+                    {busy === p.id ? `Abriendo ${p.label}…` : `Conectar ${p.label}`}
                   </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={busy === 'wahoo'}
-                    onClick={() => void disconnect('wahoo')}
-                  >
-                    Desconectar
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  type="button"
-                  disabled={busy === 'wahoo'}
-                  onClick={() => void connect('wahoo')}
-                >
-                  {busy === 'wahoo' ? 'Abriendo Wahoo…' : 'Conectar Wahoo'}
-                </Button>
-              )}
-            </div>
-          ) : null}
-        </li>
+                )}
+              </div>
+            ) : null}
+          </li>
+        ))}
 
         <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
@@ -214,14 +198,14 @@ export function ConnectGpsPage() {
 
         <li className="rounded-3xl bg-white/80 p-5 ring-1 ring-[var(--color-fog)]">
           <h2 className="font-display text-xl font-bold text-[var(--color-forest)]">
-            Otras marcas (Garmin / iGPSPORT)
+            Garmin, COROS, Suunto, iGPSPORT…
           </h2>
           <p className="mt-1 text-sm text-[var(--color-stone)]">
             {cloudConfigured
               ? cloudConnected
-                ? 'Puente activo: trae salidas a PedalMap.'
-                : 'Puedes activar el puente técnico para traer salidas cuando la API de la marca no esté lista.'
-              : 'Cuando las credenciales de marca estén en el Worker, aparecerán aquí. Mientras tanto, GPX o grabación nativa.'}
+                ? 'Sincronización activa: cada salida que tu reloj suba a Strava llega sola a PedalMap. Solo la ves tú.'
+                : 'Tu reloj ya sube las salidas a Strava. Conéctalo una vez y llegarán solas a PedalMap (solo las verás tú).'
+              : 'Mientras estas marcas abren su API, usa GPX o la grabación en el móvil.'}
           </p>
           {user && !user.isAnonymous && cloudConfigured ? (
             <div className="mt-4">

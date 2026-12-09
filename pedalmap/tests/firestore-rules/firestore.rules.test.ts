@@ -482,6 +482,19 @@ describe('Firestore Rules — identidad y comunidad', () => {
     )
   })
 
+  it('las salidas importadas de Strava no se pueden hacer públicas', async () => {
+    await seed('activities/act-strava', { userId: 'cyclist-a', source: 'strava', isPublic: false, title: 'S' })
+    await seed('activities/act-gps', { userId: 'cyclist-a', source: 'gps', isPublic: false, title: 'G' })
+    const ownerDb = registeredContext('cyclist-a').firestore()
+    await assertFails(updateDoc(doc(ownerDb, 'activities/act-strava'), { isPublic: true }))
+    await assertFails(updateDoc(doc(ownerDb, 'activities/act-strava'), { source: 'gps', isPublic: true }))
+    await assertSucceeds(updateDoc(doc(ownerDb, 'activities/act-strava'), { title: 'Mi salida' }))
+    await assertSucceeds(updateDoc(doc(ownerDb, 'activities/act-gps'), { isPublic: true }))
+    await assertFails(
+      setDoc(doc(ownerDb, 'activities/new-strava'), { userId: 'cyclist-a', source: 'strava', isPublic: true }),
+    )
+  })
+
   it('permite dejar de seguir atomicamente sin modificar el contador derivado', async () => {
     await seed('publicProfiles/follower-a', {
       displayName: 'Follower A',

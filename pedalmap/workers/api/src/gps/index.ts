@@ -29,7 +29,9 @@ import {
   handleGarminWebhook,
 } from './garmin'
 
-export const GPS_PROVIDERS: GpsProvider[] = ['wahoo', 'igpsport', 'garmin']
+import { handlePolarOAuthCallback, handlePolarOAuthStart, handlePolarWebhook, syncPolarRecent } from './polar'
+
+export const GPS_PROVIDERS: GpsProvider[] = ['wahoo', 'polar', 'igpsport', 'garmin']
 
 export function isGpsProvider(v: string): v is GpsProvider {
   return (GPS_PROVIDERS as string[]).includes(v)
@@ -54,6 +56,8 @@ export function providerConfigured(env: Env, provider: GpsProvider): boolean {
       return Boolean(env.IGPSPORT_CLIENT_ID && env.IGPSPORT_CLIENT_SECRET)
     case 'garmin':
       return Boolean(env.GARMIN_CLIENT_ID && env.GARMIN_CLIENT_SECRET)
+    case 'polar':
+      return Boolean(env.POLAR_CLIENT_ID && env.POLAR_CLIENT_SECRET)
     default:
       return false
   }
@@ -70,7 +74,7 @@ export async function handleGpsStatus(env: Env, identity: FirebaseIdentity): Pro
       configured: providerConfigured(env, id),
       connected: Boolean(conn),
       externalUserId: conn?.externalUserId ?? null,
-      label: id === 'wahoo' ? 'Wahoo' : id === 'igpsport' ? 'iGPSPORT' : 'Garmin',
+      label: id === 'wahoo' ? 'Wahoo' : id === 'polar' ? 'Polar' : id === 'igpsport' ? 'iGPSPORT' : 'Garmin',
     }
   })
   return json({ ok: true, providers })
@@ -95,6 +99,7 @@ export async function handleGpsOAuthStart(
     )
   }
   if (provider === 'wahoo') return handleWahooOAuthStart(request, env, identity)
+  if (provider === 'polar') return handlePolarOAuthStart(request, env, identity)
   if (provider === 'igpsport') return handleIgpsportOAuthStart(request, env, identity)
   return handleGarminOAuthStart(request, env, identity)
 }
@@ -105,6 +110,7 @@ export async function handleGpsOAuthCallback(
   provider: GpsProvider,
 ): Promise<Response> {
   if (provider === 'wahoo') return handleWahooOAuthCallback(request, env)
+  if (provider === 'polar') return handlePolarOAuthCallback(request, env)
   if (provider === 'igpsport') return handleIgpsportOAuthCallback(request, env)
   return handleGarminOAuthCallback(request, env)
 }
@@ -132,6 +138,7 @@ export async function handleGpsSync(
   const anon = rejectAnonymous(identity)
   if (anon) return anon
   if (provider === 'wahoo') return syncWahooRecent(env, identity)
+  if (provider === 'polar') return syncPolarRecent(env, identity)
   return json(
     {
       error: `Sync pull de ${provider} pendiente de credenciales / endpoints oficiales`,
@@ -145,8 +152,10 @@ export async function handleGpsWebhook(
   request: Request,
   env: Env,
   provider: GpsProvider,
+  ctx?: ExecutionContext,
 ): Promise<Response> {
   if (provider === 'wahoo') return handleWahooWebhook(request, env)
+  if (provider === 'polar') return handlePolarWebhook(request, env, ctx)
   if (provider === 'igpsport') return handleIgpsportWebhook(request, env)
   return handleGarminWebhook(request, env)
 }
