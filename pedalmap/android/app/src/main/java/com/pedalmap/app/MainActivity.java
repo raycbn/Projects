@@ -65,6 +65,22 @@ public class MainActivity extends BridgeActivity {
 
     super.onCreate(savedInstanceState);
 
+    // Service worker del mapa sin conexión: los ficheros locales también se sirven a su contexto.
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+      try {
+        android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(
+          new android.webkit.ServiceWorkerClient() {
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebResourceRequest request) {
+              if (getBridge() == null || getBridge().getLocalServer() == null) return null;
+              return getBridge().getLocalServer().shouldInterceptRequest(request);
+            }
+          });
+      } catch (Exception e) {
+        Log.w(TAG, "[sw] sin ServiceWorkerController", e);
+      }
+    }
+
     // Register modern Android Back handler (API 33+) with OnBackPressedDispatcher
     OnBackPressedDispatcher dispatcher = getOnBackPressedDispatcher();
     OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {

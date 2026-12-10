@@ -40,9 +40,13 @@ const CANONICAL_HOSTS = new Set(['pedalmap.es', 'localhost', '127.0.0.1'])
 
 // En la app los ficheros vienen del propio APK: un service worker serviría
 // versiones viejas tras actualizar desde Play. Se desinstala si quedó alguno.
+// Solo se permite el de teselas (mapa sin conexión), que no sirve ficheros de la app.
 if (IS_NATIVE && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.getRegistrations().then((regs) => {
-    for (const reg of regs) void reg.unregister()
+    for (const reg of regs) {
+      if (!reg.active?.scriptURL.endsWith('/sw-tiles.js')) void reg.unregister()
+    }
+    void navigator.serviceWorker.register('/sw-tiles.js').catch((err) => console.warn('[sw-tiles]', err))
   })
 }
 

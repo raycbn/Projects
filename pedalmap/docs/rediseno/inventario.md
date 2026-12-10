@@ -51,6 +51,7 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - [ ] Encuadre automático de la ruta (fitKey)
 - [ ] Modo no interactivo (miniaturas y vistas compartidas)
 - [ ] Estilo configurable por `VITE_MAP_STYLE_URL` y arreglo de tipografías
+- [ ] (Nuevo, app) Guardar el mapa de una ruta para usarlo sin conexión; rutas y salidas guardadas se abren sin conexión (caché de Firestore)
 
 ## Pantalla de ruta lista (`/ruta`)
 - [ ] Resumen (km, desnivel, tiempo…) y opciones de ruta (hasta 3 variantes)

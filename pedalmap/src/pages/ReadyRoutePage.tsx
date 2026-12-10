@@ -55,6 +55,8 @@ import {
 import { buildRouteWindOverlay } from '@/lib/routeWindOverlay'
 import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
 import { hasSurfaceData, scoreSurfaceSuitability } from '@/lib/bikeSurfaceProfile'
+import { isNativeApp } from '@/lib/platform'
+import { downloadRouteForOffline, offlineRouteIds } from '@/lib/offlineMap'
 import { SLOPE_COLORS_LIGHT, buildSlopeOverlay } from '@/lib/slopeOverlay'
 import { bearingLabel, windRelativePhrase } from '@/lib/wind'
 import { track } from '@/lib/analytics'
@@ -141,6 +143,7 @@ export function ReadyRoutePage() {
   const [bestLine, setBestLine] = useState<string | null>(null)
   const [showWindArrows, setShowWindArrows] = useState(true)
   const [mapLayer, setMapLayer] = useState<'slope' | 'surface' | 'wind'>('slope')
+  const [offline, setOffline] = useState<{ done: number; total: number; state: 'idle' | 'busy' | 'ok' | 'fail' }>({ done: 0, total: 0, state: 'idle' })
   const [windLoading, setWindLoading] = useState(false)
 
   const [routePois, setRoutePois] = useState<RoutePoi[]>([])
@@ -1009,6 +1012,31 @@ export function ReadyRoutePage() {
               {t('ready.statSuitable')}
             </span>
           </div>
+          {isNativeApp() && draft.geometry ? (
+            <button
+              type="button"
+              disabled={offline.state === 'busy'}
+              onClick={() => {
+                const id = packet?.savedRouteId ?? draft.title ?? 'ruta'
+                setOffline({ done: 0, total: 0, state: 'busy' })
+                void downloadRouteForOffline(id, draft.geometry!, (done, total) =>
+                  setOffline({ done, total, state: 'busy' }),
+                ).then((r) => setOffline((o) => ({ ...o, state: r.ok ? 'ok' : 'fail' })))
+              }}
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--color-fog)] px-3 text-sm font-semibold text-[var(--color-forest)]"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+              </svg>
+              {offline.state === 'busy'
+                ? t('ready.offlineProgress', { done: offline.done, total: offline.total || '…' })
+                : offline.state === 'ok' || offlineRouteIds().includes(packet?.savedRouteId ?? draft.title ?? '')
+                  ? t('ready.offlineDone')
+                  : offline.state === 'fail'
+                    ? t('ready.offlineFail')
+                    : t('ready.offline')}
+            </button>
+          ) : null}
           {(draft.routeSegments?.filter((segment) => segment.mode === 'manual').length ?? 0) > 0 && (
             <div className="mt-3 rounded-2xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-3 text-sm leading-relaxed text-[#9a3412]" role="note">
               <strong>

@@ -1,6 +1,13 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
-import { getFirestore, type Firestore } from 'firebase/firestore'
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentSingleTabManager,
+  type Firestore,
+} from 'firebase/firestore'
+import { Capacitor } from '@capacitor/core'
 import { getFunctions, type Functions } from 'firebase/functions'
 import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
@@ -66,7 +73,27 @@ export function getFirebaseAuth(): Auth {
 }
 
 export function getDb(): Firestore {
-  if (!db) db = getFirestore(getFirebaseApp())
+  if (!db) {
+    const firebaseApp = getFirebaseApp()
+    // App Android: caché local en disco, para abrir rutas y salidas guardadas sin conexión.
+    let native = false
+    try {
+      native = Capacitor.isNativePlatform()
+    } catch {
+      native = false
+    }
+    if (native) {
+      try {
+        db = initializeFirestore(firebaseApp, {
+          localCache: persistentLocalCache({ tabManager: persistentSingleTabManager(undefined) }),
+        })
+      } catch {
+        db = getFirestore(firebaseApp)
+      }
+    } else {
+      db = getFirestore(firebaseApp)
+    }
+  }
   return db
 }
 
