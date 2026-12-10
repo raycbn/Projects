@@ -5,10 +5,12 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 
 ## Navegación de la app Android (barra inferior)
 - [ ] Inicio (`/`)
-- [ ] Crear (`/route-planner`)
-- [ ] Mis rutas (`/my-routes`)
-- [ ] Fuel (`/fuel`)
+- [ ] Rutas (`/my-routes`)
+- [ ] Grabar, botón central (`/actividad`)
+- [ ] Salidas (`/actividades`)
 - [ ] Perfil (`/perfil`)
+- [ ] Crear (`/route-planner`): desde Inicio («+» y salidas rápidas) y desde Rutas
+- [ ] Fuel (`/fuel`): tarjeta en Inicio y botón en la pantalla de ruta
 - Barra K nueva: Inicio · Rutas · REC (grabar) · Salidas · Perfil. Crear sigue en el inicio y en Rutas;
   Fuel, en la tarjeta del inicio. Comprobar que ambos se alcanzan.
 
@@ -74,3 +76,8 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - [ ] Grabación de actividad (`/actividad`); en la app sigue grabando con la pantalla bloqueada (notificación fija con km y tiempo)
 - [ ] Ruta compartida (`/route/:slug`)
 - [ ] Detalle de actividad, Explorar y Perfil (miniaturas)
+
+## Nuevo en la app (fases 2 y 3)
+- [ ] Avisos push nativos: seguidores y Cheers (activar en Perfil → avisos push); al tocar, abre la pantalla. Requiere el PR de la API en master.
+- [ ] Inicio, Rutas y Salidas se pintan al instante con lo guardado en el móvil y luego se actualizan
+- [ ] Idiomas distintos del español se cargan al usarse (arranque más ligero)
