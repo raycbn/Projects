@@ -17,6 +17,7 @@ import {
   handleCheersAlertEmail,
 } from './alerts'
 import { enforceRateLimit } from './rateLimit'
+import { handleRegisterPushToken } from './push'
 import { verifyFirebaseIdToken, type FirebaseIdentity } from './firebaseAuth'
 import { handleMintCustomToken } from './customToken'
 import { handleEntitlements, handleClaimGpx, handleSyncPlan, resolveEffectivePlan } from './entitlements'
@@ -921,6 +922,19 @@ export default {
         })
         if (limited) return withCors(env, request, limited)
         return withCors(env, request, await handleFollowAlertEmail(request, env, identity))
+      }
+
+      if (path === '/push/register' && request.method === 'POST') {
+        const identity = await requireFirebaseUser(env, request)
+        if (identity instanceof Response) return withCors(env, request, identity)
+        const limited = await enforceRateLimit(request, {
+          limit: 10,
+          windowSec: 60,
+          prefix: 'push-register',
+          key: identity.uid,
+        })
+        if (limited) return withCors(env, request, limited)
+        return withCors(env, request, await handleRegisterPushToken(request, env, identity))
       }
 
       if (path === '/alerts/route-saved' && request.method === 'POST') {
