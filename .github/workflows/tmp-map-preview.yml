@@ -1,24 +1,12 @@
-name: tmp map preview
+name: tmp mtb check
 on:
   push:
     branches: [claude/tmp-map-preview]
-permissions:
-  contents: write
 jobs:
-  render:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Limitar versiones de Firebase Hosting a 10
-        working-directory: tools/map-preview
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          npm init -y >/dev/null
-          npm i google-auth-library@9 >/dev/null
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" node hostingretention.mjs
+        with: { node-version: 22 }
+      - run: node tmpcheck/mtb.mjs
