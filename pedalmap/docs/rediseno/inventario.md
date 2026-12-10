@@ -20,6 +20,7 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - [ ] Banner «¿Tienes Android?» de la beta, con cierre
 
 ## Inicio actual (`/`, web y app)
+- Nota: en la app el inicio es el K; las secciones de marketing (cómo funciona, planes, guías, FAQ) quedan solo en la web. Planes: en Premium. El pie de la app (legal, contacto, idioma) pasa a Perfil.
 - [ ] Portada: marca PEDALMAP, titular, texto, claims de marca
 - [ ] Botones: Crear ruta, Ver Premium (solo si no es Premium), Explorar
 - [ ] «Cómo funciona» en 3 pasos
@@ -69,6 +70,6 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 ## Otras pantallas que usan el mapa
 - [ ] Planificador (`/route-planner`)
 - [ ] Navegación (`/navegacion`)
-- [ ] Grabación de actividad (`/actividad`)
+- [ ] Grabación de actividad (`/actividad`); en la app sigue grabando con la pantalla bloqueada (notificación fija con km y tiempo)
 - [ ] Ruta compartida (`/route/:slug`)
 - [ ] Detalle de actividad, Explorar y Perfil (miniaturas)

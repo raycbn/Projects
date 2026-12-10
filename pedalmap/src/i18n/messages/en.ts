@@ -1496,6 +1496,7 @@ export const en: Messages = {
   'home.clubFind': "Find riders",
   'home.clubNote': "Only other riders’ public PedalMap rides count.",
   'home.newRoute': "Create another route",
+  'record.notificationTitle': "PedalMap · recording ride",
   'home.morning': "Good morning",
   'home.afternoon': "Good afternoon",
   'home.evening': "Good evening",

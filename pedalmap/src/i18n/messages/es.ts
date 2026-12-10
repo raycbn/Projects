@@ -1495,6 +1495,7 @@ export const es = {
   'home.clubFind': "Buscar ciclistas",
   'home.clubNote': "De los demás solo cuentan sus salidas públicas en PedalMap.",
   'home.newRoute': "Crear otra ruta",
+  'record.notificationTitle': "PedalMap · grabando salida",
   'home.morning': "Buenos días",
   'home.afternoon': "Buenas tardes",
   'home.evening': "Buenas noches",

@@ -159,7 +159,10 @@ export function ActivityPage() {
   }, [user, status])
 
   const recording = status === 'recording'
-  const { sample, error: geoError, supported } = useGeolocation(recording)
+  const { sample, batch, error: geoError, supported } = useGeolocation(recording, {
+    background: true,
+    title: t('record.notificationTitle'),
+  })
 
   // Screen wake lock while recording
   useEffect(() => {
@@ -239,20 +242,22 @@ export function ActivityPage() {
   }, [user, status])
 
   useEffect(() => {
-    if (!sample || !recording || !activity || !user) return
+    if (!batch || !recording || !activity || !user) return
     setLocalTrack((prev) => {
-      if (!shouldAcceptGpsSample(prev, sample)) {
-        return prev
+      let next = prev
+      for (const sample of batch.samples) {
+        if (!shouldAcceptGpsSample(next, sample)) continue
+        next = [
+          ...next,
+          {
+            position: sample.position,
+            elevationMeters: sample.elevationMeters,
+            accuracyMeters: sample.accuracyMeters,
+            recordedAt: sample.recordedAt,
+          },
+        ]
       }
-      const next = [
-        ...prev,
-        {
-          position: sample.position,
-          elevationMeters: sample.elevationMeters,
-          accuracyMeters: sample.accuracyMeters,
-          recordedAt: sample.recordedAt,
-        },
-      ]
+      if (next === prev) return prev
       saveActivityCheckpoint({
         activityId: activity.id,
         userId: user.uid,
@@ -283,7 +288,7 @@ export function ActivityPage() {
       }
       return next
     })
-  }, [sample, recording, activity, user])
+  }, [batch, recording, activity, user])
 
   const liveGeometry: RouteGeometry | null = useMemo(() => {
     if (localTrack.length >= 2) {
