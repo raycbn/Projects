@@ -100,6 +100,8 @@ export function AppShell() {
       )}
 
       <AndroidBetaBanner />
+      {/* App: sin la cabecera web, el contenido empieza bajo la barra de estado (el inicio va a sangre). */}
+      {native && pathname !== '/' ? <div aria-hidden="true" style={{ height: 'env(safe-area-inset-top, 0px)' }} /> : null}
       <Outlet />
 
       {native && !isPlanner && !isNav && !isReadyRoute ? (

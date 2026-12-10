@@ -1153,6 +1153,11 @@ export function ProfilePage() {
             <LinkRow icon="🔒" label={t('footer.privacy')} to="/privacidad" />
             <LinkRow icon="📄" label={t('profile.termsOfUse')} to="/terminos" />
             {!native ? <LinkRow icon="🍪" label={t('footer.cookies')} to="/cookies" /> : null}
+            <LinkRow
+              icon="⚙️"
+              label={t('footer.cookieSettings')}
+              onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}
+            />
           </SettingsGroup>
 
           <SettingsGroup title={t('profile.account')} id="cuenta">

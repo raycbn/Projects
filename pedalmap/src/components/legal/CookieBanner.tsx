@@ -61,14 +61,14 @@ export function CookieBanner({ showFloatingSettings = false }: CookieBannerProps
 
   return (
     <>
-      {showFloatingSettings && !bannerOpen && !settingsOpen ? (
+      {showFloatingSettings && !isNativeApp() && !bannerOpen && !settingsOpen ? (
         <button
           type="button"
           onClick={() => {
             setAnalyticsAllowed(getConsent() === 'accepted')
             setSettingsOpen(true)
           }}
-          className={`fixed z-[65] ${isNativeApp() ? 'bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] left-3' : 'right-3 top-[calc(var(--header-h)+0.5rem)]'} rounded-full bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-stone)] shadow ring-1 ring-black/10 backdrop-blur`}
+          className={`fixed right-3 top-[calc(var(--header-h)+0.5rem)] z-[65] rounded-full bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-stone)] shadow ring-1 ring-black/10 backdrop-blur`}
           aria-label={t('cookies.openPrefs')}
         >
           {t('cookies.button')}

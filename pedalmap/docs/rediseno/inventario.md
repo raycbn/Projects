@@ -12,6 +12,8 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - Barra K nueva: Inicio · Rutas · REC (grabar) · Salidas · Perfil. Crear sigue en el inicio y en Rutas;
   Fuel, en la tarjeta del inicio. Comprobar que ambos se alcanzan.
 
+- [ ] Ajustes de cookies: en la app, desde Perfil (ya no hay botón flotante)
+
 ## Navegación de la web en móvil (barra inferior)
 - [ ] Inicio, Crear, Explorar, Mis rutas, Salidas (`/actividades`), Nutrición (fuel.pedalmap.es) y Perfil
 - [ ] Cabecera con logo y «Entrar» / cuenta
