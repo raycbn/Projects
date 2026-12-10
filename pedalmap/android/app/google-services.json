@@ -14,11 +14,80 @@
       },
       "oauth_client": [
         {
+          "client_id": "1024592974606-217eekkpip3ecledb8l315882cedl1j7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pedalmap.app",
+            "certificate_hash": "cc4a3315569b7b9d11b74f9996edd2006f2e5836"
+          }
+        },
+        {
+          "client_id": "1024592974606-oeaojnnbs1pbnvuidesigsfr0o7688o8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pedalmap.app",
+            "certificate_hash": "bb0d4ddf8fd2cd56fe2405ae171dd6de9989cf5a"
+          }
+        },
+        {
+          "client_id": "1024592974606-r7rbttoflq8uuoa8i15qvfiis6kf4hq7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pedalmap.app",
+            "certificate_hash": "e491ba0770e24273301329e41d1509d2429d8e24"
+          }
+        },
+        {
           "client_id": "1024592974606-s654020obj41er1118l7qvcht01j5m0l.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.pedalmap.app",
             "certificate_hash": "2637acd0604146cd90a09726fd5d74f2a91cc39a"
+          }
+        },
+        {
+          "client_id": "1024592974606-tnsh3cl4mpa98p9a6fj3bdat1710uo58.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pedalmap.app",
+            "certificate_hash": "2530c797601800dd89cb7ac11d89a6a4465b8e48"
+          }
+        },
+        {
+          "client_id": "1024592974606-tiq9ipsv4est4he707q04qroksef47tv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPBxrF5z9bzGt6mXtKA450rcXppWO7tD8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1024592974606-tiq9ipsv4est4he707q04qroksef47tv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1024592974606:android:c5a6a9d9993d81721b7d5f",
+        "android_client_info": {
+          "package_name": "com.pedalmap.app.pre"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1024592974606-fslgecu2n0b6s58mt2pis9lg11nurtkt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pedalmap.app.pre",
+            "certificate_hash": "e491ba0770e24273301329e41d1509d2429d8e24"
           }
         },
         {

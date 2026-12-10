@@ -69,12 +69,6 @@ jobs:
           rm -rf "$RUNNER_TEMP/web" && cp -r dist "$RUNNER_TEMP/web"
           rm -rf dist/social dist/data/route-pois
           npx cap sync android
-          # Si Firebase aún no tiene registrada com.pedalmap.app.pre, se reutiliza la configuración de la app.
-          node -e "
-            const fs=require('fs');const p='android/app/google-services.json';const d=JSON.parse(fs.readFileSync(p));
-            if(!d.client.some(c=>c.client_info.android_client_info.package_name==='com.pedalmap.app.pre')){
-              const c=JSON.parse(JSON.stringify(d.client[0]));c.client_info.android_client_info.package_name='com.pedalmap.app.pre';
-              c.oauth_client=(c.oauth_client||[]).filter(o=>o.client_type!==1);d.client.push(c);fs.writeFileSync(p,JSON.stringify(d,null,2));console.log('google-services: cliente .pre provisional');}"
           cd android
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
