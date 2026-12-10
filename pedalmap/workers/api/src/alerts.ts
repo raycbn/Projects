@@ -5,6 +5,7 @@ import { json, resolveAppUrl } from './types'
 import type { FirebaseIdentity } from './firebaseAuth'
 import { sendMail } from './mail'
 import { readRouteOwnerBrief, readUserFollowNotifyTarget } from './firestore'
+import { sendPushToUser } from './push'
 
 type WindAlertBody = {
   locale?: string
@@ -108,8 +109,19 @@ export async function handleFollowAlertEmail(
     return json({ ok: true, sent: false, reason: 'service_account_missing', push: false })
   }
 
+  // Push nativo (app Android) para quien activó los avisos push de seguidores.
+  let nativePush = 0
+  if (target.followAlertsPush) {
+    nativePush = await sendPushToUser(env, followeeId, {
+      title: 'PedalMap',
+      body: c.followBody(followerName),
+      path: '/explorar',
+      tag: `follow-${identity.uid}`,
+    })
+  }
+
   if (!target.followAlertsEmail) {
-    return json({ ok: true, sent: false, reason: 'opted_out', push: false })
+    return json({ ok: true, sent: false, reason: 'opted_out', push: nativePush > 0 })
   }
 
   const to = target.email?.trim()
@@ -197,6 +209,14 @@ export async function handleCheersAlertEmail(
   const cheerName = String(body.cheerDisplayName || c.aCyclist).slice(0, 80)
   if (!target) {
     return json({ ok: true, sent: false, reason: 'service_account_missing' })
+  }
+  if (target.followAlertsPush) {
+    await sendPushToUser(env, route.userId, {
+      title: 'PedalMap',
+      body: c.cheersBody(cheerName, route.title),
+      path: route.shareSlug ? `/route/${encodeURIComponent(route.shareSlug)}` : '/explorar',
+      tag: `cheers-${routeId}`,
+    })
   }
   if (!target.followAlertsEmail) {
     return json({ ok: true, sent: false, reason: 'opted_out' })
