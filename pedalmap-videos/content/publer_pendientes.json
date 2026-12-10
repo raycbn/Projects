@@ -6,7 +6,7 @@
   "tipo": "STORY",
   "media_url": "https://static.metricool.com/planner/202612/8550910-file-46818423972072082.jpeg",
   "texto": "",
-  "estado": "pendiente",
+  "estado": "caducada",
   "nota": "migrada de Metricool (borrador)"
  },
  {
@@ -16,7 +16,7 @@
   "tipo": "STORY",
   "media_url": "https://static.metricool.com/planner/202612/8550910-file-13772063167165528902.jpeg",
   "texto": "",
-  "estado": "pendiente",
+  "estado": "caducada",
   "nota": "migrada de Metricool (borrador)"
  },
  {
@@ -36,7 +36,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/3cb21e9bfdfa288337603ec0884ce8220ea84025/pedalmap/public/social/historias/h-2026-12-10-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "caducada"
  },
  {
   "fecha": "2026-12-10",
@@ -45,7 +45,8 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/3cb21e9bfdfa288337603ec0884ce8220ea84025/pedalmap/public/social/historias/h-2026-12-10-1400.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer",
+  "nota": "ya aparecía programada en Publer el 10-dic"
  },
  {
   "fecha": "2026-12-10",
@@ -54,7 +55,8 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/3cb21e9bfdfa288337603ec0884ce8220ea84025/pedalmap/public/social/historias/h-2026-12-10-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer",
+  "nota": "ya aparecía programada en Publer el 10-dic"
  },
  {
   "fecha": "2026-12-11",
@@ -63,7 +65,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-11",
@@ -72,7 +74,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-11",
@@ -81,7 +83,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-1230.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-11",
@@ -90,7 +92,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-1400.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-11",
@@ -99,7 +101,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-11",
@@ -108,7 +110,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/376a799549e96c6e6b6ba5966c022e18409bd8cb/pedalmap/public/social/historias/h-2026-12-11-2245.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-12",
