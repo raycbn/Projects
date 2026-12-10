@@ -70,7 +70,7 @@ export function ClubRace({ uid, myActivities, now }: { uid: string; myActivities
         </p>
       ) : (
         <>
-          <div className="relative mx-1 mb-2 mt-[22px] h-2">
+          <div className="relative mx-1 mb-5 mt-[22px] h-2">
             <div className="absolute inset-0 rounded-full bg-[var(--k-line)]" />
             <div
               className="absolute inset-y-0 left-0 rounded-full"

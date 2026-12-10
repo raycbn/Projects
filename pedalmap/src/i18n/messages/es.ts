@@ -1490,6 +1490,7 @@ export const es = {
   'home.clubEmpty': "Sigue a otros ciclistas para competir por km cada mes.",
   'home.clubFind': "Buscar ciclistas",
   'home.clubNote': "De los demás solo cuentan sus salidas públicas en PedalMap.",
+  'home.newRoute': "Crear otra ruta",
   'home.morning': "Buenos días",
   'home.afternoon': "Buenas tardes",
   'home.evening': "Buenas noches",

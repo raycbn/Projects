@@ -22,7 +22,7 @@ export function HomeWebHero({ isPremium }: { isPremium: boolean }) {
     <section className="relative min-h-[88vh] overflow-hidden rounded-b-[40px] bg-[#0e1714] text-[#e3ebe6] md:rounded-b-[48px]">
       <Suspense fallback={null}>
         <MapView
-          className="absolute inset-0"
+          className="pm-hero-map absolute inset-0"
           waypoints={[]}
           geometry={SAMPLE_GEOMETRY}
           interactive={false}

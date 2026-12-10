@@ -1491,6 +1491,7 @@ export const fr: Messages = {
   'home.clubEmpty': "Suis d’autres cyclistes pour te mesurer en km chaque mois.",
   'home.clubFind': "Trouver des cyclistes",
   'home.clubNote': "Pour les autres, seules leurs sorties publiques PedalMap comptent.",
+  'home.newRoute': "Créer un autre parcours",
   'home.morning': "Bonjour",
   'home.afternoon': "Bon après-midi",
   'home.evening': "Bonsoir",

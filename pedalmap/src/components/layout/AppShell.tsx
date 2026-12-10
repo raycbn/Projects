@@ -31,8 +31,8 @@ export function AppShell() {
   const { t } = useT()
 
   return (
-    <div className={clsx('min-h-dvh', wash && 'page-wash')}>
-      {native && pathname === '/' ? null : (
+    <div className={clsx('pmk pmk-app min-h-dvh', wash && 'page-wash', native && 'pb-24')}>
+      {native ? null : (
       <header className="sticky top-0 z-40 h-[var(--header-h)] border-b border-[var(--color-fog)]/80 bg-[color-mix(in_oklab,var(--color-mist)_88%,white)]/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 md:gap-4 md:px-6">
           <Link

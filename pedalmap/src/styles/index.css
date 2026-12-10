@@ -421,3 +421,52 @@ html.native .native-tabbar * {
 .font-k { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
 
 .safe-mb { margin-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Rediseño K en toda la app: los colores de marca se remapean (claro/oscuro según el móvil)
+   y los títulos pasan a Space Grotesk. Los componentes no cambian su lógica. */
+.pmk-app {
+  --font-display: 'Space Grotesk', 'DM Sans', sans-serif;
+  --color-signal: #c8e27c;
+  background: var(--k-bg);
+  color: var(--k-text);
+}
+.pmk-app .page-wash { background: var(--k-bg); }
+.pmk-app.page-wash { background: var(--k-bg); }
+@media (prefers-color-scheme: dark) {
+  .pmk-app {
+    color-scheme: dark;
+    --color-ink: #0e1714;
+    --color-forest: #e3ebe6;
+    --color-trail: #8fcf9f;
+    --color-moss: #8fcf9f;
+    --color-mist: #121d19;
+    --color-fog: #22302a;
+    --color-stone: #93a69b;
+    --color-panel: #15211c;
+  }
+  /* Tarjetas blancas → tarjeta oscura; los textos blancos siguen siendo blancos. */
+  .pmk-app .bg-white { background-color: var(--k-card); }
+  .pmk-app :is(.bg-white\/97, .bg-white\/95, .bg-white\/90) { background-color: var(--k-card); }
+  .pmk-app :is(.bg-white\/85, .bg-white\/80, .bg-white\/70, .bg-white\/50) { background-color: color-mix(in oklab, var(--k-card) 82%, transparent); }
+  /* Fondos de marca que pasan a claros: su texto blanco pasa a oscuro. */
+  .pmk-app :is(.bg-\[var\(--color-forest\)\], .bg-\[var\(--color-trail\)\]).text-white,
+  .pmk-app :is(.bg-\[var\(--color-forest\)\], .bg-\[var\(--color-trail\)\]) .text-white { color: #0e1714; }
+  /* Botón blanco con texto oscuro (p. ej. cookies): se queda blanco. */
+  .pmk-app .bg-white:is(.text-\[var\(--color-ink\)\], .text-\[var\(--color-panel\)\]) { background-color: #ffffff; }
+  /* Mezclas de «niebla» con blanco → tarjeta oscura. */
+  .pmk-app [class*="bg-[color-mix(in_oklab,var(--color-mist)"],
+  .pmk-app [class*="bg-[color-mix(in_oklab,var(--color-fog)"] { background: var(--k-card); }
+  .pmk-app [class*="bg-[color-mix(in_oklab,var(--color-signal)"] { background: #263419; }
+  .pmk-app [class*="bg-[color-mix(in_oklab,var(--color-trail)"] { background: #1b2c24; }
+  /* Sobre lima, texto siempre oscuro. */
+  .pmk-app .bg-\[var\(--color-signal\)\],
+  .pmk-app .bg-\[var\(--color-signal\)\] * { color: #0e1714; }
+  .pmk-app input,
+  .pmk-app select,
+  .pmk-app textarea { color: #e3ebe6; }
+}
+/* Créditos del mapa en las cabeceras: arriba a la derecha, bajo la campana. */
+.pm-hero-map .maplibregl-ctrl-bottom-right {
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  bottom: auto;
+}

@@ -1492,6 +1492,7 @@ export const pt: Messages = {
   'home.clubEmpty': "Segue outros ciclistas para competir por km todos os meses.",
   'home.clubFind': "Procurar ciclistas",
   'home.clubNote': "Dos outros só contam as saídas públicas no PedalMap.",
+  'home.newRoute': "Criar outra rota",
   'home.morning': "Bom dia",
   'home.afternoon': "Boa tarde",
   'home.evening': "Boa noite",

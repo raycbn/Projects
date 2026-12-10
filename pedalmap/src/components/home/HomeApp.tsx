@@ -44,6 +44,12 @@ function greetingKey(d: Date): MessageKey {
   return h < 13 ? 'home.morning' : h < 21 ? 'home.afternoon' : 'home.evening'
 }
 
+/** «2026-12-10T13:00» o «13:00» → «13:00». */
+function hhmm(s: string) {
+  const m = /(\d{1,2}):(\d{2})/.exec(s)
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : s
+}
+
 function fmtInt(n: number) {
   return Math.round(n).toLocaleString(APP_LOCALE)
 }
@@ -143,12 +149,12 @@ export function HomeApp() {
   }
 
   return (
-    <div className="pmk -mt-px bg-[var(--k-bg)] pb-6 text-[var(--k-text)]">
+    <div className="pmk -mt-px bg-[var(--k-bg)] pb-28 text-[var(--k-text)]">
       {/* Cabecera: mapa real en 3D a sangre */}
       <section aria-label={t('home.todayRoute')} className="relative h-[474px] overflow-hidden rounded-b-[34px] text-[#e3ebe6]">
         <Suspense fallback={<div className="absolute inset-0 bg-[var(--k-hero)]" />}>
           <MapView
-            className="absolute inset-0"
+            className="pm-hero-map absolute inset-0"
             waypoints={[]}
             geometry={route?.geometry ?? null}
             interactive={false}
@@ -164,7 +170,7 @@ export function HomeApp() {
           className="pointer-events-none absolute inset-0"
           style={{ background: 'linear-gradient(180deg, var(--k-heroT) 0%, transparent 26%, transparent 42%, var(--k-heroB) 86%)' }}
         />
-        <header className="absolute left-4 right-4 top-3.5 flex items-center gap-2.5">
+        <header className="absolute left-4 right-4 flex items-center gap-2.5" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 14px)' }}>
           <span
             className="flex size-[42px] rounded-full p-[2px]"
             style={{ background: `conic-gradient(#c8e27c 0 ${Math.round(stats.levelPct * 100)}%, rgba(255,255,255,.14) 0 100%)` }}
@@ -206,8 +212,8 @@ export function HomeApp() {
         </header>
         {nowHour ? (
           <span
-            className="absolute left-4 top-[70px] flex h-7 items-center gap-1.5 rounded-full bg-[rgba(14,23,20,.55)] px-2.5 text-[11px]"
-            style={mono}
+            className="absolute left-4 flex h-7 items-center gap-1.5 rounded-full bg-[rgba(14,23,20,.55)] px-2.5 text-[11px]"
+            style={{ ...mono, top: 'calc(env(safe-area-inset-top, 0px) + 70px)' }}
           >
             <span className="size-[7px] animate-pulse rounded-full bg-[#c8e27c]" />
             {t('home.liveWeather', {
@@ -223,7 +229,7 @@ export function HomeApp() {
               <div className="flex flex-col gap-1">
                 <span className="text-[11px] uppercase tracking-[.08em] text-[#c8e27c]" style={mono}>
                   {t('home.todayRoute')}
-                  {best ? ` · ${t('home.leaveAt', { time: best.startHour })}` : ''}
+                  {best ? ` · ${t('home.leaveAt', { time: hhmm(best.startHour) })}` : ''}
                 </span>
                 <span className="line-clamp-2 text-[31px] font-bold leading-[1.02] tracking-[-0.025em]" style={grot}>
                   {route.title}
@@ -267,6 +273,16 @@ export function HomeApp() {
                   </svg>
                   {t('home.start')}
                 </button>
+                <Link
+                  to="/route-planner"
+                  aria-label={t('home.newRoute')}
+                  title={t('home.newRoute')}
+                  className="flex size-[54px] items-center justify-center rounded-[18px] bg-white/10"
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e3ebe6" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </Link>
                 {routes.length > 1 ? (
                   <button
                     type="button"

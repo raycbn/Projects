@@ -1491,6 +1491,7 @@ export const ca: Messages = {
   'home.clubEmpty': "Segueix altres ciclistes per competir per km cada mes.",
   'home.clubFind': "Buscar ciclistes",
   'home.clubNote': "Dels altres només compten les sortides públiques a PedalMap.",
+  'home.newRoute': "Crear una altra ruta",
   'home.morning': "Bon dia",
   'home.afternoon': "Bona tarda",
   'home.evening': "Bona nit",
