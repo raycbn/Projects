@@ -8,18 +8,32 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Autorizar dominio de pre-producción
+      - name: Registrar la app de prueba en Firebase
         working-directory: tools/map-preview
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npm init -y >/dev/null
           npm i google-auth-library@9 >/dev/null
-          node authdomain.mjs
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/k.jks"
+          LIST=$(keytool -list -v -keystore "$RUNNER_TEMP/k.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS")
+          export SHA1=$(echo "$LIST" | awk '/SHA1:/{print $2}') SHA256=$(echo "$LIST" | awk '/SHA256:/{print $2}')
+          rm -f "$RUNNER_TEMP/k.jks"
+          test -n "$SHA1"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" node registerpre.mjs
+      - name: Guardar google-services.json
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f tools/map-preview/out/google-services.json
+          git commit -m "tmp: google-services con la app de prueba [skip ci]"
+          git push
