@@ -13,6 +13,8 @@ import { PLANNER_PRESETS } from '@/lib/plannerPresets'
 import { hasSurfaceData, scoreSurfaceSuitability } from '@/lib/bikeSurfaceProfile'
 import { APP_LOCALE } from '@/lib/locale'
 import { ClubRace } from '@/components/home/ClubRace'
+import { LanguageSelect } from '@/components/ui/LanguageSelect'
+import { REFRESH_EVENT } from '@/components/native/PullToRefresh'
 
 const MapView = lazy(() => import('@/components/map/MapView').then((m) => ({ default: m.MapView })))
 
@@ -85,6 +87,17 @@ export function HomeApp() {
   const [goalDraft, setGoalDraft] = useState('')
   const now = useMemo(() => new Date(), [])
   const uid = user && !user.isAnonymous ? user.uid : null
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // Tirar para recargar: el inicio vuelve a pedir rutas, salidas y tiempo sin recargar la app.
+  useEffect(() => {
+    const onRefresh = (e: Event) => {
+      e.preventDefault()
+      setReloadKey((k) => k + 1)
+    }
+    window.addEventListener(REFRESH_EVENT, onRefresh)
+    return () => window.removeEventListener(REFRESH_EVENT, onRefresh)
+  }, [])
 
   useEffect(() => {
     if (!uid) return
@@ -103,7 +116,7 @@ export function HomeApp() {
     return () => {
       cancelled = true
     }
-  }, [uid])
+  }, [uid, reloadKey])
 
   const route = routes.length ? routes[routeIdx % routes.length] : null
 
@@ -116,7 +129,7 @@ export function HomeApp() {
       .then(setForecast)
       .catch(() => undefined)
     return () => ctrl.abort()
-  }, [route?.id, route?.geometry])
+  }, [route?.id, route?.geometry, reloadKey])
 
   const stats = useMemo(
     () =>
@@ -433,6 +446,12 @@ export function HomeApp() {
         </span>
         <span aria-hidden="true" className="text-[var(--k-mut)]">›</span>
       </Link>
+
+      {!uid ? (
+        <div className="mt-5 flex justify-center">
+          <LanguageSelect />
+        </div>
+      ) : null}
 
       {editGoal ? (
         <form

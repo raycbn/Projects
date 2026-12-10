@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { CookieBanner } from '@/components/legal/CookieBanner'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
 import { isNativeApp } from '@/lib/platform'
+import { PullToRefresh } from '@/components/native/PullToRefresh'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { AndroidBetaBanner } from '@/components/native/AndroidBetaBanner'
 import { LanguageSelect } from '@/components/ui/LanguageSelect'
@@ -102,24 +103,17 @@ export function AppShell() {
       <AndroidBetaBanner />
       {/* App: sin la cabecera web, el contenido empieza bajo la barra de estado (el inicio va a sangre). */}
       {native && pathname !== '/' ? <div aria-hidden="true" style={{ height: 'env(safe-area-inset-top, 0px)' }} /> : null}
-      <Outlet />
+      {native ? (
+        <div key={pathname} className="pm-screen-in">
+          <Outlet />
+        </div>
+      ) : (
+        <Outlet />
+      )}
+      {native ? <PullToRefresh disabled={isPlanner || isNav || isReadyRoute || pathname === '/actividad'} /> : null}
 
-      {native && !isPlanner && !isNav && !isReadyRoute ? (
-        <footer className="px-4 pb-[calc(var(--native-tabbar-h)+1rem)] pt-6 text-xs text-[var(--color-stone)]">
-          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2" aria-label={t('footer.legal')}>
-            <Link to="/privacidad">{t('footer.privacy')}</Link>
-            <Link to="/terminos">{t('footer.terms')}</Link>
-            <Link to="/eliminar-cuenta">{t('footer.deleteAccount')}</Link>
-            <button type="button" onClick={() => window.dispatchEvent(new Event('pedalmap:open-cookie-settings'))}>
-              {t('footer.analyticsPrivacy')}
-            </button>
-            <a href={`mailto:${BRAND_EMAILS.hello}`}>{t('footer.contact')}</a>
-          </nav>
-          <div className="mt-4 flex justify-center">
-            <LanguageSelect />
-          </div>
-        </footer>
-      ) : null}
+      {/* En la app no hay pie web: privacidad, términos, cookies y eliminar cuenta están en Perfil. */}
+
 
       {!native && !isPlanner && !isNav && !isReadyRoute && (
         <footer className="border-t border-[var(--color-fog)] bg-[color-mix(in_oklab,var(--color-mist)_70%,white)] px-4 py-8 pb-24 md:pb-8">

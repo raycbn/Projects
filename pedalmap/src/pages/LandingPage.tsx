@@ -63,6 +63,8 @@ export function LandingPage() {
   return (
     <main className="pmk bg-[var(--k-bg)] text-[var(--k-text)]">
       {native ? <HomeApp /> : null}
+      {native ? null : (
+      <>
       {native ? null : <HomeWebHero isPremium={isPremium} />}
 
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
@@ -267,6 +269,8 @@ export function LandingPage() {
           </Link>
         </div>
       </section>
+      </>
+      )}
     </main>
   )
 }

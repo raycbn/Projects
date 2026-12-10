@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
+import { haptic } from '@/lib/haptics'
 import { useT } from '@/i18n/i18n'
 import type { MessageKey } from '@/i18n/messages/es'
 
@@ -67,7 +68,8 @@ function Tab({ item }: { item: Item }) {
     <NavLink
       to={item.to}
       end={item.end}
-      className="flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px]"
+      onClick={() => haptic('tap')}
+      className="pm-press flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px]"
     >
       {({ isActive }) => (
         <>
@@ -97,7 +99,8 @@ export function NativeTabBar() {
       <NavLink
         to="/actividad"
         aria-label={t('nav.record')}
-        className="-mt-[22px] flex size-[54px] items-center justify-center justify-self-center rounded-[18px] bg-[var(--k-fab)] shadow-[0_6px_18px_var(--k-fabShadow)]"
+        onClick={() => haptic('confirm')}
+        className="pm-press -mt-[22px] flex size-[54px] items-center justify-center justify-self-center rounded-[18px] bg-[var(--k-fab)] shadow-[0_6px_18px_var(--k-fabShadow)]"
       >
         <span className="size-4 rounded-full bg-[var(--k-fabDot)] shadow-[0_0_0_4px_var(--k-fabRing)]" />
       </NavLink>

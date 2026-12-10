@@ -470,3 +470,11 @@ html.native .native-tabbar * {
   top: calc(env(safe-area-inset-top, 0px) + 60px);
   bottom: auto;
 }
+
+/* App: transición entre pantallas y respuesta al pulsar. */
+@keyframes pm-screen-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pm-screen-in { animation: pm-screen-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pmk-app { -webkit-tap-highlight-color: transparent; }
+.pmk-app :is(button, a, [role='button'], [role='radio']):not(:disabled):active { transform: scale(0.97); transition: transform 0.08s; }
+.pm-press:active { transform: scale(0.94) !important; }
+@media (prefers-reduced-motion: reduce) { .pm-screen-in { animation: none; } }
