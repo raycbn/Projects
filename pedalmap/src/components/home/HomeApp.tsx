@@ -12,6 +12,7 @@ import { stashReadyRoute } from '@/lib/readyRouteHandoff'
 import { PLANNER_PRESETS } from '@/lib/plannerPresets'
 import { hasSurfaceData, scoreSurfaceSuitability } from '@/lib/bikeSurfaceProfile'
 import { APP_LOCALE } from '@/lib/locale'
+import { ClubRace } from '@/components/home/ClubRace'
 
 const MapView = lazy(() => import('@/components/map/MapView').then((m) => ({ default: m.MapView })))
 
@@ -397,6 +398,8 @@ export function HomeApp() {
             ? t('home.noRides')
             : t('home.signInStats')}
       </p>
+
+      {uid ? <ClubRace uid={uid} myActivities={activities} now={now} /> : null}
 
       <Link
         to="/fuel"
