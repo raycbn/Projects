@@ -54,6 +54,7 @@ import {
 } from '@/lib/weatherFormat'
 import { buildRouteWindOverlay } from '@/lib/routeWindOverlay'
 import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
+import { hasSurfaceData, scoreSurfaceSuitability } from '@/lib/bikeSurfaceProfile'
 import { SLOPE_COLORS_LIGHT, buildSlopeOverlay } from '@/lib/slopeOverlay'
 import { bearingLabel, windRelativePhrase } from '@/lib/wind'
 import { track } from '@/lib/analytics'
@@ -967,14 +968,47 @@ export function ReadyRoutePage() {
 
       <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-trail)]">
-            PedalMap · {t('readyPage.title')}
+          <p
+            className="text-[11px] uppercase tracking-[0.08em] text-[var(--color-trail)]"
+            style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}
+          >
+            {bikeLabel(draft.bikeType)} · {t('readyPage.title')}
           </p>
-          <h1 className="route-title mt-1">{draft.title || t('readyPage.yourRoute')}</h1>
-          <p className="mt-2 text-[var(--color-stone)]">
-            {formatDistance(draft.stats.distanceMeters)} ·{' '}
-            {formatPlannedElevation(draft.stats.elevationGainMeters)} · {bikeLabel(draft.bikeType)}
-          </p>
+          <h1 className="route-title mt-1 !text-[26px] !font-bold !leading-[1.05]">
+            {draft.title || t('readyPage.yourRoute')}
+          </h1>
+          <div
+            className="mt-3 grid grid-cols-4 text-[10px] uppercase text-[var(--color-stone)]"
+            style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}
+          >
+            <span>
+              <b className="block font-k text-[19px] normal-case text-[var(--color-forest)]">
+                {formatDistance(draft.stats.distanceMeters)}
+              </b>
+              {t('ready.statDistance')}
+            </span>
+            <span className="border-l border-[var(--color-fog)] pl-2.5">
+              <b className="block font-k text-[19px] normal-case text-[var(--color-forest)]">
+                {formatPlannedElevation(draft.stats.elevationGainMeters)}
+              </b>
+              {t('ready.statClimb')}
+            </span>
+            <span className="border-l border-[var(--color-fog)] pl-2.5">
+              <b className="block font-k text-[19px] normal-case text-[var(--color-forest)]">
+                {Math.floor(draft.stats.estimatedDurationSeconds / 3600)}h{' '}
+                {String(Math.round((draft.stats.estimatedDurationSeconds % 3600) / 60)).padStart(2, '0')}
+              </b>
+              {t('ready.statTime')}
+            </span>
+            <span className="border-l border-[var(--color-fog)] pl-2.5">
+              <b className="block font-k text-[19px] normal-case text-[var(--color-forest)]">
+                {draft.stats.surfaceStats && hasSurfaceData(draft.stats.surfaceStats)
+                  ? `${Math.round(scoreSurfaceSuitability(draft.bikeType, draft.stats.surfaceStats).score)}%`
+                  : '—'}
+              </b>
+              {t('ready.statSuitable')}
+            </span>
+          </div>
           {(draft.routeSegments?.filter((segment) => segment.mode === 'manual').length ?? 0) > 0 && (
             <div className="mt-3 rounded-2xl border border-[#fed7aa] bg-[#fff7ed] px-3 py-3 text-sm leading-relaxed text-[#9a3412]" role="note">
               <strong>
