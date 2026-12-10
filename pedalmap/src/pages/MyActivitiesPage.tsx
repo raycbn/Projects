@@ -227,8 +227,17 @@ export function MyActivitiesPage() {
         }
       })()
 
+      // Primero lo guardado en el móvil (al instante) y después lo del servidor.
+      let fresh = false
+      void activityRepository.listForUserCached(user.uid).then((cached) => {
+        if (cached && !cancelled && !fresh) {
+          setItems(cached)
+          setLoading(false)
+        }
+      })
       try {
         const list = await activityRepository.listForUser(user.uid)
+        fresh = true
         if (!cancelled) setItems(list)
       } catch (err) {
         console.error('[activities]', err)

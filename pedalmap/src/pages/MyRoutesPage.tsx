@@ -52,9 +52,20 @@ export function MyRoutesPage() {
       setLoading(false)
       return
     }
+    let fresh = false
+    // Primero lo que ya hay en el móvil (al instante) y después lo del servidor.
+    void routeRepository.listByUserCached(user.uid).then((cached) => {
+      if (cached && !fresh) {
+        setRoutes(cached)
+        setLoading(false)
+      }
+    })
     void routeRepository
       .listByUser(user.uid)
-      .then(setRoutes)
+      .then((r) => {
+        fresh = true
+        setRoutes(r)
+      })
       .catch((error) => console.error(error))
       .finally(() => setLoading(false))
   }, [user, firebaseReady, authLoading])

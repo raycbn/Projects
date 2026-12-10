@@ -5,19 +5,22 @@ import { Capacitor } from '@capacitor/core'
 import '@/styles/index.css'
 import App from '@/App'
 import { rememberCampaignFromUrl } from '@/lib/businessFunnel'
-import { initLocale } from '@/i18n/i18n'
+import { initLocale, loadLocale } from '@/i18n/i18n'
 import { installStaleChunkReload } from '@/lib/staleChunkReload'
 
-initLocale()
+const startLocale = initLocale()
 installStaleChunkReload()
 
 rememberCampaignFromUrl(window.location.search)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// El idioma de la persona se carga antes de pintar (en español no hay espera).
+void loadLocale(startLocale).finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})
 
 // Native only: light status-bar icons on PedalMap's dark brand and dismiss the
 // splash screen once the first frame is painted. No-op on web (PWA).

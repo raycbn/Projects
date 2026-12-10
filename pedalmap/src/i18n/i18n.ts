@@ -2,12 +2,25 @@ import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'r
 import { setAppLocaleTag } from '@/lib/locale'
 import { AUTO_DETECT_LOCALE, DEFAULT_LOCALE, INTL_TAG, isLocale, matchLocale, type Locale } from './locales'
 import { es, type MessageKey, type Messages } from './messages/es'
-import { ca } from './messages/ca'
-import { pt } from './messages/pt'
-import { fr } from './messages/fr'
-import { en } from './messages/en'
 
-const CATALOG: Record<Locale, Messages> = { es, ca, pt, fr, en }
+// Solo el español va en el arranque (y sirve de respaldo); los demás idiomas se cargan al usarse.
+const CATALOG: Partial<Record<Locale, Messages>> = { es }
+const LOADERS: Record<Exclude<Locale, 'es'>, () => Promise<Messages>> = {
+  ca: () => import('./messages/ca').then((m) => m.ca),
+  pt: () => import('./messages/pt').then((m) => m.pt),
+  fr: () => import('./messages/fr').then((m) => m.fr),
+  en: () => import('./messages/en').then((m) => m.en),
+}
+
+/** Carga el catálogo de un idioma (no hace nada si ya está). */
+export async function loadLocale(locale: Locale): Promise<void> {
+  if (CATALOG[locale]) return
+  try {
+    CATALOG[locale] = await LOADERS[locale as Exclude<Locale, 'es'>]()
+  } catch {
+    /* sin el fichero (p. ej. sin conexión en la web): se queda en español */
+  }
+}
 const STORAGE_KEY = 'pm_locale'
 
 function detect(autoDetect: boolean): Locale {
@@ -69,7 +82,7 @@ export function onLocaleChange(fn: () => void): () => void {
 
 /** Texto traducido; `{nombre}` se sustituye por `vars.nombre`. Sin traducción → español. */
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
-  const text = CATALOG[current][key] ?? es[key] ?? key
+  const text = CATALOG[current]?.[key] ?? es[key] ?? key
   if (!vars) return text
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
 }
@@ -79,7 +92,7 @@ export function t(key: MessageKey, vars?: Record<string, string | number>): stri
  * coloca la parte resaltada donde le toca en la frase.
  */
 export function tRich(key: MessageKey, vars: Record<string, ReactNode>): ReactNode[] {
-  const text = CATALOG[current][key] ?? es[key] ?? key
+  const text = CATALOG[current]?.[key] ?? es[key] ?? key
   return text.split(/(\{\w+\})/g).map((part, i) => {
     const name = /^\{(\w+)\}$/.exec(part)?.[1]
     return createElement(Fragment, { key: i }, name && name in vars ? vars[name] : part)

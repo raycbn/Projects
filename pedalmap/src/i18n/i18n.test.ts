@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { APP_LOCALE } from '@/lib/locale'
-import { __resetLocaleForTests, getLocale, setLocale, t } from './i18n'
+import { __resetLocaleForTests, getLocale, setLocale, t, loadLocale } from './i18n'
 import { LOCALES, matchLocale } from './locales'
 import { es } from './messages/es'
 import { ca } from './messages/ca'
@@ -29,8 +29,9 @@ describe('matchLocale', () => {
 })
 
 describe('t / setLocale', () => {
-  it('translates and updates the format locale', () => {
+  it('translates and updates the format locale', async () => {
     expect(t('nav.myRoutes')).toBe('Mis rutas')
+    await loadLocale('fr')
     setLocale('fr')
     expect(getLocale()).toBe('fr')
     expect(t('nav.myRoutes')).toBe('Mes itinéraires')

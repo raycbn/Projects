@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromCache,
   query,
   runTransaction,
   serverTimestamp,
@@ -274,6 +275,20 @@ function apiBase(): string | undefined {
 export class RouteRepository {
   isConfigured(): boolean {
     return isFirebaseConfigured()
+  }
+
+  /** Lo guardado en el móvil (caché de Firestore en la app), al instante; null si no hay nada. */
+  async listByUserCached(userId: string): Promise<SavedRoute[] | null> {
+    try {
+      const q = query(collection(getDb(), 'routes'), where('userId', '==', userId))
+      const snap = await getDocsFromCache(q)
+      if (snap.empty) return null
+      return snap.docs
+        .map((d) => this.mapDoc(d.id, d.data()))
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    } catch {
+      return null
+    }
   }
 
   async listByUser(userId: string): Promise<SavedRoute[]> {

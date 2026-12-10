@@ -102,15 +102,30 @@ export function HomeApp() {
   useEffect(() => {
     if (!uid) return
     let cancelled = false
+    let freshActs = false
+    let freshRoutes = false
+    const sortRoutes = (r: SavedRoute[]) =>
+      [...r].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    // Primero lo guardado en el móvil (al instante) y después lo del servidor.
+    void activityRepository.listForUserCached(uid).then((a) => {
+      if (a && !cancelled && !freshActs) setActivities(a)
+    })
+    void routeRepository.listByUserCached(uid).then((r) => {
+      if (r && !cancelled && !freshRoutes) setRoutes(sortRoutes(r))
+    })
     void activityRepository
       .listForUser(uid)
-      .then((a) => !cancelled && setActivities(a))
+      .then((a) => {
+        freshActs = true
+        if (!cancelled) setActivities(a)
+      })
       .catch(() => undefined)
     void routeRepository
       .listByUser(uid)
       .then((r) => {
+        freshRoutes = true
         if (cancelled) return
-        setRoutes([...r].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))))
+        setRoutes(sortRoutes(r))
       })
       .catch(() => undefined)
     return () => {

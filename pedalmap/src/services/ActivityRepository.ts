@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromCache,
   limit,
   orderBy,
   query,
@@ -107,6 +108,20 @@ export class ActivityRepository {
     const snap = await getDoc(doc(getDb(), 'activities', activityId))
     if (!snap.exists()) return null
     return mapActivity(snap.id, snap.data())
+  }
+
+  /** Lo guardado en el móvil (caché de Firestore en la app), al instante; null si no hay nada. */
+  async listForUserCached(userId: string): Promise<Activity[] | null> {
+    try {
+      const q = query(collection(getDb(), 'activities'), where('userId', '==', userId))
+      const snap = await getDocsFromCache(q)
+      if (snap.empty) return null
+      return snap.docs
+        .map((d) => mapActivity(d.id, d.data()))
+        .sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))
+    } catch {
+      return null
+    }
   }
 
   async listForUser(userId: string): Promise<Activity[]> {
