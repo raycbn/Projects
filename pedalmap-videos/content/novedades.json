@@ -70,6 +70,16 @@
    "desde": "2026-12-09",
    "hasta": null,
    "nota": "Sesión A01 del plan (App Links verificados). Solo afecta a quien tiene la app instalada (prueba cerrada); encaja como argumento extra en los posts de la beta Android."
+  },
+  {
+   "fecha": "2026-12-09",
+   "titulo": "PedalMap en varios idiomas: selector de idioma visible, páginas por país y pago en moneda local",
+   "url": "https://pedalmap.es",
+   "para_quien": "ciclistas de fuera de España (y quien prefiera otro idioma)",
+   "promo": false,
+   "desde": "2026-12-09",
+   "hasta": null,
+   "nota": "PR #119–#143 mergeados el 9/12 (fase 1 de internacionalización, POIs fuera de España, Fuel traducido). Apuntada por la tarea de historias; la audiencia de @pedalmap.es es española y la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte."
   }
  ]
 }

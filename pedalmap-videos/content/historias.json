@@ -310,6 +310,42 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-11-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "09:00",
+   "tipo": "plan_finde",
+   "tema": "¿Ya tienes ruta para mañana? 🏔️ puerto / 🌊 costa / 🌲 gravel / 🛋️ rodillo · viento y desnivel en pedalmap.es",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-12-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «quedan 13 días para Navidad», no ocupa sitio bajo el árbol; calendario 25 DIC + regalo, fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-12-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Lagos de Covadonga (Asturias, meta junto a dos lagos, La Huesera, Vuelta desde 1983)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-12-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Lagos de Covadonga (12,5 km oficial Vuelta, ~7 %, ~1.100 m, rampas ~15 % en La Huesera) · puntúa 1-5 tus ganas",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-12-2130.jpg"
   }
  ]
 }
