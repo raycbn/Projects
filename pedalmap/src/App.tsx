@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { resolveDeepLink } from '@/lib/deepLinks'
+import { useAuth } from '@/app/AuthContext'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { App as CapacitorApp } from '@capacitor/app'
 import { parseGpx, importedGpxToDraft } from '@/lib/gpx'
@@ -26,6 +27,7 @@ import { PlayBillingSync } from '@/components/native/PlayBillingSync'
 import { AndroidBetaReward } from '@/components/native/AndroidBetaReward'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { isNativeApp } from '@/lib/platform'
+import { registerNativePush, safePushPath } from '@/lib/nativePush'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage, RegisterPage, ForgotPasswordPage } from '@/pages/AuthPages'
@@ -179,12 +181,41 @@ function GpxImportHandler() {
   return null
 }
 
+/** Toque en un aviso push (app Android): abre la pantalla que trae el aviso y registra el token del móvil. */
+function NativePushHandler() {
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  useEffect(() => {
+    const go = (detail: { url?: unknown; source?: unknown } | undefined) => {
+      if (detail?.source !== 'push') return
+      const path = safePushPath(detail.url)
+      if (path) navigate(path)
+    }
+    const w = window as unknown as { __PENDING_DEEPLINK__?: { url?: unknown; source?: unknown } }
+    if (w.__PENDING_DEEPLINK__?.source === 'push') {
+      go(w.__PENDING_DEEPLINK__)
+      w.__PENDING_DEEPLINK__ = undefined
+    }
+    const onLink = (e: Event) => {
+      go((e as CustomEvent).detail)
+      w.__PENDING_DEEPLINK__ = undefined
+    }
+    window.addEventListener('capacitor-deep-link', onLink)
+    return () => window.removeEventListener('capacitor-deep-link', onLink)
+  }, [navigate])
+  useEffect(() => {
+    if (user && !user.isAnonymous) void registerNativePush()
+  }, [user])
+  return null
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <PlannerProvider>
         <BrowserRouter>
           <DeepLinkHandler />
+          <NativePushHandler />
           <NativeChrome />
           <PlayBillingSync />
           <AndroidBetaReward />

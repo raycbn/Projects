@@ -18,6 +18,7 @@ import com.pedalmap.app.plugins.NativePrintPlugin;
 import com.pedalmap.app.plugins.HealthConnectPlugin;
 import com.pedalmap.app.plugins.RideTrackingPlugin;
 import com.pedalmap.app.plugins.PlayBillingPlugin;
+import com.pedalmap.app.plugins.PushPlugin;
 import com.pedalmap.app.plugins.RouteSharePlugin;
 
 import java.io.IOException;
@@ -60,7 +61,8 @@ public class MainActivity extends BridgeActivity {
       RouteSharePlugin.class,
       NativePrintPlugin.class,
       HealthConnectPlugin.class,
-      RideTrackingPlugin.class
+      RideTrackingPlugin.class,
+      PushPlugin.class
     ));
 
     super.onCreate(savedInstanceState);
@@ -147,6 +149,15 @@ public class MainActivity extends BridgeActivity {
 
   private void handleIntent(Intent intent) {
     if (intent == null) return;
+    // Toque en un aviso push: abre la pantalla indicada (solo rutas internas sencillas).
+    String pushPath = intent.getStringExtra(PushMessagingService.EXTRA_PATH);
+    if (pushPath != null && (intent.hasExtra("pm_push") || intent.hasExtra("google.message_id"))) {
+      intent.removeExtra(PushMessagingService.EXTRA_PATH);
+      if (pushPath.matches("^/(?!/)[A-Za-z0-9/_-]{0,120}$")) {
+        dispatchDeepLink(pushPath, "push");
+      }
+      return;
+    }
     if (!Intent.ACTION_VIEW.equals(intent.getAction()) && !Intent.ACTION_SEND.equals(intent.getAction())) return;
 
     // 1. Try URI-based shortcut (pedalmap://shortcut/...)

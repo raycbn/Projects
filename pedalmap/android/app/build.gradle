@@ -84,6 +84,8 @@ dependencies {
     // Google Play Billing (Premium en la app). La 7 deja de aceptarse en Play el 31-ago-2026.
     implementation "com.android.billingclient:billing:8.3.0"
     implementation "com.google.firebase:firebase-auth:23.2.0"
+    // Avisos push (FCM).
+    implementation "com.google.firebase:firebase-messaging:24.1.2"
     // Health Connect (salidas de Samsung Health, Fitbit y otras apps del móvil).
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"

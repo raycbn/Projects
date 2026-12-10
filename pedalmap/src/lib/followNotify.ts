@@ -1,7 +1,24 @@
+import { registerPlugin } from '@capacitor/core'
 import { communityService } from '@/services/CommunityService'
+import { isNativeApp } from '@/lib/platform'
+import { registerNativePush } from '@/lib/nativePush'
+
+const NativeNotif = registerPlugin<{ requestPermissions(): Promise<{ receive?: string }> }>('LocalNotification')
 
 /** Request browser/PWA notification permission. Preference is saved by ProfilePage. */
 export async function enableFollowPushPreference(_uid: string): Promise<boolean> {
+  // App Android: permiso del sistema y token de avisos push (FCM) de este móvil.
+  if (isNativeApp()) {
+    try {
+      const res = await NativeNotif.requestPermissions()
+      if (res?.receive !== 'granted') return false
+    } catch {
+      return false
+    }
+    // Si el servidor aún no acepta el token, se vuelve a intentar en el próximo arranque.
+    void registerNativePush()
+    return true
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) return false
   let permission = Notification.permission
   if (permission === 'default') {
