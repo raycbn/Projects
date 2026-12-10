@@ -4,6 +4,7 @@ import { setWorkerUrl } from 'maplibre-gl'
 import type { Map, MapMouseEvent, Marker } from 'maplibre-gl'
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson'
 import type { LatLng, RouteGeometry, Waypoint } from '@/domain/types'
+import { SLOPE_COLORS_DARK, SLOPE_COLORS_LIGHT, type SlopeOverlay } from '@/lib/slopeOverlay'
 import {
   MAP_STYLE_CHOICES,
   MAP_STYLE_EVENT,
@@ -41,6 +42,58 @@ import { APP_LOCALE } from '@/lib/locale'
  * copied into dist/assets by vite.config.ts.
  */
 setWorkerUrl(`${import.meta.env.BASE_URL}assets/maplibre-gl-worker.mjs`)
+
+const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+/** Ruta por pendiente + marcas de km (pantalla de ruta). */
+function applySlopeOverlay(map: Map, overlay: SlopeOverlay | null | undefined, dark: boolean) {
+  if (!canPaintOverlays(map)) return false
+  ensureRouteLayers(map)
+  if (!map.getSource('route-slope')) map.addSource('route-slope', { type: 'geojson', data: EMPTY_FC })
+  if (!map.getSource('route-km')) map.addSource('route-km', { type: 'geojson', data: EMPTY_FC })
+  const colors = dark ? SLOPE_COLORS_DARK : SLOPE_COLORS_LIGHT
+  const colorExpr = ['match', ['get', 'c'], 0, colors[0], 1, colors[1], 2, colors[2], colors[3]] as unknown as string
+  if (!map.getLayer('route-slope-line')) {
+    map.addLayer({
+      id: 'route-slope-line',
+      type: 'line',
+      source: 'route-slope',
+      layout: { 'line-join': 'round', 'line-cap': 'round', 'line-sort-key': ['get', 'c'] },
+      paint: { 'line-color': colorExpr, 'line-width': 5.5 },
+    })
+  } else map.setPaintProperty('route-slope-line', 'line-color', colorExpr)
+  if (!map.getLayer('route-km-circle')) {
+    map.addLayer({
+      id: 'route-km-circle',
+      type: 'circle',
+      source: 'route-km',
+      paint: { 'circle-radius': 10, 'circle-stroke-width': 1 },
+    })
+    map.addLayer({
+      id: 'route-km-label',
+      type: 'symbol',
+      source: 'route-km',
+      layout: {
+        'text-field': ['get', 'label'],
+        'text-font': ['Noto Sans Bold', 'Open Sans Bold'],
+        'text-size': 9,
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+      },
+    })
+  }
+  map.setPaintProperty('route-km-circle', 'circle-color', dark ? '#0e1714' : '#ffffff')
+  map.setPaintProperty('route-km-circle', 'circle-stroke-color', dark ? '#3a4b43' : '#c9d4cc')
+  map.setPaintProperty('route-km-label', 'text-color', dark ? '#e3ebe6' : '#0b1a13')
+  ;(map.getSource('route-slope') as maplibregl.GeoJSONSource).setData(overlay?.segments ?? EMPTY_FC)
+  ;(map.getSource('route-km') as maplibregl.GeoJSONSource).setData(overlay?.kms ?? EMPTY_FC)
+  if (overlay?.segments.features.length && map.getLayer('route-line')) {
+    map.setPaintProperty('route-line', 'line-opacity', 0.15)
+    map.setPaintProperty('route-line', 'line-width', 3)
+  }
+  for (const id of ['route-slope-line', 'route-km-circle', 'route-km-label']) map.moveLayer(id)
+  return true
+}
 
 /** Asfalto en oscuro: claro para que se lea sobre el mapa grafito. */
 function applySurfaceTheme(map: Map, dark: boolean) {
@@ -116,6 +169,8 @@ interface MapViewProps {
   onWaypointDrag?: (id: string, position: LatLng) => void
   className?: string
   fitKey?: string
+  /** Ruta coloreada por pendiente y marcas de km (pantalla de ruta). */
+  slopeOverlay?: SlopeOverlay | null
   /** Cabeceras decorativas: sin botones de zoom/pantalla completa/ubicación y créditos plegados. */
   hideControls?: boolean
   /** Fuerza un estilo concreto e ignora la elección del usuario (cabeceras con texto claro encima). */
@@ -598,6 +653,9 @@ function raiseRouteOverlayLayers(map: Map) {
     'route-manual-segments-line',
     'route-manual-drawing-line',
     'route-surface-line',
+    'route-slope-line',
+    'route-km-circle',
+    'route-km-label',
     'route-wind-segments',
     'route-wind-barbs',
     'route-wind-arrowheads',
@@ -1137,6 +1195,7 @@ export function MapView({
   fitKey,
   hideControls = false,
   forceStyle,
+  slopeOverlay,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<Map | null>(null)
@@ -1150,6 +1209,7 @@ export function MapView({
   const altsRef = useRef<RouteGeometry[] | null | undefined>(alternateGeometries)
   const windRef = useRef<FeatureCollection | null | undefined>(windOverlay)
   const surfaceRef = useRef<FeatureCollection | null | undefined>(surfaceOverlay)
+  const slopeRef = useRef<SlopeOverlay | null | undefined>(slopeOverlay)
   const waterRef = useRef<FeatureCollection | null | undefined>(waterOverlay)
   const onMapClickRef = useRef(onMapClick)
   const showWindArrowsRef = useRef(showWindArrows)
@@ -1171,6 +1231,7 @@ export function MapView({
   altsRef.current = alternateGeometries
   windRef.current = windOverlay
   surfaceRef.current = surfaceOverlay
+  slopeRef.current = slopeOverlay
   waterRef.current = waterOverlay
   onMapClickRef.current = onMapClick
   showWindArrowsRef.current = showWindArrows
@@ -1226,6 +1287,7 @@ export function MapView({
         const ok = applyGeometry(map, geometryRef.current, shouldFit, terrain3dRef.current)
         if (shouldFit && ok && key) lastFittedKeyRef.current = key
         applySurfaceOverlay(map, surfaceRef.current)
+        applySlopeOverlay(map, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
         applySurfaceTheme(map, isDarkMapStyle(resolvedStyleRef.current))
         applyWindOverlay(map, windRef.current)
         setWindArrowLayersVisible(map, showWindArrowsRef.current)
@@ -1362,6 +1424,7 @@ export function MapView({
     }
     applyGeometry(map, geometryRef.current, false, terrain3d)
     applySurfaceOverlay(map, surfaceRef.current)
+    applySlopeOverlay(map, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
     applyWindOverlay(map, windRef.current)
     setWindArrowLayersVisible(map, showWindArrowsRef.current)
     raiseRouteOverlayLayers(map)
@@ -1435,6 +1498,7 @@ export function MapView({
         applyManualDrawingGeometry(m, manualDrawingRef.current)
         if (painted && key) lastFittedKeyRef.current = key
         applySurfaceOverlay(m, surfaceRef.current)
+        applySlopeOverlay(m, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
         applyWindOverlay(m, windRef.current)
         setWindArrowLayersVisible(m, showWindArrowsRef.current)
         raiseRouteOverlayLayers(m)
@@ -1446,6 +1510,7 @@ export function MapView({
       applyManualDrawingGeometry(map, manualDrawingGeometry)
     }
     applySurfaceOverlay(map, surfaceRef.current)
+    applySlopeOverlay(map, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
     applyWindOverlay(map, windRef.current)
     setWindArrowLayersVisible(map, showWindArrowsRef.current)
     raiseRouteOverlayLayers(map)
@@ -1455,7 +1520,16 @@ export function MapView({
     const map = mapRef.current
     if (!map) return
     applySurfaceOverlay(map, surfaceOverlay)
+    applySlopeOverlay(map, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
   }, [surfaceOverlay])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    applySurfaceOverlay(map, surfaceRef.current)
+    applySlopeOverlay(map, slopeOverlay, isDarkMapStyle(resolvedStyleRef.current))
+    raiseRouteOverlayLayers(map)
+  }, [slopeOverlay])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1553,6 +1627,7 @@ export function MapView({
         applyManualRouteGeometries(m, manualRouteGeometriesRef.current)
         applyManualDrawingGeometry(m, manualDrawingRef.current)
         applySurfaceOverlay(m, surfaceRef.current)
+        applySlopeOverlay(m, slopeRef.current, isDarkMapStyle(resolvedStyleRef.current))
         applySurfaceTheme(m, isDarkMapStyle(resolvedStyleRef.current))
         if (windRef.current?.features?.length && !m.getLayer('route-wind-segments')) rebuildWindLayers(m)
         applyWindOverlay(m, windRef.current)

@@ -37,7 +37,8 @@ pre-producción, en web y en la app Android de prueba, antes de pasar nada a pro
 - [ ] Rutas alternativas atenuadas
 - [ ] Punto de hover sincronizado con el perfil
 - [ ] Viento: tramos coloreados cola / cara / lateral, barbas, puntas de flecha, flechas, etiquetas, leyenda, título y pie («windCaption»)
-- [ ] Mostrar / ocultar flechas de viento
+- [ ] Mostrar / ocultar flechas de viento (en la pantalla de ruta, dentro de la capa «Viento»)
+- [ ] Selector Pendiente / Firme / Viento en la pantalla de ruta (nuevo); pendiente por tramos con leyenda y marcas de km
 - [ ] Firme: asfalto / tierra / desconocido, con leyenda
 - [ ] Puntos de interés en ruta: agua, comida, taller, miradores, estaciones; ficha con «Cómo llegar» y nota OSM
 - [ ] Red ciclista señalizada (EuroVelo, vías verdes), opcional

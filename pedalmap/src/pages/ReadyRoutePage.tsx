@@ -54,6 +54,7 @@ import {
 } from '@/lib/weatherFormat'
 import { buildRouteWindOverlay } from '@/lib/routeWindOverlay'
 import { buildSurfaceRouteOverlay } from '@/lib/surfaceRouteOverlay'
+import { SLOPE_COLORS_LIGHT, buildSlopeOverlay } from '@/lib/slopeOverlay'
 import { bearingLabel, windRelativePhrase } from '@/lib/wind'
 import { track } from '@/lib/analytics'
 import { applySelectedOption, ensureRouteOptions } from '@/lib/routeOptions'
@@ -75,6 +76,7 @@ import type { RouteWeatherTimeline } from '@/domain/routeWeatherTimeline'
 import { t as tNow } from '@/i18n/i18n'
 import { dataLabel } from '@/i18n/dataLabels'
 import { useT } from '@/i18n/i18n'
+import type { MessageKey } from '@/i18n/messages/es'
 
 const MapView = lazy(() =>
   import('@/components/map/MapView').then((m) => ({ default: m.MapView })),
@@ -137,6 +139,7 @@ export function ReadyRoutePage() {
   const [selectedWindHour, setSelectedWindHour] = useState<HourlyWeatherPoint | null>(null)
   const [bestLine, setBestLine] = useState<string | null>(null)
   const [showWindArrows, setShowWindArrows] = useState(true)
+  const [mapLayer, setMapLayer] = useState<'slope' | 'surface' | 'wind'>('slope')
   const [windLoading, setWindLoading] = useState(false)
 
   const [routePois, setRoutePois] = useState<RoutePoi[]>([])
@@ -315,6 +318,11 @@ export function ReadyRoutePage() {
     if (!draft?.geometry) return null
     return buildSurfaceRouteOverlay(draft.geometry, draft.surfaceEdges)
   }, [draft])
+
+  const slopeOverlay = useMemo(
+    () => (draft?.geometry ? buildSlopeOverlay(draft.geometry, draft.elevationProfile) : null),
+    [draft?.geometry, draft?.elevationProfile],
+  )
 
   const alternateGeometries = useMemo(() => {
     const opts = draft?.routeOptions
@@ -894,25 +902,61 @@ export function ReadyRoutePage() {
             waypoints={draft.waypoints}
             geometry={draft.geometry}
             alternateGeometries={alternateGeometries}
-            windOverlay={windOverlay}
-            windCaption={windCaption}
+            windOverlay={mapLayer === 'wind' ? windOverlay : null}
+            windCaption={mapLayer === 'wind' ? windCaption : null}
             showWindArrows={showWindArrows}
-            surfaceOverlay={surfaceOverlay}
+            surfaceOverlay={mapLayer === 'surface' ? surfaceOverlay : null}
+            slopeOverlay={mapLayer === 'slope' ? slopeOverlay : null}
             showWaterSources={poiOverlay.features.length > 0}
             waterOverlay={poiOverlay}
             fitKey={fitKey}
             interactive={false}
           />
         </Suspense>
-        {windLoading && !windOverlay?.features?.length ? (
+        <div
+          role="radiogroup"
+          aria-label={t('ready.mapLayer')}
+          className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 gap-0.5 rounded-2xl bg-white/95 p-1 shadow-sm ring-1 ring-[var(--color-fog)]"
+        >
+          {(['slope', 'surface', 'wind'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={mapLayer === m}
+              onClick={() => setMapLayer(m)}
+              className={`min-h-9 rounded-xl px-3 text-xs font-semibold ${
+                mapLayer === m ? 'bg-[var(--color-forest)] text-white' : 'text-[var(--color-forest)]'
+              }`}
+            >
+              {t(`ready.layer.${m}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+        {mapLayer === 'slope' && slopeOverlay ? (
+          <div className="pointer-events-none absolute left-3 top-[3.75rem] z-10 flex gap-2.5 rounded-xl bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold text-[var(--color-stone)] shadow-sm ring-1 ring-[var(--color-fog)]">
+            {['<3%', '3–6', '6–9', '>9%'].map((label, i) => (
+              <span key={label} className="flex items-center gap-1">
+                <span className="h-1 w-2.5 rounded-full" style={{ background: SLOPE_COLORS_LIGHT[i] }} />
+                {label}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {mapLayer === 'slope' && !slopeOverlay ? (
+          <p className="pointer-events-none absolute left-3 top-[3.75rem] z-10 rounded-xl bg-white/95 px-3 py-1.5 text-xs text-[var(--color-stone)] shadow-sm ring-1 ring-[var(--color-fog)]">
+            {t('ready.layer.noSlope')}
+          </p>
+        ) : null}
+        {mapLayer === 'wind' && windLoading && !windOverlay?.features?.length ? (
           <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow-sm ring-1 ring-[var(--color-fog)]">
             {t('readyPage.loadingWind')}
           </p>
         ) : null}
-        {windOverlay?.features?.length ? (
+        {mapLayer === 'wind' && windOverlay?.features?.length ? (
           <button
             type="button"
-            className="absolute right-3 top-3 z-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow-sm ring-1 ring-[var(--color-fog)]"
+            className="absolute right-3 top-[3.75rem] z-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow-sm ring-1 ring-[var(--color-fog)]"
             aria-pressed={showWindArrows}
             onClick={() => setShowWindArrows((v) => !v)}
           >
