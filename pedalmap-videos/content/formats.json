@@ -130,10 +130,7 @@
    "idioma": "en",
    "hora": "19:00"
   },
-  "youtube": {
-   "es": "PedalMap (español: España y LATAM) — vía Publer",
-   "en": "PedalMap EN (inglés) — vía Metricool desde enero o API de YouTube"
-  },
+  "youtube": "Un solo canal «PedalMap» (@pedalmap, UCVsAMJsexmgKZhCNt3SsPXg) para los tres públicos, vía Publer; título y descripción en el idioma de cada pieza.",
   "regla": "Nunca el mismo vídeo dos veces en la misma cuenta; una versión traducida solo va a otro canal."
  }
 }

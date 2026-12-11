@@ -56,10 +56,10 @@ Reglas:
   (en inglés), empezando por reels sin voz (puerto exprés, reto, carrusel) y subiendo cuando haya voz de sobra.
 - Temas por público: LATAM → Colombia, México, Costa Rica, Argentina, Chile, Perú; Europa → Alpes, Pirineos, Mallorca,
   Girona, Calpe, Portugal, Andorra (enlazando a las páginas por país de la web).
-- **YouTube: dos canales.** «PedalMap» en español (España y LATAM) y «PedalMap EN» en inglés (Europa y resto). Shorts
-  en un solo idioma por canal: YouTube recomienda por idioma y mezclar despista al algoritmo y a los suscriptores.
-  Publicación: el canal en español por Publer (3.ª cuenta del plan gratis); el canal en inglés por Metricool desde enero
-  (el cupo de diciembre ya está gastado) o por la API de YouTube cuando el usuario la configure.
+- **YouTube: un solo canal, «PedalMap» (@pedalmap, creado el 11-dic-2026),** para España, LATAM y Europa en inglés,
+  decisión del usuario. Conectado en Publer (3.ª cuenta del plan gratis). Cada Short lleva título y descripción en el
+  idioma de su público y se publica a la hora de ese público; si la pieza es en inglés, título y descripción en inglés.
+  Nunca la misma pieza en dos idiomas en el canal: la versión traducida solo si es otra pieza distinta.
 - En `publer_pendientes.json` y `queue.json` cada pieza lleva `audiencia` (espana | latam | europa) y, si es de YouTube,
   `cuenta_youtube`.
 
