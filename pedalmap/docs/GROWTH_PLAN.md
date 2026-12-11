@@ -56,6 +56,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Reglas de Firestore desde GitHub (5/12): la service account del CI ya tiene «Service Usage Consumer», «Firebase Rules Admin» y «Cloud Datastore Index Admin»; las reglas de S04 están publicadas y el respaldo desde PCRAY ya no hace falta.
 - [x] Android/Play reabierto (8/12): cuenta personal, ficha, contenido, suscripciones y tarjeta regalo en Play; AAB 1.0.12 en la prueba cerrada «Alpha» (España), grupo `pedalmap-probadores@googlegroups.com`.
 - [x] Prueba cerrada «Alpha» aprobada por Google y activa el 8/12/2026 (versión 1.0.12). Desde ya, las AAB nuevas van con `status=completed`.
+- [ ] (Opcional, S12) Encender la prueba inversa de 14 días: decirlo y la siguiente sesión pone `REVERSE_TRIAL_ENABLED = "true"` en `workers/api/wrangler.toml`.
 - [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
 - [ ] **Declaración de apps de salud** en Play Console (Contenido de la app → «Apps de salud», por Health Connect). Desde el 9/12 Play rechaza enviar versiones a revisión sin ella. La AAB 1.0.34 (A01) está subida como **borrador** en «Alpha»: tras completar la declaración, enviarla a revisión (o la próxima sesión la sube ya con `status=completed`).
 
@@ -82,7 +83,8 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] **S11** (lun 28) Precios y paywall contextual: «ahorra 33 %», «Premium incluye Fuel», mensajes con el valor concreto de la ruta y códigos promo en Grupeta. — Hecha el 7/12 (PR #89): el muro de Premium habla de la ruta que tienes delante (km y desnivel reales según el motivo: GPX, guardadas, 3.ª opción, viento, límites) y muestra «39,99 €/año (ahorra 33 %) o 4,99 €/mes · Premium incluye Fuel»; `/premium` lleva insignias «Ahorra 33 %» (individual y Grupeta) y «Fuel incluido»; el Checkout del Pack Grupeta admite códigos promocionales (`allow_promotion_codes`). El % se calcula de los precios publicados, que no cambian.
 - [x] **A01** App Links: `assetlinks.json` con el SHA-256 del certificado de App Signing de Play (Play Console → Integridad de la app; si no se puede leer por API, abrirlo en el navegador del usuario) además del de subida; `autoVerify` para `pedalmap.es` en `/route/*`, `/ciclista/*`, `/actividades/*`, `/regalo`, `/premium`; test del manifest.
   - ✅ 9/12 · PR #115 · El SHA-256 de firma de apps de Play ya estaba en `assetlinks.json` desde el 8/12 (firma actual, anterior y poscuántica + subida). El filtro `autoVerify` cubre ahora `https://{pedalmap.es,www.pedalmap.es}` en `/route/*`, `/ruta/*`, `/ciclista/*`, `/actividades/*`, `/regalo` y `/premium` (no `/actividades` a secas, que es la vuelta de OAuth de Strava); la app los abre en su pantalla conservando `?codigo=`/UTM/`#canjear` (`src/lib/deepLinks.ts`). Test que cruza manifest, `assetlinks.json` y el enrutado. Llega con la AAB nueva.
-- [ ] **S12** (mié 30) Prueba inversa de 14 días al registrarse, detrás de flag.
+- [x] **S12** (mié 30) Prueba inversa de 14 días al registrarse, detrás de flag.
+  - ✅ 11/12 · PR #146 · Con `REVERSE_TRIAL_ENABLED="true"` (apagado), cada cuenta nueva recibe al registrarse 14 días de Premium sin tarjeta, una sola vez (`reverseTrials/{uid}` create-only + `subscriptions/{uid}.trialPremiumUntil`; reglas cerradas con tests). Al acabar vuelve a Free sin cargos; `/premium` muestra los días que quedan y deja contratar durante la prueba. Evento `reverse_trial_started`.
 
 ### Bloque 4 · SEO con lo que ya tenéis (0 €)
 - [ ] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
@@ -130,3 +132,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-07 · S11 · Precios y paywall contextual; códigos promo en Grupeta. PR #89.
 - 2026-12-08 · App Android reabierta por el usuario: sesiones A01–A08 intercaladas en el plan y regla 7 (AAB nueva tras cada sesión). Beta Android (#95) y correo de la beta (#96).
 - 2026-12-09 · A01 · App Links verificados para rutas, ciclistas, actividades, regalo y Premium. PR #115.
+- 2026-12-11 · S12 · Prueba inversa de 14 días al registrarse, detrás de `REVERSE_TRIAL_ENABLED` (apagado). PR #146.
