@@ -315,5 +315,49 @@
   "titulo_youtube": "5 puertos de Latinoamérica: el último, más alto que el Mont Blanc 🚴",
   "cuenta_youtube": "PedalMap",
   "nota": "Cancelada por el usuario 11-dic 21:35: reel sin voz no vale como vídeo del día; se sustituye por vídeo normal con voz."
+ },
+ {
+  "fecha": "2026-12-11",
+  "hora": "22:30",
+  "media_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas-portada.jpg",
+  "titulo_tiktok": "Alpe d'Huez: cuenta atrás de 21 curvas 🔢",
+  "estado": "pendiente",
+  "pieza": "alpe-huez-21-curvas",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "¿Sabías que en el Alpe d'Huez se sube contando AL REVÉS? De la curva 21 a la 1 🔢🚴\nCada curva lleva una placa con un ganador del Tour… y ya hay tantos que algunas tienen dos nombres. La 7 es «la curva de los holandeses» 🧡\n\nMándaselo al de tu grupeta que siempre pregunta «¿cuánto queda?» 👀\n¿Tú lo subirías? 🚴 Sí / 😅 Ni loco\nBusca tu puerto en pedalmap.es (link en la bio) y dime cuántas curvas tiene 👇\n\n#ciclismo #alpedhuez #puertos #tourdefrancia #curiosidades"
+ },
+ {
+  "fecha": "2026-12-11",
+  "hora": "22:30",
+  "media_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas-portada.jpg",
+  "titulo_tiktok": "Alpe d'Huez: cuenta atrás de 21 curvas 🔢",
+  "estado": "pendiente",
+  "pieza": "alpe-huez-21-curvas",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "En el Alpe d'Huez se sube contando al revés: de la curva 21 a la 1 🔢 ¿Cuántas curvas tiene tu puerto? 👇 #ciclismo #alpedhuez #curiosidades #puertos"
+ },
+ {
+  "fecha": "2026-12-11",
+  "hora": "22:30",
+  "media_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas-portada.jpg",
+  "titulo_tiktok": "Alpe d'Huez: cuenta atrás de 21 curvas 🔢",
+  "estado": "pendiente",
+  "pieza": "alpe-huez-21-curvas",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "En el Alpe d'Huez las 21 curvas van numeradas al revés, cada una con placas de ganadores del Tour, y la 7 es la curva de los holandeses.\nFuentes: Cyclingnews, BikeRadar, bluewin, tour-magazin.de, alpedhuez.com, cols-cyclisme.com.\nNota del autor: el dato que más me sorprendió al preparar la ruta en pedalmap.es; la voz está generada con IA.\n#shorts #ciclismo #alpedhuez #tourdefrancia",
+  "titulo_youtube": "Alpe d'Huez: se sube contando al revés (21 curvas) 🚴",
+  "cuenta_youtube": "PedalMap"
  }
 ]
