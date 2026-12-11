@@ -82,6 +82,7 @@ Horario de cada día:
   2. **H + 15 min · ya está**: portada o primer slide + «Nuevo reel/post 👀 — lo tienes en el perfil 👆».
   3. **H + 2 h · reacción**: «¿Lo has visto? Puntúalo: 🔥 / 😐 / 😴» o una pregunta sobre el tema; si coincide con las 21:30,
      esa fija pasa a las 22:45.
+- **Excepción: reel de madrugada** (sábado 02:30, pensado para LATAM): sin aviso de las 12:30 ni «ya está»; solo una historia «Nuevo reel en el perfil 👆» a las 10:00 del sábado.
 - **Novedades de la web y promociones**: 1 historia al día a las **11:00** mientras dure la promo o durante 3 días si es una novedad
   sin fecha de fin (ver «Novedades y promos» abajo).
 - Ninguna historia a menos de 30 min de otra; si chocan, la de menor prioridad se mueve 30 min (prioridad: publicación > promo > fijas).
