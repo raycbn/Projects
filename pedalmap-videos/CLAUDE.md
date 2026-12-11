@@ -37,17 +37,43 @@ El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de �
 - Texto de Instagram y TikTok: «Link en la bio» + el reto. Una sola mención hablada a pedalmap.es, al final.
 - Series que enganchan (p. ej. «Puertos con historia nº 1, 2, 3…») para que sigan la cuenta.
 
+## Un canal para todos, con publicaciones por público (desde el 11-dic-2026)
+
+PedalMap ya está en 5 idiomas (es, ca, pt, fr, en), con páginas por país, pago en moneda local y ficha de Play en 7
+idiomas. Las redes pasan a ser **un canal general de PedalMap** (las mismas cuentas de Instagram y TikTok) con piezas
+pensadas para cada público y publicadas a su hora:
+
+| Público | Idioma | Hora (Madrid) | Por qué |
+|---|---|---|---|
+| España | español de España | **21:00** | máxima audiencia de tarde-noche en España |
+| LATAM | español neutro (sin jerga de España) | **02:30** | 19:30 en México, 20:30 en Colombia y Perú, 22:30 en Argentina y Chile |
+| Resto de Europa | inglés (y algún francés/portugués cuando el tema sea de allí) | **19:00** | 18:00 en Reino Unido y Portugal, 19:00 en Francia, Alemania e Italia |
+
+Reglas:
+- **Nunca el mismo vídeo dos veces en la misma cuenta** (aunque cambie el idioma de los textos): cada franja lleva su
+  propia pieza. Una versión traducida de un vídeo solo va a un canal distinto (p. ej. el YouTube en inglés).
+- Ritmo: 1 pieza al día para España (parrilla de abajo), 3–4 a la semana para LATAM y 3 a la semana para Europa
+  (en inglés), empezando por reels sin voz (puerto exprés, reto, carrusel) y subiendo cuando haya voz de sobra.
+- Temas por público: LATAM → Colombia, México, Costa Rica, Argentina, Chile, Perú; Europa → Alpes, Pirineos, Mallorca,
+  Girona, Calpe, Portugal, Andorra (enlazando a las páginas por país de la web).
+- **YouTube: dos canales.** «PedalMap» en español (España y LATAM) y «PedalMap EN» en inglés (Europa y resto). Shorts
+  en un solo idioma por canal: YouTube recomienda por idioma y mezclar despista al algoritmo y a los suscriptores.
+  Publicación: el canal en español por Publer (3.ª cuenta del plan gratis); el canal en inglés por Metricool desde enero
+  (el cupo de diciembre ya está gastado) o por la API de YouTube cuando el usuario la configure.
+- En `publer_pendientes.json` y `queue.json` cada pieza lleva `audiencia` (espana | latam | europa) y, si es de YouTube,
+  `cuenta_youtube`.
+
 ## Formatos (definición completa en `content/formats.json`)
 
 | Día | Formato | Duración | Voz |
 |---|---|---|---|
-| Lunes 20:00 | Historias del ciclismo contadas como curiosidad (hechos reales verificados) | 45–75 s | sí |
-| Martes 20:00 | Puerto exprés: perfil animado + 3 datos de pedalmap.es | 12–20 s | no |
-| Miércoles 20:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–60 s | sí |
-| Jueves 20:00 | Reto o dilema ciclista (A/B, adivina el puerto) | 8–15 s | no |
+| Lunes 21:00 | Historias del ciclismo contadas como curiosidad (hechos reales verificados) | 45–75 s | sí |
+| Martes 21:00 | Puerto exprés: perfil animado + 3 datos de pedalmap.es | 12–20 s | no |
+| Miércoles 21:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–60 s | sí |
+| Jueves 21:00 | Reto o dilema ciclista (A/B, adivina el puerto) | 8–15 s | no |
 | Viernes 19:30 | Carrusel (sin voz, `templates/carousel.html`, mismo estilo claro) | 7 slides | no |
 | Sábado 02:30 | Puerto exprés internacional (pensado para LATAM: 19:30–20:30 en México y Colombia) | 12–20 s | no |
-| Domingo 20:00 | Puertos con historia: curiosidad + datos (km, % medio, máx.) sacados de pedalmap.es | 45–75 s | sí |
+| Domingo 21:00 | Puertos con historia: curiosidad + datos (km, % medio, máx.) sacados de pedalmap.es | 45–75 s | sí |
 
 **Una pieza al día desde el 11-dic-2026** (antes 4 a la semana). Los vídeos con voz siguen siendo 3 a la semana para no
 gastar más cuota de voz (compartida con yestopasó); los nuevos reels sin voz se hacen con `templates/reel1.html` +

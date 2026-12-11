@@ -105,7 +105,7 @@
   "domingo": "puerto"
  },
  "horas": {
-  "video": "20:00",
+  "video": "21:00 (España; antes 20:00)",
   "carrusel": "19:30",
   "puerto_express_martes": "20:00",
   "puerto_express_sabado": "02:30 (= 19:30–20:30 en México y Colombia; pieza pensada para LATAM)",
@@ -116,5 +116,24 @@
   "desde": "2026-12-11",
   "regla": "PedalMap ya está disponible en más países (LATAM, Andorra, Francia, Portugal). Al menos 2 piezas por semana sobre puertos, rutas o historias de fuera de España, con datos de pedalmap.es. Español claro y entendible en LATAM (sin jerga muy local de España en esas piezas), cifras en km y m.",
   "ingles": "Cuando la web tenga la UI en inglés (GROWTH_PLAN S28–S29), proponer al usuario contenido en inglés; hasta entonces todo en español."
+ },
+ "audiencias": {
+  "espana": {
+   "idioma": "es-ES",
+   "hora": "21:00"
+  },
+  "latam": {
+   "idioma": "es-419",
+   "hora": "02:30"
+  },
+  "europa": {
+   "idioma": "en",
+   "hora": "19:00"
+  },
+  "youtube": {
+   "es": "PedalMap (español: España y LATAM) — vía Publer",
+   "en": "PedalMap EN (inglés) — vía Metricool desde enero o API de YouTube"
+  },
+  "regla": "Nunca el mismo vídeo dos veces en la misma cuenta; una versión traducida solo va a otro canal."
  }
 }
