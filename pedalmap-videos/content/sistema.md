@@ -5,7 +5,7 @@ carrusel e historia) pasa por este sistema además de lo que ya dicen `CLAUDE.md
 `content/formats.json`, que siguen mandando en estilo «Curiosidades ilustradas», voz fija, parrilla y reparto de tareas. Nada de esto cuesta dinero: todo es tiempo de Claude.
 
 Orden de cada producción:
-**Investigación (A) → Laboratorio de ganchos (B) → Guion con retención (C) → Filtro de voz humana (D) →
+**Investigación (A) → Laboratorio de 5 ganchos (B) → Guion con retención (C) → Filtro de voz humana (D) →
 Producción → Autoauditoría (E) → Programar**. Todo se apunta en `content/auditorias/<fecha>_<slug>.md`. En historias de Instagram basta con B, D y una
 autoauditoría corta (gancho, claridad, interacción, datos).
 
@@ -32,7 +32,7 @@ destinatario), cambiar el ángulo dentro del mismo formato y apuntar por qué.
 
 ## B. Laboratorio de ganchos
 
-Escribir **3 ganchos distintos** (texto en pantalla + primera frase hablada) y puntuarlos de 1 a 10:
+Escribir **5 ganchos distintos** (ver también G) (texto en pantalla + primera frase hablada) y puntuarlos de 1 a 10:
 
 | Tipo | Qué hace |
 |---|---|
@@ -101,3 +101,36 @@ concreto: mejor un día sin vídeo que un vídeo mediocre. Las notas son estimac
   suficientes (menos de 3 piezas de un tipo = solo se apunta).
 - Cada semana, 1 experimento concreto (p. ej. gancho de ruptura de creencia frente a golpe directo en el mismo
   formato) apuntado en `content/experimentos.md` con hipótesis, piezas y resultado.
+
+## G. Lo que se ha tomado de las skills revisadas (11-dic-2026)
+
+Revisados (solo lectura, sin instalar ni ejecutar scripts): `social-media-skills/skills` (106 skills),
+`aaaronmiller/create-viral-content` (1), `coreyhaines31/marketingskills` (53) y `rdoser13/free-claude-skills` (16).
+Sin instrucciones peligrosas; se descartan las que dependen de herramientas de pago (Flux, Nano Banana, HeyGen, Runway,
+Veo, Synthesia, Opus Clip…) y las de LinkedIn/X/email, que no usamos. Lo útil, resumido con nuestras palabras:
+
+- **Primero la versión sin sonido** (short-form-video-script): la mayoría ve los vídeos en silencio. Antes de grabar
+  la voz, comprobar que el texto en pantalla y las imágenes cuentan la historia solos. En la autoauditoría, mirar los
+  fotogramas como si no hubiera audio.
+- **Gancho por capas:** en los 3 primeros segundos coinciden imagen llamativa + texto en pantalla + primera frase,
+  diciendo lo mismo desde tres sitios. Nada de intro, logo ni saludo.
+- **El gancho se saca del material** (hook-writer): el dato más sorprendente, lo que más está en juego, el número más
+  concreto o el momento más reconocible. Se escriben **5 ganchos con mecanismos distintos** (curiosidad, ruptura de
+  creencia, lo que está en juego, número concreto, identidad «si eres de los que…», pregunta) y se puntúan con la
+  tabla de B.
+- **Prueba de corte:** cada frase tiene que enganchar, enseñar o preparar el final. Si no hace ninguna, fuera.
+- **Cumplir la promesa:** si el gancho promete más de lo que da, la retención cae en mitad del vídeo.
+- **Bucle:** el último plano o frase enlaza con el primero para que el vídeo se vuelva a ver solo.
+- **Un CTA de unos 2 s ligado al valor** (envíalo a…, elige A o B). Nunca «dale a like y suscríbete» ni «comenta
+  PALABRA y te lo mando».
+- **Analizar virales ajenos** (viral-reverse-engineering): por cada rasgo, preguntarse «si lo quito, ¿seguiría
+  funcionando?». Solo 1–2 capas sostienen el vídeo (casi siempre el gancho y el motivo para enviarlo); lo demás es
+  ruido. Un solo viral es una anécdota: hacen falta varios ejemplos para hablar de patrón.
+- **Señales de texto de IA** (anti-slop, create-viral-content), además de la lista de D: contraste repetido «no es X,
+  es Y»; tríos de adjetivos o verbos; transiciones de teletienda («¿el truco?», «aquí viene lo bueno», «agárrate»);
+  «Sin X. Sin Y. Solo Z.»; preguntas-gancho de dos palabras («¿Lo mejor?»); verbos de informe («destacando»,
+  «facilitando»); rayas, flechas y emojis a montones.
+- **Títulos de YouTube:** 2–3 variantes con promesas distintas y elegir la más clara y concreta (YouTube decide por
+  tiempo de visionado).
+- **Duración:** el mercado apunta a 15–35 s como punto dulce, pero en este canal mandan nuestros datos. Proponerlo
+  como experimento (misma idea en versión corta) antes de cambiar rangos.

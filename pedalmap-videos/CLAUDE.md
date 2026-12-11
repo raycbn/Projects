@@ -50,7 +50,7 @@ Reglas:
 - Variar apertura, duración y movimiento entre piezas (la voz NO cambia). Apuntarlo en `content/queue.json` → `variacion`.
 - Etiqueta de contenido IA activada en los vídeos con voz.
 - **Sistema de calidad (obligatorio desde el 11-dic-2026): seguir `content/sistema.md` en cada vídeo, carrusel e
-  historia.** Investigación a fondo → 3 ganchos puntuados → guion con retención → filtro de voz humana → autoauditoría
+  historia.** Investigación a fondo → 5 ganchos puntuados → guion con retención → filtro de voz humana → autoauditoría
   de 1 a 10 sobre el resultado final (media ≥ 8 y ningún criterio < 7 para darlo por bueno), apuntada en
   `content/auditorias/`. Hay uso de Claude de sobra (plan Max): mejor tardar más y que salga bien.
 - **Fórmula viral (obligatoria desde el 7-dic-2026): leer `content/virales.md` antes de escribir cada guion o carrusel.**
