@@ -22,45 +22,19 @@ if os.environ.get("TTS_STYLE"):
     STYLE = STYLE_CURIO = os.environ["TTS_STYLE"]
 
 def tts(text, out, style):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    body = {"contents": [{"parts": [{"text": f"{style}: {text}"}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
-    hdr = {"Content-Type": "application/json"}
-    if os.environ.get("GEMINI_API_KEY"):
-        hdr["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
-    for attempt in range(3):
-        try:
-            req = urllib.request.Request(url, json.dumps(body).encode(), hdr)
-            try:
-                with urllib.request.urlopen(req, timeout=180) as r:
-                    d = json.load(r)
-            except urllib.error.URLError as e:
-                if not isinstance(e, urllib.error.HTTPError) and "403" in str(e.reason):
-                    raise SystemExit(
-                        "TTS bloqueado: el proxy de red de este entorno no permite generativelanguage.googleapis.com "
-                        "(403). Solución: en claude.ai > Ajustes > Capacidades, añadir ese dominio a los dominios "
-                        "permitidos (en planes Team/Enterprise lo hace el admin). Mientras, generar la voz en el "
-                        "navegador (aistudio.google.com) en una sesión interactiva.")
-                raise
-            pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-            with wave.open(out, "wb") as w:
-                w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-            if abs(SPEED - 1.0) > 0.01:
-                import subprocess, shutil
-                tmp = out + ".tmp.wav"
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-af", f"atempo={SPEED}", "-ar", "24000",
-                                "-ac", "1", tmp], check=True)
-                shutil.move(tmp, out)
-            print(out, round(len(pcm) / 48000 / SPEED, 1), "s")
-            return
-        except urllib.error.HTTPError as e:
-            msg = e.read().decode()[:300]
-            print("HTTP", e.code, msg, file=sys.stderr)
-            if e.code == 429 and attempt < 2:
-                time.sleep(40); continue
-            raise
-    raise SystemExit("TTS falló")
+    """Gemini TTS y, si falla o se acaba la cuota, las voces de reserva de tools/tts_reserva.py
+    (otros modelos de Gemini, segunda clave, Chirp 3 HD con Sadaltager, Azure, edge-tts y Kokoro local)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import tts_reserva
+    tts_reserva.sintetizar(text, out, style, VOICE)
+    if abs(SPEED - 1.0) > 0.01:
+        import subprocess, shutil
+        tmp = out + ".tmp.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-af", f"atempo={SPEED}", "-ar", "24000",
+                        "-ac", "1", tmp], check=True)
+        shutil.move(tmp, out)
+    with wave.open(out) as w:
+        print(out, round(w.getnframes() / w.getframerate(), 1), "s")
 
 def spoken_text(lines, p):
     """Frases de la parte p con SPOKEN aplicado. SPOKEN admite {texto: pronunciación}
@@ -84,7 +58,9 @@ def check():
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}", headers=hdr)
     try:
         urllib.request.urlopen(req, timeout=20).read()
-        print("TTS OK: red y clave correctas"); sys.exit(0)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import tts_reserva
+        print("TTS OK: red y clave correctas\nReservas:\n" + tts_reserva.estado()); sys.exit(0)
     except urllib.error.HTTPError as e:
         k = os.environ.get("GEMINI_API_KEY", "")
         limpia = k.strip().strip('"').strip("'")

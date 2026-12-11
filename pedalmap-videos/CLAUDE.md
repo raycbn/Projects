@@ -23,6 +23,12 @@ El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de �
 - Estilo TTS por defecto (en `tools/tts.py`): rápido, alegre y cercano. Velocidad extra con `TTS_SPEED` (por defecto 1.2,
   se aplica con ffmpeg atempo al wav).
 
+- **Voces de reserva (desde el 11-dic-2026):** si Gemini falla o se acaba su cuota, `tools/tts.py` usa
+  `tools/tts_reserva.py`: otros modelos TTS de Gemini, `GEMINI_API_KEY_2`, Google Chirp 3 HD (misma voz Sadaltager,
+  `GOOGLE_TTS_API_KEY`), Azure (`AZURE_SPEECH_KEY`), edge-tts y Kokoro local. Cada WAV deja `<archivo>.proveedor`:
+  apuntarlo en la autoauditoría. Si no es Gemini ni Chirp 3 HD, la voz cambia de timbre: valorarlo en «Voz y audio» y,
+  si no llega al 7, no dar la pieza por buena.
+
 ## Llevar tráfico a pedalmap.es (sin que parezca un anuncio)
 - El dato de cierre SIEMPRE sale de la web: «Lo he mirado en pedalmap.es: 19 km, 7,4 % de media…» con el perfil de
   desnivel o el mapa dibujado en el estilo del vídeo (el producto es la fuente, no el protagonista).
