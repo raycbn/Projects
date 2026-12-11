@@ -58,7 +58,7 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [x] Prueba cerrada «Alpha» aprobada por Google y activa el 8/12/2026 (versión 1.0.12). Desde ya, las AAB nuevas van con `status=completed`.
 - [ ] (Opcional, S12) Encender la prueba inversa de 14 días: decirlo y la siguiente sesión pone `REVERSE_TRIAL_ENABLED = "true"` en `workers/api/wrangler.toml`.
 - [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
-- [ ] **Declaración de apps de salud** en Play Console (Contenido de la app → «Apps de salud», por Health Connect). Desde el 9/12 Play rechaza enviar versiones a revisión sin ella. La AAB 1.0.34 (A01) está subida como **borrador** en «Alpha»: tras completar la declaración, enviarla a revisión (o la próxima sesión la sube ya con `status=completed`).
+- [ ] **Declaración de apps de salud** en Play Console (Contenido de la app → «Apps de salud», por Health Connect). Desde el 9/12 Play rechaza enviar versiones a revisión sin ella. La AAB 1.0.34 (A01) está subida como **borrador** en «Alpha»: tras completar la declaración, enviarla a revisión (o la próxima sesión la sube ya con `status=completed`). 11/12: la variable `PEDALMAP_HEALTH_CONNECT` está en `true`, pero Play sigue diciendo «You must complete the health declaration», así que la AAB 1.0.46 (S12) se subió **sin Health Connect** (`health_connect=no`, `status=completed`). Hasta completar la declaración, las sesiones siguen subiendo así.
 
 ## Sesiones
 
