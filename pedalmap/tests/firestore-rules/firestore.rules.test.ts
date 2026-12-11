@@ -913,6 +913,27 @@ describe('Firestore Rules — S10 emails de ciclo de vida', () => {
   })
 })
 
+describe('Firestore Rules — S12 prueba inversa', () => {
+  it('reverseTrials no se puede leer ni escribir desde clientes', async () => {
+    await seed('reverseTrials/cyclist-a', { uid: 'cyclist-a' })
+    const anon = testEnv.unauthenticatedContext().firestore()
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertFails(getDocFromServer(doc(anon, 'reverseTrials/cyclist-a')))
+    await assertFails(getDocFromServer(doc(owner, 'reverseTrials/cyclist-a')))
+    await assertFails(deleteDoc(doc(owner, 'reverseTrials/cyclist-a')))
+    await assertFails(setDoc(doc(owner, 'reverseTrials/cyclist-b'), { uid: 'cyclist-b' }))
+  })
+
+  it('nadie puede alargarse la prueba escribiendo su suscripción', async () => {
+    await seed('subscriptions/cyclist-a', { userId: 'cyclist-a', plan: 'free' })
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertSucceeds(getDocFromServer(doc(owner, 'subscriptions/cyclist-a')))
+    await assertFails(
+      setDoc(doc(owner, 'subscriptions/cyclist-a'), { trialPremiumUntil: new Date('2099-01-01') }, { merge: true }),
+    )
+  })
+})
+
 describe('Firestore Rules — denuncias y bloqueos (UGC)', () => {
   const report = (over: Record<string, unknown> = {}) => ({
     reporterId: 'cyclist-a',

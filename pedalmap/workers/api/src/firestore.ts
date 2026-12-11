@@ -1425,6 +1425,8 @@ export async function readSubscriptionRecord(
   giftPremiumUntil?: string
   /** Fin del periodo pagado en Google Play (ISO). */
   playPremiumUntil?: string
+  /** S12: fin de la prueba inversa (ISO). */
+  trialPremiumUntil?: string
 } | null> {
   const sa = parseServiceAccount(env)
   if (!sa) return null
@@ -1447,6 +1449,7 @@ export async function readSubscriptionRecord(
     annualTrialUsed: Boolean(fields?.annualTrialUsed?.booleanValue),
     giftPremiumUntil: fields?.giftPremiumUntil?.timestampValue || undefined,
     playPremiumUntil: fields?.playPremiumUntil?.timestampValue || undefined,
+    trialPremiumUntil: fields?.trialPremiumUntil?.timestampValue || undefined,
   }
 }
 
@@ -1512,6 +1515,9 @@ export async function revokePremiumUnlessProtected(
   // Google Play: el periodo pagado (o de gracia) sigue dando Premium.
   const playUntil = sub?.playPremiumUntil ? Date.parse(sub.playPremiumUntil) : NaN
   if (Number.isFinite(playUntil) && playUntil > Date.now()) return
+  // S12: la prueba inversa mantiene Premium hasta su fin.
+  const trialUntil = sub?.trialPremiumUntil ? Date.parse(sub.trialPremiumUntil) : NaN
+  if (Number.isFinite(trialUntil) && trialUntil > Date.now()) return
 
   await writeUserPlan(env, uid, 'free')
 }

@@ -836,6 +836,7 @@ export const en: Messages = {
   'premium.annualTrial': 'Annual includes a {days}-day trial.',
   'premium.signupAction': 'start on the free plan or go Premium',
   'premium.yourAccount': 'Your account is Premium',
+  'premium.reverseTrial': "You're trying Premium for free: {days} days left (until {date}). Afterwards your account goes back to Free with no charge; if you like it, you can subscribe now.",
   'premium.free1': 'Up to 5 saved routes',
   'premium.free2': '15 routes / month',
   'premium.free3': '1 GPX / week · 1 Target / month',

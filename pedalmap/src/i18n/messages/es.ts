@@ -835,6 +835,7 @@ export const es = {
   'premium.annualTrial': 'El anual incluye {days} días de prueba.',
   'premium.signupAction': 'empezar con el plan gratuito o pasarte a Premium',
   'premium.yourAccount': 'Tu cuenta es Premium',
+  'premium.reverseTrial': 'Estás probando Premium gratis: te quedan {days} días (hasta el {date}). Después tu cuenta vuelve a Free sin cargos; si te convence, puedes contratarlo ya.',
   'premium.free1': 'Hasta 5 rutas guardadas',
   'premium.free2': '15 creaciones / mes',
   'premium.free3': '1 GPX / semana · 1 Objetivo / mes',

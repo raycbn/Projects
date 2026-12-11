@@ -20,6 +20,8 @@ export type ServerEntitlements = {
   maxRoutesSaved: number | null
   routesSaved: number
   canSaveRoute?: boolean
+  /** S12: fin de la prueba inversa (ISO) si es lo que da Premium. */
+  trialUntil?: string | null
 }
 
 /**

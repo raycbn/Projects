@@ -717,6 +717,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // S12 · prueba inversa: marca de «ya empezó» por cuenta, solo el Worker (borrarla permitiría repetirla).
+    match /reverseTrials/{uid} {
+      allow read, write: if false;
+    }
+
     // Moderación (política UGC de Google Play): denuncias solo de alta, revisadas desde la consola.
     match /contentReports/{reportId} {
       allow read, update, delete: if false;

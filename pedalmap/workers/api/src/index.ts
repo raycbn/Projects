@@ -56,6 +56,7 @@ import { runRetentionNudges } from './retentionCron'
 import { handleWeatherForecast } from './weatherForecast'
 import { handleSignupEvent } from './businessEvents'
 import { ANDROID_BETA_CRON, runAndroidBetaCampaign, runLifecycleCron, sendLifecycleEmail } from './lifecycleEmails'
+import { startReverseTrial } from './reverseTrial'
 import { handleWeeklyMetrics } from './businessMetrics'
 import {
   assertFilterLimitAllowed,
@@ -712,7 +713,17 @@ export default {
         if (signup.recorded || signup.reason === 'duplicate') {
           await sendLifecycleEmail(env, { uid: identity.uid, kind: 'welcome' })
         }
-        return withCors(env, request, json(signup))
+        // S12 · prueba inversa: 14 días de Premium a las cuentas nuevas (flag apagado por defecto).
+        let trialUntil: string | null = null
+        if (signup.recorded || signup.reason === 'duplicate') {
+          try {
+            const trial = await startReverseTrial(env, identity.uid)
+            if (trial.started) trialUntil = trial.premiumUntil
+          } catch (error) {
+            console.warn('[reverse-trial] start failed', { errorName: error instanceof Error ? error.name : 'UnknownError' })
+          }
+        }
+        return withCors(env, request, json(trialUntil ? { ...signup, trialUntil } : signup))
       }
 
       if (path === '/me/entitlements' && request.method === 'GET') {
