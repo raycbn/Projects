@@ -36,17 +36,85 @@
     "mitos",
     "test: ¿qué ciclista eres?"
    ]
+  },
+  "puerto_express": {
+   "nombre": "Puerto exprés (reel sin voz)",
+   "duracion": "12-20 s",
+   "sin_voz": true,
+   "plantilla": "templates/reel1.html + templates/rec.py (con música de la red: TikTok autoAddMusic; en Instagram, audio en tendencia lo añade el usuario si quiere)",
+   "estructura": [
+    "0-2 s: gancho por capas con el nombre del puerto o la cifra más bestia («21 curvas», «2.000 m en 30 km»)",
+    "2-6 s: segundo gancho / contradicción",
+    "6-15 s: perfil de desnivel animado + 3 datos sacados de pedalmap.es (km, % medio, máx.)",
+    "último plano: reto que solo se resuelve en pedalmap.es («¿Lo subirías? Mira tu versión en pedalmap.es») y bucle al primer plano"
+   ],
+   "temas": "Rotar España / Pirineo-Andorra / Francia / Portugal / LATAM (Colombia, México, Costa Rica, Chile, Argentina). Al menos 1 de cada 2 fuera de España.",
+   "titulo": "{Puerto} en {N} segundos 🚴 + 1 dato",
+   "hashtags_tt": [
+    "#ciclismo",
+    "#puertos",
+    "#ciclismoderuta",
+    "#{pais}"
+   ],
+   "hashtags_ig": [
+    "#ciclismo",
+    "#ciclismoderuta",
+    "#puertosdemontaña",
+    "#{pais}ciclismo",
+    "#bicicleta"
+   ]
+  },
+  "reto": {
+   "nombre": "Reto o dilema ciclista (reel sin voz, interactivo)",
+   "duracion": "8-15 s",
+   "sin_voz": true,
+   "plantilla": "templates/reel1.html + templates/rec.py",
+   "estructura": [
+    "0-2 s: pregunta en segunda persona («¿Subes esto o vas por el llano 20 km más?»)",
+    "2-8 s: dos opciones A/B con perfil y cifras reales de pedalmap.es",
+    "final: «Comenta A o B» + bucle"
+   ],
+   "ejemplos": [
+    "Adivina el puerto por su perfil",
+    "¿Esto o aquello? (dos rutas reales, mismo destino)",
+    "¿Cuánto crees que sube? (respuesta al final)",
+    "Tu grupeta en 3 tipos de ciclista"
+   ],
+   "titulo": "¿A o B? {gancho} 🤔",
+   "hashtags_tt": [
+    "#ciclismo",
+    "#retociclista",
+    "#grupeta",
+    "#bici"
+   ],
+   "hashtags_ig": [
+    "#ciclismo",
+    "#grupeta",
+    "#ciclismoderuta",
+    "#bicicleta"
+   ]
   }
  },
  "parrilla_semanal": {
   "lunes": "historia",
+  "martes": "puerto_express",
   "miercoles": "curiosidad",
+  "jueves": "reto",
   "viernes": "carrusel",
+  "sabado": "puerto_express",
   "domingo": "puerto"
  },
  "horas": {
   "video": "20:00",
-  "carrusel": "19:30"
+  "carrusel": "19:30",
+  "puerto_express_martes": "20:00",
+  "puerto_express_sabado": "02:30 (= 19:30–20:30 en México y Colombia; pieza pensada para LATAM)",
+  "reto": "20:00"
  },
- "voz_fija": "Sadaltager (TTS_SPEED 1.2)"
+ "voz_fija": "Sadaltager (TTS_SPEED 1.2)",
+ "internacional": {
+  "desde": "2026-12-11",
+  "regla": "PedalMap ya está disponible en más países (LATAM, Andorra, Francia, Portugal). Al menos 2 piezas por semana sobre puertos, rutas o historias de fuera de España, con datos de pedalmap.es. Español claro y entendible en LATAM (sin jerga muy local de España en esas piezas), cifras en km y m.",
+  "ingles": "Cuando la web tenga la UI en inglés (GROWTH_PLAN S28–S29), proponer al usuario contenido en inglés; hasta entonces todo en español."
+ }
 }

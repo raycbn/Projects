@@ -33,12 +33,23 @@ El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de �
 
 ## Formatos (definición completa en `content/formats.json`)
 
-| Día | Formato | Duración |
-|---|---|---|
-| Lunes 20:00 | Historias del ciclismo contadas como curiosidad (hechos reales verificados) | 45–75 s |
-| Miércoles 20:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–60 s |
-| Viernes 19:30 | Carrusel (sin voz, `templates/carousel.html`, mismo estilo claro) | 7 slides |
-| Domingo 20:00 | Puertos con historia: curiosidad + datos (km, % medio, máx.) sacados de pedalmap.es | 45–75 s |
+| Día | Formato | Duración | Voz |
+|---|---|---|---|
+| Lunes 20:00 | Historias del ciclismo contadas como curiosidad (hechos reales verificados) | 45–75 s | sí |
+| Martes 20:00 | Puerto exprés: perfil animado + 3 datos de pedalmap.es | 12–20 s | no |
+| Miércoles 20:00 | Curiosidades y ciencia del ciclismo (final en bucle) | 30–60 s | sí |
+| Jueves 20:00 | Reto o dilema ciclista (A/B, adivina el puerto) | 8–15 s | no |
+| Viernes 19:30 | Carrusel (sin voz, `templates/carousel.html`, mismo estilo claro) | 7 slides | no |
+| Sábado 02:30 | Puerto exprés internacional (pensado para LATAM: 19:30–20:30 en México y Colombia) | 12–20 s | no |
+| Domingo 20:00 | Puertos con historia: curiosidad + datos (km, % medio, máx.) sacados de pedalmap.es | 45–75 s | sí |
+
+**Una pieza al día desde el 11-dic-2026** (antes 4 a la semana). Los vídeos con voz siguen siendo 3 a la semana para no
+gastar más cuota de voz (compartida con yestopasó); los nuevos reels sin voz se hacen con `templates/reel1.html` +
+`templates/rec.py` y los produce la tarea de publicación, igual que el carrusel.
+
+**Internacional (desde el 11-dic-2026):** PedalMap ya está abierto a más países. Al menos 2 piezas por semana de fuera
+de España (Pirineo y Andorra, Francia, Portugal, Colombia, México, Costa Rica, Chile, Argentina…), con datos de
+pedalmap.es y en un español que se entienda en LATAM. Ver `content/formats.json` → `internacional`.
 
 Reglas:
 - **Datos reales, siempre verificados con 2 fuentes fiables** (apuntarlas en `content/ideas.md`). Si no se confirma, se descarta.
@@ -113,7 +124,7 @@ La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool
   (pasos 2–4), lo sube a pedalmap.es y lo apunta en `queue.json` → `pendientes` con estado `listo_para_programar`,
   fecha, hora, rutas públicas (mp4 y portada), textos de Instagram y TikTok, título y si lleva IA. No programa nada.
   Los viernes de carrusel no los produce esta tarea.
-- **Publicación (04:13, con Metricool, sin voz).** Lee `queue.json` → `pendientes`: programa en Metricool (paso 5) cada
+- **Publicación (04:13, con Metricool, sin voz).** Produce además los reels sin voz (martes y sábado «puerto exprés», jueves «reto») cuando estén a ≤ 2 días y libres, con el sistema de calidad, y los programa como los demás. Lee `queue.json` → `pendientes`: programa en Metricool (paso 5) cada
   pieza `listo_para_programar` cuya URL responda 200, la pasa a `programadas` y avisa. Además produce y programa el
   carrusel del viernes si está a ≤ 2 días y libre (no necesita voz). Nunca genera voz.
 
@@ -122,7 +133,7 @@ La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool
 1. **Estado.** Leer `content/queue.json`. En Metricool (`getScheduledPosts`, brand `8550910`, zona `Europe/Madrid`)
    ver lo programado. Buscar el próximo día de la parrilla (lunes, miércoles, viernes, domingo) a partir de mañana
    que esté libre. Si está a más de 2 días, no producir nada y cerrar.
-   **Límite del plan gratis de Metricool: ~20 publicaciones al mes.** La parrilla da ~17; no añadir extras.
+   **Límite del plan gratis de Metricool: ~20 publicaciones al mes.** Con una pieza diaria se gastan pronto: lo que no quepa va a Publer (`publer_pendientes.json`), como ya se hace.
 2. **Comprobar la voz** (solo vídeos): `python3 tools/tts.py --check`. Si falla, dejar el guion en
    `content/borradores/<fecha>_<slug>.md`, marcarlo `guion_listo_sin_voz` en `queue.json`, avisar al usuario con
    PushNotification y no programar nada. Si hay un borrador pendiente con fecha libre, producir ese primero.
