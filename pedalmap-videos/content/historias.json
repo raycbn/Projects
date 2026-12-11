@@ -346,6 +346,38 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-12-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Domingo de grupeta: ¿qué ciclista eres? 🚂 el que tira / 🐌 a rueda / 📸 el de las fotos / ☕ el del café",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "11:30",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «un año de rutas por menos de 11 céntimos al día», 39,99 €/365; ticket con los 12 meses marcados, fondo crema). A las 11:30 porque a las 11:00 hay un borrador de historia en Metricool (459339654)",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "Biciclo (1870-1880): pedales en la rueda delantera, 1 pedalada = 1 vuelta, ruedas de ~1,5 m · ¿te subirías? 😎/😱",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "Domingo noche: ¿lavas la bici al volver 🧽 o «ya si eso el sábado» 🙈?",
+   "destino": "publer",
+   "metricool_id": null
   }
  ]
 }
