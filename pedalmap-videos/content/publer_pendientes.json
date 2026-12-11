@@ -183,5 +183,46 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e90f3811a7c2279971b627459c388b04d2858787/pedalmap/public/social/historias/h-2026-12-13-2130.jpg",
   "texto": "",
   "estado": "programada_publer"
+ },
+ {
+  "fecha": "2026-12-12",
+  "hora": "21:00",
+  "red": "instagram",
+  "tipo": "REEL",
+  "media_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es_portada.jpg",
+  "texto": "5 países, 5 puertos… ¿cuál te da más miedo? 😮‍💨\nEl último sale en todas las listas de las subidas más largas del mundo: 80 km sin bajar del sillín (casi).\n\nEnvíaselo al de tu grupeta que dice que el Angliru «no es para tanto» 👀\n¿Y el puerto mítico de tu país? Dímelo en comentarios 👇\nLink en la bio · PedalMap ya está en español, català, português, français y English\n\n#ciclismo #puertosdemontaña #ciclismoderuta #angliru #altodeletras",
+  "titulo_tiktok": "5 países, 5 puertos: ¿cuál te da más miedo?",
+  "estado": "pendiente",
+  "pieza": "puertos_paises_es",
+  "audiencia": "espana"
+ },
+ {
+  "fecha": "2026-12-12",
+  "hora": "21:00",
+  "red": "tiktok",
+  "tipo": "REEL",
+  "media_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es_portada.jpg",
+  "texto": "5 países, 5 puertos… ¿cuál te da más miedo? 😮‍💨 ¿Y el de tu país? 👇 #ciclismo #puertos #angliru #tourmalet #altodeletras",
+  "titulo_tiktok": "5 países, 5 puertos: ¿cuál te da más miedo?",
+  "estado": "pendiente",
+  "pieza": "puertos_paises_es",
+  "audiencia": "espana"
+ },
+ {
+  "fecha": "2026-12-12",
+  "hora": "21:00",
+  "red": "youtube",
+  "tipo": "SHORT",
+  "media_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-12/puertos_paises_es_portada.jpg",
+  "texto": "Un puerto mítico por país: Angliru (España), Tourmalet (Francia), Port d'Envalira (Andorra), Torre (Portugal) y Alto de Letras (Colombia).\nFuentes: Turismo Asturias, Cyclingnews, Wikipedia, Cycling Weekly, GCN.\nPlanifica tu ruta en pedalmap.es (español, català, português, français, English).\n#shorts #ciclismo #puertos",
+  "titulo_tiktok": "5 países, 5 puertos: ¿cuál te da más miedo?",
+  "estado": "pendiente",
+  "pieza": "puertos_paises_es",
+  "audiencia": "espana",
+  "titulo_youtube": "5 puertos míticos de 5 países: ¿cuál te da más miedo? 🚴",
+  "cuenta_youtube": "PedalMap (español)"
  }
 ]

@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="__LANG__"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 50px Baloo;padding:10px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.scene{position:absolute;inset:0;visibility:hidden}
+.pais{position:absolute;left:90px;top:380px;font:900 58px Nunito;letter-spacing:2px;text-transform:uppercase;background:var(--ink);color:#fff;padding:12px 30px 8px;border-radius:16px;transform:rotate(-3deg)}
+.nombre{position:absolute;left:90px;right:90px;top:500px;font:800 118px Baloo;line-height:.95}
+.card{position:absolute;left:90px;right:90px;top:800px;height:700px;border-radius:32px;background:#fff;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);padding:46px 56px;overflow:hidden}
+.big{font:800 200px Baloo;line-height:.9;white-space:nowrap}
+.que{font:900 58px Nunito;margin-top:18px;line-height:1.08}
+svg.p{position:absolute;left:30px;right:30px;bottom:26px}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+#wm{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:800 36px Nunito;color:rgba(30,30,30,.55);z-index:9}
+#prog{position:absolute;left:90px;right:90px;top:1570px;display:flex;gap:16px}
+#prog i{flex:1;height:18px;border-radius:9px;background:rgba(30,30,30,.12);border:3px solid var(--ink)}
+#prog i.on{background:var(--coral)}
+</style></head><body>
+<div class="dots"></div>
+<div id="wm">pedalmap.es</div>
+
+<div class="scene" id="s0">
+ <div class="stk" id="st0" style="left:90px;top:230px;transform:rotate(-6deg)">__STK0__</div>
+ <div class="h" id="hk1" style="position:absolute;left:90px;right:90px;top:400px;font-size:178px">__HOOK1__</div>
+ <div class="h" id="hk2" style="position:absolute;left:90px;right:90px;top:1180px;font-size:96px;color:var(--coral)">__HOOK2__</div>
+</div>
+__SCENES__
+<div class="scene" id="s6" style="background:var(--yel)">
+ <div class="h" id="e1" style="position:absolute;left:90px;right:90px;top:520px;font-size:150px">__END1__</div>
+ <div id="e2" style="position:absolute;left:90px;right:90px;top:1080px;font:900 64px Nunito;line-height:1.15">__END2__</div>
+</div>
+<div id="prog"><i></i><i></i><i></i><i></i><i></i></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const fmt=(n,d)=>{let s=n.toFixed(d);let [a,b]=s.split('.');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'__TH__');return b?a+'__DEC__'+b:a};
+const T=[0,2.4,4.8,7.2,9.6,12.0,15.2,18.0]; // inicio de cada escena
+const BG=['var(--cream)','var(--pink)','var(--sky)','var(--mint)','var(--cream)','var(--sky)','var(--yel)'];
+const DATA=__DATA__;
+const paths=[...document.querySelectorAll('svg.p path')];
+paths.forEach(p=>{const L=p.getTotalLength();p.dataset.L=L;p.style.strokeDasharray=L});
+window.render=t=>{
+ let s=T.findIndex((x,i)=>t>=x&&t<T[i+1]); if(s<0)s=6;
+ for(let i=0;i<=6;i++)$('s'+i).style.visibility=i===s?'visible':'hidden';
+ document.body.style.background=BG[s];
+ const lt=t-T[s];
+ document.querySelectorAll('#prog i').forEach((e,i)=>{e.classList.toggle('on',s>=1&&i<s)});
+ $('prog').style.visibility=(s>=1&&s<=5)?'visible':'hidden';
+ if(s===0){
+  $('st0').style.transform=`rotate(-6deg) scale(${back(lt/0.35)})`;
+  $('hk1').style.transform=`scale(${back((lt-0.1)/0.45)})`;$('hk1').style.opacity=ease((lt-0.1)/0.3);
+  $('hk2').style.opacity=ease((lt-1.0)/0.3);$('hk2').style.transform=`translateY(${(1-ease((lt-1.0)/0.4))*80}px)`;
+ } else if(s<=5){
+  const d=DATA[s-1], sc=$('s'+s);
+  sc.querySelector('.pais').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  const nm=sc.querySelector('.nombre'); nm.style.opacity=ease((lt-0.1)/0.3); nm.style.transform=`translateX(${(1-ease((lt-0.1)/0.4))*-200}px)`;
+  const cd=sc.querySelector('.card'); cd.style.transform=`rotate(${d.rot}deg) translateY(${(1-back((lt-0.25)/0.5))*900}px)`;
+  const k=ease((lt-0.45)/(d.count||0.8)); sc.querySelector('.big').textContent=fmt(d.val*k,d.dec)+d.unit;
+  const p=sc.querySelector('svg.p path'); p.style.strokeDashoffset=p.dataset.L*(1-ease((lt-0.5)/1.4));
+  const z=1+0.04*lt; sc.querySelector('.nombre').style.scale=z;
+ } else {
+  $('e1').style.transform=`scale(${back(lt/0.45)})`;
+  $('e2').style.opacity=ease((lt-0.6)/0.4);
+ }
+};
+render(0);
+</script></body></html>
