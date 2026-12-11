@@ -23,6 +23,7 @@ import { GRUPETA_ANNUAL_SAVINGS, SOLO_ANNUAL_SAVINGS } from '@/lib/paywallValue'
 import { useT } from '@/i18n/i18n'
 import { formatEur } from '@/lib/money'
 import { PRICES_CENTS } from '@/lib/paywallValue'
+import { ownsPaidPremium, reverseTrialDaysLeft } from '@/lib/reverseTrial'
 
 export function PremiumPage() {
   const { t } = useT()
@@ -60,14 +61,18 @@ export function PremiumPage() {
   const [seatsBusy, setSeatsBusy] = useState(false)
   const stripeReady = stripeService.isConfigured()
   const isPremium = profile?.plan === 'premium'
+  // S12: con la prueba inversa la cuenta es Premium, pero se puede contratar ya.
+  const [trialUntil, setTrialUntil] = useState<string | null>(null)
+  const trialDaysLeft = reverseTrialDaysLeft(trialUntil)
+  const ownsPremium = ownsPaidPremium(isPremium, trialUntil)
   const startedWithTrial = params.get('trial') === '1'
   const wantsGrupeta = params.get('pack') === 'grupeta' || params.get('grupeta') === '1'
 
   const packBillable = Boolean(pack?.billable)
   const isPackOwner = pack?.viewerRole === 'owner' && packBillable
   const isPackMember = pack?.viewerRole === 'member' && packBillable
-  const canBuyPack = !isPremium && !packBillable
-  const canBuySolo = !isPremium
+  const canBuyPack = !ownsPremium && !packBillable
+  const canBuySolo = !ownsPremium
 
   useEffect(() => {
     if (window.location.hash !== '#grupeta') return
@@ -110,6 +115,20 @@ export function PremiumPage() {
       console.warn('[grupeta] pack', error)
     }
   }
+
+  useEffect(() => {
+    if (!signedIn || !isPremium) {
+      setTrialUntil(null)
+      return
+    }
+    let cancelled = false
+    void fetchServerEntitlements().then((ent) => {
+      if (!cancelled) setTrialUntil(ent?.trialUntil ?? null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [signedIn, isPremium, user?.uid])
 
   useEffect(() => {
     void reloadPack()
@@ -289,11 +308,18 @@ export function PremiumPage() {
         />
       ) : null}
 
-      {isPremium && (
+      {isPremium && trialDaysLeft > 0 && trialUntil ? (
+        <p
+          className="mt-4 rounded-2xl bg-[var(--color-mist)] px-4 py-3 text-sm font-medium text-[var(--color-forest)]"
+          data-testid="reverse-trial-notice"
+        >
+          {t('premium.reverseTrial', { days: trialDaysLeft, date: formatPremiumUntil(trialUntil) })}
+        </p>
+      ) : isPremium ? (
         <p className="mt-4 text-sm font-medium text-[var(--color-forest)]">
           {t('premium.yourAccount')}{profile?.email ? ` (${profile.email})` : ''}.
         </p>
-      )}
+      ) : null}
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="rounded-[1.75rem] bg-[color-mix(in_oklab,var(--color-mist)_55%,white)] p-6">
@@ -354,7 +380,7 @@ export function PremiumPage() {
             >
               {t('premium.monthly', { price: formatEur(PRICES_CENTS.soloMonth) })}
             </Button>
-            {isPremium && (
+            {ownsPremium && (
               <Button
                 variant="ghost"
                 className="w-full !border-white/30 !text-white"
@@ -367,7 +393,7 @@ export function PremiumPage() {
           </div>
             </>
           ) : isPlayBillingAvailable() ? (
-            <PlayPremiumPurchase signedIn={signedIn} isPremium={isPremium} onMessage={setMessage} />
+            <PlayPremiumPurchase signedIn={signedIn} isPremium={ownsPremium} onMessage={setMessage} />
           ) : (
             <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85" data-testid="native-purchase-notice">
               {t('store.premiumUnavailable')}
@@ -423,7 +449,7 @@ export function PremiumPage() {
             isPlayBillingAvailable() ? (
               <PlayPremiumPurchase
                 signedIn={signedIn}
-                isPremium={isPremium}
+                isPremium={ownsPremium}
                 onMessage={setMessage}
                 productId={PLAY_GRUPETA_PRODUCT_ID}
                 label="Pack"
@@ -449,7 +475,7 @@ export function PremiumPage() {
             >
               {t('premium.packMonthly', { price: formatEur(PRICES_CENTS.grupetaMonth) })}
             </Button>
-            {isPremium ? (
+            {ownsPremium ? (
               <p className="text-xs text-white/55">
                 {t('premium.switchToPack')}
               </p>

@@ -24,7 +24,7 @@ import { evaluatePlan, type EvaluatePlanInput } from './entitlementRules'
 
 const FREE_MAX_SAVED = 5
 
-export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'gift_card' | 'play_subscription' | 'free'
+export type EffectivePlanSource = 'allowlist' | 'grupeta_seat' | 'stripe_subscription' | 'cached_subscription' | 'gift_card' | 'play_subscription' | 'reverse_trial' | 'free'
 
 export interface EffectivePlanResolution {
   plan: 'free' | 'premium'
@@ -42,6 +42,8 @@ export interface EffectivePlanResolution {
   stripeStatuses: string[]
   /** S08: fin de Premium por tarjeta regalo (ISO), si hay. */
   giftPremiumUntil?: string | null
+  /** S12: fin de la prueba inversa (ISO), solo si es lo que da Premium. */
+  trialPremiumUntil?: string | null
 }
 export async function resolveEffectivePlan(
   env: Env,
@@ -143,6 +145,8 @@ export async function resolveEffectivePlan(
       ? 'play_subscription'
       : evaluated.giftPremium
       ? 'gift_card'
+      : evaluated.trialPremium
+      ? 'reverse_trial'
       : stripeLookupSucceeded && hasPayingStripeSubscription
       ? 'stripe_subscription'
       : 'cached_subscription'
@@ -158,6 +162,7 @@ export async function resolveEffectivePlan(
     stripeStatuses: stripeSubs.map((item) => item.status),
     stripeLookupError,
     giftPremiumUntil: sub?.giftPremiumUntil ?? null,
+    trialPremiumUntil: evaluated.trialPremium ? (sub?.trialPremiumUntil ?? null) : null,
   }
 
   // Reconcile downgrade: Firestore said premium but no paying source.
@@ -212,7 +217,8 @@ export async function handleSyncPlan(
     cachedPlan: resolution.cachedPlan,
     cachedSoloStatus: resolution.cachedSoloStatus,
     stripeStatuses: resolution.stripeStatuses,
-    premiumUntil: resolution.giftPremiumUntil ?? null,
+    premiumUntil: resolution.giftPremiumUntil ?? resolution.trialPremiumUntil ?? null,
+    trialUntil: resolution.trialPremiumUntil ?? null,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,
@@ -253,7 +259,8 @@ export async function handleEntitlements(
     cachedPlan: resolution.cachedPlan,
     cachedSoloStatus: resolution.cachedSoloStatus,
     stripeStatuses: resolution.stripeStatuses,
-    premiumUntil: resolution.giftPremiumUntil ?? null,
+    premiumUntil: resolution.giftPremiumUntil ?? resolution.trialPremiumUntil ?? null,
+    trialUntil: resolution.trialPremiumUntil ?? null,
     emailVerified: identity.emailVerified,
     gpxExport: plan === 'premium' || (freeGpxRemaining ?? 0) > 0,
     freeGpxRemaining,

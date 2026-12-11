@@ -23,6 +23,7 @@ export type BusinessEventType =
   | 'gift_purchased'
   | 'gift_redeemed'
   | 'beta_reward'
+  | 'reverse_trial_started'
 
 export const BUSINESS_EVENT_TYPES: readonly BusinessEventType[] = [
   'signup',
@@ -36,6 +37,7 @@ export const BUSINESS_EVENT_TYPES: readonly BusinessEventType[] = [
   'gift_purchased',
   'gift_redeemed',
   'beta_reward',
+  'reverse_trial_started',
 ]
 
 export type BusinessEvent = {

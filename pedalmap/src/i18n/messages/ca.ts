@@ -836,6 +836,7 @@ export const ca: Messages = {
   'premium.annualTrial': 'L’anual inclou {days} dies de prova.',
   'premium.signupAction': 'començar amb el pla gratuït o passar a Premium',
   'premium.yourAccount': 'El teu compte és Premium',
+  'premium.reverseTrial': "Estàs provant Premium gratis: et queden {days} dies (fins al {date}). Després el teu compte torna a Free sense càrrecs; si t'agrada, ja el pots contractar.",
   'premium.free1': 'Fins a 5 rutes desades',
   'premium.free2': '15 creacions / mes',
   'premium.free3': '1 GPX / setmana · 1 Objectiu / mes',

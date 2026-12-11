@@ -49,6 +49,8 @@ SOCIAL_SCHEDULE_ENABLED = "false"
 GIFT_CARDS_ENABLED = "true"
 # S10 · emails de ciclo de vida (Resend). Encendido el 6/12; sin RESEND_API_KEY no sale ninguno.
 LIFECYCLE_EMAILS_ENABLED = "true"
+# S12 · prueba inversa de 14 días de Premium al registrarse (sin tarjeta). Apagada hasta decidir encenderla.
+REVERSE_TRIAL_ENABLED = "false"
 SOCIAL_CAMPAIGN_START = "2026-08-12"
 # PREMIUM_ALLOWLIST: Cloudflare secret (not committed). Includes brand + both
 # developer Auth emails. Rotate with:

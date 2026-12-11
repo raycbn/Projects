@@ -837,6 +837,7 @@ export const pt: Messages = {
   'premium.annualTrial': 'O anual inclui {days} dias de teste.',
   'premium.signupAction': 'começar com o plano gratuito ou mudar para Premium',
   'premium.yourAccount': 'A tua conta é Premium',
+  'premium.reverseTrial': 'Estás a experimentar o Premium grátis: faltam {days} dias (até {date}). Depois a tua conta volta a Free sem custos; se gostares, podes subscrever já.',
   'premium.free1': 'Até 5 percursos guardados',
   'premium.free2': '15 criações / mês',
   'premium.free3': '1 GPX / semana · 1 Objetivo / mês',

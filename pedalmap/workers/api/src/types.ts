@@ -3,6 +3,8 @@ export interface Env {
   WEATHER_OPEN_METEO_ENABLED?: string
   /** S08: tarjeta regalo (Checkout de pago único + canje). Apagado salvo "true". */
   GIFT_CARDS_ENABLED?: string
+  /** S12: prueba inversa de 14 días de Premium al registrarse. Apagada salvo "true". */
+  REVERSE_TRIAL_ENABLED?: string
   ORS_API_KEY: string
   STRIPE_SECRET_KEY: string
   STRIPE_WEBHOOK_SECRET?: string
