@@ -19,7 +19,7 @@
 - La bici es la máquina de transporte más eficiente: comparación con andar.
 
 ## Puertos y rutas con historia (domingo) — cerrar con «Planifícala en pedalmap.es»
-- Angliru: el puerto que hizo llorar a los profesionales (1999).
+- Angliru: el puerto que hizo llorar a los profesionales (1999). ✅ guion 2026-12-13 «era un camino de cabras» (sin voz aún; fuentes en content/auditorias/2026-12-13_angliru-camino-de-cabras.md)
 - Lagos de Covadonga.
 - Puerto de Navacerrada y la Bola del Mundo (Madrid).
 - Tourmalet: el puerto que estrenó la alta montaña en el Tour (1910). ✅ guion 2026-12-06 (fuentes en content/borradores/2026-12-06_tourmalet-1910.md: Wikipedia 1910 TdF, bikeraceinfo, Cyclingnews; datos del puerto: cols-cyclisme.com y climbfinder.com)

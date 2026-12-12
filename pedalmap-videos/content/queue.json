@@ -22,6 +22,29 @@
    "duracion_s": 48.8,
    "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)",
    "nota": "Adelantado al 11-dic a petición del usuario: vídeo normal con voz en lugar de los reels sin voz."
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "angliru-camino-de-cabras",
+   "estado": "guion_listo_sin_voz",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "motivo": "12-dic 03:2x: tools/tts.py --check -> HTTP 403 (GEMINI_API_KEY no llega a la sesión); sin claves de reserva; solo Kokoro (otro timbre, no vale para la voz fija)",
+   "borrador": "content/borradores/2026-12-13_angliru-camino-de-cabras.md",
+   "auditoria": "content/auditorias/2026-12-13_angliru-camino-de-cabras.md (A–D hechos; E pendiente del MP4)",
+   "titulo": "El puerto de la Vuelta que era un camino de cabras",
+   "serie": "Puertos con historia nº 3",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
+   "nota": "Si el 13-dic ya pasó sin voz, mover al siguiente domingo libre (guion atemporal). Textos de IG, TikTok y YouTube en el borrador."
   }
  ],
  "variacion": {
