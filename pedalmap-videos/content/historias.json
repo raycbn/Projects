@@ -378,6 +378,38 @@
    "tema": "Domingo noche: ¿lavas la bici al volver 🧽 o «ya si eso el sábado» 🙈?",
    "destino": "publer",
    "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "09:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Stelvio (Alpes italianos, 48 curvas numeradas, >2.700 m, cerrado en invierno)",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «un regalo de talla única», tallas S/M/L/XL tachadas + tarjeta amarilla, fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "14:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Encuesta del lunes: ¿cuántos km hiciste el finde? 🛋️ cero / 🐢 <40 / 🚴 40–100 / 🚀 >100",
+   "destino": "publer",
+   "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Stelvio desde Prato (~24 km, 7,4 %, 48 curvas, 2.757 m; abre cuando se va la nieve) · puntúa 1-5",
+   "destino": "publer",
+   "metricool_id": null
   }
  ]
 }
