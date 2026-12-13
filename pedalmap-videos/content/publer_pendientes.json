@@ -395,5 +395,50 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/372f0144cdb4594951cb7490e046dbabdcd8aab3/pedalmap/public/social/historias/h-2026-12-14-2130.jpg",
   "texto": "",
   "estado": "programada_publer"
+ },
+ {
+  "fecha": "2026-12-15",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
+  "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
+  "estado": "pendiente",
+  "pieza": "ventoux-320",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "¿Te quejas del viento de tu salida? En la cima del Mont Ventoux llegó a soplar a 320 km/h 🌬️\nEn 2016 el Tour tuvo que cortar la etapa 6 km antes de la cima por el viento. Y la subida desde Bédoin son 21,8 km al 7,5 %.\n\nMándaselo al de tu grupeta que siempre llega diciendo «hoy había un viento…» 👀\n¿Lo subirías? 🚴 Sí / 😅 Ni con viento a favor\nMira si el domingo te pilla de cara en pedalmap.es (link en la bio) 👇\n\n#ciclismo #ciclismoderuta #puertosdemontaña #montventoux #franciaciclismo"
+ },
+ {
+  "fecha": "2026-12-15",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
+  "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
+  "estado": "pendiente",
+  "pieza": "ventoux-320",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "En la cima del Mont Ventoux el viento llegó a 320 km/h 🌬️ ¿Te pilla de cara el domingo? Míralo en pedalmap.es (link en la bio) #ciclismo #puertos #montventoux #francia",
+  "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-15",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
+  "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
+  "estado": "pendiente",
+  "pieza": "ventoux-320",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "Mont Ventoux desde Bédoin: 21,8 km al 7,5 % hasta los 1.910 m. En la cima se registró una racha de 320 km/h y en 2016 el Tour recortó la etapa 6 km por el viento.\nFuentes: Wikipedia, ventouxprovence.fr, Café du Cycliste, Cyclingnews, Cycling Weekly.\nNota del autor: lo elegí porque casi siempre se cuenta el Ventoux por el paisaje y casi nunca por su viento, que es justo lo que miramos antes de salir. Mira el de tu ruta en pedalmap.es.\n#shorts #ciclismo #montventoux #tourdefrancia",
+  "titulo_youtube": "Mont Ventoux: el viento llegó a 320 km/h en la cima 🌬️",
+  "cuenta_youtube": "PedalMap"
  }
 ]

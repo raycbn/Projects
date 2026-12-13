@@ -49,9 +49,9 @@
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "zigzag dibujado + cartel 21 en cuenta atrás",
-  "ultima_duracion": "49 s",
-  "ultimo_movimiento": "18 planos, ciclista subiendo herraduras, placas que caen, banderas naranjas, ruta que se dibuja, confeti; subtítulos cinéticos 1–3 palabras"
+  "ultima_apertura": "pegatina «¿Te quejas del viento?» + cifra 320 km/h que cuenta y montaña que tiembla (sin voz)",
+  "ultima_duracion": "16 s",
+  "ultimo_movimiento": "6 planos, líneas de viento que cruzan, perfil de Bédoin que se dibuja con ciclista, cierre en amarillo con bucle al viento"
  },
  "programadas": [
   {
@@ -129,6 +129,32 @@
    "tiktok": "Sal contra el viento, vuelve empujado 😎 ¿Te toca de cara el domingo? Míralo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #viento #trucos #rutasenbici",
    "metricool_id": 455499308,
    "programado": "2026-12-05"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "20:00",
+   "tipo": "reel",
+   "formato": "puerto_express",
+   "slug": "ventoux-320",
+   "audiencia": "espana",
+   "titulo": "Mont Ventoux: el viento llegó a 320 km/h",
+   "video_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
+   "duracion_s": 16,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-15_ventoux-320.md (media 8,2)",
+   "instagram": "¿Te quejas del viento de tu salida? En la cima del Mont Ventoux llegó a soplar a 320 km/h 🌬️\nEn 2016 el Tour tuvo que cortar la etapa 6 km antes de la cima por el viento. Y la subida desde Bédoin son 21,8 km al 7,5 %.\n\nMándaselo al de tu grupeta que siempre llega diciendo «hoy había un viento…» 👀\n¿Lo subirías? 🚴 Sí / 😅 Ni con viento a favor\nMira si el domingo te pilla de cara en pedalmap.es (link en la bio) 👇\n\n#ciclismo #ciclismoderuta #puertosdemontaña #montventoux #franciaciclismo",
+   "tiktok": "En la cima del Mont Ventoux el viento llegó a 320 km/h 🌬️ ¿Te pilla de cara el domingo? Míralo en pedalmap.es (link en la bio) #ciclismo #puertos #montventoux #francia",
+   "tiktok_title": "Mont Ventoux: 320 km/h de viento 🌬️",
+   "programado": "2026-12-13",
+   "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
   }
  ]
 }
