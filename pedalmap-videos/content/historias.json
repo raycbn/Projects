@@ -410,6 +410,69 @@
    "tema": "Solución: Stelvio desde Prato (~24 km, 7,4 %, 48 curvas, 2.757 m; abre cuando se va la nieve) · puntúa 1-5",
    "destino": "publer",
    "metricool_id": null
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "09:00",
+   "tipo": "truco_rapido",
+   "tema": "En mojado resbalan: líneas blancas 🎨 / tapas de alcantarilla 🕳️ / hojas 🍂; pásalas en recto y sin frenar · ¿cuál te ha dado un susto?",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «para el ciclista de casa» 🏠🚲; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 20:00 Mont Ventoux 320 km/h (pista: 🌬️🌬️🌬️ + ⛰️ en Francia, montaña con bandera «?»)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "14:00",
+   "tipo": "esto_o_aquello",
+   "tema": "Subiendo un puerto: ¿sentado y con cadencia 🧘 o de pie bailando la bici 💃?",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "20:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel Mont Ventoux 320 km/h (portada)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-2015.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "22:00",
+   "tipo": "reaccion",
+   "tema": "¿Lo has visto? Puntúa el reel del Ventoux 🔥/😐/😴",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "22:45",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Mándaselo al de tu grupeta que dice «es llanito» (perfil llano que acaba en pared)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-15-2245.jpg"
   }
  ]
 }
