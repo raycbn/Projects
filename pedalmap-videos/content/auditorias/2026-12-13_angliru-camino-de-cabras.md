@@ -1,8 +1,8 @@
 # Auditoría · Puertos con historia nº 3: «El Angliru, el puerto que era un camino de cabras»
 
 Fecha prevista: domingo 13-dic-2026, 21:00 (Madrid) · Reel IG + TikTok + YouTube Short (@pedalmap) · audiencia España.
-Estado: **guion_listo_sin_voz** — pasos A–D hechos; la autoauditoría E sobre el MP4 queda PENDIENTE porque no se ha
-podido generar la voz (ver abajo). No está «listo_para_programar».
+Estado: **producido el 13-dic a las 09:55** (sesión del chat con el usuario). Voz generada en AI Studio desde el navegador,
+autoauditoría E hecha al final de este archivo → listo y en Publer para las 21:00.
 
 ## Por qué esta pieza y no el borrador del Alpe d'Huez
 El borrador «guion_listo_sin_voz» del Alpe d'Huez (13-dic) ya se publicó el 11-dic a las 22:30 (voz desde AI Studio,
@@ -100,3 +100,24 @@ fuentes; riesgo = que la cifra 23,5 % y el triple plato se pisen si el plano 26�
   datos con 2 fuentes; gancho 1 (8,4) sigue siendo el mejor. Sin cambios.
 - Plan: hoy 21:00 solo si el usuario genera la voz a mano (AI Studio, como el 11-dic); si no, domingo 20-dic.
 - El lunes 14-dic (Historias del ciclismo, con voz) también está libre y tampoco se puede producir sin voz.
+
+
+## E. Autoauditoría sobre el MP4 final (13-dic, 09:55)
+Voz: gemini-2.5-flash-preview-tts, Sadaltager, generada en AI Studio desde el navegador (la clave sigue sin llegar a la tarea
+de producción: 403) + atempo 1,2 → proveedor Gemini, el timbre de siempre. Una sola generación; corte por frases con
+`engine/split.py` + `overrides.json` (frases 4–6 ajustadas a mano con los silencios, comprobado con una segunda generación
+de ese tramo que dura lo mismo: no faltan palabras).
+Vídeo: 44,1 s, 15 planos (cambio cada 2–4 s), subtítulos cinéticos de 1–3 palabras con la palabra clave en amarillo, cifras
+en pantalla (1997, 1999, 23,5 %, 12,5 km, 10 %, +1.250 m) que coinciden con el guion; cabra en el plano 1 que vuelve en el
+último (bucle); −13,3 LUFS. Fotogramas revisados en 0,5 / 1,5 / 5 / 8 / 10 / 14,5 / 16,5 / 19 / 21,6 / 25 / 28 / 33 / 40 / 43,8 s.
+| Criterio | Nota |
+|---|---|
+| Gancho 0–2 s | 8,5 |
+| Retención (bucle abierto s. 3 → triple plato s. 24) | 8 |
+| Datos verificados | 9 |
+| Visual y movimiento | 7,5 |
+| Voz y audio | 8 |
+| CTA (envío + reto pedalmap.es) | 8 |
+| Voz humana del guion | 8 |
+Media 8,1 · ningún criterio < 7 → programable. Punto flojo: ilustraciones algo más simples que en el Alpe d'Huez (cabra y
+coche planos); el ritmo y los datos compensan.

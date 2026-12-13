@@ -503,5 +503,49 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/4de8beacacc43eb86068272af20107927415545a/pedalmap/public/social/historias/h-2026-12-15-2245.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-13",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
+  "titulo_tiktok": "Angliru: el puerto de las cabras 🐐",
+  "estado": "pendiente",
+  "pieza": "angliru-camino-de-cabras",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "Este puerto de la Vuelta era un camino de cabras. Literal 🐐\nSu rampa más dura se llama Cueña les Cabres (23,5 %), y en 1999 hasta los profesionales montaron triple plato para subirla.\nMándaselo al de tu grupeta que dice que todo es «un repecho».\n¿Tú lo subirías? 🚴 Sí / 🐐 Ni loco\nBusca tu puerto en pedalmap.es (link en la bio) y dime su rampa más dura 👇\n#ciclismo #angliru #puertos #lavuelta #curiosidades"
+ },
+ {
+  "fecha": "2026-12-13",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
+  "titulo_tiktok": "Angliru: el puerto de las cabras 🐐",
+  "estado": "pendiente",
+  "pieza": "angliru-camino-de-cabras",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "El Angliru era un camino de cabras: su rampa se llama «la cuesta de las cabras» 🐐 ¿Cuál es la rampa más dura de tu puerto? Míralo en pedalmap.es (link en la bio) #ciclismo #angliru #puertos #curiosidades"
+ },
+ {
+  "fecha": "2026-12-13",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
+  "titulo_tiktok": "Angliru: el puerto de las cabras 🐐",
+  "estado": "pendiente",
+  "pieza": "angliru-camino-de-cabras",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "El Angliru (Asturias) se asfaltó en 1997 y la Vuelta lo subió por primera vez en 1999: niebla, coches atascados y profesionales con triple plato. 12,5 km al 10 % de media.\nFuentes: Cyclingnews, GCN, Rouleur, Turismo Asturias, cols-cyclisme.com.\nNota del autor: el nombre de su rampa más dura me pareció la mejor historia del puerto; la voz está generada con IA.\nBusca tu puerto en pedalmap.es\n#shorts #ciclismo #angliru #lavuelta",
+  "titulo_youtube": "El puerto de la Vuelta que era un camino de cabras | Puertos con historia",
+  "cuenta_youtube": "PedalMap"
  }
 ]
