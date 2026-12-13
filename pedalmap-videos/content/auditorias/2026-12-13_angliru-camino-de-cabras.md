@@ -91,3 +91,12 @@ Promesa cumplida: el vídeo enseña el camino de cabras (nombre, asfaltado) y lo
 
 Previsión editorial del guion (no sustituye a E): fortaleza = gancho visual muy claro y dato poco conocido con dos
 fuentes; riesgo = que la cifra 23,5 % y el triple plato se pisen si el plano 26–31 no se ve bien sin sonido.
+
+## Revisión 13-dic-2026, 03:23 (tarea de producción)
+- `tools/tts.py --check` → HTTP 403 de nuevo (GEMINI_API_KEY no llega a la sesión). Sin GEMINI_API_KEY_2,
+  GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY. edge-tts: speech.platform.bing.com rechazado por la red (403 del proxy).
+  Solo quedaría Kokoro → «Voz y audio» < 7 → no se produce. Sin MP4 no hay autoauditoría E.
+- Repaso del guion con el sistema (ya escrito con él el 12-dic): prueba de corte y filtro de voz humana superados;
+  datos con 2 fuentes; gancho 1 (8,4) sigue siendo el mejor. Sin cambios.
+- Plan: hoy 21:00 solo si el usuario genera la voz a mano (AI Studio, como el 11-dic); si no, domingo 20-dic.
+- El lunes 14-dic (Historias del ciclismo, con voz) también está libre y tampoco se puede producir sin voz.
