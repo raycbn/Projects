@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--sky);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 54px Baloo;padding:12px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.scene{position:absolute;inset:0;visibility:hidden}
+.box{background:var(--yel);padding:0 18px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.boxb{background:var(--blue);color:#fff;padding:0 18px;border-radius:14px}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.card{position:absolute;left:80px;right:80px;border-radius:32px;background:#fff;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);overflow:hidden}
+.tag{display:inline-block;font:900 50px Nunito;letter-spacing:2px;text-transform:uppercase;background:var(--ink);color:#fff;padding:12px 28px 8px;border-radius:16px}
+#wm{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:800 36px Nunito;color:rgba(30,30,30,.55);z-index:9}
+.wind path{fill:none;stroke:var(--blue);stroke-width:14;stroke-linecap:round;opacity:.55}
+#prof{position:absolute;left:80px;top:860px;width:920px;height:640px}
+#prof .lab{font:900 34px Nunito;fill:var(--ink)}
+.big{font:800 230px Baloo;line-height:.9;white-space:nowrap}
+</style></head><body>
+<div class="dots"></div>
+<svg class="wind" id="wind" width="1080" height="1920" style="position:absolute;inset:0;z-index:1"></svg>
+<div id="wm">pedalmap.es</div>
+
+<!-- s0: gancho -->
+<div class="scene" id="s0" style="z-index:3">
+ <div class="stk" id="st0" style="left:80px;top:250px;transform:rotate(-5deg)">¿Te quejas del viento? 🌬️</div>
+ <div class="h" id="hk0" style="position:absolute;left:80px;right:80px;top:470px;font-size:110px">En esta cima sopló a</div>
+ <div class="big" id="n320" style="position:absolute;left:70px;top:720px;color:var(--coral)">0</div>
+ <div class="h" id="kmh" style="position:absolute;left:80px;top:960px;font-size:150px">km/h</div>
+ <div class="h" id="mv" style="position:absolute;left:80px;right:80px;top:1190px;font-size:96px"><span class="boxb">Mont Ventoux</span></div>
+ <div id="fr" style="position:absolute;left:84px;top:1330px;font:900 52px Nunito">Provenza, Francia 🇫🇷</div>
+ <svg id="mnt" width="1080" height="420" viewBox="0 0 1080 420" style="position:absolute;left:0;top:1420px">
+  <path d="M-20 420 L250 230 L380 260 L560 90 L640 70 L720 95 L900 250 L1100 330 L1100 420Z" fill="#2E7CF6" opacity=".25" stroke="#1E1E1E" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M470 175 L560 90 L640 70 L720 95 L800 165 L740 150 L690 170 L630 140 L560 170 L510 160Z" fill="#fff" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="628" y="18" width="22" height="56" fill="#fff" stroke="#1E1E1E" stroke-width="5"/><rect x="620" y="6" width="38" height="16" rx="6" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/>
+ </svg>
+</div>
+
+<!-- s1: segundo gancho -->
+<div class="scene" id="s1" style="z-index:3">
+ <div class="tag" id="t1" style="position:absolute;left:80px;top:300px;transform:rotate(-3deg)">Tour de Francia 2016</div>
+ <div class="h" id="h1a" style="position:absolute;left:80px;right:80px;top:450px;font-size:130px">Tanto viento que…</div>
+ <div class="card" id="c1" style="top:820px;height:560px;padding:50px 56px">
+  <div style="font:900 56px Nunito;line-height:1.1">…cortaron la etapa</div>
+  <div class="big" id="n6" style="color:var(--coral);margin-top:10px">0 km</div>
+  <div style="font:900 52px Nunito;line-height:1.1;margin-top:6px">antes de la cima ✂️</div>
+ </div>
+</div>
+
+<!-- s2-s4: perfil y datos (comparten el perfil) -->
+<div class="scene" id="s2" style="z-index:3">
+ <div class="tag" id="t2" style="position:absolute;left:80px;top:270px;transform:rotate(-3deg)">Desde Bédoin</div>
+ <div class="h" id="d2" style="position:absolute;left:80px;right:80px;top:400px;font-size:120px"></div>
+ <div class="h" id="d2s" style="position:absolute;left:80px;right:80px;top:640px;font:900 60px Nunito"></div>
+</div>
+<svg id="prof" viewBox="0 0 920 640" style="z-index:4;visibility:hidden;overflow:visible">
+ <rect x="0" y="0" width="920" height="640" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+ <clipPath id="cp"><rect id="cpr" x="0" y="0" width="0" height="640"/></clipPath><path id="area" fill="#FFD23F" opacity=".55" clip-path="url(#cp)"/>
+ <path id="line" fill="none" stroke="#2E7CF6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <line id="chalet" stroke="#1E1E1E" stroke-width="4" stroke-dasharray="10 10"/>
+ <text id="chaletT" class="lab" text-anchor="middle">Chalet Reynard</text>
+ <text x="40" y="600" class="lab">335 m</text>
+ <g id="flag"><line x1="0" y1="0" x2="0" y2="-70" stroke="#1E1E1E" stroke-width="6"/><path d="M0 -70 L50 -55 L0 -40Z" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="4"/></g>
+ <g id="rider"><circle r="22" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="6"/><text y="-36" text-anchor="middle" style="font-size:52px">🚴</text></g>
+</svg>
+
+<!-- s5: cierre -->
+<div class="scene" id="s5" style="z-index:3">
+ <div class="h" id="e1" style="position:absolute;left:80px;right:80px;top:380px;font-size:150px;line-height:1.25">¿Te pillaría<br><span style="background:var(--coral);color:#fff;padding:0 22px;border-radius:18px">de cara</span>?</div>
+ <div id="e2" style="position:absolute;left:80px;right:80px;top:880px;font:900 66px Nunito;line-height:1.15">Mira el viento de <span class="mk">tu ruta</span> en pedalmap.es 👀</div>
+ <div id="e3" style="position:absolute;left:80px;right:80px;top:1180px;font:900 60px Nunito;line-height:1.2">🚴 Lo subiría<br>😅 Ni con viento a favor</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const fmt=(n,d)=>{let s=n.toFixed(d);let [a,b]=s.split('.');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b?a+','+b:a};
+// escenas: gancho, 2.º gancho, km, %, cima, cierre
+const T=[0,2.6,5.0,7.4,9.8,12.4,16.0];
+const BG=['var(--sky)','var(--pink)','var(--cream)','var(--mint)','var(--sky)','var(--yel)'];
+// perfil de Bédoin (aprox. por km, reescalado a 335 → 1.910 m en 21,8 km)
+const G=[3.5,4,4.5,5,5.5,8.5,9.5,9.5,10.5,9.5,9,9,9,8.5,8.5,4.5,7,7.5,8,7.5,8.5,9];
+let pts=[[0,0]],h=0;G.forEach((g,i)=>{const d=i<21?1:0.8;h+=g*10*d;pts.push([i+d,h])});
+const sc=1575/h; pts=pts.map(([x,y])=>[x,y*sc]);
+const X=x=>40+x/21.8*840, Y=y=>560-y/1575*470;
+const P=pts.map(([x,y])=>[X(x),Y(y)]);
+const dline='M'+P.map(p=>p.join(' ')).join(' L');
+$('line').setAttribute('d',dline);
+$('area').setAttribute('d',dline+` L${P.at(-1)[0]} 560 L40 560Z`);
+const line=$('line'),L=line.getTotalLength();line.style.strokeDasharray=L;
+const cx=X(15.6),cy=Y(pts[15][1]+ (pts[16][1]-pts[15][1])*0.6);
+$('chalet').setAttribute('x1',cx);$('chalet').setAttribute('x2',cx);$('chalet').setAttribute('y1',cy-20);$('chalet').setAttribute('y2',cy-120);
+$('chaletT').setAttribute('x',cx);$('chaletT').setAttribute('y',cy-135);
+$('flag').setAttribute('transform',`translate(${P.at(-1)[0]},${P.at(-1)[1]})`);
+// viento
+const W=$('wind');const WL=[];
+for(let i=0;i<7;i++){const p=document.createElementNS('http://www.w3.org/2000/svg','path');const y=160+i*250;
+ p.setAttribute('d',`M-400 ${y} q150 -60 300 0 t300 0 t300 0 c80 30 120 -40 60 -70`);W.appendChild(p);WL.push([p,y,i])}
+const S=[
+ {d:'21,8',u:' km',sub:'de subida sin descanso',k:21.8,dec:1,to:1.0},
+ {d:'7,5',u:' %',sub:'de pendiente media',k:7.5,dec:1,to:1.0},
+ {d:'1.910',u:' m',sub:'cima pelada: de lejos parece nevada ⛰️',k:1910,dec:0,to:1.0},
+];
+window.render=t=>{
+ let s=T.findIndex((x,i)=>t>=x&&t<T[i+1]); if(s<0)s=5;
+ const vis=k=>k===s||(s>=2&&s<=4&&k===2);
+ for(let i=0;i<=5;i++){const e=$('s'+i);if(e)e.style.visibility=vis(i)?'visible':'hidden'}
+ document.body.style.background=BG[s];
+ const lt=t-T[s];
+ // viento: fuerte en gancho y cierre, suave en el resto
+ const strong=(s===0||s===1||s===5);
+ WL.forEach(([p,y,i])=>{const sp=strong?900:300;const x=((t*sp+i*260)%1700)-300;
+  p.setAttribute('transform',`translate(${x},${Math.sin(t*3+i)*12})`);p.style.opacity=strong?(s===5?.25:.35):.15});
+ $('prof').style.visibility=(s>=2&&s<=4)?'visible':'hidden';
+ if(s===0){
+  $('st0').style.transform=`rotate(-5deg) scale(${back(lt/0.35)})`;
+  $('hk0').style.opacity=ease((lt-0.05)/0.25);$('hk0').style.transform=`translateX(${(1-ease(lt/0.35))*-160}px)`;
+  const k=ease((lt-0.2)/0.9);$('n320').textContent=fmt(320*k,0);
+  $('n320').style.transform=`scale(${back((lt-0.2)/0.4)}) translateX(${Math.sin(t*40)*(lt>1.1&&lt<1.5?10:0)}px)`;
+  $('kmh').style.opacity=ease((lt-0.6)/0.25);
+  $('mnt').style.transform=`translateX(${Math.sin(t*30)*(lt>1.1&&lt<1.6?8:0)}px) translateY(${(1-ease(lt/0.5))*300}px)`;$('mv').style.transform=`scale(${back((lt-1.0)/0.4)})`;$('fr').style.opacity=ease((lt-1.3)/0.3);
+ } else if(s===1){
+  $('t1').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('h1a').style.opacity=ease((lt-0.1)/0.3);
+  $('c1').style.transform=`rotate(1.5deg) translateY(${(1-back((lt-0.4)/0.5))*900}px)`;
+  $('n6').textContent=fmt(6*ease((lt-0.8)/0.6),0)+' km';
+ } else if(s<=4){
+  const d=S[s-2];
+  $('t2').style.transform=`rotate(-3deg) scale(${s===2?back(lt/0.3):1})`;
+  $('d2').innerHTML=`<span style="color:${s===3?'var(--coral)':'var(--blue)'};font-size:200px">${fmt(d.k*ease((lt-0.1)/0.7),d.dec)}${d.u}</span>`;
+  $('d2').style.transform=`scale(${back(lt/0.4)})`;$('d2').style.transformOrigin='left center';
+  $('d2s').textContent=d.sub;$('d2s').style.opacity=ease((lt-0.4)/0.3);
+  // perfil: se dibuja a lo largo de las 3 escenas; ciclista sube
+  const g=cl((t-T[2]-0.1)/(T[4]+1.4-T[2]));const ge=1-Math.pow(1-g,1.6);
+  line.style.strokeDashoffset=L*(1-ge);
+  const pt=line.getPointAtLength(Math.max(0.01,L*ge));$('cpr').setAttribute('width',pt.x);$('rider').setAttribute('transform',`translate(${pt.x},${pt.y})`);
+  $('area').style.opacity=.55*ease((t-T[2])/0.6);
+  const showC=s>=3;$('chalet').style.opacity=showC?1:0;$('chaletT').style.opacity=showC?1:0;
+  $('flag').style.opacity=s===4?1:0;
+  $('prof').style.transform=`scale(${1+0.02*(t-T[2])/7}) rotate(${-1+0.3*(t-T[2])}deg)`;
+ } else {
+  $('e1').style.transform=`scale(${back(lt/0.45)})`;
+  $('e2').style.opacity=ease((lt-0.6)/0.4);$('e2').style.transform=`translateY(${(1-ease((lt-0.6)/0.4))*60}px)`;
+  $('e3').style.opacity=ease((lt-1.2)/0.4);
+ }
+};
+render(0);
+</script></body></html>
