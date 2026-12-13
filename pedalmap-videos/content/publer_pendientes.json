@@ -402,7 +402,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
   "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "ventoux-320",
   "audiencia": "espana",
   "ia": false,
@@ -416,7 +416,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
   "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "ventoux-320",
   "audiencia": "espana",
   "ia": false,
@@ -431,7 +431,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
   "titulo_tiktok": "Mont Ventoux: 320 km/h de viento 🌬️",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "ventoux-320",
   "audiencia": "espana",
   "ia": false,
@@ -448,7 +448,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/4de8beacacc43eb86068272af20107927415545a/pedalmap/public/social/historias/h-2026-12-15-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-15",
