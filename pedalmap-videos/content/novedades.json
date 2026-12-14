@@ -80,6 +80,16 @@
    "desde": "2026-12-09",
    "hasta": null,
    "nota": "PR #119–#143 mergeados el 9/12 (fase 1 de internacionalización, POIs fuera de España, Fuel traducido). Apuntada por la tarea de historias; la audiencia de @pedalmap.es es española y la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte."
+  },
+  {
+   "fecha": "2026-12-14",
+   "titulo": "Las rutas públicas de la comunidad ya aparecen en Google",
+   "url": "https://pedalmap.es/explorar",
+   "para_quien": "quien comparte rutas públicas (y quien busca rutas en Google)",
+   "promo": false,
+   "desde": "2026-12-14",
+   "hasta": null,
+   "nota": "Sesión S13 (PR #147): cada ruta pública con enlace tiene su página indexable con título, distancia y desnivel, y entra en el sitemap. Mejora de SEO, poco visual: mejor como argumento para animar a compartir rutas públicas que como historia propia."
   }
  ]
 }
