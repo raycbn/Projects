@@ -473,6 +473,42 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-15-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Tu mayor excusa para no salir en diciembre: 🥶 frío / 🌧️ lluvia / 🌑 anochece a las 6 / 🛌 la cama",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-16-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «el único regalo que no se pincha»; rueda con parche + tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-16-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "Primera Vuelta a España (1935): 14 etapas, 3.425 km, ~245 km de media por etapa · ¿aguantarías una etapa así? 💪/😵",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-16-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "¿Cómo te gusta acabar la ruta? final en bajada 😎 o final en alto 🔥",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-16-2130.jpg"
   }
  ]
 }
