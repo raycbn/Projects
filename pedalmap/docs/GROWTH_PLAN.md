@@ -87,7 +87,8 @@ Plan de crecimiento y monetización» (Claude Docs).
   - ✅ 11/12 · PR #146 · Con `REVERSE_TRIAL_ENABLED="true"` (apagado), cada cuenta nueva recibe al registrarse 14 días de Premium sin tarjeta, una sola vez (`reverseTrials/{uid}` create-only + `subscriptions/{uid}.trialPremiumUntil`; reglas cerradas con tests). Al acabar vuelve a Free sin cargos; `/premium` muestra los días que quedan y deja contratar durante la prueba. Evento `reverse_trial_started`.
 
 ### Bloque 4 · SEO con lo que ya tenéis (0 €)
-- [ ] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
+- [x] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
+  - ✅ 14/12 · PR #147 · Cada build de la web lee de Firestore (REST sin credenciales, solo `isPublic == true`, sin geometría ni autor) las rutas públicas con enlace compartido (≥ 1 km, máx. 500) y prerenderiza `/route/:slug` con título, descripción, canonical, `index,follow` y JSON-LD (`WebPage` + `BreadcrumbList`); también entran en el sitemap. Títulos sin «Estoy aquí» y distancia/desnivel como estimación. Si Firestore no responde, el build sigue sin ellas; `PRERENDER_PUBLIC_ROUTES=0` lo apaga. La lista se refresca en cada despliegue de la web.
 - [ ] **A02** Calidad Android: R8/minify con reglas para Capacitor y Billing, subida del archivo de desofuscación con la AAB, Firebase Crashlytics (gratis) y revisión de Android vitals.
 - [ ] **A03** Notificaciones push nativas (FCM, gratis): nuevo seguidor, Cheers y avisos de viento de rutas guardadas; permiso Android 13+ pedido en contexto y preferencia en Perfil. Detrás de flag hasta probarlo en la prueba cerrada.
 - [ ] **S14** (lun 4) Páginas de avituallamiento por provincia desde el catálogo POI (agua, comida, tiendas), con atribución ODbL y sin certificar apertura ni potabilidad.
@@ -133,3 +134,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-08 · App Android reabierta por el usuario: sesiones A01–A08 intercaladas en el plan y regla 7 (AAB nueva tras cada sesión). Beta Android (#95) y correo de la beta (#96).
 - 2026-12-09 · A01 · App Links verificados para rutas, ciclistas, actividades, regalo y Premium. PR #115.
 - 2026-12-11 · S12 · Prueba inversa de 14 días al registrarse, detrás de `REVERSE_TRIAL_ENABLED` (apagado). PR #146.
+- 2026-12-14 · S13 · Rutas públicas indexables (prerender, JSON-LD y sitemap de `/route/:slug`). PR #147.

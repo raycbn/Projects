@@ -21,6 +21,8 @@ import {
 } from '../src/lib/jsonLd'
 import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../src/lib/site'
 import { markdownLinksToHtml } from '../src/lib/markdownInline'
+import { publicRoutePage } from '../src/lib/publicRouteSeo'
+import { loadPublicRoutes } from './public-routes'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -423,6 +425,19 @@ const pages: PageSpec[] = [
     }),
   },
 ]
+
+// S13 · rutas públicas indexables (/route/:slug): título, meta y JSON-LD reales para buscadores.
+for (const route of await loadPublicRoutes()) {
+  const page = publicRoutePage(route)
+  pages.push({
+    ...page,
+    related: [
+      { to: '/explorar', label: 'Más rutas de la comunidad' },
+      { to: '/crear-ruta-bicicleta', label: 'Crear tu ruta en bici' },
+    ],
+    ctaHtml: `<p><a href="${escapeHtml(page.path)}">Ver mapa y perfil</a> · <a href="/route-planner">Abrir planificador</a> · <a href="/explorar">Explorar</a></p>`,
+  })
+}
 
 const template = readFileSync(templatePath, 'utf8')
 for (const page of pages) writePage(template, page)

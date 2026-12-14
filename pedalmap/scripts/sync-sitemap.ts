@@ -1,5 +1,6 @@
 /**
- * Regenerates public/sitemap.xml from public SEO landing pages and blog posts.
+ * Regenerates public/sitemap.xml from public SEO landing pages, blog posts and (S13)
+ * public community routes.
  * Private application routes (which require a registered account) are deliberately
  * excluded. Run via vite-node scripts/sync-sitemap.ts before prerender.
  */
@@ -8,6 +9,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seoPages } from '../src/content/seoPages'
 import { blogPosts } from '../src/content/blogPosts'
+import { publicRouteSitemapEntries } from '../src/lib/publicRouteSeo'
+import { loadPublicRoutes } from './public-routes'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -48,9 +51,12 @@ const blogEntries: Entry[] = blogPosts.map((post) => ({
   lastmod: post.date,
 }))
 
+// S13 · rutas públicas de la comunidad con enlace compartido.
+const routeEntries: Entry[] = publicRouteSitemapEntries(await loadPublicRoutes())
+
 const seen = new Set<string>()
 const all: Entry[] = []
-for (const entry of [...staticEntries, ...seoEntries, ...blogEntries]) {
+for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...routeEntries]) {
   if (seen.has(entry.loc)) continue
   seen.add(entry.loc)
   all.push(entry)
