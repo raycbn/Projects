@@ -11,7 +11,7 @@
 
 ## Curiosidades y ciencia (miércoles)
 - ¿Por qué los ciclistas se depilan las piernas?
-- Cuánto ahorra ir a rueda (rebufo) dentro de un pelotón.
+- Cuánto ahorra ir a rueda (rebufo) dentro de un pelotón. ✅ guion 2026-12-16 «Tu amigo que nunca da un relevo te debe un 30 %» (sin voz aún; fuentes: Liv, Velo/Blocken, SportAragón, Blocken EPN 2013, AIP, TU Eindhoven 2018, ScienceDaily → content/auditorias/2026-12-16_rueda-te-debe-30.md)
 - ¿Por qué las bicis de pista no tienen frenos?
 - ¿Por qué se cae una bici parada y no una en marcha? (no es solo el giroscopio)
 - ¿Por qué el viento en contra cansa tanto? (la resistencia crece con el cuadrado de la velocidad)
