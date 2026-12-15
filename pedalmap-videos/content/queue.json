@@ -75,9 +75,9 @@
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pegatina «¿Te quejas del viento?» + cifra 320 km/h que cuenta y montaña que tiembla (sin voz)",
-  "ultima_duracion": "16 s",
-  "ultimo_movimiento": "6 planos, líneas de viento que cruzan, perfil de Bédoin que se dibuja con ciclista, cierre en amarillo con bucle al viento"
+  "ultima_apertura": "pegatina «Reto ciclista» + «¿Cuál subes tú?» con dos pastillas A · 14 km / B · 80 km que entran desde los lados (sin voz)",
+  "ultima_duracion": "14 s",
+  "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle"
  },
  "programadas": [
   {
@@ -180,6 +180,32 @@
    "tiktok": "En la cima del Mont Ventoux el viento llegó a 320 km/h 🌬️ ¿Te pilla de cara el domingo? Míralo en pedalmap.es (link en la bio) #ciclismo #puertos #montventoux #francia",
    "tiktok_title": "Mont Ventoux: 320 km/h de viento 🌬️",
    "programado": "2026-12-13",
+   "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "20:00",
+   "tipo": "reel",
+   "formato": "reto",
+   "slug": "reto-letras-covadonga",
+   "audiencia": "espana",
+   "titulo": "¿A o B? Lagos de Covadonga vs Alto de Letras",
+   "video_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
+   "duracion_s": 14,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-17_reto-letras-covadonga.md (media 8,1)",
+   "instagram": "¿Cuál subes tú: 14 km al 7,4 % o 80 km seguidos de subida? 🤔\nA: Lagos de Covadonga (Asturias). B: Alto de Letras (Colombia), considerada la subida asfaltada más larga del mundo: acaba a casi 3.700 m.\n\nMándaselo al de tu grupeta que siempre dice «yo prefiero los puertos largos» 👀\nComenta A o B 👇\nMira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #ciclismoderuta #bicicleta #retociclista",
+   "tiktok": "¿A o B? 14 km al 7,4 % en Covadonga o 80 km de subida en el Alto de Letras 🤔 Comenta tu letra. Tu puerto, en pedalmap.es (link en la bio) #ciclismo #retociclista #grupeta #bici",
+   "tiktok_title": "¿A o B? Covadonga o Alto de Letras 🤔",
+   "programado": "2026-12-15",
    "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
   }
  ]

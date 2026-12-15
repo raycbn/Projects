@@ -583,5 +583,50 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0ec73bdd13676dfa49b9c46e8fae9aa6e9a437cc/pedalmap/public/social/historias/h-2026-12-16-2130.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-17",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
+  "titulo_tiktok": "¿A o B? Covadonga o Alto de Letras 🤔",
+  "estado": "pendiente",
+  "pieza": "reto-letras-covadonga",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "¿Cuál subes tú: 14 km al 7,4 % o 80 km seguidos de subida? 🤔\nA: Lagos de Covadonga (Asturias). B: Alto de Letras (Colombia), considerada la subida asfaltada más larga del mundo: acaba a casi 3.700 m.\n\nMándaselo al de tu grupeta que siempre dice «yo prefiero los puertos largos» 👀\nComenta A o B 👇\nMira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #ciclismoderuta #bicicleta #retociclista"
+ },
+ {
+  "fecha": "2026-12-17",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
+  "titulo_tiktok": "¿A o B? Covadonga o Alto de Letras 🤔",
+  "estado": "pendiente",
+  "pieza": "reto-letras-covadonga",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "¿A o B? 14 km al 7,4 % en Covadonga o 80 km de subida en el Alto de Letras 🤔 Comenta tu letra. Tu puerto, en pedalmap.es (link en la bio) #ciclismo #retociclista #grupeta #bici",
+  "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-17",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
+  "titulo_tiktok": "¿A o B? Covadonga o Alto de Letras 🤔",
+  "estado": "pendiente",
+  "pieza": "reto-letras-covadonga",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "A: Lagos de Covadonga (Asturias), 14 km al 7,4 %. B: Alto de Letras (Colombia), unos 80 km de subida hasta casi 3.700 m. A la misma escala, Covadonga cabe más de 5 veces en Letras. ¿Cuál subes tú? Comenta A o B.\nFuentes: climbfinder.com, cols-cyclisme.com, dangerousroads.org, colombia.travel.\nNota del autor: lo elegí porque «corto y duro o largo y tendido» es la discusión de siempre en la grupeta, y verlos a la misma escala la zanja (o la empeora). Mira el perfil de tu puerto en pedalmap.es.\n#shorts #ciclismo #retociclista #altodeletras",
+  "titulo_youtube": "¿A o B? Lagos de Covadonga vs Alto de Letras (80 km de subida) 🤔",
+  "cuenta_youtube": "PedalMap"
  }
 ]
