@@ -1,6 +1,6 @@
 # Miércoles 16-dic-2026 · 21:00 · Curiosidades y ciencia: «Tu amigo que nunca da un relevo te debe un 30 %»
 
-Estado: `guion_listo_sin_voz` (14-dic 03:23, tarea de producción). `tools/tts.py --check` → HTTP 403 «Permission denied
+Estado: `guion_listo_sin_voz` (14-dic 03:23, tarea de producción; 15-dic 03:23: la voz sigue sin funcionar, mismo 403, edge-tts sin red → el miércoles 16-dic se queda sin vídeo con voz; candidato al 23-dic). `tools/tts.py --check` → HTTP 403 «Permission denied
 on the service» (GEMINI_API_KEY no llega a la sesión) y no hay ninguna clave de reserva en el entorno
 (GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY, AZURE_SPEECH_KEY: no; edge-tts ni siquiera instalado y sin red; Kokoro tendría otro
 timbre → «Voz y audio» < 7). Guion ya pasado por el sistema de calidad (A–D); falta voz, arte, render y la autoauditoría E

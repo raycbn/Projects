@@ -12,6 +12,7 @@ Falta la autoauditoría E, que solo vale sobre el MP4 final.
   tiene destinatario clarísimo (el que va a tu rueda), datos sólidos de estudios y un giro poco conocido.
 
 ## Voz (bloqueo)
+- 15-dic 03:23: `tools/tts.py --check` → mismo HTTP 403 (5.º día seguido). Ninguna variable de voz en el entorno (GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY, AZURE_SPEECH_KEY). edge-tts se instala pero no resuelve speech.platform.bing.com (red bloqueada). Kokoro descartado (otro timbre). El guion no se toca: ya pasó A–D y G el 14-dic.
 - `python3 tools/tts.py --check` → HTTP 403 «Permission denied on the service»: GEMINI_API_KEY no llega a la sesión
   (4.º día seguido: 11, 12, 13 y 14-dic).
 - En el entorno no hay GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts no está instalado ni hay red

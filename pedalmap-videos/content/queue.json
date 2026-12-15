@@ -56,7 +56,7 @@
    "audiencia": "espana",
    "cuenta_youtube": "@pedalmap",
    "formato": "curiosidad",
-   "motivo": "14-dic 03:23: tools/tts.py --check -> HTTP 403 (GEMINI_API_KEY no llega a la sesión de producción, 4.º día seguido); sin claves de reserva; Kokoro = otro timbre (no vale).",
+   "motivo": "15-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 5.º día seguido: 11–15-dic); sin claves de reserva en el entorno; edge-tts sin red (DNS de speech.platform.bing.com bloqueado); Kokoro = otro timbre (no vale). Sin vídeo con voz para el miércoles 16-dic.",
    "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
    "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (A–D y versión sin sonido hechas; falta E sobre el MP4)",
    "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
@@ -70,7 +70,7 @@
    "video_url": "https://pedalmap.es/social/2026-12-16/rueda-te-debe-30.mp4",
    "cover_url": "https://pedalmap.es/social/2026-12-16/rueda-te-debe-30-portada.jpg",
    "duracion_objetivo_s": 50,
-   "nota": "Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar."
+   "nota": "Guion atemporal: si el 16-dic pasa sin voz, vale para el siguiente miércoles libre (23-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar."
   }
  ],
  "variacion": {
