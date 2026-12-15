@@ -573,7 +573,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0ec73bdd13676dfa49b9c46e8fae9aa6e9a437cc/pedalmap/public/social/historias/h-2026-12-16-1400.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-16",
@@ -582,7 +582,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0ec73bdd13676dfa49b9c46e8fae9aa6e9a437cc/pedalmap/public/social/historias/h-2026-12-16-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-17",
@@ -590,7 +590,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
   "titulo_tiktok": "¿A o B? Covadonga o Alto de Letras 🤔",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "reto-letras-covadonga",
   "audiencia": "espana",
   "ia": false,
@@ -636,7 +636,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/4c6542c1558721aa66008a058e7480fb3d0e51e3/pedalmap/public/social/historias/h-2026-12-17-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-17",
