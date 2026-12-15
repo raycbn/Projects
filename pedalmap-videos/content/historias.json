@@ -509,6 +509,69 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-16-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "¿Qué llevas en el bolsillo del maillot? 🍌 plátano / 🍫 barritas y geles / 📱 móvil y llaves / 🧥 chubasquero «por si acaso»",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «regálale el año que más va a rodar»; tarjeta amarilla con montaña, bandera y ruta discontinua, 1 año de Premium con Fuel, 39,99 € pago único, fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 20:00 reto ¿A o B? (pista: tarjetas A Asturias / B Colombia, «uno corto y empinado, otro no se acaba nunca»)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "La draisiana de Karl Drais (1817, Mannheim): la primera «bici» no tenía pedales; primer paseo ~13 km en menos de una hora · 😎/😂",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "20:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel reto ¿A o B? Lagos de Covadonga vs Alto de Letras (portada)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-2015.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "22:00",
+   "tipo": "reaccion",
+   "tema": "¿Lo has visto? A Lagos de Covadonga (14 km al 7,4 %) o B Alto de Letras (80 km de subida) + puntúa 🔥/😐/😴",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "22:45",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Mándaselo al de tu grupeta que pincha… y nunca lleva cámara de repuesto 🛞",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-17-2245.jpg"
   }
  ]
 }
