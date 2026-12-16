@@ -37,3 +37,8 @@
   Torre Eiffel 330 m (toureiffel.paris, Wikipedia) → 1.200/330 ≈ 3,6 («casi cuatro veces»); 1 piso ≈ 3 m → 400 pisos;
   1.200/250 = 4,8 («casi 5 veces más»). Fuentes del arte en `examples/desnivel_v2/`.
 - p01-viento-v2 (9-dic): «Sal contra el viento, vuelve empujado» (imagen única, `templates/post1.html`).
+
+## Carruseles (viernes)
+- ✅ c02-mitos (18-dic): «5 cosas que tu grupeta cree… y son mentira» — giroscopio (Science 2011), piernas depiladas (Specialized 2014),
+  presión en asfalto rugoso (René Herse/BQ, SILCA), viento de cara ×4 (Sheldon Brown, Princeton), calcetines UCI 1.3.033
+  (Cyclingnews, Cycling Weekly). Fuentes completas en content/auditorias/2026-12-18_c02-mitos.md.

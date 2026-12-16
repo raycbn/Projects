@@ -691,5 +691,50 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/4c6542c1558721aa66008a058e7480fb3d0e51e3/pedalmap/public/social/historias/h-2026-12-17-2245.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "19:30",
+  "red": "instagram",
+  "tipo": "POST",
+  "media_url": [
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-1.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-2.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-3.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-4.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-5.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-6.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-7.jpg"
+  ],
+  "texto": "5 cosas que tu grupeta cree… y son mentira 🙈\nLa nº 4 la sufres cada domingo: con 20 km/h de viento de cara, el aire te frena como si fueras al doble de rápido.\n\nMándaselo al de tu grupeta que hincha las ruedas a tope «porque corren más» 😂\n¿Cuál te creías tú? Responde con el número 👇\nMira cuánto viento de cara te toca el domingo en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #mitosdelciclismo #ciclismoderuta #curiosidades",
+  "titulo_tiktok": "5 mitos ciclistas que tu grupeta se cree 🙈",
+  "estado": "pendiente",
+  "pieza": "c02-mitos",
+  "audiencia": "espana",
+  "formato": "carrusel",
+  "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200."
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "19:30",
+  "red": "tiktok",
+  "tipo": "POST",
+  "media_url": [
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-1.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-2.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-3.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-4.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-5.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-6.jpg",
+   "https://pedalmap.es/social/2026-12-18/c02-mitos-7.jpg"
+  ],
+  "texto": "5 mitos que tu grupeta se cree 🙈 ¿Cuál te creías? Responde con el número 👇 Tu viento del domingo, en pedalmap.es (link en la bio) #ciclismo #grupeta #mitos #bici",
+  "titulo_tiktok": "5 mitos ciclistas que tu grupeta se cree 🙈",
+  "estado": "pendiente",
+  "pieza": "c02-mitos",
+  "audiencia": "espana",
+  "formato": "carrusel",
+  "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200. TikTok: carrusel de fotos con música automática (autoAddMusic).",
+  "autoAddMusic": true
  }
 ]

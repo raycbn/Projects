@@ -78,7 +78,8 @@
   "voz": "Sadaltager 1,2x (fija)",
   "ultima_apertura": "pegatina «Reto ciclista» + «¿Cuál subes tú?» con dos pastillas A · 14 km / B · 80 km que entran desde los lados (sin voz)",
   "ultima_duracion": "14 s",
-  "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle"
+  "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle",
+  "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
  },
  "programadas": [
   {
@@ -208,6 +209,37 @@
    "tiktok_title": "¿A o B? Covadonga o Alto de Letras 🤔",
    "programado": "2026-12-15",
    "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "19:30",
+   "tipo": "carrusel",
+   "formato": "carrusel",
+   "slug": "c02-mitos",
+   "audiencia": "espana",
+   "titulo": "5 cosas que tu grupeta cree… y son mentira",
+   "media": [
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-1.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-2.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-3.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-4.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-5.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-6.jpg",
+    "https://pedalmap.es/social/2026-12-18/c02-mitos-7.jpg"
+   ],
+   "slides": 7,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok"
+   ],
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-18_c02-mitos.md (media 8,2)",
+   "instagram": "5 cosas que tu grupeta cree… y son mentira 🙈\nLa nº 4 la sufres cada domingo: con 20 km/h de viento de cara, el aire te frena como si fueras al doble de rápido.\n\nMándaselo al de tu grupeta que hincha las ruedas a tope «porque corren más» 😂\n¿Cuál te creías tú? Responde con el número 👇\nMira cuánto viento de cara te toca el domingo en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #mitosdelciclismo #ciclismoderuta #curiosidades",
+   "tiktok": "5 mitos que tu grupeta se cree 🙈 ¿Cuál te creías? Responde con el número 👇 Tu viento del domingo, en pedalmap.es (link en la bio) #ciclismo #grupeta #mitos #bici",
+   "tiktok_title": "5 mitos ciclistas que tu grupeta se cree 🙈",
+   "programado": "2026-12-16",
+   "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200."
   }
  ]
 }
