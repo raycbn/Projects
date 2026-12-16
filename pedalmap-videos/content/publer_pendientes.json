@@ -736,5 +736,68 @@
   "formato": "carrusel",
   "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200. TikTok: carrusel de fotos con música automática (autoAddMusic).",
   "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "09:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-0900.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "11:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-1100.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "12:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-1230.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "14:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-1400.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "19:45",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-1945.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "21:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-2130.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-18",
+  "hora": "22:45",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-2245.jpg",
+  "texto": "",
+  "estado": "pendiente"
  }
 ]

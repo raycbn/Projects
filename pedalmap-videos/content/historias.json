@@ -572,6 +572,69 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-17-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "09:00",
+   "tipo": "plan_finde",
+   "tema": "Último finde antes de Navidad: ¿qué ruta te pide el cuerpo? 🔥 larga para hacer hueco al turrón / ☕ cortita con churros / 🛋️ me reservo para el 25 · viento y desnivel en pedalmap.es",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «para quien pone el despertador a las 7 un domingo… para ir en bici»; despertador a las 7 + tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso carrusel 19:30 «5 mitos de grupeta» (pista: tarjetas 1–5 con la 4 en amarillo, «la nº 4 la sufres cada domingo 🌬️»)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Teide (volcán, isla, del mar a +2.000 m sin apenas bajar, pros entrenan en altura en invierno)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "19:45",
+   "tipo": "ya_esta",
+   "tema": "Ya está: carrusel «5 cosas que tu grupeta cree… y son mentira» (primer slide)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-1945.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "21:30",
+   "tipo": "reaccion",
+   "tema": "¿Cuál de los 5 mitos te creías? (giroscopio, depilarse, ruedas a tope, viento de cara, calcetines) responde con el número + puntúa 🔥/😐/😴",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "22:45",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Teide (Tenerife; 3.715 m, pico más alto de España; del nivel del mar a +2.000 m en una subida; pros entrenan en altura) · puntúa 1-5 tus ganas",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-18-2245.jpg"
   }
  ]
 }
