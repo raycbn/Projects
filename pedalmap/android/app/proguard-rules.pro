@@ -1,21 +1,38 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Reglas de R8 para la AAB de release (A02).
+# Capacitor, Play Billing, Firebase y AndroidX traen sus propias reglas (consumer rules);
+# aquí solo va lo que depende de nuestro código. Lo comprueba scripts/android-release.test.ts.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Trazas legibles en Play Console y Crashlytics (con el mapping.txt de cada versión).
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Plugins nativos de PedalMap: el puente de Capacitor los busca por nombre y anotaciones
+# (@CapacitorPlugin, @PluginMethod, @ActivityCallback, @PermissionCallback). Se conservan enteros.
+-keep class com.pedalmap.app.plugins.** { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keep class com.getcapacitor.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Actividad, widget y lectores de GPX los instancia Android desde el manifest.
+-keep class com.pedalmap.app.MainActivity { *; }
+-keep class com.pedalmap.app.RouteWidgetProvider { *; }
+-keep class com.pedalmap.app.GpxContentReader { *; }
+-keep class com.pedalmap.app.GpxIntentValidator { *; }
+
+# Interfaces JavaScript del WebView (puente de Capacitor).
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# Cordova (capa de compatibilidad de Capacitor).
+-keep class org.apache.cordova.** { *; }
+-dontwarn org.apache.cordova.**
+
+# Play Billing: los modelos se leen por reflexión al convertir a JSON.
+-keep class com.android.billingclient.api.** { *; }
+
+# Health Connect (plugin en Kotlin con corrutinas).
+-keep class androidx.health.connect.client.** { *; }
+-dontwarn androidx.health.connect.client.**
+
+# Excepciones propias legibles en los informes de fallos.
+-keep public class * extends java.lang.Exception

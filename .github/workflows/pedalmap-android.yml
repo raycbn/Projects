@@ -62,6 +62,9 @@ jobs:
       # Permisos de Health Connect en el AAB: activar la variable del repositorio
       # PEDALMAP_HEALTH_CONNECT=true solo tras la declaración de Health Connect en Play Console.
       HEALTH_CONNECT: ${{ (inputs.health_connect == 'si' && 'true') || (inputs.health_connect == 'no' && 'false') || vars.PEDALMAP_HEALTH_CONNECT || 'false' }}
+      # Crashlytics (A02): la recogida de fallos solo se enciende con la variable del repositorio
+      # PEDALMAP_CRASHLYTICS=true, tras declarar «Registros de fallos» en Seguridad de los datos.
+      CRASHLYTICS: ${{ vars.PEDALMAP_CRASHLYTICS || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, submodules: true }
@@ -114,9 +117,22 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest bundleRelease \
             -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" \
-            -PhealthConnect="$HEALTH_CONNECT"
-          ls -l app/build/outputs/bundle/release/
+            -PhealthConnect="$HEALTH_CONNECT" -Pcrashlytics="$CRASHLYTICS"
+          ls -l app/build/outputs/bundle/release/ app/build/outputs/mapping/release/
           echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+
+      - name: R8 · comprobar mapping y plugins
+        working-directory: Projects/pedalmap/android
+        run: |
+          MAP=app/build/outputs/mapping/release/mapping.txt
+          test -s "$MAP" || { echo "::error::R8 no generó mapping.txt"; exit 1; }
+          # El puente de Capacitor busca los plugins por nombre: deben seguir sin ofuscar.
+          for f in app/src/main/java/com/pedalmap/app/plugins/*.java app/src/main/java/com/pedalmap/app/plugins/*.kt; do
+            c="com.pedalmap.app.plugins.$(basename "${f%.*}")"
+            grep -q "^$c -> $c:" "$MAP" || { echo "::error::R8 renombró o quitó $c"; exit 1; }
+          done
+          grep -q "^com.getcapacitor.Bridge -> com.getcapacitor.Bridge:" "$MAP" || { echo "::error::R8 renombró com.getcapacitor.Bridge"; exit 1; }
+          echo "mapping.txt: $(wc -l < "$MAP") líneas; plugins y Bridge conservan su nombre. Crashlytics=$CRASHLYTICS"
 
       - name: Firma · comprobar
         if: steps.signing.outputs.signed == 'true'
@@ -128,7 +144,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pedalmap-${{ env.VERSION_NAME }}-${{ steps.signing.outputs.signed == 'true' && 'signed' || 'unsigned' }}
-          path: Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
+            Projects/pedalmap/android/app/build/outputs/mapping/release/mapping.txt
           retention-days: 30
 
       - name: Google Play · subir
@@ -138,6 +156,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ env.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.pedalmap.app
           releaseFiles: Projects/pedalmap/android/app/build/outputs/bundle/release/app-release.aab
+          # Archivo de desofuscación (A02): Play Console y Android vitals muestran trazas legibles.
+          mappingFile: Projects/pedalmap/android/app/build/outputs/mapping/release/mapping.txt
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}
           releaseName: ${{ env.VERSION_NAME }}
