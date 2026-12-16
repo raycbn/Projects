@@ -9,6 +9,8 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
+        // Crashlytics (A02): subida del mapping de R8 cuando está encendido.
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
         // Kotlin solo para el plugin de Health Connect (su API es de corrutinas).
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
 

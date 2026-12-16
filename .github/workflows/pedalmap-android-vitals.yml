@@ -1,0 +1,32 @@
+name: PedalMap · Android vitals
+
+# A02 · Cada lunes (y a mano) lee de la Play Developer Reporting API (gratis) los fallos y ANR
+# percibidos de los últimos 28 días y los errores principales, y los deja en el resumen del job.
+# Falla solo si se supera un umbral de mal comportamiento de Play (GitHub avisa por correo).
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vitals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: pedalmap/scripts }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Android vitals (28 días)
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set +e
+          node pedalmap/scripts/play-vitals.mjs > vitals.md
+          code=$?
+          cat vitals.md | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$code" = 2 ]; then echo "::error::Android vitals por encima del umbral de Play"; fi
+          exit $code
