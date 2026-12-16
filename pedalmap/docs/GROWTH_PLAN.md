@@ -60,6 +60,9 @@ Plan de crecimiento y monetización» (Claude Docs).
 - [ ] Prueba cerrada: ≥12 testers apuntados 14 días seguidos (captación: `/android-beta`, correo diario desde el 9/12 y redes). Después, solicitar acceso a producción (A07 deja las respuestas preparadas).
 - [ ] **Declaración de apps de salud** en Play Console (Contenido de la app → «Apps de salud», por Health Connect). Desde el 9/12 Play rechaza enviar versiones a revisión sin ella. La AAB 1.0.34 (A01) está subida como **borrador** en «Alpha»: tras completar la declaración, enviarla a revisión (o la próxima sesión la sube ya con `status=completed`). 11/12: la variable `PEDALMAP_HEALTH_CONNECT` está en `true`, pero Play sigue diciendo «You must complete the health declaration», así que la AAB 1.0.46 (S12) se subió **sin Health Connect** (`health_connect=no`, `status=completed`). Hasta completar la declaración, las sesiones siguen subiendo así.
 
+- [ ] (A02, opcional) Encender Crashlytics: en Play Console → Contenido de la app → Seguridad de los datos, declarar «Registros de fallos» y «Diagnóstico» (recogidos, no compartidos, para analítica/estabilidad); en Firebase Console abrir Crashlytics una vez; y crear la variable del repositorio `PEDALMAP_CRASHLYTICS=true`. Hasta entonces la app no envía fallos.
+- [ ] (A02) Si el workflow «PedalMap · Android vitals» dice que la API está desactivada: activar «Google Play Developer Reporting API» en el proyecto de Google Cloud de la cuenta de servicio.
+
 ## Sesiones
 
 ### Bloque 0 · Base común
@@ -89,7 +92,8 @@ Plan de crecimiento y monetización» (Claude Docs).
 ### Bloque 4 · SEO con lo que ya tenéis (0 €)
 - [x] **S13** (vie 1 ene) Rutas públicas indexables: prerender, JSON-LD y sitemap.
   - ✅ 14/12 · PR #147 · Cada build de la web lee de Firestore (REST sin credenciales, solo `isPublic == true`, sin geometría ni autor) las rutas públicas con enlace compartido (≥ 1 km, máx. 500) y prerenderiza `/route/:slug` con título, descripción, canonical, `index,follow` y JSON-LD (`WebPage` + `BreadcrumbList`); también entran en el sitemap. Títulos sin «Estoy aquí» y distancia/desnivel como estimación. Si Firestore no responde, el build sigue sin ellas; `PRERENDER_PUBLIC_ROUTES=0` lo apaga. La lista se refresca en cada despliegue de la web.
-- [ ] **A02** Calidad Android: R8/minify con reglas para Capacitor y Billing, subida del archivo de desofuscación con la AAB, Firebase Crashlytics (gratis) y revisión de Android vitals.
+- [x] **A02** Calidad Android: R8/minify con reglas para Capacitor y Billing, subida del archivo de desofuscación con la AAB, Firebase Crashlytics (gratis) y revisión de Android vitals.
+  - ✅ 16/12 · PR #148 · La AAB de release sale con R8 (reglas para plugins de Capacitor, puente JS, Cordova, Billing y Health Connect; trazas con línea); el workflow comprueba que los plugins conservan su nombre y sube `mapping.txt` a Play con cada AAB. Crashlytics va dentro pero apagado hasta `PEDALMAP_CRASHLYTICS=true`. Nuevo workflow semanal «PedalMap · Android vitals» (fallos/ANR percibidos de 28 días frente a los umbrales de Play).
 - [ ] **A03** Notificaciones push nativas (FCM, gratis): nuevo seguidor, Cheers y avisos de viento de rutas guardadas; permiso Android 13+ pedido en contexto y preferencia en Perfil. Detrás de flag hasta probarlo en la prueba cerrada.
 - [ ] **S14** (lun 4) Páginas de avituallamiento por provincia desde el catálogo POI (agua, comida, tiendas), con atribución ODbL y sin certificar apertura ni potabilidad.
 - [ ] **A04** Grabación de salidas fiable: servicio en primer plano con notificación (pausar/terminar), GPS en segundo plano, permisos explicados y recuperación si Android mata la app; declaración de ubicación en segundo plano en Play si hace falta (al usuario).
@@ -135,3 +139,4 @@ Garmin Courses (Enterprise) · heatmap comunitario · radar meteorológico · as
 - 2026-12-09 · A01 · App Links verificados para rutas, ciclistas, actividades, regalo y Premium. PR #115.
 - 2026-12-11 · S12 · Prueba inversa de 14 días al registrarse, detrás de `REVERSE_TRIAL_ENABLED` (apagado). PR #146.
 - 2026-12-14 · S13 · Rutas públicas indexables (prerender, JSON-LD y sitemap de `/route/:slug`). PR #147.
+- 2026-12-16 · A02 · R8 en release, mapping a Play, Crashlytics tras flag y Android vitals semanal. PR #148.
