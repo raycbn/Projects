@@ -1,245 +1,245 @@
 {
- "publicadas": [],
- "pendientes": [
-  {
-   "fecha": "2026-12-11",
-   "hora": "22:30",
-   "tipo": "reel",
-   "slug": "alpe-huez-21-curvas",
-   "estado": "en_publer",
-   "motivo": "11-dic 03:24: tools/tts.py --check -> HTTP 403, GEMINI_API_KEY no llega a la sesión de producción",
-   "borrador": "content/borradores/2026-12-13_alpe-huez-21-curvas.md",
-   "titulo": "¿Sabías que el Alpe d'Huez se sube contando al revés?",
-   "serie": "Puertos con historia nº 2",
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok",
-    "youtube"
-   ],
-   "video_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas-portada.jpg",
-   "duracion_s": 48.8,
-   "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)",
-   "nota": "Adelantado al 11-dic a petición del usuario: vídeo normal con voz en lugar de los reels sin voz."
+  "publicadas": [],
+  "pendientes": [
+    {
+      "fecha": "2026-12-11",
+      "hora": "22:30",
+      "tipo": "reel",
+      "slug": "alpe-huez-21-curvas",
+      "estado": "en_publer",
+      "motivo": "11-dic 03:24: tools/tts.py --check -> HTTP 403, GEMINI_API_KEY no llega a la sesión de producción",
+      "borrador": "content/borradores/2026-12-13_alpe-huez-21-curvas.md",
+      "titulo": "¿Sabías que el Alpe d'Huez se sube contando al revés?",
+      "serie": "Puertos con historia nº 2",
+      "ia": true,
+      "redes": [
+        "instagram",
+        "tiktok",
+        "youtube"
+      ],
+      "video_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-11/alpe-huez-21-curvas-portada.jpg",
+      "duracion_s": 48.8,
+      "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)",
+      "nota": "Adelantado al 11-dic a petición del usuario: vídeo normal con voz en lugar de los reels sin voz."
+    },
+    {
+      "fecha": "2026-12-13",
+      "hora": "21:00",
+      "tipo": "reel",
+      "slug": "angliru-camino-de-cabras",
+      "estado": "en_publer",
+      "audiencia": "espana",
+      "cuenta_youtube": "@pedalmap",
+      "motivo": "13-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción); sin claves de reserva; edge-tts bloqueado por la red (speech.platform.bing.com 403); solo Kokoro (otro timbre, no vale). Antes, 12-dic: mismo 403.",
+      "borrador": "content/borradores/2026-12-13_angliru-camino-de-cabras.md",
+      "auditoria": "content/auditorias/2026-12-13_angliru-camino-de-cabras.md (media 8,1)",
+      "titulo": "El puerto de la Vuelta que era un camino de cabras",
+      "serie": "Puertos con historia nº 3",
+      "ia": true,
+      "redes": [
+        "instagram",
+        "tiktok",
+        "youtube"
+      ],
+      "video_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
+      "nota": "Producido el 13-dic 09:55 desde el chat (voz en AI Studio). Pendiente de Publer para hoy 21:00 en IG, TikTok y YouTube.",
+      "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)"
+    },
+    {
+      "fecha": "2026-12-23",
+      "hora": "21:00",
+      "tipo": "reel",
+      "slug": "rueda-te-debe-30",
+      "estado": "guion_listo_sin_voz",
+      "audiencia": "espana",
+      "cuenta_youtube": "@pedalmap",
+      "formato": "curiosidad",
+      "motivo": "16-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 6.º día seguido: 11–16-dic); sin GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts sin red (speech.platform.bing.com bloqueado por el proxy); Kokoro = otro timbre (no vale). El 16-dic se queda sin vídeo con voz; el guion (atemporal) pasa al miércoles 23-dic, libre. | 17-dic 03:23: tools/tts.py --check sigue en HTTP 403 (7.º día; GEMINI_API_KEY no llega a la sesión). Hoy no tocaba producir: el próximo día de vídeo (dom 20-dic) está a 3 días.",
+      "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
+      "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (A–D y versión sin sonido hechas; falta E sobre el MP4)",
+      "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
+      "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
+      "ia": true,
+      "redes": [
+        "instagram",
+        "tiktok",
+        "youtube"
+      ],
+      "video_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30-portada.jpg",
+      "duracion_objetivo_s": 50,
+      "nota": "Guion atemporal: si el 16-dic pasa sin voz, vale para el siguiente miércoles libre (23-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar.",
+      "fecha_original": "2026-12-16"
+    }
+  ],
+  "variacion": {
+    "voz": "Sadaltager 1,2x (fija)",
+    "ultima_apertura": "pegatina «Reto ciclista» + «¿Cuál subes tú?» con dos pastillas A · 14 km / B · 80 km que entran desde los lados (sin voz)",
+    "ultima_duracion": "14 s",
+    "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle",
+    "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
   },
-  {
-   "fecha": "2026-12-13",
-   "hora": "21:00",
-   "tipo": "reel",
-   "slug": "angliru-camino-de-cabras",
-   "estado": "en_publer",
-   "audiencia": "espana",
-   "cuenta_youtube": "@pedalmap",
-   "motivo": "13-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción); sin claves de reserva; edge-tts bloqueado por la red (speech.platform.bing.com 403); solo Kokoro (otro timbre, no vale). Antes, 12-dic: mismo 403.",
-   "borrador": "content/borradores/2026-12-13_angliru-camino-de-cabras.md",
-   "auditoria": "content/auditorias/2026-12-13_angliru-camino-de-cabras.md (media 8,1)",
-   "titulo": "El puerto de la Vuelta que era un camino de cabras",
-   "serie": "Puertos con historia nº 3",
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok",
-    "youtube"
-   ],
-   "video_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-13/angliru-camino-de-cabras-portada.jpg",
-   "nota": "Producido el 13-dic 09:55 desde el chat (voz en AI Studio). Pendiente de Publer para hoy 21:00 en IG, TikTok y YouTube.",
-   "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)"
-  },
-  {
-   "fecha": "2026-12-23",
-   "hora": "21:00",
-   "tipo": "reel",
-   "slug": "rueda-te-debe-30",
-   "estado": "guion_listo_sin_voz",
-   "audiencia": "espana",
-   "cuenta_youtube": "@pedalmap",
-   "formato": "curiosidad",
-   "motivo": "16-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 6.º día seguido: 11–16-dic); sin GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts sin red (speech.platform.bing.com bloqueado por el proxy); Kokoro = otro timbre (no vale). El 16-dic se queda sin vídeo con voz; el guion (atemporal) pasa al miércoles 23-dic, libre.",
-   "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
-   "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (A–D y versión sin sonido hechas; falta E sobre el MP4)",
-   "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
-   "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok",
-    "youtube"
-   ],
-   "video_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30-portada.jpg",
-   "duracion_objetivo_s": 50,
-   "nota": "Guion atemporal: si el 16-dic pasa sin voz, vale para el siguiente miércoles libre (23-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar.",
-   "fecha_original": "2026-12-16"
-  }
- ],
- "variacion": {
-  "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pegatina «Reto ciclista» + «¿Cuál subes tú?» con dos pastillas A · 14 km / B · 80 km que entran desde los lados (sin voz)",
-  "ultima_duracion": "14 s",
-  "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle",
-  "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
- },
- "programadas": [
-  {
-   "fecha": "2026-12-05",
-   "hora": "19:30",
-   "tipo": "carrusel",
-   "slug": "c01-errores-v2",
-   "metricool_id": 455501243,
-   "estilo": "Curiosidades ilustradas",
-   "slides": "pedalmap/public/social/2026-12/c01-errores-v2-[1..7].jpg"
-  },
-  {
-   "fecha": "2026-12-06",
-   "hora": "20:00",
-   "tipo": "reel",
-   "slug": "tourmalet-1910-v2",
-   "reemplaza_metricool_id": 455315433,
-   "titulo": "¿Sabías que el primero en subir el Tourmalet llamó «asesinos» a los organizadores?",
-   "video_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2-cover.jpg",
-   "duracion_s": 55,
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok"
-   ],
-   "instagram": "¿Sabías que el primer ciclista en coronar el Tourmalet en el Tour llamó «¡asesinos!» a los organizadores? 🚴‍♂️😅\nPasó en 1910: el periodista que fue a mirarlo telegrafió «carretera perfectamente practicable»… Spoiler: no tanto. Y aun así, Lapize ganó la etapa y el Tour.\nTu turno: busca tu puerto en pedalmap.es (link en la bio) y dime en comentarios cuánto desnivel tiene 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #puertos #tourmalet #tourdefrancia #ciclismoderuta #ciclismoespaña #desnivel #curiosidades",
-   "tiktok": "El primero en subir el Tourmalet llamó «¡asesinos!» a los organizadores 😅 Busca tu puerto en pedalmap.es (link en la bio) y dime cuánto desnivel tiene 👇 #ciclismo #tourmalet #curiosidades #puertos",
-   "tiktok_title": "Tourmalet 1910: «¡asesinos!» 😅",
-   "serie": "Puertos con historia nº 1",
-   "metricool_id": 455483207,
-   "programado": "2026-12-05"
-  },
-  {
-   "fecha": "2026-12-07",
-   "hora": "19:00",
-   "tipo": "reel",
-   "slug": "r01-desnivel-v2",
-   "reemplaza_metricool_id": 452913404,
-   "titulo": "¿Sabías que 60 km pueden ser dos planes totalmente distintos?",
-   "video_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2-cover.jpg",
-   "duracion_s": 33,
-   "ia": true,
-   "redes": [
-    "instagram",
-    "tiktok"
-   ],
-   "instagram": "¿Sabías que dos salidas de 60 km pueden ser dos planes completamente distintos? 🚴‍♀️\nUna con +250 m: cafecito y para casa ☕. La otra con +1.200 m: casi cuatro torres Eiffel… ¡en bici! 😅\nReto: mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo en comentarios 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #desnivel #ciclismoderuta #ciclismoespaña #rutasenbici #salidaenbici #grupeta #curiosidades",
-   "tiktok": "60 km con +250 m o con +1.200 m: ¡dos planes distintos! 😅 Mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #desnivel #curiosidades #rutasenbici",
-   "tiktok_title": "60 km no son 60 km 😅",
-   "fuentes": "Torre Eiffel 330 m (toureiffel.paris y Wikipedia); 1 piso ≈ 3 m; desniveles de ejemplo 250 m y 1.200 m (los del reel original)",
-   "metricool_id": 455499284,
-   "programado": "2026-12-05"
-  },
-  {
-   "fecha": "2026-12-09",
-   "hora": "19:30",
-   "tipo": "post",
-   "slug": "p01-viento-v2",
-   "reemplaza_metricool_id": 452912962,
-   "titulo": "Sal contra el viento, vuelve empujado",
-   "image_urls": [
-    "https://pedalmap.es/social/2026-12/p01-viento-v2.jpg"
-   ],
-   "ia": false,
-   "redes": [
-    "instagram",
-    "tiktok"
-   ],
-   "instagram_tipo": "POST",
-   "tiktok_tipo": "foto",
-   "autoAddMusic": true,
-   "instagram": "Truco de grupeta 💡 Sal contra el viento… ¡y vuelve empujado! 😎\nA la ida lo aguantas fresco 💪; a la vuelta, cuando más cansado estás, el viento te lleva en volandas. ¡Wiii!\nReto: mira de dónde sopla en tu ruta del domingo en pedalmap.es (link en la bio) y cuéntame en comentarios si te toca de cara 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #viento #ciclismoderuta #ciclismoespaña #rutasenbici #trucosciclismo #grupeta #salidaenbici",
-   "tiktok": "Sal contra el viento, vuelve empujado 😎 ¿Te toca de cara el domingo? Míralo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #viento #trucos #rutasenbici",
-   "metricool_id": 455499308,
-   "programado": "2026-12-05"
-  },
-  {
-   "fecha": "2026-12-15",
-   "hora": "20:00",
-   "tipo": "reel",
-   "formato": "puerto_express",
-   "slug": "ventoux-320",
-   "audiencia": "espana",
-   "titulo": "Mont Ventoux: el viento llegó a 320 km/h",
-   "video_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
-   "duracion_s": 16,
-   "ia": false,
-   "redes": [
-    "instagram",
-    "tiktok",
-    "youtube"
-   ],
-   "cuenta_youtube": "@pedalmap",
-   "destino": "publer",
-   "auditoria": "content/auditorias/2026-12-15_ventoux-320.md (media 8,2)",
-   "instagram": "¿Te quejas del viento de tu salida? En la cima del Mont Ventoux llegó a soplar a 320 km/h 🌬️\nEn 2016 el Tour tuvo que cortar la etapa 6 km antes de la cima por el viento. Y la subida desde Bédoin son 21,8 km al 7,5 %.\n\nMándaselo al de tu grupeta que siempre llega diciendo «hoy había un viento…» 👀\n¿Lo subirías? 🚴 Sí / 😅 Ni con viento a favor\nMira si el domingo te pilla de cara en pedalmap.es (link en la bio) 👇\n\n#ciclismo #ciclismoderuta #puertosdemontaña #montventoux #franciaciclismo",
-   "tiktok": "En la cima del Mont Ventoux el viento llegó a 320 km/h 🌬️ ¿Te pilla de cara el domingo? Míralo en pedalmap.es (link en la bio) #ciclismo #puertos #montventoux #francia",
-   "tiktok_title": "Mont Ventoux: 320 km/h de viento 🌬️",
-   "programado": "2026-12-13",
-   "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
-  },
-  {
-   "fecha": "2026-12-17",
-   "hora": "20:00",
-   "tipo": "reel",
-   "formato": "reto",
-   "slug": "reto-letras-covadonga",
-   "audiencia": "espana",
-   "titulo": "¿A o B? Lagos de Covadonga vs Alto de Letras",
-   "video_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
-   "duracion_s": 14,
-   "ia": false,
-   "redes": [
-    "instagram",
-    "tiktok",
-    "youtube"
-   ],
-   "cuenta_youtube": "@pedalmap",
-   "destino": "publer",
-   "auditoria": "content/auditorias/2026-12-17_reto-letras-covadonga.md (media 8,1)",
-   "instagram": "¿Cuál subes tú: 14 km al 7,4 % o 80 km seguidos de subida? 🤔\nA: Lagos de Covadonga (Asturias). B: Alto de Letras (Colombia), considerada la subida asfaltada más larga del mundo: acaba a casi 3.700 m.\n\nMándaselo al de tu grupeta que siempre dice «yo prefiero los puertos largos» 👀\nComenta A o B 👇\nMira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #ciclismoderuta #bicicleta #retociclista",
-   "tiktok": "¿A o B? 14 km al 7,4 % en Covadonga o 80 km de subida en el Alto de Letras 🤔 Comenta tu letra. Tu puerto, en pedalmap.es (link en la bio) #ciclismo #retociclista #grupeta #bici",
-   "tiktok_title": "¿A o B? Covadonga o Alto de Letras 🤔",
-   "programado": "2026-12-15",
-   "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
-  },
-  {
-   "fecha": "2026-12-18",
-   "hora": "19:30",
-   "tipo": "carrusel",
-   "formato": "carrusel",
-   "slug": "c02-mitos",
-   "audiencia": "espana",
-   "titulo": "5 cosas que tu grupeta cree… y son mentira",
-   "media": [
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-1.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-2.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-3.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-4.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-5.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-6.jpg",
-    "https://pedalmap.es/social/2026-12-18/c02-mitos-7.jpg"
-   ],
-   "slides": 7,
-   "ia": false,
-   "redes": [
-    "instagram",
-    "tiktok"
-   ],
-   "destino": "publer",
-   "auditoria": "content/auditorias/2026-12-18_c02-mitos.md (media 8,2)",
-   "instagram": "5 cosas que tu grupeta cree… y son mentira 🙈\nLa nº 4 la sufres cada domingo: con 20 km/h de viento de cara, el aire te frena como si fueras al doble de rápido.\n\nMándaselo al de tu grupeta que hincha las ruedas a tope «porque corren más» 😂\n¿Cuál te creías tú? Responde con el número 👇\nMira cuánto viento de cara te toca el domingo en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #mitosdelciclismo #ciclismoderuta #curiosidades",
-   "tiktok": "5 mitos que tu grupeta se cree 🙈 ¿Cuál te creías? Responde con el número 👇 Tu viento del domingo, en pedalmap.es (link en la bio) #ciclismo #grupeta #mitos #bici",
-   "tiktok_title": "5 mitos ciclistas que tu grupeta se cree 🙈",
-   "programado": "2026-12-16",
-   "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200."
-  }
- ]
+  "programadas": [
+    {
+      "fecha": "2026-12-05",
+      "hora": "19:30",
+      "tipo": "carrusel",
+      "slug": "c01-errores-v2",
+      "metricool_id": 455501243,
+      "estilo": "Curiosidades ilustradas",
+      "slides": "pedalmap/public/social/2026-12/c01-errores-v2-[1..7].jpg"
+    },
+    {
+      "fecha": "2026-12-06",
+      "hora": "20:00",
+      "tipo": "reel",
+      "slug": "tourmalet-1910-v2",
+      "reemplaza_metricool_id": 455315433,
+      "titulo": "¿Sabías que el primero en subir el Tourmalet llamó «asesinos» a los organizadores?",
+      "video_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-06/tourmalet-1910-v2-cover.jpg",
+      "duracion_s": 55,
+      "ia": true,
+      "redes": [
+        "instagram",
+        "tiktok"
+      ],
+      "instagram": "¿Sabías que el primer ciclista en coronar el Tourmalet en el Tour llamó «¡asesinos!» a los organizadores? 🚴‍♂️😅\nPasó en 1910: el periodista que fue a mirarlo telegrafió «carretera perfectamente practicable»… Spoiler: no tanto. Y aun así, Lapize ganó la etapa y el Tour.\nTu turno: busca tu puerto en pedalmap.es (link en la bio) y dime en comentarios cuánto desnivel tiene 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #puertos #tourmalet #tourdefrancia #ciclismoderuta #ciclismoespaña #desnivel #curiosidades",
+      "tiktok": "El primero en subir el Tourmalet llamó «¡asesinos!» a los organizadores 😅 Busca tu puerto en pedalmap.es (link en la bio) y dime cuánto desnivel tiene 👇 #ciclismo #tourmalet #curiosidades #puertos",
+      "tiktok_title": "Tourmalet 1910: «¡asesinos!» 😅",
+      "serie": "Puertos con historia nº 1",
+      "metricool_id": 455483207,
+      "programado": "2026-12-05"
+    },
+    {
+      "fecha": "2026-12-07",
+      "hora": "19:00",
+      "tipo": "reel",
+      "slug": "r01-desnivel-v2",
+      "reemplaza_metricool_id": 452913404,
+      "titulo": "¿Sabías que 60 km pueden ser dos planes totalmente distintos?",
+      "video_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12/r01-desnivel-v2-cover.jpg",
+      "duracion_s": 33,
+      "ia": true,
+      "redes": [
+        "instagram",
+        "tiktok"
+      ],
+      "instagram": "¿Sabías que dos salidas de 60 km pueden ser dos planes completamente distintos? 🚴‍♀️\nUna con +250 m: cafecito y para casa ☕. La otra con +1.200 m: casi cuatro torres Eiffel… ¡en bici! 😅\nReto: mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo en comentarios 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #desnivel #ciclismoderuta #ciclismoespaña #rutasenbici #salidaenbici #grupeta #curiosidades",
+      "tiktok": "60 km con +250 m o con +1.200 m: ¡dos planes distintos! 😅 Mira el desnivel de tu ruta del domingo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #desnivel #curiosidades #rutasenbici",
+      "tiktok_title": "60 km no son 60 km 😅",
+      "fuentes": "Torre Eiffel 330 m (toureiffel.paris y Wikipedia); 1 piso ≈ 3 m; desniveles de ejemplo 250 m y 1.200 m (los del reel original)",
+      "metricool_id": 455499284,
+      "programado": "2026-12-05"
+    },
+    {
+      "fecha": "2026-12-09",
+      "hora": "19:30",
+      "tipo": "post",
+      "slug": "p01-viento-v2",
+      "reemplaza_metricool_id": 452912962,
+      "titulo": "Sal contra el viento, vuelve empujado",
+      "image_urls": [
+        "https://pedalmap.es/social/2026-12/p01-viento-v2.jpg"
+      ],
+      "ia": false,
+      "redes": [
+        "instagram",
+        "tiktok"
+      ],
+      "instagram_tipo": "POST",
+      "tiktok_tipo": "foto",
+      "autoAddMusic": true,
+      "instagram": "Truco de grupeta 💡 Sal contra el viento… ¡y vuelve empujado! 😎\nA la ida lo aguantas fresco 💪; a la vuelta, cuando más cansado estás, el viento te lleva en volandas. ¡Wiii!\nReto: mira de dónde sopla en tu ruta del domingo en pedalmap.es (link en la bio) y cuéntame en comentarios si te toca de cara 👇\nGuárdalo y mándaselo a tu grupeta.\n#ciclismo #viento #ciclismoderuta #ciclismoespaña #rutasenbici #trucosciclismo #grupeta #salidaenbici",
+      "tiktok": "Sal contra el viento, vuelve empujado 😎 ¿Te toca de cara el domingo? Míralo en pedalmap.es (link en la bio) y dímelo 👇 #ciclismo #viento #trucos #rutasenbici",
+      "metricool_id": 455499308,
+      "programado": "2026-12-05"
+    },
+    {
+      "fecha": "2026-12-15",
+      "hora": "20:00",
+      "tipo": "reel",
+      "formato": "puerto_express",
+      "slug": "ventoux-320",
+      "audiencia": "espana",
+      "titulo": "Mont Ventoux: el viento llegó a 320 km/h",
+      "video_url": "https://pedalmap.es/social/2026-12-15/ventoux-320.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-15/ventoux-320-portada.jpg",
+      "duracion_s": 16,
+      "ia": false,
+      "redes": [
+        "instagram",
+        "tiktok",
+        "youtube"
+      ],
+      "cuenta_youtube": "@pedalmap",
+      "destino": "publer",
+      "auditoria": "content/auditorias/2026-12-15_ventoux-320.md (media 8,2)",
+      "instagram": "¿Te quejas del viento de tu salida? En la cima del Mont Ventoux llegó a soplar a 320 km/h 🌬️\nEn 2016 el Tour tuvo que cortar la etapa 6 km antes de la cima por el viento. Y la subida desde Bédoin son 21,8 km al 7,5 %.\n\nMándaselo al de tu grupeta que siempre llega diciendo «hoy había un viento…» 👀\n¿Lo subirías? 🚴 Sí / 😅 Ni con viento a favor\nMira si el domingo te pilla de cara en pedalmap.es (link en la bio) 👇\n\n#ciclismo #ciclismoderuta #puertosdemontaña #montventoux #franciaciclismo",
+      "tiktok": "En la cima del Mont Ventoux el viento llegó a 320 km/h 🌬️ ¿Te pilla de cara el domingo? Míralo en pedalmap.es (link en la bio) #ciclismo #puertos #montventoux #francia",
+      "tiktok_title": "Mont Ventoux: 320 km/h de viento 🌬️",
+      "programado": "2026-12-13",
+      "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
+    },
+    {
+      "fecha": "2026-12-17",
+      "hora": "20:00",
+      "tipo": "reel",
+      "formato": "reto",
+      "slug": "reto-letras-covadonga",
+      "audiencia": "espana",
+      "titulo": "¿A o B? Lagos de Covadonga vs Alto de Letras",
+      "video_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga.mp4",
+      "cover_url": "https://pedalmap.es/social/2026-12-17/reto-letras-covadonga-portada.jpg",
+      "duracion_s": 14,
+      "ia": false,
+      "redes": [
+        "instagram",
+        "tiktok",
+        "youtube"
+      ],
+      "cuenta_youtube": "@pedalmap",
+      "destino": "publer",
+      "auditoria": "content/auditorias/2026-12-17_reto-letras-covadonga.md (media 8,1)",
+      "instagram": "¿Cuál subes tú: 14 km al 7,4 % o 80 km seguidos de subida? 🤔\nA: Lagos de Covadonga (Asturias). B: Alto de Letras (Colombia), considerada la subida asfaltada más larga del mundo: acaba a casi 3.700 m.\n\nMándaselo al de tu grupeta que siempre dice «yo prefiero los puertos largos» 👀\nComenta A o B 👇\nMira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #ciclismoderuta #bicicleta #retociclista",
+      "tiktok": "¿A o B? 14 km al 7,4 % en Covadonga o 80 km de subida en el Alto de Letras 🤔 Comenta tu letra. Tu puerto, en pedalmap.es (link en la bio) #ciclismo #retociclista #grupeta #bici",
+      "tiktok_title": "¿A o B? Covadonga o Alto de Letras 🤔",
+      "programado": "2026-12-15",
+      "nota": "Cupo de Metricool de diciembre agotado → Publer. Publicado por el Action (log «Publicado ✔»); el 200 no se pudo comprobar desde la nube (pedalmap.es bloqueado por el proxy)."
+    },
+    {
+      "fecha": "2026-12-18",
+      "hora": "19:30",
+      "tipo": "carrusel",
+      "formato": "carrusel",
+      "slug": "c02-mitos",
+      "audiencia": "espana",
+      "titulo": "5 cosas que tu grupeta cree… y son mentira",
+      "media": [
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-1.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-2.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-3.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-4.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-5.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-6.jpg",
+        "https://pedalmap.es/social/2026-12-18/c02-mitos-7.jpg"
+      ],
+      "slides": 7,
+      "ia": false,
+      "redes": [
+        "instagram",
+        "tiktok"
+      ],
+      "destino": "publer",
+      "auditoria": "content/auditorias/2026-12-18_c02-mitos.md (media 8,2)",
+      "instagram": "5 cosas que tu grupeta cree… y son mentira 🙈\nLa nº 4 la sufres cada domingo: con 20 km/h de viento de cara, el aire te frena como si fueras al doble de rápido.\n\nMándaselo al de tu grupeta que hincha las ruedas a tope «porque corren más» 😂\n¿Cuál te creías tú? Responde con el número 👇\nMira cuánto viento de cara te toca el domingo en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #mitosdelciclismo #ciclismoderuta #curiosidades",
+      "tiktok": "5 mitos que tu grupeta se cree 🙈 ¿Cuál te creías? Responde con el número 👇 Tu viento del domingo, en pedalmap.es (link en la bio) #ciclismo #grupeta #mitos #bici",
+      "tiktok_title": "5 mitos ciclistas que tu grupeta se cree 🙈",
+      "programado": "2026-12-16",
+      "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200."
+    }
+  ]
 }
