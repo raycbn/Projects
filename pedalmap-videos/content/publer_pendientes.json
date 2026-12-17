@@ -799,5 +799,50 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-2245.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-19",
+  "hora": "02:30",
+  "media_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas-portada.jpg",
+  "titulo_tiktok": "Farellones en 16 segundos 🚴 +40 curvas",
+  "estado": "pendiente",
+  "pieza": "farellones-40-curvas",
+  "audiencia": "latam",
+  "ia": false,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "Esta subida tiene más de 40 curvas… y cada una lleva su número 🔢\nCamino a Farellones (Santiago de Chile): unos 31 km al 5 % de media que terminan a 2.340 m, más alto que el Tourmalet. Y arriba no hay meta: hay una estación de esquí.\n\nMándaselo a ese amigo que dice que «Farellones es fácil» 👀\n¿Hasta qué curva llegas: la 10, la 40 o subes en telesilla? Comenta 👇\nMira la pendiente km a km de tu subida en pedalmap.es (link en la bio)\n\n#ciclismo #ciclismoderuta #puertosdemontaña #chileciclismo #bicicleta"
+ },
+ {
+  "fecha": "2026-12-19",
+  "hora": "02:30",
+  "media_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas-portada.jpg",
+  "titulo_tiktok": "Farellones en 16 segundos 🚴 +40 curvas",
+  "estado": "pendiente",
+  "pieza": "farellones-40-curvas",
+  "audiencia": "latam",
+  "ia": false,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "+40 curvas numeradas y una estación de esquí arriba: Farellones, Chile 🇨🇱 ¿Hasta qué curva llegas? Tu subida, km a km, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #chile",
+  "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-19",
+  "hora": "02:30",
+  "media_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas-portada.jpg",
+  "titulo_tiktok": "Farellones en 16 segundos 🚴 +40 curvas",
+  "estado": "pendiente",
+  "pieza": "farellones-40-curvas",
+  "audiencia": "latam",
+  "ia": false,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "Camino a Farellones, Santiago de Chile: más de 40 curvas numeradas, unos 31 km al 5 % de media y 2.340 m arriba, más alto que el Tourmalet (2.115 m). Y al final no hay meta: hay una estación de esquí. ¿Hasta qué curva llegas?\nFuentes: chile.travel, climbfinder.com, pjammcycling.com, ctyeh.com, Wikipedia, cols-cyclisme.com. Perfil dibujado aproximado.\nNota del autor: la elegí porque en Santiago la subida se cuenta por curvas («¿en qué curva vas?»), y verla en zigzag con sus números lo explica mejor que cualquier cifra. Mira la pendiente km a km de tu subida en pedalmap.es.\n#shorts #ciclismo #farellones #chile",
+  "titulo_youtube": "Farellones en 16 segundos: +40 curvas y una estación de esquí arriba 🚴",
+  "cuenta_youtube": "PedalMap"
  }
 ]

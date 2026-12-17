@@ -76,9 +76,9 @@
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pegatina «Reto ciclista» + «¿Cuál subes tú?» con dos pastillas A · 14 km / B · 80 km que entran desde los lados (sin voz)",
-  "ultima_duracion": "14 s",
-  "ultimo_movimiento": "5 planos, contadores de km, perfiles que se dibujan con ciclista, comparación de perfiles a la misma escala, cierre amarillo A/B en bucle",
+  "ultima_apertura": "pegatina «Santiago de Chile» + contador «+40 curvas» ligado a una carretera en zigzag que se dibuja con placas numeradas (sin voz)",
+  "ultima_duracion": "16 s",
+  "ultimo_movimiento": "6 planos: zigzag con placas que rebotan y ciclista, tarjeta que sube con nieve, perfil que se dibuja con marca «Curva 1», cierre amarillo con placa «CURVA 1» (bucle)",
   "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
  },
  "programadas": [
@@ -240,6 +240,32 @@
    "tiktok_title": "5 mitos ciclistas que tu grupeta se cree 🙈",
    "programado": "2026-12-16",
    "nota": "Cupo de Metricool de diciembre agotado → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub responde 200."
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "02:30",
+   "tipo": "reel",
+   "formato": "puerto_express",
+   "slug": "farellones-40-curvas",
+   "audiencia": "latam",
+   "titulo": "Farellones: +40 curvas (y todas con número)",
+   "video_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas-portada.jpg",
+   "duracion_s": 16,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-19_farellones-40-curvas.md (media 8,1)",
+   "instagram": "Esta subida tiene más de 40 curvas… y cada una lleva su número 🔢\nCamino a Farellones (Santiago de Chile): unos 31 km al 5 % de media que terminan a 2.340 m, más alto que el Tourmalet. Y arriba no hay meta: hay una estación de esquí.\n\nMándaselo a ese amigo que dice que «Farellones es fácil» 👀\n¿Hasta qué curva llegas: la 10, la 40 o subes en telesilla? Comenta 👇\nMira la pendiente km a km de tu subida en pedalmap.es (link en la bio)\n\n#ciclismo #ciclismoderuta #puertosdemontaña #chileciclismo #bicicleta",
+   "tiktok": "+40 curvas numeradas y una estación de esquí arriba: Farellones, Chile 🇨🇱 ¿Hasta qué curva llegas? Tu subida, km a km, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #chile",
+   "tiktok_title": "Farellones en 16 segundos 🚴 +40 curvas",
+   "programado": "2026-12-17",
+   "nota": "Cupo de Metricool de diciembre agotado → Publer. Puerto exprés del sábado para LATAM (Chile), fuera de España."
   }
  ]
 }
