@@ -744,7 +744,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/30df15031ddcdcfa8da077a7dcb13e0d46f87c06/pedalmap/public/social/historias/h-2026-12-18-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-18",
@@ -806,7 +806,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-19/farellones-40-curvas-portada.jpg",
   "titulo_tiktok": "Farellones en 16 segundos 🚴 +40 curvas",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "farellones-40-curvas",
   "audiencia": "latam",
   "ia": false,
