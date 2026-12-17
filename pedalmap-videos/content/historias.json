@@ -635,6 +635,51 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-18-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "09:00",
+   "tipo": "plan_finde",
+   "tema": "Plan del finde: ¿con quién ruedas? 🚴 grupeta / 🧘 solo / 👨‍👩‍👧 en familia / 🛋️ con el sofá · viento y desnivel en pedalmap.es",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-19-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "10:00",
+   "tipo": "ya_esta",
+   "tema": "Nuevo reel en el perfil: Farellones +40 curvas (portada; reel de madrugada 02:30 para LATAM)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-19-1000.jpg"
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «¿colas en las tiendas este sábado?», regálalo desde el sofá, el código llega al momento; bolsas tachadas → tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-19-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "14:00",
+   "tipo": "truco_rapido",
+   "tema": "Con frío, el móvil pegado al cuerpo (bolsa del sillín 🪫 vs bolsillo interior 🔋) · ¿se te ha apagado en ruta? 😱/😎",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-19-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "Avituallamiento navideño: ¿turrón duro 🧱 o turrón blando 🍯?",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-19-2130.jpg"
   }
  ]
 }
