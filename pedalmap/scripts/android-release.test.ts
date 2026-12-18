@@ -36,3 +36,24 @@ describe('AAB de release · R8 y Crashlytics (A02)', () => {
     expect(workflow).toContain('mappingFile: Projects/pedalmap/android/app/build/outputs/mapping/release/mapping.txt')
   })
 })
+
+describe('Push nativas (A03)', () => {
+  it('el plugin de push está en el proyecto Android', () => {
+    const settings = readFileSync(resolve(process.cwd(), 'android/capacitor.settings.gradle'), 'utf8')
+    const capBuild = readFileSync(resolve(process.cwd(), 'android/app/capacitor.build.gradle'), 'utf8')
+    expect(settings).toContain("include ':capacitor-push-notifications'")
+    expect(capBuild).toContain("implementation project(':capacitor-push-notifications')")
+  })
+
+  it('usa el canal «avisos» (el mismo que envía el Worker) y un icono monocromo', () => {
+    expect(manifest).toMatch(/default_notification_channel_id"\s+android:value="avisos"/)
+    expect(manifest).toContain('@drawable/ic_stat_pedalmap')
+    expect(manifest).toContain('android.permission.POST_NOTIFICATIONS')
+  })
+
+  it('el flag va encendido en la prueba cerrada y apagado en producción salvo variable', () => {
+    expect(workflow).toContain(
+      "VITE_NATIVE_PUSH: ${{ vars.PEDALMAP_NATIVE_PUSH || (inputs.track != 'production' && 'true') || 'false' }}",
+    )
+  })
+})

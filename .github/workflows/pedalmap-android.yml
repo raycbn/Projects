@@ -65,6 +65,9 @@ jobs:
       # Crashlytics (A02): la recogida de fallos solo se enciende con la variable del repositorio
       # PEDALMAP_CRASHLYTICS=true, tras declarar «Registros de fallos» en Seguridad de los datos.
       CRASHLYTICS: ${{ vars.PEDALMAP_CRASHLYTICS || 'false' }}
+      # Push nativas (A03): encendidas en internal/alpha (prueba cerrada); en production solo
+      # con la variable del repositorio PEDALMAP_NATIVE_PUSH=true, tras probarlas en la beta.
+      VITE_NATIVE_PUSH: ${{ vars.PEDALMAP_NATIVE_PUSH || (inputs.track != 'production' && 'true') || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, submodules: true }

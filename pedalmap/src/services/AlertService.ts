@@ -17,6 +17,8 @@ export type WindAlertEmailPayload = {
   score: number
   startHour: string
   endHour: string
+  /** false = solo push (A03), sin email. Por defecto se envía el email. */
+  email?: boolean
 }
 
 /**
@@ -31,10 +33,11 @@ export class AlertService {
   async sendWindAlertEmail(payload: WindAlertEmailPayload): Promise<{
     ok: boolean
     sent: boolean
+    push: boolean
   }> {
-    if (!this.isConfigured()) return { ok: false, sent: false }
+    if (!this.isConfigured()) return { ok: false, sent: false, push: false }
     const user = getFirebaseAuth().currentUser
-    if (!user || user.isAnonymous) return { ok: false, sent: false }
+    if (!user || user.isAnonymous) return { ok: false, sent: false, push: false }
     const token = await user.getIdToken()
     const response = await fetch(`${apiBase()}/alerts/email`, {
       method: 'POST',
@@ -47,12 +50,13 @@ export class AlertService {
     const data = (await response.json().catch(() => ({}))) as {
       ok?: boolean
       sent?: boolean
+      push?: boolean
       error?: string
     }
     if (!response.ok) {
       throw new Error(apiErrorMessage(data, 'svcErr.alert'))
     }
-    return { ok: Boolean(data.ok), sent: Boolean(data.sent) }
+    return { ok: Boolean(data.ok), sent: Boolean(data.sent), push: Boolean(data.push) }
   }
 
   /** Fire-and-forget: email the followee (+ PWA install hint when no push). */

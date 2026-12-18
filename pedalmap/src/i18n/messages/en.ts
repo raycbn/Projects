@@ -753,6 +753,8 @@ export const en: Messages = {
   'profile.pushPhone': 'Phone notifications',
   'profile.pushPwa': 'Notifications in the installed app',
   'profile.pushHint': 'New followers and alerts for your routes.',
+  'profile.pushDenied': 'Android is blocking PedalMap notifications: turn them on in Settings → Apps → PedalMap → Notifications.',
+  'profile.pushError': 'We could not turn on notifications on this phone. Please try again later.',
   'profile.installHint': 'Install PedalMap (iPhone: Safari → Share → Add to Home Screen; Android: Chrome → Install app) and allow notifications.',
   'profile.tipsEmail': 'Tips and account notices',
   'profile.tipsEmailHint': 'Welcome, help with your first route and a heads-up before your trial ends. Failed-payment notices are always sent.',

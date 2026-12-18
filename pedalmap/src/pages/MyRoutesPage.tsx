@@ -108,13 +108,13 @@ export function MyRoutesPage() {
       setWindAlert(best)
       if (best) {
         track('wind_alert_shown', { routeId: best.routeId, score: best.score })
-        if (
-          profile?.notifications?.windAlertsEmail &&
-          !wasAlertEmailSent(best.routeId, best.startHour)
-        ) {
+        const wantsEmail = Boolean(profile?.notifications?.windAlertsEmail)
+        // A03: con «Notificaciones en el móvil» activas, el aviso llega también por push.
+        const wantsPush = Boolean(profile?.notifications?.followAlertsPush)
+        if ((wantsEmail || wantsPush) && !wasAlertEmailSent(best.routeId, best.startHour)) {
           try {
-            const mail = await alertService.sendWindAlertEmail(best)
-            if (mail.sent) {
+            const mail = await alertService.sendWindAlertEmail({ ...best, email: wantsEmail })
+            if (mail.sent || mail.push) {
               markAlertEmailSent(best.routeId, best.startHour)
             }
           } catch (error) {
@@ -128,7 +128,7 @@ export function MyRoutesPage() {
       cancelled = true
       ac.abort()
     }
-  }, [alertsMasterOn, routes, user, profile?.notifications?.windAlertsEmail])
+  }, [alertsMasterOn, routes, user, profile?.notifications?.windAlertsEmail, profile?.notifications?.followAlertsPush])
 
   async function toggleWindAlert(route: SavedRoute) {
     if (!user || !profile) return
