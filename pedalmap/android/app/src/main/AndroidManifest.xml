@@ -100,6 +100,17 @@
 
         </activity>
 
+        <!-- Push nativas (A03, FCM): canal e icono por defecto de los avisos. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="avisos" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_pedalmap" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/pedalmap_notification" />
+
         <!-- Crashlytics (A02): solo recoge fallos si la build se hizo con -Pcrashlytics=true. -->
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"

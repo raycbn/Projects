@@ -19,3 +19,30 @@ describe('push', () => {
     expect(fcmTokensFromUserDoc(null)).toEqual([])
   })
 })
+
+describe('push de viento (A03)', () => {
+  it('lleva a Mis rutas con etiqueta por ruta y ventana', async () => {
+    const { windPushMessage } = await import('./alerts')
+    const msg = windPushMessage({
+      routeId: 'r1',
+      routeTitle: 'Navacerrada',
+      score: 91.6,
+      caption: 'sáb 8:00–11:00',
+      startHour: '2026-12-19T08:00',
+      locale: 'es',
+    })
+    expect(msg.title).toBe('PedalMap')
+    expect(msg.body).toContain('Navacerrada')
+    expect(msg.body).toContain('(92/100)')
+    expect(msg.body).toContain('sáb 8:00–11:00')
+    expect(msg.path).toBe('/my-routes')
+    expect(msg.tag).toBe('wind-r1-2026-12-19T08:00')
+  })
+
+  it('sin título usa «Tu ruta» y recorta textos largos', async () => {
+    const { windPushMessage } = await import('./alerts')
+    const msg = windPushMessage({ caption: 'x'.repeat(500) })
+    expect(msg.body.startsWith('Hay una ventana excelente para «Tu ruta»')).toBe(true)
+    expect(msg.body.length).toBeLessThanOrEqual(240)
+  })
+})

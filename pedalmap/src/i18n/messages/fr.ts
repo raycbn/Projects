@@ -753,6 +753,8 @@ export const fr: Messages = {
   'profile.pushPhone': 'Notifications sur le téléphone',
   'profile.pushPwa': 'Notifications dans l’appli installée',
   'profile.pushHint': 'Nouveaux abonnés et alertes de vos itinéraires.',
+  'profile.pushDenied': 'Android bloque les notifications de PedalMap : activez-les dans Paramètres → Applications → PedalMap → Notifications.',
+  'profile.pushError': 'Impossible d’activer les notifications sur ce téléphone. Réessayez plus tard.',
   'profile.installHint': 'Installez PedalMap (iPhone : Safari → Partager → Sur l’écran d’accueil ; Android : Chrome → Installer l’appli) et acceptez les notifications.',
   'profile.tipsEmail': 'Conseils et alertes de mon compte',
   'profile.tipsEmailHint': 'Bienvenue, aide pour votre premier itinéraire et rappel avant la fin de l’essai. L’alerte de paiement échoué est toujours envoyée.',

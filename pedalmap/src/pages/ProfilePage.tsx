@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics'
 import { WIND_ALERT } from '@/lib/windAlerts'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
 import { enableFollowPushPreference } from '@/lib/followNotify'
+import { disableNativePush, enableNativePush, isNativePushAvailable } from '@/lib/nativePush'
 import { resolvePublicDisplayName } from '@/lib/communityIdentity'
 import { formatDistance, formatDuration, formatElevation } from '@/lib/stats'
 import {
@@ -489,12 +490,22 @@ export function ProfilePage() {
     setMessage(null)
     try {
       let push = next.followAlertsPush ?? followAlertsPush
+      let pushNotice: string | null = null
       if (next.followAlertsPush === true) {
-        const ok = await enableFollowPushPreference(user.uid)
-        push = ok
-        if (!ok) {
-          setMessage(t('profile.enableBrowserNotifs'))
+        if (isNativePushAvailable()) {
+          // App Android (A03): permiso en contexto + token de FCM en el Worker.
+          const result = await enableNativePush()
+          push = result === 'ok'
+          if (result === 'denied') pushNotice = t('profile.pushDenied')
+          else if (result === 'error') pushNotice = t('profile.pushError')
+        } else {
+          const ok = await enableFollowPushPreference(user.uid)
+          push = ok
+          if (!ok) pushNotice = t('profile.enableBrowserNotifs')
         }
+        if (pushNotice) setMessage(pushNotice)
+      } else if (next.followAlertsPush === false && isNativePushAvailable()) {
+        await disableNativePush()
       }
       await updateNotifications({
         ...profile.notifications,

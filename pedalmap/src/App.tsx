@@ -24,6 +24,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { NativeChrome } from '@/components/native/NativeChrome'
 import { PlayBillingSync } from '@/components/native/PlayBillingSync'
 import { AndroidBetaReward } from '@/components/native/AndroidBetaReward'
+import { NativePushSync } from '@/components/native/NativePushSync'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { isNativeApp } from '@/lib/platform'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
@@ -188,6 +189,7 @@ export default function App() {
           <NativeChrome />
           <PlayBillingSync />
           <AndroidBetaReward />
+          <NativePushSync />
           <GpxImportHandler />
           <AnalyticsListener />
           <Suspense fallback={<div role="status" className="px-4 py-12 text-center text-sm text-[var(--color-stone)]">Cargando PedalMap…</div>}>

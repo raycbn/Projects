@@ -90,6 +90,16 @@
    "desde": "2026-12-14",
    "hasta": null,
    "nota": "Sesión S13 (PR #147): cada ruta pública con enlace tiene su página indexable con título, distancia y desnivel, y entra en el sitemap. Mejora de SEO, poco visual: mejor como argumento para animar a compartir rutas públicas que como historia propia."
+  },
+  {
+   "fecha": "2026-12-18",
+   "titulo": "La app Android avisa en el móvil: nuevos seguidores, Cheers y la mejor ventana de viento de tus rutas",
+   "url": "https://pedalmap.es/android-beta",
+   "para_quien": "probadores de la app Android",
+   "promo": false,
+   "desde": "2026-12-18",
+   "hasta": null,
+   "nota": "Sesión A03 (PR #149). Se activa en Perfil → «Notificaciones en el móvil»; de momento solo en la prueba cerrada. Buen argumento extra para los posts de la beta Android."
   }
  ]
 }

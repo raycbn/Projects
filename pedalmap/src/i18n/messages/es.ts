@@ -752,6 +752,8 @@ export const es = {
   'profile.pushPhone': 'Notificaciones en el móvil',
   'profile.pushPwa': 'Notificaciones en la app instalada',
   'profile.pushHint': 'Nuevos seguidores y avisos de tus rutas.',
+  'profile.pushDenied': 'Android tiene bloqueadas las notificaciones de PedalMap: actívalas en Ajustes → Apps → PedalMap → Notificaciones.',
+  'profile.pushError': 'No hemos podido activar las notificaciones en este móvil. Inténtalo de nuevo en un rato.',
   'profile.installHint': 'Instala PedalMap (iPhone: Safari → Compartir → Añadir a pantalla de inicio; Android: Chrome → Instalar app) y acepta los avisos.',
   'profile.tipsEmail': 'Consejos y avisos de mi cuenta',
   'profile.tipsEmailHint': 'Bienvenida, ayuda con tu primera ruta y aviso antes de que acabe la prueba. El aviso de pago fallido llega siempre.',

@@ -15,6 +15,28 @@ type WindAlertBody = {
   score?: number
   startHour?: string
   endHour?: string
+  /** false = solo push nativo (A03), sin email. */
+  email?: boolean
+}
+
+/** Texto y destino del push de viento (A03). */
+export function windPushMessage(
+  body: Pick<WindAlertBody, 'routeId' | 'routeTitle' | 'caption' | 'score' | 'startHour' | 'locale'>,
+): { title: string; body: string; path: string; tag: string } {
+  const c = alertCopy(normalizeEmailLocale(body.locale))
+  const title = String(body.routeTitle || c.yourRoute).slice(0, 120)
+  const score = typeof body.score === 'number' ? Math.round(body.score) : null
+  const caption = String(body.caption || '').slice(0, 200)
+  const routeId = String(body.routeId || '').slice(0, 128)
+  const text = [c.windBody(title, score != null ? ` (${score}/100)` : ''), caption ? c.windWhen(caption) : '']
+    .filter(Boolean)
+    .join(' ')
+  return {
+    title: 'PedalMap',
+    body: text.slice(0, 240),
+    path: '/my-routes',
+    tag: `wind-${routeId}-${String(body.startHour || '').slice(0, 20)}`,
+  }
 }
 
 /**
@@ -29,12 +51,22 @@ export async function handleWindAlertEmail(
   if (identity.isAnonymous) {
     return json({ error: 'Se requiere una cuenta real' }, 401)
   }
+  const body = (await request.json().catch(() => ({}))) as WindAlertBody
+
+  // A03: push nativo a los móviles del usuario si tiene activadas las notificaciones.
+  let push = false
+  const target = await readUserFollowNotifyTarget(env, identity.uid).catch(() => null)
+  if (target?.followAlertsPush) {
+    push = (await sendPushToUser(env, identity.uid, windPushMessage(body))) > 0
+  }
+  if (body.email === false) {
+    return json({ ok: true, sent: false, reason: 'email_not_requested', push })
+  }
+
   const to = identity.email?.trim()
   if (!to) {
     return json({ error: 'La cuenta no tiene email' }, 400)
   }
-
-  const body = (await request.json().catch(() => ({}))) as WindAlertBody
   const c = alertCopy(normalizeEmailLocale(body.locale))
   const title = String(body.routeTitle || c.yourRoute).slice(0, 120)
   const caption = String(body.caption || '').slice(0, 200)
@@ -70,6 +102,7 @@ export async function handleWindAlertEmail(
     sent: result.sent,
     reason: result.reason,
     id: result.id,
+    push,
   })
 }
 
