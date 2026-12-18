@@ -680,6 +680,42 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-19-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Último domingo antes de Nochebuena: ¿a qué hora sales hoy? 🌅 antes de las 8 / ☕ 9:30 con calma / 🌞 a mediodía / 🛋️ hoy no salgo",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-20-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «lista de Navidad» con bidón y luces tachados y ✅ «1 año de rutas»; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, el código llega al momento; fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-20-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Mirador de Ézaro (sales casi desde el mar, menos de 2 km, rampas del 30 %, arriba una cascada)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-20-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Mirador de Ézaro (Costa da Morte, A Coruña; 1,8 km, ~14 % de media, rampas del 30 %; Vuelta 2012, 2013 y 2016) · puntúa 1-5 tus ganas. Fuentes: cyclingnews.com y cyclefiesta.com",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-20-2130.jpg"
   }
  ]
 }
