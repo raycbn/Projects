@@ -25,6 +25,7 @@
 - Tourmalet: el puerto que estrenó la alta montaña en el Tour (1910). ✅ guion 2026-12-06 (fuentes en content/borradores/2026-12-06_tourmalet-1910.md: Wikipedia 1910 TdF, bikeraceinfo, Cyclingnews; datos del puerto: cols-cyclisme.com y climbfinder.com)
 - Alpe d'Huez y sus 21 curvas con nombre de ganador. ✅ guion 2026-12-13 (sin voz aún; fuentes en content/borradores/2026-12-13_alpe-huez-21-curvas.md)
 - Mortirolo.
+- Stelvio: por qué la cima más alta del Giro se llama Cima Coppi (1953, Coppi remonta a Koblet). ✅ guion 2026-12-20 (sin voz aún; fuentes en content/auditorias/2026-12-20_stelvio-cima-coppi.md)
 
 ## Qué funciona
 ### TikTok
