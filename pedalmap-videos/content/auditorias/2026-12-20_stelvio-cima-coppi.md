@@ -110,3 +110,10 @@ los fotogramas sin render; no está listo para programar.
 - El proxy sigue rechazando texttospeech.googleapis.com y speech.platform.bing.com (connect_rejected 403); sin claves de reserva.
 - Sin cambios: Stelvio sigue `guion_listo_sin_voz` para el 20-dic; rueda-te-debe-30 para el 23-dic. El lunes 21-dic
   (historias del ciclismo) queda sin guion: no se escribe un tercer borrador sin voz mientras haya dos en cola.
+
+## 19-dic ~10:00 · ejecución manual («Ray ya ha puesto la clave»)
+- 1 sola petición de prueba: `python3 tools/tts.py --check` → HTTP 403 «Permission denied on the service»; GEMINI_API_KEY
+  **no está** en el entorno de esta sesión (ninguna variable GEMINI_*/GOOGLE_TTS_*/AZURE_* llega).
+- Probable causa: esta ejecución reutiliza una sesión abierta antes del cambio, así que no recoge las variables nuevas del
+  entorno; hace falta una sesión nueva (la de las 03:23 de mañana, o lanzar la tarea en una sesión nueva).
+- No se produce nada: Stelvio y rueda-te-debe-30 siguen `guion_listo_sin_voz`; nada nuevo en publer_pendientes.json.
