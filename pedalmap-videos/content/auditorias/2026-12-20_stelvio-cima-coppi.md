@@ -124,3 +124,15 @@ los fotogramas sin render; no está listo para programar.
   que no es por reutilizar sesión: la clave no está en el entorno de nube que usa esta tarea programada.
 - Sin voz no hay MP4 ni autoauditoría E: Stelvio sigue `guion_listo_sin_voz`. La próxima ejecución (20-dic) ya buscará
   a partir del 21, así que si no hay voz hoy el Stelvio pasa al domingo 27-dic; rueda-te-debe-30 sigue para el 23-dic.
+
+## 19-dic 09:59 · ejecución manual (diagnóstico tras añadir dominio y clave al entorno «Pedalmap»)
+- (a) `GEMINI_API_KEY` **no existe** en el entorno de esta sesión (longitud 0; ninguna variable GEMINI_* presente).
+- (b) Petición de prueba (`tools/tts.py --check`, sin clave porque no llega) → **HTTP 403**. Cuerpo (200 primeros
+  caracteres): `{ "error": { "code": 403, "message": "Permission denied on the service.", "status": "PERMISSION_DENIED",
+  "details": [ { "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "ACCESS_DENIED", "domain": "googleapis.com"`.
+- El 403 **viene de Google, no del proxy**: la respuesta es JSON de googleapis.com, sin líneas [agent-proxy]. Una petición
+  a `generativelanguage.googleapis.com/v1beta/models` con clave falsa devuelve 400 `API_KEY_INVALID` de Google → el
+  dominio ya pasa por el proxy. Lo que falta es la clave: Google rechaza la petición porque llega sin `x-goog-api-key`.
+- Causa probable: esta sesión no corre en el entorno «Pedalmap» (o arrancó antes de guardar la variable), así que no
+  recoge GEMINI_API_KEY. No se produce nada; Stelvio y rueda-te-debe-30 siguen `guion_listo_sin_voz`; no se toca
+  publer_pendientes.json.
