@@ -96,3 +96,11 @@ los fotogramas sin render; no está listo para programar.
 - https://www.parconazionale-stelvio.it/en/the-national-park/stilfserjoch-pass-road.html
 - https://www.pirelli.com/global/en-ww/road/bicycles/king-stelvio-the-climb-from-prato-122161/
 - https://pjammcycling.com/climb/26.Passo dello Stelvio Prato Allo Stelvio
+
+## 19-dic 03:23 · tarea de producción
+- `python3 tools/tts.py --check` → HTTP 403 (9.º día seguido, 11–19-dic): GEMINI_API_KEY no llega a la sesión.
+- Reservas: no hay GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; el proxy de la nube rechaza
+  texttospeech.googleapis.com (Chirp 3 HD) y speech.platform.bing.com (edge-tts); Kokoro tiene otro timbre.
+- El guion ya se escribió con el sistema de calidad (A–D, G y versión sin sonido del 18-dic): no hace falta rehacerlo.
+- Sin voz no hay MP4 ni autoauditoría E → sigue en `guion_listo_sin_voz`. Si la ejecución del 20-dic tampoco tiene
+  voz, pasa al domingo 27-dic.
