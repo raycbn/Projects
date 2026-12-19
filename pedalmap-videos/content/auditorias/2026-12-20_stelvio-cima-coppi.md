@@ -104,3 +104,9 @@ los fotogramas sin render; no está listo para programar.
 - El guion ya se escribió con el sistema de calidad (A–D, G y versión sin sonido del 18-dic): no hace falta rehacerlo.
 - Sin voz no hay MP4 ni autoauditoría E → sigue en `guion_listo_sin_voz`. Si la ejecución del 20-dic tampoco tiene
   voz, pasa al domingo 27-dic.
+
+## 19-dic 09:52 · tarea de producción (segunda ejecución del día)
+- `python3 tools/tts.py --check` → mismo HTTP 403: GEMINI_API_KEY no llega a la sesión (10.ª comprobación fallida, 11–19-dic).
+- El proxy sigue rechazando texttospeech.googleapis.com y speech.platform.bing.com (connect_rejected 403); sin claves de reserva.
+- Sin cambios: Stelvio sigue `guion_listo_sin_voz` para el 20-dic; rueda-te-debe-30 para el 23-dic. El lunes 21-dic
+  (historias del ciclismo) queda sin guion: no se escribe un tercer borrador sin voz mientras haya dos en cola.
