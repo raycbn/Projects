@@ -117,3 +117,10 @@ los fotogramas sin render; no está listo para programar.
 - Probable causa: esta ejecución reutiliza una sesión abierta antes del cambio, así que no recoge las variables nuevas del
   entorno; hace falta una sesión nueva (la de las 03:23 de mañana, o lanzar la tarea en una sesión nueva).
 - No se produce nada: Stelvio y rueda-te-debe-30 siguen `guion_listo_sin_voz`; nada nuevo en publer_pendientes.json.
+
+## 19-dic · tarea de producción (sesión nueva)
+- `python3 tools/tts.py --check` → HTTP 403 «Permission denied on the service»; GEMINI_API_KEY sigue sin llegar
+  (tampoco GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY). Ocurre también en una sesión recién abierta, así
+  que no es por reutilizar sesión: la clave no está en el entorno de nube que usa esta tarea programada.
+- Sin voz no hay MP4 ni autoauditoría E: Stelvio sigue `guion_listo_sin_voz`. La próxima ejecución (20-dic) ya buscará
+  a partir del 21, así que si no hay voz hoy el Stelvio pasa al domingo 27-dic; rueda-te-debe-30 sigue para el 23-dic.
