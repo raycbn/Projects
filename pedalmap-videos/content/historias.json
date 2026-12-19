@@ -716,6 +716,42 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-20-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "09:00",
+   "tipo": "fecha_senalada",
+   "tema": "Solsticio: hoy empieza el invierno y es el día más corto del año; desde mañana más luz · cuando anochezca a las 9, ¿qué harás? 🏔️ puerto al salir del curro / 🌅 costa al atardecer / 🍦 vueltita y helado (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-21-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «¿el regalo no llega a tiempo?», Nochebuena en 3 días; «llega entre el 26 y el 30» y «pedido retrasado» tachados → ✅ al momento, a tu correo; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, sin renovación; fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-21-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "El maillot amarillo nació en 1919 en el Tour y es amarillo por el papel amarillo del diario organizador L'Auto · ¿qué maillot te pondrías? 💛 amarillo / 🔴 lunares / 💚 verde (fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-21-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "21:30",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Etiqueta al de tu grupeta que el 25 a las 9 ya está en la bici (cena de Nochebuena, turrón «solo un trocito», 08:59 «¿salimos?») (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-21-2130.jpg"
   }
  ]
 }
