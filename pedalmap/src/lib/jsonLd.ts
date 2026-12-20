@@ -26,7 +26,7 @@ export function organizationJsonLd() {
     image: [`${SITE_ORIGIN}/og-square.jpg`, `${SITE_ORIGIN}/logo.png`],
     email: BRAND_EMAILS.hello,
     description:
-      'PedalMap es un planificador de rutas de bicicleta para España (no confundir con Petal Maps de Huawei): mapa, desnivel, viento, superficie según el tipo de bici y exportación GPX.',
+      'PedalMap es un planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica (no confundir con Petal Maps de Huawei): mapa, desnivel, viento, superficie según el tipo de bici y exportación GPX.',
     foundingDate: '2026',
     sameAs: [] as string[],
     knowsAbout: [
@@ -60,7 +60,7 @@ export function webSiteJsonLd() {
     alternateName: ['Pedal Map', 'pedalmap.es'],
     url: SITE_ORIGIN,
     description:
-      'Planificador de rutas de bicicleta para España: mapa, desnivel, viento, superficie y GPX.',
+      'Planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica: mapa, desnivel, viento, superficie y GPX.',
     inLanguage: 'es-ES',
     publisher: { '@id': `${SITE_ORIGIN}/#organization` },
     about: { '@id': `${SITE_ORIGIN}/#organization` },
@@ -80,7 +80,7 @@ export function softwareApplicationJsonLd() {
     image: DEFAULT_OG_IMAGE,
     logo: organizationLogoJsonLd(),
     description:
-      'Planificador de rutas de bicicleta para España: mapa, desnivel, viento, superficie según tu bici (carretera, urbana, gravel, MTB, e-bike) y exportación GPX para Garmin, Wahoo, OsmAnd y Organic Maps.',
+      'Planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica: mapa, desnivel, viento, superficie según tu bici (carretera, urbana, gravel, MTB, e-bike) y exportación GPX para Garmin, Wahoo, OsmAnd y Organic Maps.',
     featureList: [
       'Crear ruta bicicleta origen-destino',
       'Ruta circular por kilómetros y desnivel (Objetivo)',

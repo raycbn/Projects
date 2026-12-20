@@ -13,7 +13,7 @@ export const landingFaqs: FaqItem[] = [
   },
   {
     q: '¿PedalMap es lo mismo que Petal Maps (Huawei)?',
-    a: 'No. PedalMap (pedalmap.es) es un planificador web de rutas de bicicleta para España. Petal Maps es la app de mapas de Huawei. No tienen relación.',
+    a: 'No. PedalMap (pedalmap.es) es un planificador web de rutas de bicicleta para España, Portugal, Francia y Latinoamérica. Petal Maps es la app de mapas de Huawei. No tienen relación.',
   },
   {
     q: '¿Cómo crear una ruta en bicicleta?',

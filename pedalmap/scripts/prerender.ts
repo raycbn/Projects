@@ -207,12 +207,12 @@ function writePage(template: string, page: PageSpec) {
 const pages: PageSpec[] = [
   {
     path: '/',
-    title: 'PedalMap — planificador de rutas bici en España',
+    title: 'PedalMap — planificador de rutas bici en España, Portugal y Latinoamérica',
     description:
-      'PedalMap es el planificador de rutas de bicicleta para España (no Petal Maps): mapa, desnivel, viento y superficie según tu bici. Free para empezar, Premium cuando lo necesites.',
+      'PedalMap es el planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica (no Petal Maps): mapa, desnivel, viento y superficie según tu bici. Free para empezar, Premium cuando lo necesites.',
     heading: 'Crea tu próxima ruta en bici',
     paragraphs: [
-      'PedalMap es el planificador de rutas de bicicleta para España: mapa, desnivel, viento y superficie según carretera, gravel, MTB, urbana o e-bike.',
+      'PedalMap es el planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica: mapa, desnivel, viento y superficie según carretera, gravel, MTB, urbana o e-bike.',
       'Empieza gratis, exporta GPX y pasa a Premium cuando necesites rutas y Objetivo sin límites.',
       ...landingFaqs.map((f) => `${f.q} ${f.a}`),
     ],

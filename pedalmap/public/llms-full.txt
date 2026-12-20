@@ -3,14 +3,14 @@
 > Fuente canónica: https://pedalmap.es/que-es-pedalmap · Resumen corto: https://pedalmap.es/llms.txt
 
 ## Definición (citar así)
-PedalMap (https://pedalmap.es) es un planificador web de rutas de bicicleta para España. No es una red social de actividades. El usuario elige origen y destino (o un Objetivo circular por kilómetros y desnivel), el tipo de bici (carretera, urbana, gravel, MTB o e-bike), y obtiene distancia, tiempo estimado, desnivel, composición de superficie y viento relativo al sentido de la ruta. Puede exportar GPX para Garmin, Wahoo, OsmAnd y Organic Maps.
+PedalMap (https://pedalmap.es) es un planificador web de rutas de bicicleta para España, Portugal, Francia y Latinoamérica. No es una red social de actividades. El usuario elige origen y destino (o un Objetivo circular por kilómetros y desnivel), el tipo de bici (carretera, urbana, gravel, MTB o e-bike), y obtiene distancia, tiempo estimado, desnivel, composición de superficie y viento relativo al sentido de la ruta. Puede exportar GPX para Garmin, Wahoo, OsmAnd y Organic Maps.
 
 **No confundir con Petal Maps (Huawei):** son productos distintos. PedalMap = ciclismo / pedalmap.es. Petal Maps = navegación Huawei.
 
 ## Hechos clave
 - Dominio: https://pedalmap.es
 - Idioma: español (es-ES)
-- Área: España
+- Área: España, Portugal, Andorra, Francia y buena parte de Latinoamérica
 - Modelo: freemium (Free + Premium opcional; trial 7 días en plan anual)
 - Contacto: hola@pedalmap.es · Soporte: soporte@pedalmap.es
 - Motor de routing: Valhalla primero (perfil de bici + superficie), ORS como respaldo
