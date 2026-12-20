@@ -16,4 +16,6 @@ export interface BlogPost {
   primaryCta: { to: string; label: string }
   secondaryCtas?: Array<{ to: string; label: string }>
   relatedPaths?: Array<{ to: string; label: string }>
+  /** Temas para los bloques de afiliado (ver affiliateOffers.ts). Opcional. */
+  affiliateTopics?: string[]
 }
