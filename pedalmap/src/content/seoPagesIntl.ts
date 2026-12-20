@@ -415,4 +415,64 @@ export const seoPagesIntl: SeoPageContent[] = [
     ],
     related: [{ to: '/en/cycling-routes-portugal', label: 'Cycling in Portugal' }],
   },
+  {
+    path: '/rutas-bicicleta-quito',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Quito: ciclopaseo, Cumbayá y los valles | PedalMap',
+    description:
+      'Planea rutas en bici en Quito: el ciclopaseo dominical, los valles de Cumbayá y Tumbaco y salidas con altimetría y viento. Exporta el GPX a tu GPS.',
+    heading: 'Rutas en bici en Quito',
+    body: [
+      'Quito está a gran altitud y rodar aquí se nota desde el primer kilómetro. El ciclopaseo de los domingos es una forma tranquila de recorrer la ciudad sin tráfico (comprueba antes de salir qué tramos están abiertos ese día).',
+      'Para salir de la ciudad, los valles de Cumbayá y Tumbaco al este ofrecen carreteras con desnivel y un clima más suave. Planifica la ida y la vuelta mirando el perfil completo, porque las bajadas largas implican subidas largas de regreso.',
+      'En PedalMap eliges tu tipo de bici, dibujas la ruta y ves la distancia, el desnivel, la superficie y el viento respecto a tu dirección. El modo Objetivo te propone un circuito de una distancia dada desde tu puerta.',
+      'Exporta el GPX a tu Garmin o Wahoo, o sigue la ruta en el móvil. Con la altitud y el clima cambiante, consulta el pronóstico y lleva ropa de abrigo e impermeable.',
+    ],
+    related: [
+      { to: '/rutas-bicicleta-bogota', label: 'Rutas en bici en Bogotá' },
+      { to: '/rutas-bicicleta-medellin', label: 'Rutas en bici en Medellín' },
+      { to: '/planificador-rutas-bici', label: 'Planificador de rutas' },
+    ],
+  },
+  {
+    path: '/rutas-bicicleta-monterrey',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Monterrey: Fundidora, Chipinque, La Huasteca | PedalMap',
+    description:
+      'Planea rutas en bici en Monterrey: el parque Fundidora, Chipinque, La Huasteca y las sierras cercanas, con altimetría, viento y GPX.',
+    heading: 'Rutas en bici en Monterrey',
+    body: [
+      'Monterrey combina una ciudad grande con sierras muy cerca. Dentro de la ciudad, el parque Fundidora y sus alrededores son un buen sitio para rodar con poco tráfico.',
+      'Para ganar desnivel, el parque Chipinque y las carreteras de la Sierra Madre ofrecen subidas largas, y La Huasteca, en Santa Catarina, es un destino habitual para salir en bici de montaña o de gravel. Revisa el estado de los accesos y las reglas de cada parque antes de ir.',
+      'En PedalMap eliges perfil (carretera, gravel, MTB o urbana), trazas la ruta y ves el desnivel, la superficie y el viento. Cada subida muestra su pendiente kilómetro a kilómetro.',
+      'En verano el calor es fuerte: sal temprano, lleva agua de sobra y consulta el pronóstico antes de salir. Exporta el GPX a tu Garmin o Wahoo.',
+    ],
+    related: [
+      { to: '/rutas-bicicleta-ciudad-de-mexico', label: 'Rutas en bici en CDMX' },
+      { to: '/rutas-bicicleta-guadalajara-mexico', label: 'Rutas en bici en Guadalajara' },
+      { to: '/planificador-rutas-bici', label: 'Planificador de rutas' },
+    ],
+  },
+  {
+    path: '/rutas-bicicleta-ciudad-de-panama',
+    lang: 'es',
+    kind: 'city',
+    title: 'Rutas en bici en Ciudad de Panamá: Cinta Costera y Amador | PedalMap',
+    description:
+      'Planea rutas en bici en Ciudad de Panamá: la Cinta Costera, la Calzada de Amador y el Parque Natural Metropolitano, con altimetría, viento y GPX.',
+    heading: 'Rutas en bici en Ciudad de Panamá',
+    body: [
+      'La Cinta Costera, junto a la bahía, es el paseo más conocido para rodar en la ciudad, y la Calzada de Amador sigue la costa hacia el sur con vistas al canal y al horizonte de la ciudad.',
+      'Para un rodaje con algo de desnivel y vegetación, el Parque Natural Metropolitano queda cerca del centro. Consulta antes de ir qué accesos están abiertos a bicicletas y respeta las normas del parque.',
+      'En PedalMap eliges tu tipo de bici, trazas la ruta y ves la distancia, el desnivel, la superficie y el viento respecto a tu dirección. El modo Objetivo propone un circuito de la distancia que busques.',
+      'El calor, la humedad y las lluvias fuertes son habituales: sal temprano, hidrátate y consulta el pronóstico. Exporta el GPX a tu GPS o sigue la ruta en el móvil.',
+    ],
+    related: [
+      { to: '/rutas-bicicleta-bogota', label: 'Rutas en bici en Bogotá' },
+      { to: '/rutas-bicicleta-medellin', label: 'Rutas en bici en Medellín' },
+      { to: '/planificador-rutas-bici', label: 'Planificador de rutas' },
+    ],
+  },
 ]
