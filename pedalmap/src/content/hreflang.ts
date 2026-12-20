@@ -23,6 +23,30 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
     { lang: 'pt', path: '/pt/planeador-rotas-bicicleta' },
   ],
   [
+    { lang: 'es', path: '/alternativa-bikemap' },
+    { lang: 'en', path: '/en/bikemap-alternative' },
+  ],
+  [
+    { lang: 'es', path: '/calcular-desnivel-ruta-bici' },
+    { lang: 'en', path: '/en/calculate-cycling-route-elevation' },
+  ],
+  [
+    { lang: 'es', path: '/ruta-circular-bicicleta' },
+    { lang: 'en', path: '/en/cycling-loop-route-planner' },
+  ],
+  [
+    { lang: 'es', path: '/crear-ruta-bicicleta' },
+    { lang: 'en', path: '/en/create-cycling-route' },
+  ],
+  [
+    { lang: 'es', path: '/planificador-rutas-mtb' },
+    { lang: 'en', path: '/en/mtb-route-planner' },
+  ],
+  [
+    { lang: 'es', path: '/mejor-planificador-rutas-bici' },
+    { lang: 'en', path: '/en/best-cycling-route-planner' },
+  ],
+  [
     { lang: 'es', path: '/exportar-gpx-garmin' },
     { lang: 'en', path: '/en/export-gpx-garmin' },
     { lang: 'fr', path: '/fr/exporter-gpx-garmin' },
