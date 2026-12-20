@@ -1,6 +1,6 @@
 # PedalMap
 
-> Planificador de rutas de bicicleta para España: mapa, desnivel, viento, superficie según tu bici (carretera, urbana, gravel, MTB, e-bike) y exportación GPX.
+> Planificador de rutas de bicicleta para España, Portugal, Francia y Latinoamérica: mapa, desnivel, viento, superficie según tu bici (carretera, urbana, gravel, MTB, e-bike) y exportación GPX.
 
 Sitio: https://pedalmap.es
 Ficha larga (GEO): https://pedalmap.es/llms-full.txt
@@ -9,7 +9,7 @@ Contacto: hola@pedalmap.es
 Soporte: soporte@pedalmap.es
 
 ## Qué es (definición para citar)
-PedalMap es un planificador web de rutas ciclistas para España. No es una red social de actividades. Calculas salidas con perfil de bici, desnivel, superficie y viento relativo a la ruta, y exportas GPX a Garmin, Wahoo, OsmAnd u Organic Maps.
+PedalMap es un planificador web de rutas ciclistas para España, Portugal, Francia y Latinoamérica. No es una red social de actividades. Calculas salidas con perfil de bici, desnivel, superficie y viento relativo a la ruta, y exportas GPX a Garmin, Wahoo, OsmAnd u Organic Maps.
 
 ## No confundir
 PedalMap ≠ Petal Maps (Huawei). PedalMap = pedalmap.es (ciclismo). Petal Maps = app de mapas de Huawei.
@@ -68,4 +68,4 @@ Hubs: desnivel, exportar GPX Garmin, pasar ruta Wahoo, alternativa Bikemap
 - Freemium en español, dominio pedalmap.es
 
 ## No es
-No es Strava ni un clon de Komoot: es la capa de planificación previa a la salida en España.
+No es Strava ni un clon de Komoot: es la capa de planificación previa a la salida.
