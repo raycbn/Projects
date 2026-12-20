@@ -1475,6 +1475,7 @@ export const fr: Messages = {
   'mapView.toFlat': 'Passer en carte plate',
   'mapView.to3d': 'Passer en carte 3D avec relief',
   'mapView.is3d': '3D · relief',
+  'mapView.grade': 'Pente',
   'mapView.isFlat': 'Plat',
   'svcErr.grupetaLoad': 'Impossible de charger le Pack Grupeta',
   'svcErr.grupetaSave': 'Impossible d’enregistrer les e-mails',

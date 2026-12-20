@@ -1475,6 +1475,7 @@ export const en: Messages = {
   'mapView.toFlat': 'Switch to flat map',
   'mapView.to3d': 'Switch to 3D terrain map',
   'mapView.is3d': '3D · terrain',
+  'mapView.grade': 'Grade',
   'mapView.isFlat': 'Flat',
   'svcErr.grupetaLoad': "Couldn't load the Grupeta Pack",
   'svcErr.grupetaSave': "Couldn't save the emails",

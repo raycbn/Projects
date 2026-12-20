@@ -1476,6 +1476,7 @@ export const pt: Messages = {
   'mapView.toFlat': 'Mudar para mapa plano',
   'mapView.to3d': 'Mudar para mapa 3D com relevo',
   'mapView.is3d': '3D · relevo',
+  'mapView.grade': 'Declive',
   'mapView.isFlat': 'Plano',
   'svcErr.grupetaLoad': 'Não foi possível carregar o Pack Grupeta',
   'svcErr.grupetaSave': 'Não foi possível guardar os emails',

@@ -1475,6 +1475,7 @@ export const ca: Messages = {
   'mapView.toFlat': 'Canviar a mapa pla',
   'mapView.to3d': 'Canviar a mapa 3D amb relleu',
   'mapView.is3d': '3D · relleu',
+  'mapView.grade': 'Pendent',
   'mapView.isFlat': 'Pla',
   'svcErr.grupetaLoad': "No s'ha pogut carregar el Pack Grupeta",
   'svcErr.grupetaSave': "No s'han pogut desar els correus",

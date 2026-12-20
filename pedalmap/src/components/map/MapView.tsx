@@ -1,3 +1,4 @@
+import { GRADE_BANDS } from '@/lib/gradeOverlay'
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { setWorkerUrl } from 'maplibre-gl'
@@ -63,6 +64,8 @@ interface MapViewProps {
   windCaption?: string | null
   /** Surface-colored segments (paved / unpaved / unknown). */
   surfaceOverlay?: FeatureCollection | null
+  /** Grade-colored segments (from the elevation profile); shown on demand. */
+  gradeOverlay?: FeatureCollection | null
   showUserLocation?: LatLng | null
   /** Keep the camera on the user (navigation / recording). */
   followUser?: boolean
@@ -464,6 +467,35 @@ function ensureSurfaceLayers(map: Map) {
   }
 }
 
+function applyGradeOverlay(map: Map, overlay: FeatureCollection | null | undefined) {
+  if (!canPaintOverlays(map)) return false
+  ensureRouteLayers(map)
+  if (!map.getSource('route-grade')) {
+    map.addSource('route-grade', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    })
+  }
+  if (!map.getLayer('route-grade-line')) {
+    map.addLayer({
+      id: 'route-grade-line',
+      type: 'line',
+      source: 'route-grade',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8, 15, 12],
+        'line-opacity': 0.95,
+      },
+    })
+  }
+  const source = map.getSource('route-grade') as maplibregl.GeoJSONSource | undefined
+  if (!source) return false
+  source.setData(overlay ?? { type: 'FeatureCollection', features: [] })
+  map.moveLayer('route-grade-line')
+  return true
+}
+
 function applySurfaceOverlay(map: Map, overlay: FeatureCollection | null | undefined) {
   if (!canPaintOverlays(map)) return false
   ensureRouteLayers(map)
@@ -560,6 +592,7 @@ function raiseRouteOverlayLayers(map: Map) {
     'route-manual-segments-line',
     'route-manual-drawing-line',
     'route-surface-line',
+    'route-grade-line',
     'route-wind-segments',
     'route-wind-barbs',
     'route-wind-arrowheads',
@@ -1083,6 +1116,7 @@ export function MapView({
   windOverlay,
   windCaption,
   surfaceOverlay,
+  gradeOverlay,
   showUserLocation,
   followUser = false,
   showWindArrows = true,
@@ -1405,6 +1439,14 @@ export function MapView({
     applySurfaceOverlay(map, surfaceOverlay)
   }, [surfaceOverlay])
 
+  const [showGrade, setShowGrade] = useState(false)
+  const hasGrade = Boolean(gradeOverlay?.features?.length)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    applyGradeOverlay(map, showGrade && hasGrade ? gradeOverlay : null)
+  }, [gradeOverlay, showGrade, hasGrade, geometry])
+
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -1508,6 +1550,25 @@ export function MapView({
         role="application"
         aria-label={t('mapView.aria')}
       />
+      {hasGrade ? (
+        <button
+          type="button"
+          onClick={() => setShowGrade((v) => !v)}
+          className="absolute bottom-16 right-3 z-10 min-h-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[var(--color-forest)] shadow ring-1 ring-[var(--color-fog)]"
+          aria-pressed={showGrade}
+        >
+          {t('mapView.grade')}
+        </button>
+      ) : null}
+      {hasGrade && showGrade ? (
+        <div className="pointer-events-none absolute left-3 top-14 z-10 flex gap-2 rounded-xl bg-white/90 px-2 py-1.5 text-[10px] text-[var(--color-forest)] shadow ring-1 ring-[var(--color-fog)]">
+          {GRADE_BANDS.map((b) => (
+            <span key={b.label} className="inline-flex items-center gap-1">
+              <span className="size-2 rounded-full" style={{ background: b.color }} /> {b.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {showTerrainToggle ? (
         <button
           type="button"
