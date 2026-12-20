@@ -46,7 +46,9 @@ Madrid, Barcelona, Valencia, Sevilla, Bilbao, Zaragoza, Málaga, Granada, Alican
 - Komoot alternative: https://pedalmap.es/en/komoot-alternative
 - Cycling route planner: https://pedalmap.es/en/cycling-route-planner
 - FR: https://pedalmap.es/fr/itineraires-velo-espagne · https://pedalmap.es/fr/exporter-gpx-garmin · https://pedalmap.es/fr/planificateur-itineraire-velo
-- PT: https://pedalmap.es/pt/planeador-rotas-bicicleta · https://pedalmap.es/pt/exportar-gpx-garmin
+- FR (destinos): https://pedalmap.es/fr/itineraires-velo-majorque · https://pedalmap.es/fr/itineraires-velo-gerone · https://pedalmap.es/fr/itineraires-velo-tenerife-teide · https://pedalmap.es/fr/itineraires-gravel-espagne
+- PT: https://pedalmap.es/pt/planeador-rotas-bicicleta · https://pedalmap.es/pt/exportar-gpx-garmin · https://pedalmap.es/pt/rotas-bicicleta-espanha
+- PT (destinos): https://pedalmap.es/pt/rotas-bicicleta-maiorca · https://pedalmap.es/pt/rotas-bicicleta-girona · https://pedalmap.es/pt/rotas-bicicleta-tenerife-teide · https://pedalmap.es/pt/rotas-gravel-espanha
 
 ## Blog
 Índice: https://pedalmap.es/blog (36 guías)

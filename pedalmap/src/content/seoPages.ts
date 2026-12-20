@@ -2,6 +2,7 @@ import type { SeoPageContent } from '@/pages/SeoContentPage'
 import { seoRankPages } from '@/content/seoRankPages'
 import { seoPagesIntl } from '@/content/seoPagesIntl'
 import { seoPagesGlobal } from '@/content/seoPagesGlobal'
+import { seoPagesGlobalFrPt } from '@/content/seoPagesGlobalFrPt'
 
 const seoPagesBase: SeoPageContent[] = [
   {
@@ -923,4 +924,4 @@ const seoPagesBase: SeoPageContent[] = [
   },
 ]
 
-export const seoPages: SeoPageContent[] = [...seoPagesBase, ...seoRankPages, ...seoPagesIntl, ...seoPagesGlobal]
+export const seoPages: SeoPageContent[] = [...seoPagesBase, ...seoRankPages, ...seoPagesIntl, ...seoPagesGlobal, ...seoPagesGlobalFrPt]
