@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { RichText } from '@/components/blog/RichText'
+import { AffiliateBox } from '@/components/blog/AffiliateBox'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useJsonLd } from '@/hooks/useJsonLd'
 import { getPostBySlug } from '@/content/blogPosts'
@@ -85,6 +86,8 @@ export function BlogPostPage() {
           ),
         )}
       </div>
+
+      <AffiliateBox topics={post.affiliateTopics} slug={post.slug} />
 
       <div className="mt-10 rounded-2xl bg-[color-mix(in_oklab,var(--color-mist)_65%,white)] p-5 ring-1 ring-[var(--color-fog)]">
         <p className="font-display text-lg font-bold text-[var(--color-forest)]">Ponlo en práctica</p>

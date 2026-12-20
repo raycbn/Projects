@@ -1,0 +1,64 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { AffiliateBox } from './AffiliateBox'
+import {
+  AFFILIATE_OFFERS,
+  getActiveAffiliateOffers,
+  isAffiliateOfferActive,
+  type AffiliateOffer,
+} from '@/content/affiliateOffers'
+
+const base: AffiliateOffer = {
+  id: 't1',
+  provider: 'decathlon',
+  network: 'awin',
+  label: 'Prueba',
+  topics: ['equipamiento'],
+  enabled: true,
+  url: 'https://www.awin1.com/cread.php?awinmid=1&awinaffid=2',
+}
+
+describe('affiliateOffers', () => {
+  it('todas las ofertas del catálogo nacen desactivadas y sin url', () => {
+    expect(AFFILIATE_OFFERS.length).toBeGreaterThan(0)
+    for (const o of AFFILIATE_OFFERS) {
+      expect(o.enabled).toBe(false)
+      expect(isAffiliateOfferActive(o)).toBe(false)
+    }
+  })
+
+  it('exige enabled y url https', () => {
+    expect(isAffiliateOfferActive(base)).toBe(true)
+    expect(isAffiliateOfferActive({ ...base, enabled: false })).toBe(false)
+    expect(isAffiliateOfferActive({ ...base, url: undefined })).toBe(false)
+    expect(isAffiliateOfferActive({ ...base, url: 'http://x.test' })).toBe(false)
+    expect(isAffiliateOfferActive({ ...base, url: 'javascript:alert(1)' })).toBe(false)
+  })
+
+  it('filtra por tema', () => {
+    expect(getActiveAffiliateOffers(['equipamiento'], [base])).toHaveLength(1)
+    expect(getActiveAffiliateOffers(['gravel'], [base])).toHaveLength(0)
+    expect(getActiveAffiliateOffers(undefined, [base])).toHaveLength(0)
+  })
+})
+
+describe('AffiliateBox', () => {
+  it('no renderiza nada con el catálogo actual (todo desactivado)', () => {
+    const { container } = render(<AffiliateBox topics={['equipamiento', 'hidratacion']} slug="x" />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('con una oferta activa muestra enlace sponsored, target blank y aviso', () => {
+    render(<AffiliateBox topics={['equipamiento']} slug="guia" catalog={[base]} />)
+    const link = screen.getByRole('link', { name: 'Prueba' })
+    expect(link).toHaveAttribute('href', base.url)
+    expect(link).toHaveAttribute('rel', expect.stringContaining('sponsored'))
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.getByText(/enlaces de afiliado/i)).toBeInTheDocument()
+  })
+
+  it('no muestra nada si el tema no coincide', () => {
+    const { container } = render(<AffiliateBox topics={['gravel']} slug="guia" catalog={[base]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})

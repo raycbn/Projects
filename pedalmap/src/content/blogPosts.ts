@@ -2,6 +2,7 @@ import type { BlogPost } from './blogTypes'
 
 export type { BlogBlock, BlogPost } from './blogTypes'
 import { blogPostsExtra } from './blogPostsExtra'
+import { blogPostsGear } from './blogPostsGear'
 
 /**
  * Inline links use markdown: [texto](/ruta-interna)
@@ -915,7 +916,7 @@ const blogPostsCore: BlogPost[] = [
 ]
 
 /** Newest first. Core + SEO growth batches. */
-export const blogPosts: BlogPost[] = [...blogPostsCore, ...blogPostsExtra].sort((a, b) =>
+export const blogPosts: BlogPost[] = [...blogPostsCore, ...blogPostsExtra, ...blogPostsGear].sort((a, b) =>
   a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
 )
 
