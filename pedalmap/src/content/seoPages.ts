@@ -335,15 +335,16 @@ const seoPagesBase: SeoPageContent[] = [
   {
     path: '/rutas-bicicleta-madrid',
     kind: 'city',
-    title: 'Ruta bici Madrid y sierra | PedalMap',
+    title: 'Rutas en bicicleta Madrid: Madrid Río, sierra y GPX | PedalMap',
     description:
-      'Ruta bici en Madrid y la sierra: Casa de Campo, Navacerrada, desnivel y GPX. Planifica en el mapa desde tu zona.',
-    heading: 'Ruta bici en Madrid y la sierra',
+      'Rutas en bicicleta en Madrid: Madrid Río, Casa de Campo y sierra. Mira desnivel, viento y superficie y descarga el GPX antes de salir.',
+    heading: 'Rutas en bicicleta en Madrid: del río a la sierra',
     body: [
       'Madrid ofrece salidas muy distintas en poca distancia: Casa de Campo y Madrid Río para rodajes urbanos, Monte del Pardo y la sierra norte (Colmenar, Soto del Real, Manzanares) para más desnivel, o escapadas a la zona oeste hacia El Escorial.',
       'Si buscas rutas de bicicleta por la sierra de Madrid —Navacerrada, Cercedilla, El Escorial, Manzanares El Real— traza la aproximación desde la ciudad, mira el desnivel real y exporta el track. El mismo mapa sirve para un rodaje urbano o para subir a puerto.',
       'Con PedalMap trazas el recorrido eligiendo tu bici (carretera, urbana, gravel o MTB), revisas el desnivel real y la superficie, y miras el viento relativo al sentido de la ruta antes de salir. Ideal para preparar el fin de semana sin improvisar en el asfalto.',
       'Clásicos a planificar: bucles por Casa de Campo, subidas hacia Navacerrada, conexiones gravel por pistas de sierra, o un Objetivo circular de entreno alrededor de tu barrio. Exporta GPX a Garmin/Wahoo o navega desde el móvil.',
+      'Para empezar sin tráfico, lo más cómodo es Madrid Río: un tramo llano junto al Manzanares que conecta con Casa de Campo y con el Anillo Verde Ciclista. Para sumar desnivel, sal hacia la sierra norte u oeste.',
       'Si buscas más técnico, mira también rutas MTB o gravel en Madrid. El mismo planificador sirve para los tres perfiles. Empieza Free; Premium cuando entrenes a menudo.',
     ],
     faqs: [
@@ -364,6 +365,10 @@ const seoPagesBase: SeoPageContent[] = [
         a: 'Sí: hubs de gravel Madrid y MTB Madrid, además del planificador general.',
       },
       {
+        q: '¿Qué ruta en bici puedo hacer por Madrid Río?',
+        a: 'Un recorrido llano junto al Manzanares, de ida y vuelta o enlazando con Casa de Campo. Calcula con perfil urbana, comprueba el desnivel (muy bajo) y revisa el viento antes de elegir el sentido.',
+      },
+      {
         q: '¿PedalMap es gratis en Madrid?',
         a: 'Puedes calcular Free. Los límites de guardado/GPX/Objetivo suben con Premium.',
       },
@@ -371,6 +376,7 @@ const seoPagesBase: SeoPageContent[] = [
     related: [
       { to: '/rutas-mtb-madrid', label: 'MTB Madrid' },
       { to: '/rutas-gravel-madrid', label: 'Gravel Madrid' },
+      { to: '/rutas-bicicleta-madrid-rio', label: 'Madrid Río' },
       { to: '/rutas-casa-de-campo-madrid', label: 'Casa de Campo' },
       { to: '/puerto-navacerrada-bici', label: 'Navacerrada' },
       { to: '/blog/ruta-ejemplo-madrid', label: 'Ejemplo práctico Madrid' },
@@ -793,8 +799,50 @@ const seoPagesBase: SeoPageContent[] = [
     ],
     related: [
       { to: '/rutas-bicicleta-madrid', label: 'Hub Madrid' },
+      { to: '/rutas-bicicleta-madrid-rio', label: 'Madrid Río' },
       { to: '/blog/ruta-bici-casa-de-campo-madrid', label: 'Artículo Casa de Campo' },
       { to: '/route-planner', label: 'Planificador' },
+    ],
+  },
+  {
+    path: '/rutas-bicicleta-madrid-rio',
+    kind: 'city',
+    title: 'Rutas en bicicleta por Madrid Río | Mapa y GPX | PedalMap',
+    description:
+      'Rutas en bicicleta por Madrid Río: recorrido llano junto al Manzanares, enlace con Casa de Campo y el Anillo Verde. Planifica distancia, viento y GPX.',
+    heading: 'Rutas en bicicleta por Madrid Río',
+    body: [
+      'Madrid Río es el parque lineal que acompaña al Manzanares dentro de la ciudad. Es el punto de partida más cómodo para rodar sin desnivel: casi todo es llano, con tramos de carril bici y zonas compartidas con peatones, así que conviene ir con calma los fines de semana.',
+      'Desde Madrid Río se enlaza con Casa de Campo, y desde ahí con el Anillo Verde Ciclista, el circuito que rodea la ciudad (más de 60 km; comprueba siempre el trazado actual y los tramos con obras antes de salir). También se puede seguir el Manzanares hacia el sur por el parque lineal.',
+      'Con PedalMap trazas el recorrido sobre el mapa, eliges perfil de bici (urbana o carretera), ves la distancia, el desnivel y la composición del suelo, y miras el viento relativo al sentido de la ruta. En un tramo llano, el viento de cara es lo que más cansa: elige la ida con el viento en contra y la vuelta a favor.',
+      'Dos ideas para empezar: un ida y vuelta corto por Madrid Río para soltar piernas, o un bucle por Casa de Campo enlazando con el río. Si quieres más distancia, usa el modo Objetivo circular para ajustar los kilómetros. Exporta el GPX a tu Garmin o Wahoo, o navega desde el móvil.',
+      'Para más desnivel, la sierra de Madrid queda a poca distancia: mira la guía de Navacerrada o las rutas gravel y MTB de Madrid. Respeta las normas de cada parque y a otros usuarios de la vía.',
+    ],
+    faqs: [
+      {
+        q: '¿Qué ruta en bicicleta puedo hacer por Madrid Río?',
+        a: 'Un ida y vuelta llano junto al Manzanares, o un bucle que enlace con Casa de Campo. Traza el recorrido en el planificador, elige perfil urbana o carretera y revisa el viento.',
+      },
+      {
+        q: '¿Madrid Río es apto para principiantes?',
+        a: 'Sí por ser llano y de baja dificultad técnica, pero comparte espacio con peatones: reduce la velocidad en zonas concurridas.',
+      },
+      {
+        q: '¿Puedo enlazar Madrid Río con el Anillo Verde Ciclista?',
+        a: 'Sí, a través de Casa de Campo. Revisa el estado actual de los tramos antes de salir y descarga el GPX para no depender de la cobertura.',
+      },
+      {
+        q: '¿Puedo llevar la ruta al Garmin o al móvil?',
+        a: 'Sí. Exporta el GPX desde PedalMap y cárgalo en tu Garmin, Wahoo, OsmAnd u Organic Maps.',
+      },
+    ],
+    related: [
+      { to: '/rutas-bicicleta-madrid', label: 'Rutas bici Madrid' },
+      { to: '/rutas-casa-de-campo-madrid', label: 'Casa de Campo' },
+      { to: '/puerto-navacerrada-bici', label: 'Navacerrada' },
+      { to: '/ruta-circular-bicicleta', label: 'Ruta circular por kilómetros' },
+      { to: '/blog/viento-en-la-ruta', label: 'Viento en la ruta' },
+      { to: '/crear-ruta-bicicleta', label: 'Crear ruta' },
     ],
   },
   {
