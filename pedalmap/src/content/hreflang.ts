@@ -29,14 +29,20 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
   [
     { lang: 'es', path: '/calcular-desnivel-ruta-bici' },
     { lang: 'en', path: '/en/calculate-cycling-route-elevation' },
+    { lang: 'fr', path: '/fr/calculer-denivele-itineraire-velo' },
+    { lang: 'pt', path: '/pt/calcular-desnivel-rota-bicicleta' },
   ],
   [
     { lang: 'es', path: '/ruta-circular-bicicleta' },
     { lang: 'en', path: '/en/cycling-loop-route-planner' },
+    { lang: 'fr', path: '/fr/itineraire-velo-boucle' },
+    { lang: 'pt', path: '/pt/rota-circular-bicicleta' },
   ],
   [
     { lang: 'es', path: '/crear-ruta-bicicleta' },
     { lang: 'en', path: '/en/create-cycling-route' },
+    { lang: 'fr', path: '/fr/creer-itineraire-velo' },
+    { lang: 'pt', path: '/pt/criar-rota-bicicleta' },
   ],
   [
     { lang: 'es', path: '/planificador-rutas-mtb' },
@@ -73,6 +79,8 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
   [
     { lang: 'es', path: '/planificador-rutas-gravel' },
     { lang: 'en', path: '/en/gravel-route-planner' },
+    { lang: 'fr', path: '/fr/planificateur-itineraire-gravel' },
+    { lang: 'pt', path: '/pt/planeador-rotas-gravel' },
   ],
   [
     { lang: 'es', path: '/crear-ruta-gpx' },
