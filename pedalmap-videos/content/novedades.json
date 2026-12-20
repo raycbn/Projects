@@ -100,6 +100,16 @@
    "desde": "2026-12-18",
    "hasta": null,
    "nota": "Sesión A03 (PR #149). Se activa en Perfil → «Notificaciones en el móvil»; de momento solo en la prueba cerrada. Buen argumento extra para los posts de la beta Android."
+  },
+  {
+   "fecha": "2026-12-20",
+   "titulo": "Dónde rellenar el bidón y parar a comer en bici, provincia a provincia",
+   "url": "https://pedalmap.es/avituallamiento",
+   "para_quien": "ciclistas que preparan salidas largas (carretera, gravel, cicloturismo)",
+   "promo": false,
+   "desde": "2026-12-20",
+   "hasta": null,
+   "nota": "Sesión S14 (PR #150): 52 páginas con fuentes, cafeterías, panaderías y tiendas de bici de OpenStreetMap por provincia, con municipio y enlace a cada punto. Recordar en el copy que son datos comunitarios: no garantizan que la fuente funcione ni que el agua sea potable."
   }
  ]
 }
