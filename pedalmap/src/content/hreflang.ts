@@ -31,6 +31,28 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
   [
     { lang: 'es', path: '/alternativa-komoot' },
     { lang: 'en', path: '/en/komoot-alternative' },
+    { lang: 'fr', path: '/fr/alternative-komoot' },
+    { lang: 'pt', path: '/pt/alternativa-komoot' },
+  ],
+  [
+    { lang: 'es', path: '/alternativa-strava-planificar' },
+    { lang: 'en', path: '/en/strava-route-planner-alternative' },
+  ],
+  [
+    { lang: 'es', path: '/alternativa-ride-with-gps' },
+    { lang: 'en', path: '/en/ride-with-gps-alternative' },
+  ],
+  [
+    { lang: 'es', path: '/pasar-ruta-wahoo' },
+    { lang: 'en', path: '/en/send-route-to-wahoo' },
+  ],
+  [
+    { lang: 'es', path: '/planificador-rutas-gravel' },
+    { lang: 'en', path: '/en/gravel-route-planner' },
+  ],
+  [
+    { lang: 'es', path: '/crear-ruta-gpx' },
+    { lang: 'en', path: '/en/create-gpx-route' },
   ],
   [
     { lang: 'es', path: '/rutas-bicicleta-madrid' },
