@@ -6,6 +6,7 @@ import { seoPagesGlobalFrPt } from '@/content/seoPagesGlobalFrPt'
 import { seoPagesGlobalBatch3 } from '@/content/seoPagesGlobalBatch3'
 import { seoPagesGlobalBatch4 } from '@/content/seoPagesGlobalBatch4'
 import { seoPagesGlobalBatch5 } from '@/content/seoPagesGlobalBatch5'
+import { seoPagesGlobalBatch6 } from '@/content/seoPagesGlobalBatch6'
 
 const seoPagesBase: SeoPageContent[] = [
   {
@@ -927,4 +928,4 @@ const seoPagesBase: SeoPageContent[] = [
   },
 ]
 
-export const seoPages: SeoPageContent[] = [...seoPagesBase, ...seoRankPages, ...seoPagesIntl, ...seoPagesGlobal, ...seoPagesGlobalFrPt, ...seoPagesGlobalBatch3, ...seoPagesGlobalBatch4, ...seoPagesGlobalBatch5]
+export const seoPages: SeoPageContent[] = [...seoPagesBase, ...seoRankPages, ...seoPagesIntl, ...seoPagesGlobal, ...seoPagesGlobalFrPt, ...seoPagesGlobalBatch3, ...seoPagesGlobalBatch4, ...seoPagesGlobalBatch5, ...seoPagesGlobalBatch6]

@@ -53,6 +53,15 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
     { lang: 'en', path: '/en/best-cycling-route-planner' },
   ],
   [
+    { lang: 'en', path: '/en/cycling-routes-portugal' },
+    { lang: 'fr', path: '/fr/itineraires-velo-portugal' },
+  ],
+  [
+    { lang: 'en', path: '/en/cycling-routes-andorra-pyrenees' },
+    { lang: 'fr', path: '/fr/itineraires-velo-andorre-pyrenees' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-andorra-pirineus' },
+  ],
+  [
     { lang: 'es', path: '/exportar-gpx-garmin' },
     { lang: 'en', path: '/en/export-gpx-garmin' },
     { lang: 'fr', path: '/fr/exporter-gpx-garmin' },
@@ -89,10 +98,14 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
   [
     { lang: 'es', path: '/rutas-bicicleta-madrid' },
     { lang: 'en', path: '/en/cycling-routes-madrid' },
+    { lang: 'fr', path: '/fr/itineraires-velo-madrid' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-madrid' },
   ],
   [
     { lang: 'es', path: '/rutas-bicicleta-barcelona' },
     { lang: 'en', path: '/en/cycling-routes-barcelona' },
+    { lang: 'fr', path: '/fr/itineraires-velo-barcelone' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-barcelona' },
   ],
   [
     { lang: 'en', path: '/en/cycling-routes-spain' },

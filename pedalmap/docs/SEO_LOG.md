@@ -2,6 +2,12 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-20 · Tandas 4, 5 y 6: intenciones y destinos en EN, FR y PT
+- **Hecho**: tanda 4 (`seoPagesGlobalBatch4.ts`, 6 páginas EN: alternativa a Bikemap, desnivel, circulares, crear ruta, MTB, mejor planificador), tanda 5 (`seoPagesGlobalBatch5.ts`, 8 páginas: desnivel, circulares, crear ruta y gravel en FR y PT) y tanda 6 (`seoPagesGlobalBatch6.ts`, 7 páginas: Madrid, Barcelona, Portugal y Andorra/Pirineos en FR y PT). Todo con grupos hreflang reciprocos. Sitemap en 213 URLs; IndexNow avisó tras cada despliegue.
+- **Por qué**: cubrir en cada idioma las mismas intenciones que ya existen en español mientras Search Console no da datos suficientes.
+- **Mirar la próxima vez**: indexacion de las nuevas URLs, impresiones por pais e idioma y que paginas reciben consultas reales antes de crear mas.
+- **Pendiente**: español neutro para Latinoamerica; `lastmod` real en el sitemap; las nuevas URLs no estan en la tarea diaria de indexacion de Search Console (cambiar su texto exige aprobacion del usuario en su ordenador).
+
 ## 2026-12-20 · Tanda 3, IndexNow y fichas externas
 - **Hecho**: 7 páginas nuevas en `seoPagesGlobalBatch3.ts` (EN: alternativa a Strava, alternativa a Ride with GPS, enviar ruta a Wahoo, planificador gravel, crear ruta GPX; FR y PT: alternativa a Komoot) con grupos hreflang (es/en y es/en/fr/pt para Komoot). IndexNow en marcha: clave pública en `public/`, workflow que avisa tras cada despliegue con las URLs nuevas del sitemap (ya enviadas las 192 actuales; Bing respondió 202). Fichas gratuitas en AlternativeTo y SaaSHub (pendientes de aprobación). El borrador de textos para foros y el kit de Product Hunt están en el documento de Docs «PedalMap: kit de lanzamiento y respuestas para foros».
 - **Por qué**: aún no hay datos suficientes de Search Console; se cubren intenciones comparativas y de GPX que ya existen en español y una vía de indexación alternativa (Bing y buscadores que usan su índice).
