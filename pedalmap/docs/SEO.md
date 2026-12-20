@@ -79,3 +79,6 @@ PedalMap ya no es solo para España. Reglas:
 - El workflow `PedalMap · avisar a Bing y otros buscadores (IndexNow)` se ejecuta tras cada despliegue correcto en master y envía solo las URLs del sitemap que han cambiado o son nuevas. A mano, con `todas = true`, envía todo el sitemap.
 - Google no usa IndexNow: para Google sigue valiendo Search Console y el sitemap.
 - Para ver qué ha recogido Bing hay que verificar el sitio en Bing Webmaster Tools (puede importarse desde Search Console).
+
+## lastmod del sitemap
+`scripts/sync-sitemap.ts` guarda en `scripts/sitemap-lastmod.json` una huella del contenido de cada página SEO. Si la huella no cambia, la fecha `lastmod` se conserva; si la página es nueva o cambia su contenido, la fecha es la de hoy. No hay que editar ese archivo a mano: se actualiza al ejecutar `npx vite-node scripts/sync-sitemap.ts` y se sube con el cambio de contenido. La portada no lleva `lastmod` y `/blog` usa la fecha del último artículo.
