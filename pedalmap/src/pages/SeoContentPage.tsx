@@ -5,6 +5,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { useJsonLd } from '@/hooks/useJsonLd'
 import { faqPageJsonLd, webPageJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd'
 import type { FaqItem } from '@/content/faqs'
+import { OG_LOCALE, languageSwitchLinks } from '@/content/hreflang'
 
 export interface SeoPageContent {
   path: string
@@ -21,6 +22,14 @@ export interface SeoPageContent {
   lang?: 'es' | 'ca' | 'pt' | 'fr' | 'en'
 }
 
+const UI_LABELS = {
+  es: { open: 'Abrir planificador', about: 'Qué es PedalMap', faq: 'Preguntas frecuentes', related: 'Sigue explorando', relatedAria: 'Guías relacionadas', languages: 'También en' },
+  ca: { open: 'Obrir el planificador', about: 'Què és PedalMap', faq: 'Preguntes freqüents', related: 'Continua explorant', relatedAria: 'Guies relacionades', languages: 'També en' },
+  pt: { open: 'Abrir o planeador', about: 'O que é o PedalMap', faq: 'Perguntas frequentes', related: 'Continua a explorar', relatedAria: 'Guias relacionados', languages: 'Também em' },
+  fr: { open: 'Ouvrir le planificateur', about: 'Qu’est-ce que PedalMap', faq: 'Questions fréquentes', related: 'Continuer', relatedAria: 'Guides associés', languages: 'Aussi en' },
+  en: { open: 'Open the planner', about: 'What is PedalMap', faq: 'Frequently asked questions', related: 'Keep exploring', relatedAria: 'Related guides', languages: 'Also in' },
+} as const
+
 export function SeoContentPage({ content }: { content: SeoPageContent }) {
   // Pages for markets outside Spain declare their language for screen readers and search.
   useEffect(() => {
@@ -35,7 +44,10 @@ export function SeoContentPage({ content }: { content: SeoPageContent }) {
     title: content.title,
     description: content.description,
     path: content.path,
+    ogLocale: OG_LOCALE[content.lang ?? 'es'],
   })
+  const languageLinks = languageSwitchLinks(content.path)
+  const L = UI_LABELS[content.lang ?? 'es']
   const jsonLd = useMemo(() => {
     const page = webPageJsonLd({
       path: content.path,
@@ -68,19 +80,37 @@ export function SeoContentPage({ content }: { content: SeoPageContent }) {
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/route-planner">
-          <Button>Abrir planificador</Button>
+          <Button>{L.open}</Button>
         </Link>
         <Link
           to="/que-es-pedalmap"
           className="inline-flex items-center text-sm font-semibold text-[var(--color-forest)] underline-offset-4 hover:underline"
         >
-          Qué es PedalMap
+          {L.about}
         </Link>
       </div>
+      {languageLinks.length > 0 && (
+        <p className="mt-4 text-sm text-[var(--color-stone)]">
+          {L.languages}:{' '}
+          {languageLinks.map((item, i) => (
+            <span key={item.path}>
+              {i > 0 && ' · '}
+              <Link
+                to={item.path}
+                hrefLang={item.lang}
+                lang={item.lang}
+                className="font-medium text-[var(--color-trail)] underline-offset-4 hover:underline"
+              >
+                {item.label}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
       {content.faqs && content.faqs.length > 0 && (
-        <section className="mt-12 border-t border-[var(--color-fog)] pt-6" aria-label="Preguntas frecuentes">
+        <section className="mt-12 border-t border-[var(--color-fog)] pt-6" aria-label={L.faq}>
           <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-            Preguntas frecuentes
+            {L.faq}
           </h2>
           <dl className="mt-4 space-y-4">
             {content.faqs.map((item) => (
@@ -93,9 +123,9 @@ export function SeoContentPage({ content }: { content: SeoPageContent }) {
         </section>
       )}
       {content.related && content.related.length > 0 && (
-        <nav className="mt-12 border-t border-[var(--color-fog)] pt-6" aria-label="Guías relacionadas">
+        <nav className="mt-12 border-t border-[var(--color-fog)] pt-6" aria-label={L.relatedAria}>
           <h2 className="font-display text-lg font-bold text-[var(--color-forest)]">
-            Sigue explorando
+            {L.related}
           </h2>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
             {content.related.map((item) => (

@@ -62,3 +62,13 @@ Ver `docs/ORGANIC_GROWTH.md` (calendario 90 días automatizado) y `docs/GEO.md` 
 | ruta circular | `/ruta-circular-bicicleta` |
 | alternativa Komoot | `/alternativa-komoot` |
 | local | `/rutas-bicicleta-{ciudad}` |
+
+## SEO internacional (dic-2026)
+
+PedalMap ya no es solo para España. Reglas:
+
+- **Idiomas del sitio**: es, ca, pt, fr, en (`src/i18n/locales.ts`). Las páginas de contenido llevan `lang` y su ruta empieza por `/en/`, `/fr/`, `/pt/` (las de es no llevan prefijo).
+- **hreflang**: `src/content/hreflang.ts` agrupa las traducciones del *mismo* tema (`HREFLANG_GROUPS`). Una guía de otro destino NO es una traducción: no se agrupa. Cada grupo debe ser recíproco; `hreflang.test.ts` lo comprueba. El prerender y el sitemap (`xhtml:link`) lo emiten solos.
+- **Contenido nuevo**: `src/content/seoPagesGlobal.ts` (guías para quien viaja a rodar a España/Portugal/Andorra). Sin cifras ni precios que no se puedan respaldar; lo que cambia (cierres, caza, permisos) se redacta como «compruébalo antes de salir».
+- **Plantilla**: `SeoContentPage` traduce los textos fijos (botones, FAQ, relacionadas) según `lang` y muestra los enlaces a otros idiomas.
+- Siguiente: guías en FR/PT de los destinos más buscados, versiones EN de las comparativas y revisión del `lastmod` del sitemap.

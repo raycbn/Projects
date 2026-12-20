@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from '@/lib/site'
+import { hreflangLinks } from '@/content/hreflang'
 
 interface PageMeta {
   title: string
@@ -10,6 +11,8 @@ interface PageMeta {
   ogType?: 'website' | 'article'
   /** When true, ask crawlers not to index (private/app routes). */
   noindex?: boolean
+  /** Valor de og:locale (por defecto es_ES). */
+  ogLocale?: string
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -32,6 +35,18 @@ function upsertCanonical(href: string) {
   link.href = href
 }
 
+function syncAlternates(path: string) {
+  document.head.querySelectorAll('link[rel="alternate"][data-pm-hreflang]').forEach((el) => el.remove())
+  for (const { hreflang, href } of hreflangLinks(path)) {
+    const link = document.createElement('link')
+    link.rel = 'alternate'
+    link.setAttribute('hreflang', hreflang)
+    link.href = href
+    link.setAttribute('data-pm-hreflang', '')
+    document.head.appendChild(link)
+  }
+}
+
 export function usePageMeta({
   title,
   description,
@@ -39,6 +54,7 @@ export function usePageMeta({
   image,
   ogType = 'website',
   noindex = false,
+  ogLocale = 'es_ES',
 }: PageMeta) {
   useEffect(() => {
     const url = absoluteUrl(path)
@@ -51,7 +67,7 @@ export function usePageMeta({
     upsertMeta('property', 'og:description', description)
     upsertMeta('property', 'og:url', url)
     upsertMeta('property', 'og:type', ogType)
-    upsertMeta('property', 'og:locale', 'es_ES')
+    upsertMeta('property', 'og:locale', ogLocale)
     upsertMeta('property', 'og:image', ogImage)
     upsertMeta('property', 'og:image:width', '1200')
     upsertMeta('property', 'og:image:height', '630')
@@ -61,5 +77,6 @@ export function usePageMeta({
     upsertMeta('name', 'twitter:description', description)
     upsertMeta('name', 'twitter:image', ogImage)
     upsertCanonical(url)
-  }, [title, description, path, image, ogType, noindex])
+    syncAlternates(path)
+  }, [title, description, path, image, ogType, noindex, ogLocale])
 }

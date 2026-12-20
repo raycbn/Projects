@@ -34,6 +34,20 @@ PedalMap ≠ Petal Maps (Huawei). PedalMap = pedalmap.es (ciclismo). Petal Maps 
 ## Guías locales
 Madrid, Barcelona, Valencia, Sevilla, Bilbao, Zaragoza, Málaga, Granada, Alicante, Murcia, Santander, Córdoba, Valladolid, Pamplona, Palma — bajo https://pedalmap.es/rutas-bicicleta-{ciudad}
 
+## International / Internacional (EN, FR, PT)
+- Cycling routes in Spain: https://pedalmap.es/en/cycling-routes-spain
+- Mallorca: https://pedalmap.es/en/cycling-routes-mallorca
+- Girona and the Costa Brava: https://pedalmap.es/en/cycling-routes-girona
+- Tenerife and Teide: https://pedalmap.es/en/cycling-routes-tenerife-teide
+- Madrid: https://pedalmap.es/en/cycling-routes-madrid
+- Barcelona: https://pedalmap.es/en/cycling-routes-barcelona
+- Gravel in Spain: https://pedalmap.es/en/gravel-routes-spain
+- Export GPX to Garmin / Wahoo: https://pedalmap.es/en/export-gpx-garmin
+- Komoot alternative: https://pedalmap.es/en/komoot-alternative
+- Cycling route planner: https://pedalmap.es/en/cycling-route-planner
+- FR: https://pedalmap.es/fr/itineraires-velo-espagne · https://pedalmap.es/fr/exporter-gpx-garmin · https://pedalmap.es/fr/planificateur-itineraire-velo
+- PT: https://pedalmap.es/pt/planeador-rotas-bicicleta · https://pedalmap.es/pt/exportar-gpx-garmin
+
 ## Blog
 Índice: https://pedalmap.es/blog (36 guías)
 Comparativas: vs Strava, vs Ride with GPS, vs Bikemap, vs Komoot

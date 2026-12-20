@@ -1,0 +1,97 @@
+import { absoluteUrl } from '@/lib/site'
+
+export type HreflangLang = 'es' | 'ca' | 'pt' | 'fr' | 'en'
+
+export interface HreflangEntry {
+  lang: HreflangLang
+  path: string
+}
+
+/**
+ * Grupos de páginas que son la MISMA guía en distintos idiomas. Google exige que el
+ * enlace sea recíproco, así que cada grupo se declara una sola vez aquí y todas sus
+ * páginas reciben el mismo conjunto de `<link rel="alternate" hreflang>`.
+ *
+ * Solo van aquí páginas que cubren realmente el mismo tema: una guía de otro destino
+ * NO es una traducción y no debe agruparse.
+ */
+export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
+  [
+    { lang: 'es', path: '/planificador-rutas-bici' },
+    { lang: 'en', path: '/en/cycling-route-planner' },
+    { lang: 'fr', path: '/fr/planificateur-itineraire-velo' },
+    { lang: 'pt', path: '/pt/planeador-rotas-bicicleta' },
+  ],
+  [
+    { lang: 'es', path: '/exportar-gpx-garmin' },
+    { lang: 'en', path: '/en/export-gpx-garmin' },
+    { lang: 'fr', path: '/fr/exporter-gpx-garmin' },
+    { lang: 'pt', path: '/pt/exportar-gpx-garmin' },
+  ],
+  [
+    { lang: 'es', path: '/alternativa-komoot' },
+    { lang: 'en', path: '/en/komoot-alternative' },
+  ],
+  [
+    { lang: 'es', path: '/rutas-bicicleta-madrid' },
+    { lang: 'en', path: '/en/cycling-routes-madrid' },
+  ],
+  [
+    { lang: 'es', path: '/rutas-bicicleta-barcelona' },
+    { lang: 'en', path: '/en/cycling-routes-barcelona' },
+  ],
+  [
+    { lang: 'en', path: '/en/cycling-routes-spain' },
+    { lang: 'fr', path: '/fr/itineraires-velo-espagne' },
+  ],
+]
+
+export const LANGUAGE_LABELS: Record<HreflangLang, string> = {
+  es: 'Español',
+  ca: 'Català',
+  pt: 'Português',
+  fr: 'Français',
+  en: 'English',
+}
+
+export const OG_LOCALE: Record<HreflangLang, string> = {
+  es: 'es_ES',
+  ca: 'ca_ES',
+  pt: 'pt_PT',
+  fr: 'fr_FR',
+  en: 'en_GB',
+}
+
+function normalize(path: string): string {
+  return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path
+}
+
+export function findHreflangGroup(path: string): ReadonlyArray<HreflangEntry> | undefined {
+  const p = normalize(path)
+  return HREFLANG_GROUPS.find((group) => group.some((entry) => entry.path === p))
+}
+
+/** x-default: la versión en español si existe; si no, la inglesa; si no, la primera. */
+function defaultEntry(group: ReadonlyArray<HreflangEntry>): HreflangEntry {
+  return group.find((e) => e.lang === 'es') ?? group.find((e) => e.lang === 'en') ?? group[0]
+}
+
+/** Etiquetas hreflang de la página (incluida ella misma y x-default). Vacío si no tiene grupo. */
+export function hreflangLinks(path: string): Array<{ hreflang: string; href: string }> {
+  const group = findHreflangGroup(path)
+  if (!group) return []
+  return [
+    ...group.map((entry) => ({ hreflang: entry.lang, href: absoluteUrl(entry.path) })),
+    { hreflang: 'x-default', href: absoluteUrl(defaultEntry(group).path) },
+  ]
+}
+
+/** Enlaces de cambio de idioma visibles para el lector: las otras versiones de la página. */
+export function languageSwitchLinks(path: string): Array<{ lang: HreflangLang; label: string; path: string }> {
+  const group = findHreflangGroup(path)
+  if (!group) return []
+  const p = normalize(path)
+  return group
+    .filter((entry) => entry.path !== p)
+    .map((entry) => ({ lang: entry.lang, label: LANGUAGE_LABELS[entry.lang], path: entry.path }))
+}
