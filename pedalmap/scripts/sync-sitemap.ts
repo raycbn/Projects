@@ -4,7 +4,8 @@
  * Private application routes (which require a registered account) are deliberately
  * excluded. Run via vite-node scripts/sync-sitemap.ts before prerender.
  */
-import { writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seoPages } from '../src/content/seoPages'
@@ -24,9 +25,27 @@ type Entry = { loc: string; changefreq: string; priority: string; lastmod?: stri
 
 const today = new Date().toISOString().slice(0, 10)
 
+/**
+ * `lastmod` real por página: se guarda una huella del contenido de cada página SEO en
+ * scripts/sitemap-lastmod.json. Si la huella no cambia, se conserva la fecha anterior;
+ * si la página es nueva o su contenido cambió, la fecha es hoy. Así Google puede fiarse
+ * de `lastmod` (con «hoy» en todas las páginas aprendería a ignorarlo).
+ */
+const manifestPath = join(__dirname, 'sitemap-lastmod.json')
+type Manifest = Record<string, { hash: string; lastmod: string }>
+const previous: Manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
+const manifest: Manifest = {}
+function lastmodFor(path: string, content: unknown): string {
+  const hash = createHash('sha256').update(JSON.stringify(content)).digest('hex').slice(0, 16)
+  const before = previous[path]
+  const lastmod = before && before.hash === hash ? before.lastmod : today
+  manifest[path] = { hash, lastmod }
+  return lastmod
+}
+
 const staticEntries: Entry[] = [
-  { loc: 'https://pedalmap.es/', changefreq: 'weekly', priority: '1.0', lastmod: today },
-  { loc: 'https://pedalmap.es/blog', changefreq: 'weekly', priority: '0.85', lastmod: today },
+  { loc: 'https://pedalmap.es/', changefreq: 'weekly', priority: '1.0' },
+  { loc: 'https://pedalmap.es/blog', changefreq: 'weekly', priority: '0.85', lastmod: blogPosts.map((post) => post.date).sort().at(-1) },
   { loc: 'https://pedalmap.es/planificador-demo', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://pedalmap.es/regalo', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://pedalmap.es/privacidad', changefreq: 'yearly', priority: '0.3' },
@@ -45,7 +64,7 @@ const seoEntries: Entry[] = seoPages.map((page) => ({
       : page.kind === 'intent'
         ? '0.85'
         : '0.75',
-  lastmod: today,
+  lastmod: lastmodFor(page.path, page),
 }))
 
 const blogEntries: Entry[] = blogPosts.map((post) => ({
@@ -94,4 +113,5 @@ ${all
 `
 
 writeFileSync(out, xml)
+writeFileSync(manifestPath, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))), null, 2) + '\n')
 console.log(`sitemap.xml → ${all.length} public URLs`)

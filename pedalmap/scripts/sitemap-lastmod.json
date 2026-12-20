@@ -1,0 +1,462 @@
+{
+  "/alternativa-bikemap": {
+    "hash": "17f653e19ad7200f",
+    "lastmod": "2026-12-20"
+  },
+  "/alternativa-komoot": {
+    "hash": "5fb233974d23885e",
+    "lastmod": "2026-12-20"
+  },
+  "/alternativa-ride-with-gps": {
+    "hash": "1a49ab21ac48aa4a",
+    "lastmod": "2026-12-20"
+  },
+  "/alternativa-strava-planificar": {
+    "hash": "47be70222e92b5a9",
+    "lastmod": "2026-12-20"
+  },
+  "/ca/rutes-bicicleta-andorra": {
+    "hash": "3c1bcb46b7ea148c",
+    "lastmod": "2026-12-20"
+  },
+  "/calcular-desnivel-ruta-bici": {
+    "hash": "b54fa17f61d7fb7a",
+    "lastmod": "2026-12-20"
+  },
+  "/calor-verano-rutas-bici": {
+    "hash": "1caf88c201a77068",
+    "lastmod": "2026-12-20"
+  },
+  "/crear-ruta-bicicleta": {
+    "hash": "7ad026094a65a4db",
+    "lastmod": "2026-12-20"
+  },
+  "/crear-ruta-gpx": {
+    "hash": "9a5bcf148567393b",
+    "lastmod": "2026-12-20"
+  },
+  "/en/best-cycling-route-planner": {
+    "hash": "55e576e9d22a4fdf",
+    "lastmod": "2026-12-20"
+  },
+  "/en/bikemap-alternative": {
+    "hash": "ed8e1a2be380d668",
+    "lastmod": "2026-12-20"
+  },
+  "/en/calculate-cycling-route-elevation": {
+    "hash": "ef744144bc25dd3b",
+    "lastmod": "2026-12-20"
+  },
+  "/en/create-cycling-route": {
+    "hash": "b2eaefb74e4cdfbd",
+    "lastmod": "2026-12-20"
+  },
+  "/en/create-gpx-route": {
+    "hash": "867356c91f437477",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-loop-route-planner": {
+    "hash": "89af3a7dd35003e6",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-route-planner": {
+    "hash": "9922ce2cf093724e",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-andorra-pyrenees": {
+    "hash": "7b200d21de4d93a3",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-barcelona": {
+    "hash": "3bef23c688509670",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-girona": {
+    "hash": "8e2875c111764cef",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-madrid": {
+    "hash": "6b1c8ca46e488d14",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-mallorca": {
+    "hash": "abb1fe8986b7bdce",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-portugal": {
+    "hash": "e7cf1e1d1001f233",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-spain": {
+    "hash": "4bab9b10eaf4be7c",
+    "lastmod": "2026-12-20"
+  },
+  "/en/cycling-routes-tenerife-teide": {
+    "hash": "56785bec9862c581",
+    "lastmod": "2026-12-20"
+  },
+  "/en/export-gpx-garmin": {
+    "hash": "2c6028b1f53b2987",
+    "lastmod": "2026-12-20"
+  },
+  "/en/gravel-route-planner": {
+    "hash": "ae47fb9599b3e41c",
+    "lastmod": "2026-12-20"
+  },
+  "/en/gravel-routes-spain": {
+    "hash": "305277e1e921c5a7",
+    "lastmod": "2026-12-20"
+  },
+  "/en/komoot-alternative": {
+    "hash": "9f288ed4688b5f12",
+    "lastmod": "2026-12-20"
+  },
+  "/en/mtb-route-planner": {
+    "hash": "f10fc7b9e59977d4",
+    "lastmod": "2026-12-20"
+  },
+  "/en/ride-with-gps-alternative": {
+    "hash": "47c4782ad15a1ede",
+    "lastmod": "2026-12-20"
+  },
+  "/en/send-route-to-wahoo": {
+    "hash": "f138143879a4471f",
+    "lastmod": "2026-12-20"
+  },
+  "/en/strava-route-planner-alternative": {
+    "hash": "e38693846e3eb137",
+    "lastmod": "2026-12-20"
+  },
+  "/exportar-gpx-garmin": {
+    "hash": "1a12c16728b7baef",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/alternative-komoot": {
+    "hash": "df7af18cb7fcb382",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/calculer-denivele-itineraire-velo": {
+    "hash": "9aed8066cbec324f",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/cols-pyrenees-velo": {
+    "hash": "031114aa73166fdd",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/creer-itineraire-velo": {
+    "hash": "30876b963ad78270",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/exporter-gpx-garmin": {
+    "hash": "a3abfc09475a0f2d",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraire-velo-boucle": {
+    "hash": "a1af669a14adcad1",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-gravel-espagne": {
+    "hash": "b5838cb12d300519",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-alpes": {
+    "hash": "9ce62e8eb17f1b89",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-andorre-pyrenees": {
+    "hash": "38e12a83762f4d88",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-annecy": {
+    "hash": "38d5ba193888311d",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-barcelone": {
+    "hash": "41caec6cd40a220a",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-espagne": {
+    "hash": "d3eaf972c487c31d",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-gerone": {
+    "hash": "cb31aea820f308a7",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-madrid": {
+    "hash": "a0c977b1244b749f",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-majorque": {
+    "hash": "8c3aac437731d5e9",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-portugal": {
+    "hash": "2e4e673737e1a05b",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/itineraires-velo-tenerife-teide": {
+    "hash": "72ae95762ca65cce",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/mont-ventoux-velo": {
+    "hash": "34bf843fbcddff5a",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/planificateur-itineraire-gravel": {
+    "hash": "ef0a20f3696759b7",
+    "lastmod": "2026-12-20"
+  },
+  "/fr/planificateur-itineraire-velo": {
+    "hash": "e397623bfc0deaf7",
+    "lastmod": "2026-12-20"
+  },
+  "/mejor-planificador-rutas-bici": {
+    "hash": "daba4c827b189c3d",
+    "lastmod": "2026-12-20"
+  },
+  "/pasar-ruta-wahoo": {
+    "hash": "445582ce554481dc",
+    "lastmod": "2026-12-20"
+  },
+  "/planificador-rutas-bici": {
+    "hash": "2649558e786b0d08",
+    "lastmod": "2026-12-20"
+  },
+  "/planificador-rutas-gravel": {
+    "hash": "30d3734453575705",
+    "lastmod": "2026-12-20"
+  },
+  "/planificador-rutas-mtb": {
+    "hash": "8c0cdf96f989d85f",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/alternativa-komoot": {
+    "hash": "9623eb648d091eb7",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/calcular-desnivel-rota-bicicleta": {
+    "hash": "82df1b2b1de5f643",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/criar-rota-bicicleta": {
+    "hash": "9feeecc63c08334a",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/exportar-gpx-garmin": {
+    "hash": "c87355c0675a0302",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/planeador-rotas-bicicleta": {
+    "hash": "fd6c76e480c03bd2",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/planeador-rotas-gravel": {
+    "hash": "7243ef2eed318b4c",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rota-circular-bicicleta": {
+    "hash": "27f47bf162d93168",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-algarve": {
+    "hash": "beafebea3621fb54",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-andorra-pirineus": {
+    "hash": "91b160410ace716e",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-barcelona": {
+    "hash": "08892e38dd1e0cc6",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-espanha": {
+    "hash": "6efffc39467def93",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-girona": {
+    "hash": "878265ce2b44dada",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-lisboa": {
+    "hash": "a53f3ae8b2cbfc85",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-madrid": {
+    "hash": "56b2371700005d30",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-maiorca": {
+    "hash": "6487894d994208f3",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-porto-douro": {
+    "hash": "86007edddc064f27",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-bicicleta-tenerife-teide": {
+    "hash": "96444b131182f2f5",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-de-bike-rio-de-janeiro": {
+    "hash": "69393e5d0084beee",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-de-bike-sao-paulo": {
+    "hash": "4f2e09f121e34bf7",
+    "lastmod": "2026-12-20"
+  },
+  "/pt/rotas-gravel-espanha": {
+    "hash": "b15838145e805857",
+    "lastmod": "2026-12-20"
+  },
+  "/puerto-navacerrada-bici": {
+    "hash": "fcc5fca0b65da76a",
+    "lastmod": "2026-12-20"
+  },
+  "/que-es-pedalmap": {
+    "hash": "0dc504c01445eb10",
+    "lastmod": "2026-12-20"
+  },
+  "/ruta-circular-bicicleta": {
+    "hash": "e69e00f308c9ba74",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-alicante": {
+    "hash": "dec32880e65c780f",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-barcelona": {
+    "hash": "90dc8f9e81631a64",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-bilbao": {
+    "hash": "d30b7c34da7fc1b9",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-bogota": {
+    "hash": "cef316f96a924f12",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-buenos-aires": {
+    "hash": "946ebbb4e292921b",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-ciudad-de-mexico": {
+    "hash": "9dc8731a2c6641c6",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-ciudad-de-panama": {
+    "hash": "0ae15ee2384cbc95",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-cordoba": {
+    "hash": "9c440d06ab3135b5",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-granada": {
+    "hash": "64923b59cdb90de0",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-guadalajara-mexico": {
+    "hash": "3c2c63251869a457",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-lima": {
+    "hash": "d9f6f89d277c88ab",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-madrid": {
+    "hash": "0e372d2febcdb7fd",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-madrid-rio": {
+    "hash": "75862a2c0400675b",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-malaga": {
+    "hash": "b00ace0f2a18215d",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-medellin": {
+    "hash": "7cdee9c726099f97",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-mendoza": {
+    "hash": "c688222a307b3de1",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-monterrey": {
+    "hash": "db4ca334bf8e5460",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-montevideo": {
+    "hash": "85520bbdea921f8c",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-murcia": {
+    "hash": "b85814183e59d3e1",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-palma": {
+    "hash": "fff1b32f3e64f0fe",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-pamplona": {
+    "hash": "c87e4eb4c64f2dd5",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-quito": {
+    "hash": "494baf2dd5b78dd4",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-santander": {
+    "hash": "0b475e53f4423bd5",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-santiago-de-chile": {
+    "hash": "e481f543a846845b",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-sevilla": {
+    "hash": "6b214c8d67d3d6fd",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-valencia": {
+    "hash": "dbc405ad52509b73",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-valladolid": {
+    "hash": "7286a07962f5929d",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-bicicleta-zaragoza": {
+    "hash": "ef0cc1d528f0ee0f",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-casa-de-campo-madrid": {
+    "hash": "3bb78acfd8a01f58",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-collserola-barcelona": {
+    "hash": "87b1626a1acf7a8e",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-gravel-barcelona": {
+    "hash": "d5def7a78deed8d1",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-gravel-madrid": {
+    "hash": "63ac2d7dd2542ebc",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-mtb-barcelona": {
+    "hash": "90d33f2580942379",
+    "lastmod": "2026-12-20"
+  },
+  "/rutas-mtb-madrid": {
+    "hash": "99f820192e16eae3",
+    "lastmod": "2026-12-20"
+  }
+}
