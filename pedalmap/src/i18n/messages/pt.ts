@@ -29,6 +29,7 @@ export const pt: Messages = {
   'footer.elevation': 'Desnível',
   'footer.loop': 'Circular',
   'footer.vsKomoot': 'vs Komoot',
+  'footer.supply': 'Abastecimento',
   'footer.privacy': 'Privacidade',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Definições de cookies',

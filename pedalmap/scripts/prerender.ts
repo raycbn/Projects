@@ -23,6 +23,20 @@ import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../src/lib/site'
 import { markdownLinksToHtml } from '../src/lib/markdownInline'
 import { publicRoutePage } from '../src/lib/publicRouteSeo'
 import { loadPublicRoutes } from './public-routes'
+import { PROVINCES } from '../src/content/provinces'
+import { SUPPLY_COUNTS, SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
+import {
+  SUPPLY_CATEGORY_TITLE,
+  fmt,
+  itemLine,
+  provincesByCommunity,
+  sameCommunity,
+  supplyIndexMeta,
+  supplyPath,
+  supplyProvinceMeta,
+  supplyTotals,
+  type SupplyDetail,
+} from '../src/content/supplyPages'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -437,6 +451,58 @@ for (const route of await loadPublicRoutes()) {
     ],
     ctaHtml: `<p><a href="${escapeHtml(page.path)}">Ver mapa y perfil</a> · <a href="/route-planner">Abrir planificador</a> · <a href="/explorar">Explorar</a></p>`,
   })
+}
+
+// S14 · avituallamiento por provincia: recuentos, selección de puntos y atribución ODbL.
+{
+  const index = supplyIndexMeta()
+  pages.push({
+    path: index.path,
+    title: index.title,
+    description: index.description,
+    heading: index.heading,
+    paragraphs: [
+      ...index.intro,
+      ...provincesByCommunity().flatMap((g) => [
+        `## ${g.community}`,
+        g.provinces
+          .map((p) => {
+            const t = supplyTotals(SUPPLY_COUNTS[p.slug])
+            return `[${p.name}](${supplyPath(p.slug)}) (${fmt(t.water)} agua, ${fmt(t.food)} comida, ${fmt(t.bike_service)} bici)`
+          })
+          .join(' · '),
+      ]),
+    ],
+    jsonLd: index.jsonLd,
+  })
+  const mdSafe = (s: string) => s.replace(/[[\]()*]/g, '')
+  for (const province of PROVINCES) {
+    const meta = supplyProvinceMeta(province, SUPPLY_COUNTS[province.slug], SUPPLY_SNAPSHOT_AT)
+    const detail = JSON.parse(
+      readFileSync(join(root, 'public', 'data', 'avituallamiento', `${province.slug}.json`), 'utf8'),
+    ) as SupplyDetail
+    const lists = (['water', 'food', 'bike_service'] as const).flatMap((cat) =>
+      detail.lists[cat].length === 0
+        ? []
+        : [
+            `## ${SUPPLY_CATEGORY_TITLE[cat]}`,
+            ...detail.lists[cat].map((item) => `${mdSafe(itemLine(item))} — [Ver en OpenStreetMap](${item.osmUrl})`),
+          ],
+    )
+    pages.push({
+      path: meta.path,
+      title: meta.title,
+      description: meta.description,
+      heading: meta.heading,
+      paragraphs: [...meta.intro, ...lists],
+      jsonLd: meta.jsonLd,
+      related: [
+        { to: '/avituallamiento', label: 'Todas las provincias' },
+        ...sameCommunity(province).map((p) => ({ to: supplyPath(p.slug), label: `Avituallamiento en ${p.name}` })),
+      ],
+      ctaHtml: `<p><a href="/route-planner">Planificar una ruta por ${escapeHtml(province.name)}</a> · <a href="/avituallamiento">Todas las provincias</a> · <a href="/">Inicio</a></p>`,
+    })
+  }
 }
 
 const template = readFileSync(templatePath, 'utf8')

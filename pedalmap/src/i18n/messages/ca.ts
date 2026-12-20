@@ -28,6 +28,7 @@ export const ca: Messages = {
   'footer.elevation': 'Desnivell',
   'footer.loop': 'Circular',
   'footer.vsKomoot': 'vs Komoot',
+  'footer.supply': 'Avituallament',
   'footer.privacy': 'Privadesa',
   'footer.cookies': 'Galetes',
   'footer.cookieSettings': 'Configuració de galetes',

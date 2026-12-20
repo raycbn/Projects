@@ -27,6 +27,7 @@ export const es = {
   'footer.elevation': 'Desnivel',
   'footer.loop': 'Circular',
   'footer.vsKomoot': 'vs Komoot',
+  'footer.supply': 'Avituallamiento',
   'footer.privacy': 'Privacidad',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Ajustes de cookies',
