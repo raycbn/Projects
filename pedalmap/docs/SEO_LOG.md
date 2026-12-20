@@ -2,6 +2,12 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-20 · Tanda 3, IndexNow y fichas externas
+- **Hecho**: 7 páginas nuevas en `seoPagesGlobalBatch3.ts` (EN: alternativa a Strava, alternativa a Ride with GPS, enviar ruta a Wahoo, planificador gravel, crear ruta GPX; FR y PT: alternativa a Komoot) con grupos hreflang (es/en y es/en/fr/pt para Komoot). IndexNow en marcha: clave pública en `public/`, workflow que avisa tras cada despliegue con las URLs nuevas del sitemap (ya enviadas las 192 actuales; Bing respondió 202). Fichas gratuitas en AlternativeTo y SaaSHub (pendientes de aprobación). El borrador de textos para foros y el kit de Product Hunt están en el documento de Docs «PedalMap: kit de lanzamiento y respuestas para foros».
+- **Por qué**: aún no hay datos suficientes de Search Console; se cubren intenciones comparativas y de GPX que ya existen en español y una vía de indexación alternativa (Bing y buscadores que usan su índice).
+- **Mirar la próxima vez**: si Bing Webmaster Tools (si el usuario lo ha verificado) muestra las URLs recibidas; si las páginas de alternativas (`/en/…-alternative`, `/fr/alternative-komoot`, `/pt/alternativa-komoot`) reciben impresiones; no crear páginas masivas por ruta, solo guías útiles.
+- **Pendiente**: versión EN de la alternativa a Bikemap; Latinoamérica en español neutro; `lastmod` real en el sitemap.
+
 ## 2026-12-20 · Segunda tanda: FR y PT
 - **Hecho**: 9 páginas nuevas (4 FR, 5 PT) en `seoPagesGlobalFrPt.ts`: Mallorca, Girona, Tenerife/Teide, gravel y hub de España en portugués. Grupos hreflang en/fr/pt para cada destino. `llms.txt` actualizado.
 - **Por qué**: las páginas EN de la tanda anterior no tenían equivalente en francés ni portugués; son mercados con ciclismo de viaje a España.
