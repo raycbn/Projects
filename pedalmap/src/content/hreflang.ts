@@ -43,6 +43,27 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
   [
     { lang: 'en', path: '/en/cycling-routes-spain' },
     { lang: 'fr', path: '/fr/itineraires-velo-espagne' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-espanha' },
+  ],
+  [
+    { lang: 'en', path: '/en/cycling-routes-mallorca' },
+    { lang: 'fr', path: '/fr/itineraires-velo-majorque' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-maiorca' },
+  ],
+  [
+    { lang: 'en', path: '/en/cycling-routes-girona' },
+    { lang: 'fr', path: '/fr/itineraires-velo-gerone' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-girona' },
+  ],
+  [
+    { lang: 'en', path: '/en/cycling-routes-tenerife-teide' },
+    { lang: 'fr', path: '/fr/itineraires-velo-tenerife-teide' },
+    { lang: 'pt', path: '/pt/rotas-bicicleta-tenerife-teide' },
+  ],
+  [
+    { lang: 'en', path: '/en/gravel-routes-spain' },
+    { lang: 'fr', path: '/fr/itineraires-gravel-espagne' },
+    { lang: 'pt', path: '/pt/rotas-gravel-espanha' },
   ],
 ]
 
