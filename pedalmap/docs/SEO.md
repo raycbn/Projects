@@ -72,3 +72,10 @@ PedalMap ya no es solo para España. Reglas:
 - **Contenido nuevo**: `src/content/seoPagesGlobal.ts` (guías para quien viaja a rodar a España/Portugal/Andorra). Sin cifras ni precios que no se puedan respaldar; lo que cambia (cierres, caza, permisos) se redacta como «compruébalo antes de salir».
 - **Plantilla**: `SeoContentPage` traduce los textos fijos (botones, FAQ, relacionadas) según `lang` y muestra los enlaces a otros idiomas.
 - Siguiente: guías en FR/PT de los destinos más buscados, versiones EN de las comparativas y revisión del `lastmod` del sitemap.
+
+## IndexNow (Bing, Yandex, DuckDuckGo, Ecosia)
+
+- Clave pública: `pedalmap/public/254c659409854ab9984aded5af94513e.txt` (se sirve en `https://pedalmap.es/254c659409854ab9984aded5af94513e.txt`; no es secreta).
+- El workflow `PedalMap · avisar a Bing y otros buscadores (IndexNow)` se ejecuta tras cada despliegue correcto en master y envía solo las URLs del sitemap que han cambiado o son nuevas. A mano, con `todas = true`, envía todo el sitemap.
+- Google no usa IndexNow: para Google sigue valiendo Search Console y el sitemap.
+- Para ver qué ha recogido Bing hay que verificar el sitio en Bing Webmaster Tools (puede importarse desde Search Console).

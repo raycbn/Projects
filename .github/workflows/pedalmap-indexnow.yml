@@ -1,0 +1,46 @@
+name: PedalMap · avisar a Bing y otros buscadores (IndexNow)
+# Tras cada despliegue correcto en master, envía a IndexNow solo las URLs del sitemap que
+# han cambiado o son nuevas. Bing, Yandex y otros las recogen sin esperar al rastreo.
+# Google no usa IndexNow: allí sigue valiendo Search Console.
+on:
+  workflow_run:
+    workflows: ["PedalMap · tests y despliegue", "PedalMap · publicar archivos estáticos (sin recompilar)"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      todas:
+        description: "true = enviar todas las URLs del sitemap actual"
+        required: false
+        default: "false"
+jobs:
+  indexnow:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Enviar URLs a IndexNow
+        env:
+          TODAS: ${{ inputs.todas }}
+        run: |
+          set -e
+          KEY=254c659409854ab9984aded5af94513e
+          SITEMAP=pedalmap/public/sitemap.xml
+          if [ "$TODAS" = "true" ]; then
+            grep -o '<loc>[^<]*</loc>' "$SITEMAP" | sed 's#</\?loc>##g' | sort -u > urls.txt
+          else
+            git diff HEAD^ HEAD -- "$SITEMAP" | grep '^+' | grep -v '^+++' | grep -o '<loc>[^<]*</loc>' | sed 's#</\?loc>##g' | sort -u > urls.txt || true
+          fi
+          N=$(wc -l < urls.txt)
+          echo "URLs a enviar: $N"
+          if [ "$N" -eq 0 ]; then echo "Nada que enviar"; exit 0; fi
+          python3 - <<'PY' > body.json
+          import json
+          urls=[u.strip() for u in open('urls.txt') if u.strip()][:10000]
+          print(json.dumps({"host":"pedalmap.es","key":"254c659409854ab9984aded5af94513e","keyLocation":"https://pedalmap.es/254c659409854ab9984aded5af94513e.txt","urlList":urls}))
+          PY
+          CODE=$(curl -s -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow respondió $CODE"
+          cat resp.txt
+          case "$CODE" in 200|202) ;; *) exit 1 ;; esac
