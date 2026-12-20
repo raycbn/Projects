@@ -102,9 +102,9 @@
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pegatina «Santiago de Chile» + contador «+40 curvas» ligado a una carretera en zigzag que se dibuja con placas numeradas (sin voz)",
-  "ultima_duracion": "16 s",
-  "ultimo_movimiento": "6 planos: zigzag con placas que rebotan y ciclista, tarjeta que sube con nieve, perfil que se dibuja con marca «Curva 1», cierre amarillo con placa «CURVA 1» (bucle)",
+  "ultima_apertura": "pregunta en 2.ª persona «¿Paras arriba en Navacerrada?» + carretera que pasa de asfalto a pista de hormigón hasta las antenas (sin voz)",
+  "ultima_duracion": "15 s",
+  "ultimo_movimiento": "6 planos: carretera que se dibuja hasta el cartel del puerto con 🛑 y pista gris que sube, tarjeta con rampa de losas, perfil empinado con etiquetas 16 %/23 % y sacudida, cierre amarillo con pegatina «🛑 ¿PARAS?» (bucle)",
   "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
  },
  "programadas": [
@@ -292,6 +292,33 @@
    "tiktok_title": "Farellones en 16 segundos 🚴 +40 curvas",
    "programado": "2026-12-17",
    "nota": "Cupo de Metricool de diciembre agotado → Publer. Puerto exprés del sábado para LATAM (Chile), fuera de España."
+  },
+  {
+   "fecha": "2026-12-22",
+   "hora": "20:00",
+   "tipo": "reel",
+   "formato": "puerto_express",
+   "slug": "bola-del-mundo-hormigon",
+   "audiencia": "espana",
+   "titulo": "Bola del Mundo: 3 km más, de hormigón",
+   "video_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
+   "duracion_s": 15,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-22_bola-del-mundo-hormigon.md (media 8,2)",
+   "instagram": "¿Paras arriba en Navacerrada? Te dejas lo más duro 😬\nDespués del puerto sigue una pista de hormigón cerrada a los coches: unos 3 km al 12 % de media, con una rampa del 23 % a 500 m de la cima (2.258 m). La Vuelta terminó ahí arriba en 2010, 2012 y 2025.\n\nMándaselo a ese amigo que presume de haber subido Navacerrada 👀\n¿Tú paras en el puerto, sigues hasta la Bola o ni el puerto? Comenta 👇\nEn invierno suele cerrar por la nieve: apúntala para la primavera y mira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #ciclismoderuta #puertosdemontaña #madridciclismo #bicicleta",
+   "tiktok": "Después del Puerto de Navacerrada quedan 3 km de hormigón al 12 %… y una rampa del 23 % 🧱 ¿Paras o sigues? El perfil de tu puerto, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #madrid",
+   "tiktok_title": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
+   "youtube_title": "Bola del Mundo en 15 segundos: 3 km de hormigón y rampas del 23 % 🚴",
+   "programado": "2026-12-20",
+   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Puerto exprés del martes, España (tras Farellones, Chile)."
   }
  ]
 }

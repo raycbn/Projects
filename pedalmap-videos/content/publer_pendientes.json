@@ -961,5 +961,50 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/dfb703da488aa0448099d2430f5ff96a0e265ae2/pedalmap/public/social/historias/h-2026-12-21-2130.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-22",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
+  "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
+  "estado": "pendiente",
+  "pieza": "bola-del-mundo-hormigon",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "¿Paras arriba en Navacerrada? Te dejas lo más duro 😬\nDespués del puerto sigue una pista de hormigón cerrada a los coches: unos 3 km al 12 % de media, con una rampa del 23 % a 500 m de la cima (2.258 m). La Vuelta terminó ahí arriba en 2010, 2012 y 2025.\n\nMándaselo a ese amigo que presume de haber subido Navacerrada 👀\n¿Tú paras en el puerto, sigues hasta la Bola o ni el puerto? Comenta 👇\nEn invierno suele cerrar por la nieve: apúntala para la primavera y mira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #ciclismoderuta #puertosdemontaña #madridciclismo #bicicleta"
+ },
+ {
+  "fecha": "2026-12-22",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
+  "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
+  "estado": "pendiente",
+  "pieza": "bola-del-mundo-hormigon",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "Después del Puerto de Navacerrada quedan 3 km de hormigón al 12 %… y una rampa del 23 % 🧱 ¿Paras o sigues? El perfil de tu puerto, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #madrid",
+  "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-22",
+  "hora": "20:00",
+  "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
+  "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
+  "estado": "pendiente",
+  "pieza": "bola-del-mundo-hormigon",
+  "audiencia": "espana",
+  "ia": false,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "Después del Puerto de Navacerrada todavía quedan unos 3 km hasta la Bola del Mundo: pista de hormigón cerrada a los coches, 12 % de media y una rampa del 23 % a 500 m de la cima (2.258 m). La Vuelta terminó aquí en 2010, 2012 y 2025. ¿Tú paras en el puerto o sigues?\nFuentes: climbfinder.com, pjammcycling.com, dangerousroads.org, cyclingnews.com, cyclingweekly.com, lavuelta.es. Perfil dibujado aproximado.\nNota del autor: la elegí porque casi todo el que sube Navacerrada se da la vuelta en el puerto sin saber que lo más duro empieza justo ahí. Mira el perfil de tu puerto en pedalmap.es.\n#shorts #ciclismo #navacerrada #boladelmundo",
+  "titulo_youtube": "Bola del Mundo en 15 segundos: 3 km de hormigón y rampas del 23 % 🚴",
+  "cuenta_youtube": "PedalMap"
  }
 ]

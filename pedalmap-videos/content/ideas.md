@@ -28,10 +28,20 @@
 - Stelvio: por qué la cima más alta del Giro se llama Cima Coppi (1953, Coppi remonta a Koblet). ✅ guion 2026-12-20 (sin voz aún; fuentes en content/auditorias/2026-12-20_stelvio-cima-coppi.md)
 
 ## Qué funciona
+(Repaso del domingo 20-dic-2026, sistema.md → F; datos de Metricool del 5 al 19-dic. Pocas piezas: solo se apunta, sin causalidad.)
 ### TikTok
+- Lo que más vistas tiene son los carruseles de fotos (c01-errores 5-dic: 4.349; los del 9-dic: 415 y 248). Vídeos con voz:
+  233–1.332 (Tourmalet 1.332); sin voz: reto 17-dic 276, Ventoux 15-dic 85. Farellones aún sin dato.
 ### Instagram
+- Reels con voz (Tourmalet, r01, Alpe d'Huez, Angliru): 1.500–1.750 reproducciones. Reels sin voz de 14–16 s (Ventoux 192,
+  reto 156, Farellones 162): unas 10 veces menos, y la tasa de salto en 3 s del reto fue la peor (66,9 %).
+- Ojo: las autoauditorías de esos 3 reels sin voz dieron 8,1–8,2 (como las de voz). El criterio «Gancho/Retención» está
+  sobrevalorando los reels sin voz en Instagram. Envíos y guardados casi a 0 en todos.
 ### YouTube
+- Sin datos en Metricool (va por Publer).
 ### En las 3
+- Lo que mejor va son las piezas con historia o dato fuerte (Tourmalet, Alpe d'Huez, Angliru) y los carruseles; los reels
+  cortos sin voz quedan muy por debajo en Instagram. Experimento de la semana en content/experimentos.md.
 
 ## Rehechos al estilo «Curiosidades ilustradas» (5-dic-2026)
 - r01-desnivel-v2 (7-dic): 60 km con +250 m frente a 60 km con +1.200 m (mismos datos que el reel original). Comparaciones:
@@ -43,3 +53,9 @@
 - ✅ c02-mitos (18-dic): «5 cosas que tu grupeta cree… y son mentira» — giroscopio (Science 2011), piernas depiladas (Specialized 2014),
   presión en asfalto rugoso (René Herse/BQ, SILCA), viento de cara ×4 (Sheldon Brown, Princeton), calcetines UCI 1.3.033
   (Cyclingnews, Cycling Weekly). Fuentes completas en content/auditorias/2026-12-18_c02-mitos.md.
+
+## Puerto exprés (martes y sábado)
+- ✅ bola-del-mundo-hormigon (22-dic): desde el Puerto de Navacerrada ~3 km (climbfinder 3,2; dangerousroads 3,1), ~12 % de media
+  (climbfinder 12,5; dangerousroads 11,6; PJAMM ~12), pista de hormigón cerrada a coches (dangerousroads, PJAMM), rampa del 23 %
+  a ~500 m de la cima (dangerousroads 23; reseña climbfinder 22,8), cima 2.258 m (climbfinder, PJAMM), metas de La Vuelta
+  2010 Mosquera (Cycling Weekly), 2012 Menchov (Cyclingnews), 2025 Vingegaard (lavuelta.es, ESPN); PJAMM cita las tres.
