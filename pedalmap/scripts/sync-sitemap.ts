@@ -11,6 +11,7 @@ import { seoPages } from '../src/content/seoPages'
 import { blogPosts } from '../src/content/blogPosts'
 import { publicRouteSitemapEntries } from '../src/lib/publicRouteSeo'
 import { loadPublicRoutes } from './public-routes'
+import { hreflangLinks } from '../src/content/hreflang'
 import { PROVINCES } from '../src/content/provinces'
 import { SUPPLY_INDEX_PATH, supplyPath } from '../src/content/supplyPages'
 import { SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
@@ -78,11 +79,15 @@ for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyE
 }
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${all
   .map((entry) => {
     const lastmod = entry.lastmod ? `<lastmod>${entry.lastmod}</lastmod>` : ''
-    return `  <url><loc>${entry.loc}</loc>${lastmod}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`
+    const path = entry.loc.replace('https://pedalmap.es', '') || '/'
+    const alternates = hreflangLinks(path)
+      .map((l) => `<xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${l.href}"/>`)
+      .join('')
+    return `  <url><loc>${entry.loc}</loc>${lastmod}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority>${alternates}</url>`
   })
   .join('\n')}
 </urlset>

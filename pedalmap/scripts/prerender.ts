@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seoPages } from '../src/content/seoPages'
+import { hreflangLinks, languageSwitchLinks } from '../src/content/hreflang'
 import { blogPosts } from '../src/content/blogPosts'
 import { landingFaqs } from '../src/content/faqs'
 import {
@@ -77,6 +78,16 @@ function upsertCanonical(html: string, href: string): string {
   return html.replace('</head>', `    ${tag}\n  </head>`)
 }
 
+function upsertAlternates(html: string, path: string): string {
+  const cleaned = html.replace(/\n?\s*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, '')
+  const links = hreflangLinks(path)
+  if (links.length === 0) return cleaned
+  const tags = links
+    .map((l) => `<link rel="alternate" hreflang="${escapeHtml(l.hreflang)}" href="${escapeHtml(l.href)}" />`)
+    .join('\n    ')
+  return cleaned.replace('</head>', `    ${tags}\n  </head>`)
+}
+
 function upsertTitle(html: string, title: string): string {
   return html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`)
 }
@@ -121,6 +132,12 @@ function prerenderBody(page: PageSpec): string {
     })
     .join('')
   const L = PRERENDER_LABELS[page.lang ?? 'es']
+  const switchLinks = languageSwitchLinks(page.path)
+  const languages = switchLinks.length
+    ? `<p>${switchLinks
+        .map((l) => `<a href="${escapeHtml(l.path)}" hreflang="${l.lang}" lang="${l.lang}">${escapeHtml(l.label)}</a>`)
+        .join(' · ')}</p>`
+    : ''
   const cta =
     page.ctaHtml ??
     `<p><a href="/route-planner">${L.open}</a> · <a href="/">${L.home}</a> · <a href="/blog">Blog</a></p>`
@@ -129,6 +146,7 @@ function prerenderBody(page: PageSpec): string {
   <h1>${escapeHtml(page.heading)}</h1>
   ${paras}
   ${cta}
+  ${languages}
   ${related}
 </main>`
 }
@@ -173,6 +191,7 @@ function writePage(template: string, page: PageSpec) {
     privateAppPaths.has(page.path) ? 'noindex,nofollow' : 'index,follow',
   )
   html = upsertCanonical(html, url)
+  html = upsertAlternates(html, page.path)
   html = injectJsonLd(html, page.jsonLd)
   html = setRoot(html, prerenderBody(page))
 
