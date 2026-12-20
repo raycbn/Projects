@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 58px Baloo;padding:12px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.scene{position:absolute;inset:0;visibility:hidden}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.card{position:absolute;left:80px;right:80px;border-radius:32px;background:#fff;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);overflow:hidden}
+.tag{display:inline-block;font:900 50px Nunito;letter-spacing:2px;text-transform:uppercase;background:var(--ink);color:#fff;padding:12px 28px 8px;border-radius:16px}
+#wm{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:800 36px Nunito;color:rgba(30,30,30,.55);z-index:9}
+#prof{position:absolute;left:80px;top:900px;width:920px;height:640px}
+.lab{font:900 34px Nunito;fill:#1E1E1E}
+.pct{font:900 30px Nunito}
+</style></head><body>
+<div class="dots"></div>
+<div id="wm">pedalmap.es</div>
+
+<!-- s0: gancho -->
+<div class="scene" id="s0" style="z-index:3">
+ <div class="stk" id="st0" style="left:80px;top:240px;transform:rotate(-4deg)">Sierra de Madrid 🏔️</div>
+ <div class="h" id="hk0" style="position:absolute;left:80px;right:80px;top:420px;font-size:112px">¿Paras arriba en <span style="color:var(--blue)">Navacerrada?</span></div>
+ <div id="hk1" style="position:absolute;left:80px;right:80px;top:690px;font:900 80px Nunito">Te dejas <span class="mk">lo más duro</span> 😬</div>
+ <svg id="sc0" width="1080" height="700" viewBox="0 0 1080 700" style="position:absolute;left:0;top:900px">
+  <path d="M-20 700 L120 470 L300 520 L520 300 L700 120 L860 40 L1100 260 L1100 700Z" fill="#2E7CF6" opacity=".16"/>
+  <path d="M760 70 L860 40 L960 120 L900 108 L860 125 L810 100Z" fill="#fff" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+  <!-- carretera normal hasta el puerto -->
+  <path id="rdA" d="M-10 640 C150 610 260 560 380 545" fill="none" stroke="#1E1E1E" stroke-width="34" stroke-linecap="round"/>
+  <!-- pista de hormigón muy empinada -->
+  <path id="rdB" d="M380 545 C520 520 600 380 700 260 C760 190 820 140 860 105" fill="none" stroke="#9AA0A6" stroke-width="30" stroke-linecap="round"/>
+  <path id="rdBj" d="M380 545 C520 520 600 380 700 260 C760 190 820 140 860 105" fill="none" stroke="#1E1E1E" stroke-width="4" stroke-dasharray="4 34"/>
+  <!-- antenas en la cima -->
+  <g id="ant" transform="translate(860 100)">
+   <line x1="0" y1="0" x2="0" y2="-120" stroke="#1E1E1E" stroke-width="7"/><line x1="-26" y1="-70" x2="26" y2="-70" stroke="#1E1E1E" stroke-width="6"/>
+   <line x1="40" y1="0" x2="40" y2="-80" stroke="#1E1E1E" stroke-width="6"/><circle cx="0" cy="-124" r="9" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="4"/>
+   <text x="70" y="-60" style="font:900 80px Nunito" fill="#FF6B4A">?</text>
+  </g>
+  <!-- cartel del puerto -->
+  <g id="sign" transform="translate(380 545)">
+   <line x1="0" y1="0" x2="0" y2="-130" stroke="#1E1E1E" stroke-width="7"/>
+   <rect x="-170" y="-250" width="340" height="125" rx="16" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+   <text x="0" y="-202" text-anchor="middle" style="font:900 30px Nunito">PUERTO DE</text>
+   <text x="0" y="-152" text-anchor="middle" style="font:900 40px Nunito">NAVACERRADA</text>
+  </g>
+  <g id="rider0"><circle r="20" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/><text y="-30" text-anchor="middle" style="font-size:52px">🚴</text></g>
+  <g id="stop" transform="translate(110 560)"><text text-anchor="middle" style="font-size:90px">🛑</text></g>
+ </svg>
+</div>
+
+<!-- s1: segundo gancho -->
+<div class="scene" id="s1" style="z-index:3">
+ <div class="tag" id="t1" style="position:absolute;left:80px;top:280px;transform:rotate(-3deg)">Después del puerto…</div>
+ <div class="h" id="h1a" style="position:absolute;left:80px;right:80px;top:410px;font-size:190px;color:var(--coral)">3 km más</div>
+ <div class="card" id="c1" style="top:700px;height:760px;padding:50px 56px">
+  <div class="h" style="font-size:100px;line-height:1">de <span style="background:#9AA0A6;color:#fff;padding:0 18px;border-radius:14px">hormigón</span> 🧱</div>
+  <div style="font:900 64px Nunito;line-height:1.15;margin-top:30px">y cerrados<br>a los coches 🚫🚗</div>
+  <svg width="820" height="300" viewBox="0 0 820 300" style="position:absolute;left:30px;bottom:10px">
+   <path d="M0 300 L820 30 L820 300Z" fill="#E3F1FF"/>
+   <g id="slabs"></g>
+   <g id="rider1"><circle r="18" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/><text y="-28" text-anchor="middle" style="font-size:46px">🚴</text></g>
+  </svg>
+ </div>
+</div>
+
+<!-- s2-s4: perfil y datos -->
+<div class="scene" id="s2" style="z-index:3">
+ <div class="tag" id="t2" style="position:absolute;left:80px;top:250px;transform:rotate(-3deg)">Bola del Mundo</div>
+ <div class="h" id="d2" style="position:absolute;left:80px;right:80px;top:380px;font-size:120px"></div>
+ <div id="d2s" style="position:absolute;left:80px;right:80px;top:640px;font:900 60px Nunito;line-height:1.12"></div>
+</div>
+<svg id="prof" viewBox="0 0 920 640" style="z-index:4;visibility:hidden;overflow:visible">
+ <rect x="0" y="0" width="920" height="640" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+ <clipPath id="cp"><rect id="cpr" x="0" y="0" width="0" height="640"/></clipPath>
+ <path id="area" fill="#9AA0A6" opacity=".45" clip-path="url(#cp)"/>
+ <path id="line" fill="none" stroke="#2E7CF6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <g id="pcts"></g>
+ <text x="40" y="605" class="lab">Puerto</text>
+ <text x="880" y="605" class="lab" text-anchor="end">km 3</text>
+ <g id="flag"><line x1="0" y1="0" x2="0" y2="-70" stroke="#1E1E1E" stroke-width="6"/><path d="M0 -70 L50 -55 L0 -40Z" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="4"/>
+  <text x="-30" y="40" text-anchor="end" class="lab">2.258 m</text></g>
+ <g id="rider"><circle r="22" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="6"/><text y="-36" text-anchor="middle" style="font-size:52px">🚴</text></g>
+</svg>
+
+<!-- s5: cierre -->
+<div class="scene" id="s5" style="z-index:3">
+ <div class="h" id="e1" style="position:absolute;left:80px;right:80px;top:300px;font-size:132px;line-height:1.18">¿Tú <span style="background:var(--coral);color:#fff;padding:0 22px;border-radius:18px">paras</span><br>o sigues?</div>
+ <div id="e3" style="position:absolute;left:80px;right:80px;top:680px;font:900 64px Nunito;line-height:1.35">🛑 Paro en el puerto<br>🧱 Sigo hasta la Bola<br>😅 Ni el puerto</div>
+ <div id="e2" style="position:absolute;left:80px;right:80px;top:1090px;font:900 60px Nunito;line-height:1.15">Mira el perfil de <span style="background:#fff;padding:0 12px;border-radius:12px">tu puerto</span> en pedalmap.es 👀</div>
+ <div id="e4" class="stk" style="left:600px;top:1480px;background:#fff;font-size:52px;transform:rotate(6deg)">🛑 ¿PARAS?</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const fmt=(n,d)=>{let s=n.toFixed(d);let [a,b]=s.split('.');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b?a+','+b:a};
+const T=[0,2.6,5.0,7.4,9.8,12.0,15.0];
+const BG=['var(--cream)','var(--pink)','var(--sky)','var(--mint)','var(--sky)','var(--yel)'];
+// s0 carreteras
+const A=$('rdA'),AL=A.getTotalLength();A.style.strokeDasharray=AL;
+const B=$('rdB'),BL=B.getTotalLength();B.style.strokeDasharray=BL;
+// s1 losas de hormigón en rampa
+for(let i=0;i<12;i++){const r=document.createElementNS(NS,'rect');const x=20+i*66,y=290-i*22-30;
+ r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',62);r.setAttribute('height',26);r.setAttribute('rx',4);
+ r.setAttribute('fill','#C9CDD2');r.setAttribute('stroke','#1E1E1E');r.setAttribute('stroke-width','4');
+ r.setAttribute('transform',`rotate(-18 ${x+31} ${y+13})`);$('slabs').appendChild(r)}
+const SL=[...$('slabs').children];
+// perfil ilustrativo: 32 tramos de 100 m, 400 m de desnivel; rampas de 16 % (km 0,3 y 1) y 23 % (a 500 m de la cima)
+const G=[10,12,14,16,12,11,12,13,12,16,15,12,10,11,12,13,12,11,10,12,12,13,12,11,12,13,23,19,14,12,11,9];
+const sumG=G.reduce((a,b)=>a+b,0);
+let pts=[[0,0]],h=0;G.forEach((g,i)=>{h+=g;pts.push([i+1,h])});
+pts=pts.map(([x,y])=>[x,y*400/sumG]);
+const X=x=>40+x/32*840, Y=y=>560-y/400*470;
+const P=pts.map(([x,y])=>[X(x),Y(y)]);
+const dline='M'+P.map(p=>p.join(' ')).join(' L');
+$('line').setAttribute('d',dline);$('area').setAttribute('d',dline+` L${P.at(-1)[0]} 560 L40 560Z`);
+const line=$('line'),L=line.getTotalLength();line.style.strokeDasharray=L;
+$('flag').setAttribute('transform',`translate(${P.at(-1)[0]},${P.at(-1)[1]})`);
+const marks=[[9,'16 %','#1E1E1E'],[26,'23 %','#FF6B4A']];const PM=[];
+marks.forEach(([i,txt,col])=>{const g=document.createElementNS(NS,'g');const [x,y]=P[i];
+ g.innerHTML=`<rect x="${x-62}" y="${y+24}" width="124" height="52" rx="12" fill="${col==='#FF6B4A'?'#FF6B4A':'#fff'}" stroke="#1E1E1E" stroke-width="4"/><text x="${x}" y="${y+61}" text-anchor="middle" class="pct" fill="${col==='#FF6B4A'?'#fff':'#1E1E1E'}">${txt}</text>`;
+ $('pcts').appendChild(g);PM.push([g,x/920])});
+const S=[
+ {pre:'',k:3,u:' km',dec:0,sub:'al 12 % de media… y todo de hormigón 🧱',col:'var(--blue)'},
+ {pre:'hasta el ',k:23,u:' %',dec:0,sub:'la rampa más dura, a 500 m de la cima 🥵',col:'var(--coral)'},
+ {pre:'',k:3,u:' metas',dec:0,sub:'de La Vuelta aquí arriba: 2010, 2012 y 2025 🏆',col:'var(--blue)'},
+];
+window.render=t=>{
+ let s=T.findIndex((x,i)=>t>=x&&t<T[i+1]); if(s<0)s=5;
+ const vis=k=>k===s||(s>=2&&s<=4&&k===2);
+ for(let i=0;i<=5;i++){const e=$('s'+i);if(e)e.style.visibility=vis(i)?'visible':'hidden'}
+ document.body.style.background=BG[s];
+ const lt=t-T[s];
+ $('prof').style.visibility=(s>=2&&s<=4)?'visible':'hidden';
+ if(s===0){
+  $('st0').style.transform=`rotate(-4deg) scale(${back(lt/0.35)})`;
+  $('hk0').style.opacity=ease(lt/0.2);$('hk0').style.transform=`scale(${back(lt/0.35)})`;$('hk0').style.transformOrigin='left top';
+  $('hk1').style.opacity=ease((lt-0.9)/0.25);$('hk1').style.transform=`translateX(${(1-ease((lt-0.9)/0.3))*-140}px)`;
+  const a=ease(lt/0.9);A.style.strokeDashoffset=AL*(1-a);
+  const b=ease((lt-1.0)/1.2);B.style.strokeDashoffset=BL*(1-b);$('rdBj').style.opacity=b>0.98?1:0;
+  const p=A.getPointAtLength(AL*a);$('rider0').setAttribute('transform',`translate(${p.x},${p.y})`);
+  $('sign').setAttribute('transform',`translate(380 545) scale(${back((lt-0.5)/0.4)}) translate(0 0)`);
+  $('ant').style.opacity=b>0.85?1:0;$('ant').setAttribute('transform',`translate(860 100) scale(${back((lt-2.0)/0.35)})`);
+  $('stop').style.opacity=lt>0.9?1:0;$('stop').setAttribute('transform',`translate(110 560) scale(${back((lt-0.9)/0.3)}) rotate(${Math.sin(lt*9)*6})`);
+  $('sc0').style.transform=`translateY(${(1-ease(lt/0.5))*260}px) scale(${1+0.04*lt})`;
+ } else if(s===1){
+  $('t1').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('h1a').style.transform=`scale(${back((lt-0.05)/0.4)})`;$('h1a').style.transformOrigin='left center';
+  $('c1').style.transform=`rotate(1.5deg) translateY(${(1-back((lt-0.4)/0.5))*1000}px)`;
+  SL.forEach((r,i)=>{r.style.opacity=lt>0.6+i*0.07?1:0});
+  const q=ease((lt-0.8)/1.6);$('rider1').setAttribute('transform',`translate(${40+q*640},${280-q*215})`);
+ } else if(s<=4){
+  const d=S[s-2];
+  $('t2').style.transform=`rotate(-3deg) scale(${s===2?back(lt/0.3):1})`;
+  $('d2').innerHTML=`<span style="font:900 70px Nunito">${d.pre}</span><span style="color:${d.col};font-size:210px">${fmt(d.k*ease((lt-0.1)/0.6),d.dec)}${d.u}</span>`;
+  $('d2').style.transform=`scale(${back(lt/0.4)})`;$('d2').style.transformOrigin='left center';
+  $('d2s').textContent=d.sub;$('d2s').style.opacity=ease((lt-0.35)/0.3);
+  const g=cl((t-T[2]-0.1)/(T[4]+0.2-T[2]));const ge=1-Math.pow(1-g,1.4);
+  line.style.strokeDashoffset=L*(1-ge);
+  const pt=line.getPointAtLength(Math.max(0.01,L*ge));$('cpr').setAttribute('width',pt.x);$('rider').setAttribute('transform',`translate(${pt.x},${pt.y})`);
+  $('area').style.opacity=.45*ease((t-T[2])/0.6);
+  PM.forEach(([gm,fx],i)=>{const on=pt.x/920>=fx-0.005;gm.style.opacity=on?1:0;
+   const big=(i===2&&s===3)?1+0.12*Math.abs(Math.sin(lt*5)):1;const [x,y]=P[marks[i][0]];
+   gm.setAttribute('transform',`translate(${x},${y+50}) scale(${big}) translate(${-x},${-y-50})`)});
+  $('flag').style.opacity=s===4?1:0;
+  const shake=(s===3&&lt<0.5)?Math.sin(lt*60)*6*(1-lt/0.5):0;
+  $('prof').style.transform=`translate(${shake}px,0) scale(${1+0.025*(t-T[2])/7}) rotate(${1-0.3*(t-T[2])}deg)`;
+ } else {
+  $('e1').style.transform=`scale(${back(lt/0.45)})`;
+  $('e3').style.opacity=ease((lt-0.5)/0.4);$('e3').style.transform=`translateY(${(1-ease((lt-0.5)/0.4))*60}px)`;
+  $('e2').style.opacity=ease((lt-1.1)/0.4);
+  $('e4').style.transform=`rotate(6deg) scale(${back((lt-2.1)/0.4)})`;
+ }
+};
+render(0);
+</script></body></html>
