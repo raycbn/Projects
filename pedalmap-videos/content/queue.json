@@ -74,7 +74,8 @@
    "fecha_original": "2026-12-16"
   },
   {
-   "fecha": "2026-12-20",
+   "fecha": "2026-12-27",
+   "nota_reprogramacion": "20-dic 03:23: sin voz (GEMINI_API_KEY no llega, 403); pasa del 20 al domingo 27-dic (mismo formato Puertos con historia).",
    "hora": "21:00",
    "tipo": "reel",
    "slug": "stelvio-cima-coppi",

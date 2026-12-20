@@ -1,4 +1,4 @@
-# Domingo 20-dic-2026 · 21:00 · Puertos con historia nº 4: el Stelvio y por qué el techo del Giro tiene nombre de persona
+# Domingo 27-dic-2026 (antes 20-dic, movido por falta de voz) · 21:00 · Puertos con historia nº 4: el Stelvio y por qué el techo del Giro tiene nombre de persona
 
 Estado: `guion_listo_sin_voz` (18-dic, tarea de producción). `tools/tts.py --check` → HTTP 403 «Permission denied on the
 service»: GEMINI_API_KEY no llega a esta sesión (8.º día seguido, 11–18-dic) y no hay claves de reserva. No se

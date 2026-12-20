@@ -136,3 +136,11 @@ los fotogramas sin render; no está listo para programar.
 - Causa probable: esta sesión no corre en el entorno «Pedalmap» (o arrancó antes de guardar la variable), así que no
   recoge GEMINI_API_KEY. No se produce nada; Stelvio y rueda-te-debe-30 siguen `guion_listo_sin_voz`; no se toca
   publer_pendientes.json.
+
+## 20-dic 03:23 · tarea de producción
+- `python3 tools/tts.py --check` → HTTP 403 «Permission denied on the service»; GEMINI_API_KEY sigue sin llegar a la
+  sesión (longitud 0) aun siendo una sesión nueva. El proxy sigue rechazando texttospeech.googleapis.com y
+  speech.platform.bing.com (connect_rejected 403). Sin claves de reserva.
+- Como estaba previsto, el Stelvio pasa al **domingo 27-dic, 21:00** (mismo formato «Puertos con historia»); el guion
+  (A–D, G y versión sin sonido) no cambia. rueda-te-debe-30 sigue para el miércoles 23-dic.
+- Lunes 21-dic (historias del ciclismo): sin pieza; no se escribe un tercer borrador sin voz con dos en cola.
