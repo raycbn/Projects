@@ -1,3 +1,4 @@
+import { buildGradeOverlay } from '@/lib/gradeOverlay'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
@@ -315,6 +316,8 @@ export function ReadyRoutePage() {
     if (!draft?.geometry) return null
     return buildSurfaceRouteOverlay(draft.geometry, draft.surfaceEdges)
   }, [draft])
+
+  const gradeOverlay = useMemo(() => buildGradeOverlay(draft?.elevationProfile), [draft])
 
   const alternateGeometries = useMemo(() => {
     const opts = draft?.routeOptions
@@ -898,6 +901,7 @@ export function ReadyRoutePage() {
             windCaption={windCaption}
             showWindArrows={showWindArrows}
             surfaceOverlay={surfaceOverlay}
+            gradeOverlay={gradeOverlay}
             showWaterSources={poiOverlay.features.length > 0}
             waterOverlay={poiOverlay}
             fitKey={fitKey}
