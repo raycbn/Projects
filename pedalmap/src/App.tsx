@@ -45,6 +45,8 @@ const MyRoutesPage = lazy(() => import('@/pages/MyRoutesPage').then((m) => ({ de
 const SorteoPage = lazy(() => import('@/pages/SorteoPage').then((m) => ({ default: m.SorteoPage })))
 const AuthBridgePage = lazy(() => import('@/pages/AuthBridgePage').then((m) => ({ default: m.AuthBridgePage })))
 const AndroidBetaPage = lazy(() => import('@/pages/AndroidBetaPage').then((m) => ({ default: m.AndroidBetaPage })))
+const SupplyIndexPage = lazy(() => import('@/pages/SupplyPages').then((m) => ({ default: m.SupplyIndexPage })))
+const SupplyProvincePage = lazy(() => import('@/pages/SupplyPages').then((m) => ({ default: m.SupplyProvincePage })))
 const RegaloPage = lazy(() => import('@/pages/RegaloPage').then((m) => ({ default: m.RegaloPage })))
 const PremiumPage = lazy(() => import('@/pages/PremiumPage').then((m) => ({ default: m.PremiumPage })))
 const SharedRoutePage = lazy(() => import('@/pages/SharedRoutePage').then((m) => ({ default: m.SharedRoutePage })))
@@ -220,6 +222,8 @@ export default function App() {
               <Route path="blog/:slug" element={<BlogPostPage />} />
               <Route path="premium" element={<PremiumPage />} />
               <Route path="regalo" element={<RegaloPage />} />
+              <Route path="avituallamiento" element={<SupplyIndexPage />} />
+              <Route path="avituallamiento/:provincia" element={<SupplyProvincePage />} />
               <Route path="android-beta" element={<AndroidBetaPage />} />
               <Route path="perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="ciclista/:uid" element={<PublicCyclistPage />} />

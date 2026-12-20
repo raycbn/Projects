@@ -28,6 +28,7 @@ export const fr: Messages = {
   'footer.elevation': 'Dénivelé',
   'footer.loop': 'Boucle',
   'footer.vsKomoot': 'vs Komoot',
+  'footer.supply': 'Ravitaillement',
   'footer.privacy': 'Confidentialité',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Paramètres des cookies',

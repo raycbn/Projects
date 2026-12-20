@@ -11,6 +11,9 @@ import { seoPages } from '../src/content/seoPages'
 import { blogPosts } from '../src/content/blogPosts'
 import { publicRouteSitemapEntries } from '../src/lib/publicRouteSeo'
 import { loadPublicRoutes } from './public-routes'
+import { PROVINCES } from '../src/content/provinces'
+import { SUPPLY_INDEX_PATH, supplyPath } from '../src/content/supplyPages'
+import { SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -54,9 +57,21 @@ const blogEntries: Entry[] = blogPosts.map((post) => ({
 // S13 · rutas públicas de la comunidad con enlace compartido.
 const routeEntries: Entry[] = publicRouteSitemapEntries(await loadPublicRoutes())
 
+// S14 · avituallamiento por provincia (lastmod = fecha del extracto OSM).
+const supplyLastmod = SUPPLY_SNAPSHOT_AT.slice(0, 10) || today
+const supplyEntries: Entry[] = [
+  { loc: `https://pedalmap.es${SUPPLY_INDEX_PATH}`, changefreq: 'monthly', priority: '0.75', lastmod: supplyLastmod },
+  ...PROVINCES.map((p) => ({
+    loc: `https://pedalmap.es${supplyPath(p.slug)}`,
+    changefreq: 'monthly',
+    priority: '0.7',
+    lastmod: supplyLastmod,
+  })),
+]
+
 const seen = new Set<string>()
 const all: Entry[] = []
-for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...routeEntries]) {
+for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyEntries, ...routeEntries]) {
   if (seen.has(entry.loc)) continue
   seen.add(entry.loc)
   all.push(entry)
