@@ -951,7 +951,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/dfb703da488aa0448099d2430f5ff96a0e265ae2/pedalmap/public/social/historias/h-2026-12-21-1400.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-21",
@@ -960,7 +960,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/dfb703da488aa0448099d2430f5ff96a0e265ae2/pedalmap/public/social/historias/h-2026-12-21-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-22",
@@ -969,7 +969,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/26f3b1a60dbed71f993eefec85371adc211af289/pedalmap/public/social/historias/h-2026-12-22-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-22",
@@ -978,7 +978,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/26f3b1a60dbed71f993eefec85371adc211af289/pedalmap/public/social/historias/h-2026-12-22-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-22",
@@ -987,7 +987,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/26f3b1a60dbed71f993eefec85371adc211af289/pedalmap/public/social/historias/h-2026-12-22-1230.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-22",
@@ -1004,7 +1004,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
   "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "bola-del-mundo-hormigon",
   "audiencia": "espana",
   "ia": false,
@@ -1018,14 +1018,15 @@
   "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
   "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "bola-del-mundo-hormigon",
   "audiencia": "espana",
   "ia": false,
   "red": "tiktok",
   "tipo": "REEL",
   "texto": "Después del Puerto de Navacerrada quedan 3 km de hormigón al 12 %… y una rampa del 23 % 🧱 ¿Paras o sigues? El perfil de tu puerto, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #madrid",
-  "autoAddMusic": true
+  "autoAddMusic": true,
+  "nota": "Publer no ofrece campo de título para vídeos de TikTok: programado solo con el texto."
  },
  {
   "fecha": "2026-12-22",
@@ -1033,7 +1034,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-22/bola-del-mundo-hormigon-portada.jpg",
   "titulo_tiktok": "Bola del Mundo en 15 segundos 🚴 rampas del 23 %",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "bola-del-mundo-hormigon",
   "audiencia": "espana",
   "ia": false,
