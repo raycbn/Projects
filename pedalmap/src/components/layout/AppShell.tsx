@@ -18,6 +18,26 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
       : 'text-[var(--color-forest)] hover:bg-[var(--color-fog)]',
   )
 
+
+/** Enlaces rastreables a guías, comparativas y páginas por idioma (ayudan a que Google las descubra e indexe). */
+const FOOTER_GUIDE_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ['/alternativa-bikemap', 'Alternativa a Bikemap'],
+  ['/alternativa-ride-with-gps', 'Alternativa a Ride with GPS'],
+  ['/alternativa-strava-planificar', 'Planificar rutas: alternativa a Strava'],
+  ['/exportar-gpx-garmin', 'Exportar GPX a Garmin'],
+  ['/pasar-ruta-wahoo', 'Pasar una ruta a Wahoo'],
+  ['/planificador-rutas-mtb', 'Planificador de rutas MTB'],
+  ['/android-beta', 'App Android (beta)'],
+  ['/en/cycling-route-planner', 'Cycling route planner'],
+  ['/en/cycling-routes-andorra-pyrenees', 'Cycling routes: Andorra & Pyrenees'],
+  ['/en/cycling-routes-portugal', 'Cycling routes in Portugal'],
+  ['/fr/planificateur-itineraire-velo', 'Planificateur d\u2019itinéraire vélo'],
+  ['/fr/mont-ventoux-velo', 'Mont Ventoux à vélo'],
+  ['/pt/planeador-rotas-bicicleta', 'Planeador de rotas de bicicleta'],
+  ['/pt/rotas-bicicleta-lisboa', 'Rotas de bicicleta em Lisboa'],
+  ['/ca/rutes-bicicleta-andorra', 'Rutes en bicicleta a Andorra'],
+]
+
 export function AppShell() {
   const { user, profile, logout } = useAuth()
   const { pathname } = useLocation()
@@ -194,6 +214,16 @@ export function AppShell() {
               </a>
             </nav>
           </div>
+          <nav
+            className="mx-auto mt-6 flex max-w-7xl flex-wrap gap-x-4 gap-y-2 border-t border-[var(--color-fog)] pt-4 text-xs text-[var(--color-stone)]"
+            aria-label="Guides"
+          >
+            {FOOTER_GUIDE_LINKS.map(([to, label]) => (
+              <Link key={to} className="hover:text-[var(--color-forest)]" to={to}>
+                {label}
+              </Link>
+            ))}
+          </nav>
         </footer>
       )}
 
