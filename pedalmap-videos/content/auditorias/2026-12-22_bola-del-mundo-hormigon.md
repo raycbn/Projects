@@ -69,3 +69,6 @@ Fortaleza: el gancho le habla a una costumbre real de miles de ciclistas de Madr
 Debilidad: fuera de Madrid el gancho pierde fuerza; la montaña de fondo queda algo gris.
 Mejoras aplicadas: titular a 2 líneas (antes 3 y pisaba «Te dejas…»), «3 km más» entero, 🛑 sin tapar el cartel, quitada
 la primera etiqueta 16 % que tapaba «Puerto» y el perfil acelerado para que el 23 % aparezca en su plano.
+
+## Versión con voz (21-dic)
+A petición del usuario, `bola-del-mundo-hormigon-voz.mp4`: misma imagen, narración Gemini 2.5 Flash TTS (Sadaltager) y música atenuada bajo la voz. IA: sí. Sin nueva autoauditoría.
