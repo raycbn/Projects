@@ -1,4 +1,6 @@
 include ':app'
+// Grabación en segundo plano (A04): siempre se compila; la app solo lo incluye con -PrecordingService=true.
+include ':recording'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

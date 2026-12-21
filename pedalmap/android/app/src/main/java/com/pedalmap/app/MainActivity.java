@@ -11,6 +11,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.OnBackPressedDispatcher;
 
 import com.getcapacitor.BridgeActivity;
+import com.pedalmap.app.plugins.ActivityRecorderPlugin;
 import com.pedalmap.app.plugins.DocumentPickerPlugin;
 import com.pedalmap.app.plugins.GoogleSignInPlugin;
 import com.pedalmap.app.plugins.LocalNotificationPlugin;
@@ -58,7 +59,8 @@ public class MainActivity extends BridgeActivity {
       PlayBillingPlugin.class,
       RouteSharePlugin.class,
       NativePrintPlugin.class,
-      HealthConnectPlugin.class
+      HealthConnectPlugin.class,
+      ActivityRecorderPlugin.class
     ));
 
     super.onCreate(savedInstanceState);
@@ -336,6 +338,9 @@ public class MainActivity extends BridgeActivity {
     if (path.equals("/my_routes")) return "my_routes";
     if (path.equals("/import_gpx")) return "import_gpx";
     if (path.equals("/daily_route")) return "daily_route";
+    // Notificación de la grabación en segundo plano (A04).
+    if (path.equals("/record")) return "record";
+    if (path.equals("/record_finish")) return "record_finish";
 
     return null;
   }
@@ -356,7 +361,9 @@ public class MainActivity extends BridgeActivity {
     }
 
     String shortcutKey = "shortcut:" + shortcutId;
-    if (handledShortcuts.contains(shortcutKey)) {
+    // La notificación de grabación se puede tocar varias veces en la misma sesión.
+    boolean repeatable = shortcutId.startsWith("record");
+    if (!repeatable && handledShortcuts.contains(shortcutKey)) {
       Log.d(TAG, "shortcut duplicate ignored=" + shortcutId);
       return;
     }
@@ -384,6 +391,10 @@ public class MainActivity extends BridgeActivity {
         return "/gpx-import";
       case "daily_route":
         return "/ruta";
+      case "record":
+        return "/actividad";
+      case "record_finish":
+        return "/actividad?finalizar=1";
       default:
         return null;
     }

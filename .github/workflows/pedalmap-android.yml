@@ -68,6 +68,10 @@ jobs:
       # Push nativas (A03): encendidas en internal/alpha (prueba cerrada); en production solo
       # con la variable del repositorio PEDALMAP_NATIVE_PUSH=true, tras probarlas en la beta.
       VITE_NATIVE_PUSH: ${{ vars.PEDALMAP_NATIVE_PUSH || (inputs.track != 'production' && 'true') || 'false' }}
+      # Grabación en segundo plano (A04): el servicio en primer plano de ubicación solo entra en el AAB
+      # con la variable PEDALMAP_RECORDING_SERVICE=true, tras declararlo en Play Console (si no, Play
+      # rechaza la versión). En los PR se compila siempre para comprobar el manifest combinado.
+      RECORDING_SERVICE: ${{ (github.event_name == 'pull_request' && 'true') || vars.PEDALMAP_RECORDING_SERVICE || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with: { path: Projects, submodules: true }
@@ -120,9 +124,10 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest bundleRelease \
             -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" \
-            -PhealthConnect="$HEALTH_CONNECT" -Pcrashlytics="$CRASHLYTICS"
+            -PhealthConnect="$HEALTH_CONNECT" -Pcrashlytics="$CRASHLYTICS" \
+            -PrecordingService="$RECORDING_SERVICE"
           ls -l app/build/outputs/bundle/release/ app/build/outputs/mapping/release/
-          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME recordingService=$RECORDING_SERVICE"
 
       - name: R8 · comprobar mapping y plugins
         working-directory: Projects/pedalmap/android
@@ -136,6 +141,22 @@ jobs:
           done
           grep -q "^com.getcapacitor.Bridge -> com.getcapacitor.Bridge:" "$MAP" || { echo "::error::R8 renombró com.getcapacitor.Bridge"; exit 1; }
           echo "mapping.txt: $(wc -l < "$MAP") líneas; plugins y Bridge conservan su nombre. Crashlytics=$CRASHLYTICS"
+
+      - name: Manifest · servicio de grabación (A04)
+        working-directory: Projects/pedalmap/android
+        run: |
+          M=$(grep -rl 'com.pedalmap.app.MainActivity' --include=AndroidManifest.xml app/build/intermediates | grep -i release | head -1)
+          test -n "$M" || { echo "::error::No encuentro el manifest combinado de release"; exit 1; }
+          if [ "$RECORDING_SERVICE" = "true" ]; then
+            grep -q 'com.pedalmap.recording.RecordingService' "$M" || { echo "::error::Falta el servicio de grabación en $M"; exit 1; }
+            grep -q 'android:foregroundServiceType="location"' "$M" || { echo "::error::El servicio no es de tipo location"; exit 1; }
+            grep -q 'FOREGROUND_SERVICE_LOCATION' "$M" || { echo "::error::Falta FOREGROUND_SERVICE_LOCATION"; exit 1; }
+          else
+            # Sin la declaración en Play Console, el AAB no puede llevar el servicio ni su permiso.
+            ! grep -q 'FOREGROUND_SERVICE_LOCATION\|RecordingService' "$M" || { echo "::error::El AAB lleva el servicio de grabación sin PEDALMAP_RECORDING_SERVICE"; exit 1; }
+          fi
+          ! grep -q 'ACCESS_BACKGROUND_LOCATION' "$M" || { echo "::error::No pedimos ubicación en segundo plano"; exit 1; }
+          echo "Manifest OK ($M): recordingService=$RECORDING_SERVICE"
 
       - name: Firma · comprobar
         if: steps.signing.outputs.signed == 'true'

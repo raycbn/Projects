@@ -10,6 +10,12 @@ def healthConnectEnabled = (project.findProperty('healthConnect') ?: 'false').to
 // «Diagnóstico» en Seguridad de los datos de Play Console. Apagado = no recoge ni sube nada.
 def crashlyticsEnabled = (project.findProperty('crashlytics') ?: 'false').toString() == 'true'
 
+// Grabación en segundo plano (A04): el servicio en primer plano de ubicación (módulo :recording)
+// solo entra en el AAB con -PrecordingService=true (variable PEDALMAP_RECORDING_SERVICE), después de
+// declarar en Play Console el permiso de servicio en primer plano «Ubicación». Sin él, la app graba
+// como hasta ahora (pantalla encendida) y el plugin ActivityRecorder dice que no está disponible.
+def recordingServiceEnabled = (project.findProperty('recordingService') ?: 'false').toString() == 'true'
+
 android {
     namespace = "com.pedalmap.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -92,6 +98,9 @@ dependencies {
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     implementation project(':capacitor-android')
+    if (recordingServiceEnabled) {
+        implementation project(':recording')
+    }
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
