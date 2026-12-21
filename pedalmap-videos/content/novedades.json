@@ -110,6 +110,16 @@
    "desde": "2026-12-20",
    "hasta": null,
    "nota": "Sesión S14 (PR #150): 52 páginas con fuentes, cafeterías, panaderías y tiendas de bici de OpenStreetMap por provincia, con municipio y enlace a cada punto. Recordar en el copy que son datos comunitarios: no garantizan que la fuente funcione ni que el agua sea potable."
+  },
+  {
+   "fecha": "2026-12-20",
+   "titulo": "Capa de pendiente por colores en el mapa (botón y leyenda)",
+   "url": "https://pedalmap.es",
+   "para_quien": "quien planifica una ruta y quiere ver dónde están las rampas",
+   "promo": false,
+   "desde": "2026-12-21",
+   "hasta": null,
+   "nota": "PR #168 (c38271d, merge fefb6bd el 20/12): el trazado se pinta según la pendiente calculada del perfil de elevación, con botón para activarla y leyenda. Apuntada por la tarea de historias; la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte (buen argumento para un reel o post de puertos)."
   }
  ]
 }

@@ -815,6 +815,42 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-22-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-23",
+   "hora": "09:00",
+   "tipo": "puerto_ilustrado",
+   "tema": "Alpe d'Huez desde Le Bourg-d'Oisans: 13,8 km, 8,1 %, 21 curvas, ~1.850 m; cada curva con cartel de ganadores de etapa del Tour · ¿lo tienes en tu lista? 💪/😱 (fondo menta). Fuentes: alpedhuez.com y bikeradar.com",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-23-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-23",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Mañana es Nochebuena: ¿aún sin regalo para tu ciclista?»; 3 pasos: lo compras en un minuto / el código llega al momento / lo imprimes o lo reenvías; tarjeta amarilla 1 año de Premium con Fuel, sello 39,99 € pago único sin renovación; fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-23-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-23",
+   "hora": "14:00",
+   "tipo": "encuesta_emoji",
+   "tema": "¿Por dónde te gusta rodar? 🛣️ asfalto liso / 🪨 gravel y pistas / 🌲 senda de monte / 🧱 adoquín (de los duros) (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-23-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-23",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "Víspera de Nochebuena: 🚴 salidita por la mañana antes de la cena o 🛋️ bici guardada hasta el 26 (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-23-2130.jpg"
   }
  ]
 }
