@@ -94,6 +94,7 @@ const seoPagesBase: SeoPageContent[] = [
       },
     ],
     related: [
+      { to: '/rutas-para-bicicleta', label: 'Rutas para bicicleta: guía' },
       { to: '/que-es-pedalmap', label: 'Qué es PedalMap' },
       { to: '/planificador-rutas-bici', label: 'Planificador de rutas bici' },
       { to: '/crear-ruta-gpx', label: 'Crear ruta GPX' },
@@ -134,6 +135,7 @@ const seoPagesBase: SeoPageContent[] = [
       },
     ],
     related: [
+      { to: '/rutas-para-bicicleta', label: 'Rutas para bicicleta: guía' },
       { to: '/que-es-pedalmap', label: 'Qué es PedalMap' },
       { to: '/crear-ruta-bicicleta', label: 'Crear ruta bicicleta' },
       { to: '/alternativa-komoot', label: 'Alternativa a Komoot' },
@@ -174,6 +176,8 @@ const seoPagesBase: SeoPageContent[] = [
       },
     ],
     related: [
+      { to: '/rutas-para-bicicleta', label: 'Rutas para bicicleta: guía' },
+      { to: '/rutas-bicicleta-madrid', label: 'Rutas bici Madrid' },
       { to: '/exportar-gpx-garmin', label: 'GPX a Garmin' },
       { to: '/pasar-ruta-wahoo', label: 'GPX a Wahoo' },
       { to: '/crear-ruta-bicicleta', label: 'Crear ruta bicicleta' },
@@ -339,11 +343,55 @@ const seoPagesBase: SeoPageContent[] = [
     ],
   },
   {
+    path: '/rutas-para-bicicleta',
+    kind: 'intent',
+    title: 'Rutas para bicicleta: cómo encontrar y crear la tuya | PedalMap',
+    description:
+      'Guía de rutas para bicicleta: cómo elegir una ruta según tu nivel y tu bici, qué mirar (desnivel, superficie, viento) y cómo crearla y descargar el GPX gratis.',
+    heading: 'Rutas para bicicleta: cómo elegir, crear y llevar la tuya',
+    body: [
+      'Buscar rutas para bicicleta no es solo copiar un recorrido ajeno: lo que importa es que encaje con tu nivel, tu tipo de bici y el tiempo que tienes. Una ruta de 40 km llana y otra de 40 km con mucho desnivel son salidas muy distintas.',
+      'Antes de elegir, mira cuatro cosas: la distancia, el desnivel acumulado, el tipo de suelo (asfalto, pista, camino) y el viento. Con una bici de carretera conviene asfalto; con gravel o MTB puedes incluir pistas y caminos; con una urbana o eléctrica, mejor carriles bici y vías tranquilas.',
+      'Si no encuentras una ruta que te convenga, créala tú: marca el punto de salida y el destino, o pide un circular por kilómetros, y el planificador calcula el recorrido para tu tipo de bici. Verás el perfil de elevación y la composición del suelo antes de salir.',
+      'Para llevarla contigo, exporta el GPX y cárgalo en tu ciclocomputador (Garmin, Wahoo) o en una app de navegación como OsmAnd u Organic Maps. Así no dependes de la cobertura en mitad del recorrido.',
+      'PedalMap está en español y sirve para planificar en España y también en otras ciudades de habla hispana. Si empiezas por tu ciudad, mira las guías por ciudad; si prefieres crear la ruta desde cero, empieza por el planificador.',
+      'Consejo de seguridad: revisa el estado actual de los tramos, lleva luces y casco, y respeta las normas locales y a otros usuarios de la vía. Un recorrido planificado ayuda, pero las condiciones reales pueden cambiar.',
+    ],
+    faqs: [
+      {
+        q: '¿Cómo encuentro rutas para bicicleta cerca de mí?',
+        a: 'Marca tu punto de salida en el mapa y traza un recorrido o pide un circular por kilómetros. También puedes empezar por las guías de ciudad de PedalMap y adaptar el recorrido a tu nivel.',
+      },
+      {
+        q: '¿Qué ruta de bicicleta me conviene si empiezo?',
+        a: 'Una ruta corta, llana y con poco tráfico: parques, carriles bici o vías verdes. Mira que el desnivel sea bajo y ve aumentando la distancia poco a poco.',
+      },
+      {
+        q: '¿Puedo crear una ruta para bicicleta gratis?',
+        a: 'Sí. Puedes calcular rutas en el plan Free y exportar el GPX dentro de los límites del plan. Premium amplía guardado, exportación y modo Objetivo.',
+      },
+      {
+        q: '¿Sirve para bici de carretera, gravel, MTB y urbana?',
+        a: 'Sí. Eliges el perfil de bici y el routing prioriza vías y superficies acordes a ese tipo de bici.',
+      },
+    ],
+    related: [
+      { to: '/crear-ruta-bicicleta', label: 'Crear ruta de bici' },
+      { to: '/planificador-rutas-bici', label: 'Planificador de rutas' },
+      { to: '/ruta-circular-bicicleta', label: 'Ruta circular por kilómetros' },
+      { to: '/crear-ruta-gpx', label: 'Crear ruta GPX' },
+      { to: '/rutas-bicicleta-madrid', label: 'Rutas bici Madrid' },
+      { to: '/rutas-bicicleta-ciudad-de-mexico', label: 'Rutas bici Ciudad de México' },
+      { to: '/rutas-bicicleta-bogota', label: 'Rutas bici Bogotá' },
+      { to: '/rutas-bicicleta-santiago-de-chile', label: 'Rutas bici Santiago de Chile' },
+    ],
+  },
+  {
     path: '/rutas-bicicleta-madrid',
     kind: 'city',
-    title: 'Rutas en bicicleta Madrid: Madrid Río, sierra y GPX | PedalMap',
+    title: 'Rutas en bici por Madrid: Madrid Río, Casa de Campo y sierra | PedalMap',
     description:
-      'Rutas en bicicleta en Madrid: Madrid Río, Casa de Campo y sierra. Mira desnivel, viento y superficie y descarga el GPX antes de salir.',
+      'Rutas de bici por Madrid para todos los niveles: llanas por Madrid Río y Casa de Campo, o con desnivel en la sierra. Traza el mapa, mira desnivel y viento y descarga el GPX.',
     heading: 'Rutas en bicicleta en Madrid: del río a la sierra',
     body: [
       'Madrid ofrece salidas muy distintas en poca distancia: Casa de Campo y Madrid Río para rodajes urbanos, Monte del Pardo y la sierra norte (Colmenar, Soto del Real, Manzanares) para más desnivel, o escapadas a la zona oeste hacia El Escorial.',
@@ -352,6 +400,7 @@ const seoPagesBase: SeoPageContent[] = [
       'Clásicos a planificar: bucles por Casa de Campo, subidas hacia Navacerrada, conexiones gravel por pistas de sierra, o un Objetivo circular de entreno alrededor de tu barrio. Exporta GPX a Garmin/Wahoo o navega desde el móvil.',
       'Para empezar sin tráfico, lo más cómodo es Madrid Río: un tramo llano junto al Manzanares que conecta con Casa de Campo y con el Anillo Verde Ciclista. Para sumar desnivel, sal hacia la sierra norte u oeste.',
       'Si buscas más técnico, mira también rutas MTB o gravel en Madrid. El mismo planificador sirve para los tres perfiles. Empieza Free; Premium cuando entrenes a menudo.',
+      'Cómo elegir según tu nivel: para empezar, rutas llanas y cortas por Madrid Río o Casa de Campo; para ganar fondo, un circular más largo por caminos y carriles de la periferia; para subir, la sierra con puertos como Navacerrada. Comprueba siempre el estado actual de los tramos y respeta las normas de cada parque.',
     ],
     faqs: [
       {
@@ -375,11 +424,20 @@ const seoPagesBase: SeoPageContent[] = [
         a: 'Un recorrido llano junto al Manzanares, de ida y vuelta o enlazando con Casa de Campo. Calcula con perfil urbana, comprueba el desnivel (muy bajo) y revisa el viento antes de elegir el sentido.',
       },
       {
+        q: '¿Cuál es una buena ruta en bici por Madrid para principiantes?',
+        a: 'Un tramo llano y corto por Madrid Río, de ida y vuelta, o un paseo por Casa de Campo. Traza la ruta, revisa que el desnivel sea bajo y elige el sentido con el viento en contra a la ida.',
+      },
+      {
+        q: '¿Cómo llevo una ruta de Madrid al Garmin o al móvil?',
+        a: 'Traza el recorrido en PedalMap y exporta el GPX; después cárgalo en tu Garmin, Wahoo, OsmAnd u Organic Maps.',
+      },
+      {
         q: '¿PedalMap es gratis en Madrid?',
         a: 'Puedes calcular Free. Los límites de guardado/GPX/Objetivo suben con Premium.',
       },
     ],
     related: [
+      { to: '/rutas-para-bicicleta', label: 'Rutas para bicicleta: guía' },
       { to: '/rutas-mtb-madrid', label: 'MTB Madrid' },
       { to: '/rutas-gravel-madrid', label: 'Gravel Madrid' },
       { to: '/rutas-bicicleta-madrid-rio', label: 'Madrid Río' },
