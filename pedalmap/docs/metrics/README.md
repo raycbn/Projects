@@ -17,5 +17,6 @@ La primera semana con datos es la 2026-W49/W50 (S06 desplegada el 5/12/2026).
 
 <!-- semanas -->
 
+- [2026-W51](./2026-W51.md)
 - [2026-W50](./2026-W50.md)
 - [2026-W49](./2026-W49.md)
