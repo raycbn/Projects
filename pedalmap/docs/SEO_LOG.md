@@ -2,6 +2,12 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-21 · Madrid y guía general «rutas para bicicleta»
+- **Cifras (28 días, 22/11-19/12)**: 13 clics, 169 impresiones, CTR 7,7 %, posición media 53,8 (semana anterior: 14 clics, 170 impresiones, posición 55). Países: España 141 impresiones/12 clics, Francia 3/1, México 8, Colombia 4, Chile 2, Argentina 2, EE. UU. 2; sin impresiones relevantes en EN/PT. URLs: 52 indexadas, 102 sin indexar (96 «Descubierta: actualmente sin indexar», 2 noindex, 2 redirección, 1 canónica, 1 rastreada sin indexar); /en/, /fr/ y /pt/ no aparecen entre las páginas con impresiones.
+- **Datos que mandan**: /rutas-bicicleta-madrid 86 impresiones y 0 clics (mayor página tras la home); consultas «rutas para bicicleta» (33), «rutas en bicicleta madrid rio» (13), «rutas bici madrid» (7), «rutas en bicicleta» (6), «ruta de bicicleta» (3). Resto: marca.
+- **Hecho**: retoque de title/description de /rutas-bicicleta-madrid (intención «rutas bici Madrid» y niveles), párrafo sobre cómo elegir según nivel y 2 FAQs nuevas. Página nueva /rutas-para-bicicleta (español neutro, sirve a LatAm) enlazada desde Madrid, crear-ruta-bicicleta, planificador-rutas-bici y crear-ruta-gpx; añadida a llms.txt. Sitemap en 217 URLs.
+- **Mirar la próxima vez**: CTR y posición de /rutas-bicicleta-madrid (no tocar title/description otra vez hasta ver datos); si /rutas-para-bicicleta recibe impresiones; si baja el número de URLs «Descubierta: sin indexar» (96); impresiones desde México y Colombia hacia las guías de ciudad LatAm.
+
 ## 2026-12-20 · Tandas 4, 5 y 6: intenciones y destinos en EN, FR y PT
 - **Hecho**: tanda 4 (`seoPagesGlobalBatch4.ts`, 6 páginas EN: alternativa a Bikemap, desnivel, circulares, crear ruta, MTB, mejor planificador), tanda 5 (`seoPagesGlobalBatch5.ts`, 8 páginas: desnivel, circulares, crear ruta y gravel en FR y PT) y tanda 6 (`seoPagesGlobalBatch6.ts`, 7 páginas: Madrid, Barcelona, Portugal y Andorra/Pirineos en FR y PT). Todo con grupos hreflang reciprocos. Sitemap en 213 URLs; IndexNow avisó tras cada despliegue.
 - **Por qué**: cubrir en cada idioma las mismas intenciones que ya existen en español mientras Search Console no da datos suficientes.

@@ -28,12 +28,12 @@
     "lastmod": "2026-12-20"
   },
   "/crear-ruta-bicicleta": {
-    "hash": "7ad026094a65a4db",
-    "lastmod": "2026-12-20"
+    "hash": "9336a594a897ba13",
+    "lastmod": "2026-12-21"
   },
   "/crear-ruta-gpx": {
-    "hash": "9a5bcf148567393b",
-    "lastmod": "2026-12-20"
+    "hash": "4c184cea05b017ff",
+    "lastmod": "2026-12-21"
   },
   "/en/best-cycling-route-planner": {
     "hash": "55e576e9d22a4fdf",
@@ -220,8 +220,8 @@
     "lastmod": "2026-12-20"
   },
   "/planificador-rutas-bici": {
-    "hash": "2649558e786b0d08",
-    "lastmod": "2026-12-20"
+    "hash": "7e30ae2af6fa3d67",
+    "lastmod": "2026-12-21"
   },
   "/planificador-rutas-gravel": {
     "hash": "30d3734453575705",
@@ -368,8 +368,8 @@
     "lastmod": "2026-12-20"
   },
   "/rutas-bicicleta-madrid": {
-    "hash": "0e372d2febcdb7fd",
-    "lastmod": "2026-12-20"
+    "hash": "2dd04feec0d5d11d",
+    "lastmod": "2026-12-21"
   },
   "/rutas-bicicleta-madrid-rio": {
     "hash": "75862a2c0400675b",
@@ -458,5 +458,9 @@
   "/rutas-mtb-madrid": {
     "hash": "99f820192e16eae3",
     "lastmod": "2026-12-20"
+  },
+  "/rutas-para-bicicleta": {
+    "hash": "e0c015619df430b3",
+    "lastmod": "2026-12-21"
   }
 }
