@@ -57,3 +57,37 @@ describe('Push nativas (A03)', () => {
     )
   })
 })
+
+describe('Grabación en segundo plano (A04)', () => {
+  const recManifest = readFileSync(resolve(process.cwd(), 'android/recording/src/main/AndroidManifest.xml'), 'utf8')
+  const settings = readFileSync(resolve(process.cwd(), 'android/settings.gradle'), 'utf8')
+  const mainActivity = readFileSync(
+    resolve(process.cwd(), 'android/app/src/main/java/com/pedalmap/app/MainActivity.java'),
+    'utf8',
+  )
+
+  it('el servicio es de tipo location y no pide ubicación en segundo plano', () => {
+    expect(recManifest).toContain('android.permission.FOREGROUND_SERVICE_LOCATION')
+    expect(recManifest).toMatch(/android:name="\.RecordingService"[\s\S]*android:foregroundServiceType="location"/)
+    expect(recManifest).toContain('android:exported="false"')
+    expect(recManifest).not.toMatch(/<uses-permission[^>]*ACCESS_BACKGROUND_LOCATION/)
+    expect(manifest).not.toContain('FOREGROUND_SERVICE_LOCATION')
+    expect(manifest).not.toContain('ACCESS_BACKGROUND_LOCATION')
+  })
+
+  it('solo entra en el AAB con -PrecordingService=true (variable del repositorio)', () => {
+    expect(settings).toContain("include ':recording'")
+    expect(appGradle).toMatch(/findProperty\('recordingService'\) \?: 'false'/)
+    expect(appGradle).toMatch(/if \(recordingServiceEnabled\) \{\s*implementation project\(':recording'\)/)
+    expect(workflow).toContain(
+      "RECORDING_SERVICE: ${{ (github.event_name == 'pull_request' && 'true') || vars.PEDALMAP_RECORDING_SERVICE || 'false' }}",
+    )
+    expect(workflow).toContain('-PrecordingService="$RECORDING_SERVICE"')
+  })
+
+  it('la app registra el plugin y abre la grabación desde la notificación', () => {
+    expect(mainActivity).toContain('ActivityRecorderPlugin.class')
+    expect(mainActivity).toContain('return "/actividad?finalizar=1";')
+  })
+})
+

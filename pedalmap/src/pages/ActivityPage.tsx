@@ -18,6 +18,7 @@ import {
   saveActivityCheckpoint,
 } from '@/lib/activityCheckpoint'
 import { requestScreenWakeLock, type WakeLockHandle } from '@/lib/wakeLock'
+import { appendNativePoints, nativeRecorder, RATIONALE_KEY } from '@/lib/nativeRecorder'
 import { useT } from '@/i18n/i18n'
 
 const MapView = lazy(() =>
@@ -27,6 +28,16 @@ const MapView = lazy(() =>
 /** Ignore phone GPS jitter: require real movement (or first fix). */
 const GPS_MAX_ACCURACY_M = 80
 const GPS_MIN_MOVE_M = 4
+/** Cada cuánto lee la web los puntos que graba el servicio nativo (A04). */
+const NATIVE_POLL_MS = 3000
+
+function readRationaleSeen(): boolean {
+  try {
+    return localStorage.getItem(RATIONALE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 function shouldAcceptGpsSample(
   prev: ActivityTrackPoint[],
@@ -43,6 +54,28 @@ function shouldAcceptGpsSample(
     sample.accuracyMeters != null ? sample.accuracyMeters * 0.35 : GPS_MIN_MOVE_M,
   )
   return moved >= minMove
+}
+
+/** Pide la ubicación al navegador; devuelve la clave del mensaje de error o null. */
+async function askWebLocation(): Promise<
+  'record.permission' | 'record.noSignal' | 'record.timeout' | 'record.locationError' | null
+> {
+  try {
+    await new Promise<void>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        () => resolve(),
+        (err) => reject(err),
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+      )
+    })
+    return null
+  } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? Number(err.code) : 0
+    if (code === 1) return 'record.permission'
+    if (code === 2) return 'record.noSignal'
+    if (code === 3) return 'record.timeout'
+    return 'record.locationError'
+  }
 }
 
 export function ActivityPage() {
@@ -73,9 +106,30 @@ export function ActivityPage() {
   const pausedTotalMs = useRef(0)
   const pauseStartedAtMs = useRef<number | null>(null)
   const [clockMs, setClockMs] = useState(() => Date.now())
+  // Grabación en segundo plano de la app Android (A04): `nativeMode` = la AAB trae el servicio;
+  // `nativeLinked` = la actividad actual la está grabando el servicio (la web solo lee sus puntos).
+  const [nativeMode, setNativeMode] = useState(false)
+  const [nativeLinked, setNativeLinked] = useState(false)
+  const [showRationale, setShowRationale] = useState(false)
+  const [nativeChecked, setNativeChecked] = useState(false)
+  const [nativeRestoreTried, setNativeRestoreTried] = useState(false)
+  const nativeCursor = useRef(0)
+  const finalizeRequested = useRef(false)
 
   useEffect(() => {
     setPlannedRoute(takeGpsRoute())
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void nativeRecorder.available().then((ok) => {
+      if (cancelled) return
+      setNativeMode(ok)
+      setNativeChecked(true)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Live clock while recording so Tiempo updates every second (not only on GPS ticks).
@@ -159,13 +213,77 @@ export function ActivityPage() {
   }, [user, status])
 
   const recording = status === 'recording'
-  const { sample, error: geoError, supported } = useGeolocation(recording)
+  const { sample, error: geoError, supported } = useGeolocation(recording && !nativeLinked)
+
+  // Tras restaurar una salida, si el servicio nativo la estaba grabando, su fichero manda:
+  // se reconstruye el track entero (incluye lo grabado con la app cerrada) y se sigue leyendo.
+  useEffect(() => {
+    if (!nativeMode || nativeLinked || !activity) return
+    if (status !== 'recording' && status !== 'paused') return
+    let cancelled = false
+    void (async () => {
+      try {
+        const state = await nativeRecorder.getState()
+        if (cancelled || state.activityId !== activity.id || state.status === 'idle') return
+        const { points, next } = await nativeRecorder.readFrom(0)
+        if (cancelled) return
+        nativeCursor.current = next
+        const rebuilt = appendNativePoints([], points, shouldAcceptGpsSample)
+        if (rebuilt.length >= trackRef.current.length) setLocalTrack(rebuilt)
+        // Si Android paró el servicio, se vuelve a arrancar con la app ya abierta.
+        if (status === 'recording' && state.status !== 'recording') {
+          await nativeRecorder.start(activity.id)
+        }
+        setNativeLinked(true)
+      } catch (err) {
+        console.warn('[activity] native restore', err)
+      } finally {
+        if (!cancelled) setNativeRestoreTried(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [nativeMode, nativeLinked, activity, status])
+
+  // Lee los puntos nuevos del servicio nativo mientras graba o está en pausa.
+  useEffect(() => {
+    if (!nativeLinked || !activity || !user) return
+    if (status !== 'recording' && status !== 'paused') return
+    let busy = false
+    const poll = async () => {
+      if (busy) return
+      busy = true
+      try {
+        const { points, next } = await nativeRecorder.readFrom(nativeCursor.current)
+        nativeCursor.current = next
+        if (points.length) {
+          const prev = trackRef.current
+          const merged = appendNativePoints(prev, points, shouldAcceptGpsSample)
+          if (merged !== prev) {
+            trackRef.current = merged
+            setLocalTrack(merged)
+            persistTrack(activity, merged)
+          }
+        }
+      } catch (err) {
+        console.warn('[activity] native poll', err)
+      } finally {
+        busy = false
+      }
+    }
+    void poll()
+    const id = window.setInterval(() => void poll(), NATIVE_POLL_MS)
+    return () => window.clearInterval(id)
+    // persistTrack solo usa refs y el usuario.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nativeLinked, activity, user, status])
 
   // Screen wake lock while recording
   useEffect(() => {
     let cancelled = false
     async function syncLock() {
-      if (recording) {
+      if (recording && !nativeLinked) {
         if (!wakeLockRef.current) {
           const handle = await requestScreenWakeLock()
           if (!cancelled) wakeLockRef.current = handle
@@ -177,7 +295,7 @@ export function ActivityPage() {
     }
     void syncLock()
     const onVis = () => {
-      if (document.visibilityState === 'visible' && recording) {
+      if (document.visibilityState === 'visible' && recording && !nativeLinked) {
         void requestScreenWakeLock().then((h) => {
           wakeLockRef.current = h
         })
@@ -190,7 +308,7 @@ export function ActivityPage() {
       void wakeLockRef.current?.release()
       wakeLockRef.current = null
     }
-  }, [recording])
+  }, [recording, nativeLinked])
 
   // Flush track when leaving the page / backgrounding.
   useEffect(() => {
@@ -238,8 +356,41 @@ export function ActivityPage() {
     }
   }, [user, status])
 
+  /** Checkpoint local en cada punto y subida a Firestore cada 25 puntos o 45 s. */
+  function persistTrack(act: Activity, next: ActivityTrackPoint[]) {
+    if (!user) return
+    saveActivityCheckpoint({
+      activityId: act.id,
+      userId: user.uid,
+      title: act.title,
+      bikeType: act.bikeType,
+      routeId: act.routeId,
+      startedAt: act.startedAt,
+      status: pauseStartedAtMs.current != null ? 'paused' : 'recording',
+      track: next,
+      pausedMs: pausedTotalMs.current,
+      updatedAt: new Date().toISOString(),
+    })
+    const now = Date.now()
+    if (next.length - lastFlushLen.current >= 25 || now - lastFlushAt.current > 45_000) {
+      lastFlushAt.current = now
+      lastFlushLen.current = next.length
+      const durationSeconds = Math.max(
+        0,
+        Math.round((now - Date.parse(act.startedAt) - pausedTotalMs.current) / 1000),
+      )
+      const stats = computeActivityStats(next, act.startedAt, undefined, {
+        durationSeconds,
+        elevationThresholdMeters: 3,
+      })
+      void activityRepository
+        .updateTrack(act.id, next, stats, pauseStartedAtMs.current != null ? 'paused' : 'recording')
+        .catch((err) => console.warn('[activity] checkpoint flush', err))
+    }
+  }
+
   useEffect(() => {
-    if (!sample || !recording || !activity || !user) return
+    if (!sample || !recording || !activity || !user || nativeLinked) return
     setLocalTrack((prev) => {
       if (!shouldAcceptGpsSample(prev, sample)) {
         return prev
@@ -253,37 +404,23 @@ export function ActivityPage() {
           recordedAt: sample.recordedAt,
         },
       ]
-      saveActivityCheckpoint({
-        activityId: activity.id,
-        userId: user.uid,
-        title: activity.title,
-        bikeType: activity.bikeType,
-        routeId: activity.routeId,
-        startedAt: activity.startedAt,
-        status: 'recording',
-        track: next,
-        pausedMs: pausedTotalMs.current,
-        updatedAt: new Date().toISOString(),
-      })
-      const now = Date.now()
-      if (next.length - lastFlushLen.current >= 25 || now - lastFlushAt.current > 45_000) {
-        lastFlushAt.current = now
-        lastFlushLen.current = next.length
-        const durationSeconds = Math.max(
-          0,
-          Math.round((now - Date.parse(activity.startedAt) - pausedTotalMs.current) / 1000),
-        )
-        const stats = computeActivityStats(next, activity.startedAt, undefined, {
-          durationSeconds,
-          elevationThresholdMeters: 3,
-        })
-        void activityRepository
-          .updateTrack(activity.id, next, stats, 'recording')
-          .catch((err) => console.warn('[activity] checkpoint flush', err))
-      }
+      persistTrack(activity, next)
       return next
     })
-  }, [sample, recording, activity, user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sample, recording, activity, user, nativeLinked])
+
+  // «Terminar» desde la notificación abre /actividad?finalizar=1: se guarda la salida en cuanto
+  // está restaurada (y enlazada al servicio, si lo usa).
+  const finalizeParam = params.get('finalizar') === '1'
+  useEffect(() => {
+    if (!finalizeParam || finalizeRequested.current || !activity) return
+    if (status !== 'recording' && status !== 'paused') return
+    if (!nativeChecked || (nativeMode && !nativeLinked && !nativeRestoreTried)) return
+    finalizeRequested.current = true
+    void finish().finally(() => navigate('/actividad', { replace: true }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finalizeParam, activity, status, nativeChecked, nativeMode, nativeLinked, nativeRestoreTried])
 
   const liveGeometry: RouteGeometry | null = useMemo(() => {
     if (localTrack.length >= 2) {
@@ -321,7 +458,7 @@ export function ActivityPage() {
     ]
   }, [liveGeometry, localTrack.length])
 
-  async function start() {
+  async function start(rationaleAccepted = false) {
     if (!user || user.isAnonymous) {
       setMessage(t('record.signIn'))
       return
@@ -330,32 +467,35 @@ export function ActivityPage() {
       setMessage(t('ready.firebaseMissing'))
       return
     }
-    if (!supported) {
+    if (nativeMode) {
+      // App Android con servicio de grabación: primero se explica por qué y para qué se usa
+      // la ubicación (y la notificación fija), luego se piden los permisos.
+      if (!rationaleAccepted && !readRationaleSeen()) {
+        setShowRationale(true)
+        return
+      }
+      try {
+        const perms = await nativeRecorder.requestPermissions()
+        if (!perms.location) {
+          setMessage(t('record.permissionApp'))
+          return
+        }
+      } catch (err) {
+        console.warn('[activity] native permissions', err)
+        setMessage(t('record.permissionApp'))
+        return
+      }
+    } else if (!supported) {
       setMessage(t('nav2.noGeolocation'))
       return
-    }
-    try {
+    } else {
       // Ask for location up front so Android/iOS show the permission prompt
       // before we create the Firestore activity.
-      await new Promise<void>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(
-          () => resolve(),
-          (err) => reject(err),
-          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
-        )
-      })
-    } catch (err) {
-      const code = err && typeof err === 'object' && 'code' in err ? Number(err.code) : 0
-      if (code === 1) {
-        setMessage(t('record.permission'))
-      } else if (code === 2) {
-        setMessage(t('record.noSignal'))
-      } else if (code === 3) {
-        setMessage(t('record.timeout'))
-      } else {
-        setMessage(t('record.locationError'))
+      const problem = await askWebLocation()
+      if (problem) {
+        setMessage(t(problem))
+        return
       }
-      return
     }
     try {
       const created = await activityRepository.create({
@@ -384,8 +524,19 @@ export function ActivityPage() {
         pausedMs: 0,
         updatedAt: new Date().toISOString(),
       })
-      track('activity_started', { bikeType })
-      setMessage(null)
+      let background = false
+      if (nativeMode) {
+        try {
+          await nativeRecorder.start(created.id)
+          nativeCursor.current = 0
+          setNativeLinked(true)
+          background = true
+        } catch (err) {
+          console.warn('[activity] native start', err)
+        }
+      }
+      track('activity_started', { bikeType, background })
+      setMessage(nativeMode && !background ? t('record.nativeFallback') : null)
     } catch (error) {
       console.error('[activity] start', error)
       const raw = error instanceof Error ? error.message : String(error)
@@ -403,6 +554,7 @@ export function ActivityPage() {
     const now = Date.now()
     pauseStartedAtMs.current = now
     setStatus('paused')
+    if (nativeLinked) void nativeRecorder.pause().catch((err) => console.warn('[activity] native pause', err))
     if (activity && user) {
       saveActivityCheckpoint({
         activityId: activity.id,
@@ -426,10 +578,25 @@ export function ActivityPage() {
     }
     setClockMs(Date.now())
     setStatus('recording')
+    if (nativeLinked) void nativeRecorder.resume().catch((err) => console.warn('[activity] native resume', err))
   }
 
   async function finish() {
     if (!activity) return
+    let finalTrack = localTrack
+    if (nativeLinked) {
+      // El fichero del servicio es la fuente completa: se para y se relee entero.
+      try {
+        await nativeRecorder.stop()
+        const { points, next } = await nativeRecorder.readFrom(0)
+        nativeCursor.current = next
+        const rebuilt = appendNativePoints([], points, shouldAcceptGpsSample)
+        if (rebuilt.length >= finalTrack.length) finalTrack = rebuilt
+        setLocalTrack(finalTrack)
+      } catch (err) {
+        console.warn('[activity] native stop', err)
+      }
+    }
     const finishedAt = new Date().toISOString()
     let paused = pausedTotalMs.current
     if (status === 'paused' && pauseStartedAtMs.current != null) {
@@ -439,13 +606,17 @@ export function ActivityPage() {
       0,
       Math.round((Date.parse(finishedAt) - Date.parse(activity.startedAt) - paused) / 1000),
     )
-    const stats = computeActivityStats(localTrack, activity.startedAt, finishedAt, {
+    const stats = computeActivityStats(finalTrack, activity.startedAt, finishedAt, {
       durationSeconds,
       elevationThresholdMeters: 3,
     })
     try {
-      await activityRepository.updateTrack(activity.id, localTrack, stats, 'finished', finishedAt)
+      await activityRepository.updateTrack(activity.id, finalTrack, stats, 'finished', finishedAt)
       clearActivityCheckpoint(activity.id)
+      if (nativeLinked) {
+        void nativeRecorder.clear().catch(() => undefined)
+        setNativeLinked(false)
+      }
       setActivity({ ...activity, finishedAt, stats, status: 'finished' })
       setStatus('finished')
       track('activity_finished', { distance_m: stats.distanceMeters })
@@ -481,7 +652,7 @@ export function ActivityPage() {
         </Suspense>
         {recording && (
           <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--color-forest)] shadow">
-            {t('record.recording')}
+            {nativeLinked ? t('record.recordingBackground') : t('record.recording')}
           </p>
         )}
       </section>
@@ -527,8 +698,41 @@ export function ActivityPage() {
           </p>
         )}
 
+        {showRationale && status === 'idle' && (
+          <div
+            role="dialog"
+            aria-labelledby="record-rationale-title"
+            className="space-y-2 rounded-2xl border border-[var(--color-fog)] bg-[var(--color-mist)]/60 p-3"
+          >
+            <p id="record-rationale-title" className="text-sm font-semibold text-[var(--color-forest)]">
+              {t('record.rationaleTitle')}
+            </p>
+            <p className="text-sm text-[var(--color-stone)]">{t('record.rationaleBody')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                onClick={() => {
+                  try {
+                    localStorage.setItem(RATIONALE_KEY, '1')
+                  } catch {
+                    // Sin almacenamiento: se volverá a explicar la próxima vez.
+                  }
+                  setShowRationale(false)
+                  void start(true)
+                }}
+              >
+                {t('record.rationaleOk')}
+              </Button>
+              <Button variant="ghost" onClick={() => setShowRationale(false)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-2">
-          {status === 'idle' && <Button onClick={() => void start()}>{t('record.start')}</Button>}
+          {status === 'idle' && !showRationale && (
+            <Button onClick={() => void start()}>{t('record.start')}</Button>
+          )}
           {status === 'recording' && (
             <>
               <Button variant="secondary" onClick={pause}>

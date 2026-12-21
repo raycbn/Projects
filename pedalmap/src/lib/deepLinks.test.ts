@@ -1,7 +1,7 @@
 import manifest from '../../android/app/src/main/AndroidManifest.xml?raw'
 import assetLinksRaw from '../../public/.well-known/assetlinks.json?raw'
 import { describe, expect, it } from 'vitest'
-import { APP_LINK_HOSTS, APP_LINK_PATHS, APP_LINK_PATH_PREFIXES, resolveDeepLink } from './deepLinks'
+import { APP_LINK_HOSTS, APP_LINK_PATHS, APP_LINK_PATH_PREFIXES, isRepeatableDeepLink, resolveDeepLink } from './deepLinks'
 
 const assetLinks = JSON.parse(assetLinksRaw) as Array<{
   relation: string[]
@@ -78,6 +78,8 @@ describe('resolveDeepLink', () => {
     ['pedalmap://shortcut/my_routes', '/my-routes'],
     ['pedalmap://shortcut/import_gpx', '/gpx-import'],
     ['pedalmap://shortcut/daily_route', '/ruta'],
+    ['pedalmap://shortcut/record', '/actividad'],
+    ['pedalmap://shortcut/record_finish', '/actividad?finalizar=1'],
   ])('atajo %s → %s', (url, target) => {
     expect(resolveDeepLink(url)).toEqual({ source: 'shortcut', target })
   })
@@ -94,5 +96,14 @@ describe('resolveDeepLink', () => {
     'pedalmap://otra/create_route',
   ])('ignora %s', (url) => {
     expect(resolveDeepLink(url)).toBeNull()
+  })
+})
+
+describe('notificación de grabación (A04)', () => {
+  it('solo los botones de la grabación se pueden repetir', () => {
+    expect(isRepeatableDeepLink('pedalmap://shortcut/record')).toBe(true)
+    expect(isRepeatableDeepLink('pedalmap://shortcut/record_finish')).toBe(true)
+    expect(isRepeatableDeepLink('pedalmap://shortcut/create_route')).toBe(false)
+    expect(isRepeatableDeepLink('https://pedalmap.es/route/abc')).toBe(false)
   })
 })

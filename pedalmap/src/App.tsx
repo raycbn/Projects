@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { resolveDeepLink } from '@/lib/deepLinks'
+import { isRepeatableDeepLink, resolveDeepLink } from '@/lib/deepLinks'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { App as CapacitorApp } from '@capacitor/app'
 import { parseGpx, importedGpxToDraft } from '@/lib/gpx'
@@ -94,7 +94,7 @@ function DeepLinkHandler() {
       if (!url) return
 
       // Deduplicate
-      if (handledUrls.current.has(url)) {
+      if (handledUrls.current.has(url) && !isRepeatableDeepLink(url)) {
         console.log('[deep-link] duplicate ignored=', url)
         return
       }

@@ -27,6 +27,14 @@ const SHORTCUTS: Record<string, string> = {
   '/my_routes': '/my-routes',
   '/import_gpx': '/gpx-import',
   '/daily_route': '/ruta',
+  // Notificación de la grabación en segundo plano (A04): abrir y «Terminar».
+  '/record': '/actividad',
+  '/record_finish': '/actividad?finalizar=1',
+}
+
+/** Enlaces que se pueden abrir varias veces en la misma sesión (botones de la notificación). */
+export function isRepeatableDeepLink(url: string): boolean {
+  return /^pedalmap:\/\/shortcut\/record(_finish)?$/.test(url)
 }
 
 function cleanSegment(value: string): string | null {

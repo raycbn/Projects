@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grabación de salidas en segundo plano (A04). Solo entra en el AAB con -PrecordingService=true,
+     después de declarar en Play Console el servicio en primer plano de tipo «Ubicación».
+     No pide ACCESS_BACKGROUND_LOCATION: el servicio lo arranca el usuario con la app abierta, así
+     que basta el permiso de ubicación «mientras se usa la app». -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <application>
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>
+</manifest>
