@@ -1111,7 +1111,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/f49cdcc34d13395118e66d9d99a4f2f619453e69/pedalmap/public/social/historias/h-2026-12-23-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-24",
@@ -1169,7 +1169,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/d4f343bcfb82b3200057ec100a8fdd79942b532b/pedalmap/public/social/historias/h-2026-12-24-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-24",
@@ -1178,7 +1178,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/d4f343bcfb82b3200057ec100a8fdd79942b532b/pedalmap/public/social/historias/h-2026-12-24-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-24",
@@ -1245,7 +1245,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi-portada.jpg",
   "titulo_tiktok": "Stelvio: la cima con nombre de persona",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "stelvio-cima-coppi",
   "audiencia": "espana",
   "ia": true,
@@ -1261,7 +1261,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi-portada.jpg",
   "titulo_tiktok": "Stelvio: la cima con nombre de persona",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "stelvio-cima-coppi",
   "audiencia": "espana",
   "ia": true,
@@ -1291,7 +1291,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
   "titulo_tiktok": "Ir a rueda: quién le debe qué a quién 😏",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "rueda-te-debe-30",
   "audiencia": "espana",
   "ia": true,
@@ -1307,7 +1307,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
   "titulo_tiktok": "Ir a rueda: quién le debe qué a quién 😏",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "rueda-te-debe-30",
   "audiencia": "espana",
   "ia": true,
