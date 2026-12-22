@@ -6,6 +6,8 @@ import { useJsonLd } from '@/hooks/useJsonLd'
 import { faqPageJsonLd, webPageJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd'
 import type { FaqItem } from '@/content/faqs'
 import { OG_LOCALE, languageSwitchLinks } from '@/content/hreflang'
+import type { RankingItem } from '@/content/blogTypes'
+import { RankingList } from '@/components/blog/RankingList'
 
 export interface SeoPageContent {
   path: string
@@ -20,6 +22,10 @@ export interface SeoPageContent {
   kind?: 'intent' | 'city' | 'compare'
   /** Content language (default Spanish). Sets <html lang> for markets outside Spain. */
   lang?: 'es' | 'ca' | 'pt' | 'fr' | 'en'
+  /** Ranking de productos (enlaces de afiliado) que se muestra tras el texto. */
+  ranking?: RankingItem[]
+  /** Texto de cierre tras el ranking. */
+  closing?: string[]
 }
 
 const UI_LABELS = {
@@ -58,11 +64,22 @@ export function SeoContentPage({ content }: { content: SeoPageContent }) {
       { name: 'PedalMap', path: '/' },
       { name: content.heading, path: content.path },
     ])
+    const list = content.ranking
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: content.heading,
+          itemListOrder: 'https://schema.org/ItemListOrderAscending',
+          numberOfItems: content.ranking.length,
+          itemListElement: content.ranking.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name })),
+        }
+      : null
+    const base = list ? [page, crumbs, list] : [page, crumbs]
     if (content.faqs && content.faqs.length > 0) {
-      return [page, crumbs, faqPageJsonLd(content.faqs)]
+      return [...base, faqPageJsonLd(content.faqs)]
     }
-    return [page, crumbs]
-  }, [content.path, content.heading, content.description, content.faqs])
+    return base
+  }, [content.path, content.heading, content.description, content.faqs, content.ranking])
   useJsonLd(`seo-${content.path}`, jsonLd)
 
   return (
@@ -78,6 +95,18 @@ export function SeoContentPage({ content }: { content: SeoPageContent }) {
           <p key={p.slice(0, 48)}>{p}</p>
         ))}
       </div>
+      {content.ranking && content.ranking.length > 0 && (
+        <div className="mt-8">
+          <RankingList items={content.ranking} slug={content.path} lang={content.lang ?? 'es'} />
+        </div>
+      )}
+      {content.closing && content.closing.length > 0 && (
+        <div className="mt-6 space-y-4 text-[var(--color-stone)] leading-relaxed">
+          {content.closing.map((p) => (
+            <p key={p.slice(0, 48)}>{p}</p>
+          ))}
+        </div>
+      )}
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/route-planner">
           <Button>{L.open}</Button>

@@ -11,6 +11,7 @@ const L = '#cfe9dc' // verde claro
 const A = '#d8f542' // lima de marca
 const G = '#5b6b66' // gris
 const O = '#e8a23a' // ámbar
+const R = '#d93025' // rojo (luz trasera)
 
 const ART: Record<RankingIconKey, ReactNode> = {
   light: (
@@ -21,6 +22,25 @@ const ART: Record<RankingIconKey, ReactNode> = {
       <circle cx="38" cy="32" r="5" fill={A} />
       <rect x="18" y="42" width="8" height="6" fill={G} />
       <rect x="6" y="48" width="44" height="4" rx="2" fill={G} />
+    </>
+  ),
+  rearlight: (
+    <>
+      <path d="M8 22l-5-3M8 32H2M8 42l-5 3" stroke={R} strokeWidth="3" strokeLinecap="round" />
+      <rect x="26" y="4" width="8" height="56" rx="4" fill={G} />
+      <rect x="12" y="20" width="26" height="24" rx="8" fill={D} />
+      <rect x="15" y="23" width="14" height="18" rx="5" fill={R} />
+      <circle cx="22" cy="32" r="3" fill="#ffd9d6" />
+      <rect x="36" y="28" width="8" height="8" rx="2" fill={G} />
+    </>
+  ),
+  glasses: (
+    <>
+      <path d="M6 28h52" stroke={D} strokeWidth="4" strokeLinecap="round" />
+      <path d="M6 28l-2 12M58 28l2 12" stroke={D} strokeWidth="4" strokeLinecap="round" />
+      <path d="M9 28h22c0 12-4 20-11 20S9 40 9 28z" fill={M} stroke={D} strokeWidth="3" />
+      <path d="M33 28h22c0 12-4 20-11 20S33 40 33 28z" fill={M} stroke={D} strokeWidth="3" />
+      <path d="M14 33l5-4M38 33l5-4" stroke={L} strokeWidth="3" strokeLinecap="round" />
     </>
   ),
   repair: (

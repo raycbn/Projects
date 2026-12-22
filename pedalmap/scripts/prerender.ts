@@ -246,6 +246,8 @@ const pages: PageSpec[] = [
       heading: p.heading,
       paragraphs: [
         ...p.body,
+        ...(p.ranking?.map((it, i) => `${i + 1}. ${it.name}: ${it.why}`) ?? []),
+        ...(p.closing ?? []),
         ...(p.faqs?.flatMap((f) => [`## ${f.q}`, f.a]) ?? []),
       ],
       related: p.related,
