@@ -106,7 +106,8 @@
   "ultima_apertura": "pregunta en 2.ª persona «¿Paras arriba en Navacerrada?» + carretera que pasa de asfalto a pista de hormigón hasta las antenas (sin voz)",
   "ultima_duracion": "15 s",
   "ultimo_movimiento": "6 planos: carretera que se dibuja hasta el cartel del puerto con 🛑 y pista gris que sube, tarjeta con rampa de losas, perfil empinado con etiquetas 16 %/23 % y sacudida, cierre amarillo con pegatina «🛑 ¿PARAS?» (bucle)",
-  "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»"
+  "ultimo_carrusel": "c02-mitos (18-dic): lista numerada de 5 mitos, slide MITO ✗ / LA REALIDAD con cifra y fuente; portada con bicicleta y bocadillo «Eso lo sé yo»",
+  "ultimo_reto": "reto-adivina-mortirolo (24-dic): «adivina el puerto» con 3 pistas (km/%, curvas en zigzag, monumento + Giro), 3 opciones A/B/C y solución al final; 14 s; bucle «¿Adivinas el siguiente?»"
  },
  "programadas": [
   {
@@ -320,6 +321,33 @@
    "youtube_title": "Bola del Mundo en 15 segundos: 3 km de hormigón y rampas del 23 % 🚴",
    "programado": "2026-12-20",
    "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Puerto exprés del martes, España (tras Farellones, Chile)."
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "20:00",
+   "tipo": "reel",
+   "formato": "reto",
+   "slug": "reto-adivina-mortirolo",
+   "audiencia": "espana",
+   "titulo": "Reto de Nochebuena: ¿adivinas qué puerto es? (Mortirolo)",
+   "video_url": "https://pedalmap.es/social/2026-12-24/reto-adivina-mortirolo.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-24/reto-adivina-mortirolo-portada.jpg",
+   "duracion_s": 14,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-24_reto-adivina-mortirolo.md (media 8,0)",
+   "instagram": "¿Adivinas qué puerto es? 🕵️ Reto de Nochebuena\nUnos 12 km a más del 10 % de media, más de 30 curvas de herradura, un monumento a un escalador en plena subida… y en el Giro desde 1990.\n\nMándaselo al de tu grupeta que se sabe todos los puertos del Giro 👀\n¿A, B o C? Comenta tu letra antes de ver la solución 👇\nMira el perfil de tu puerto en pedalmap.es (link en la bio)\n\n#ciclismo #grupeta #ciclismoderuta #girodeitalia #bicicleta",
+   "tiktok": "Reto de Nochebuena 🎄 3 pistas, 1 puerto: ¿Angliru, Mortirolo o Zoncolan? Comenta tu letra y mira el perfil de tu puerto en pedalmap.es (link en la bio) #ciclismo #retociclista #grupeta #bici",
+   "tiktok_title": "¿A, B o C? Adivina el puerto en 3 pistas 🤔",
+   "youtube_title": "¿Adivinas qué puerto es? 3 pistas de un puerto del Giro 🚴",
+   "programado": "2026-12-22",
+   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Reto del jueves; Italia (cuenta como pieza de fuera de España)."
   }
  ]
 }
