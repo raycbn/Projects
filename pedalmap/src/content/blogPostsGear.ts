@@ -150,15 +150,15 @@ export const blogPostsGear: BlogPost[] = [
     ],
   },
   {
-    slug: "ranking-regalos-ciclistas-reyes",
-    title: "Regalos para ciclistas: ranking de ideas útiles que se usan de verdad",
+    slug: "regalos-para-ciclistas",
+    title: "Regalos para ciclistas: 10 ideas útiles que se usan de verdad (Navidad y Reyes)",
     description:
-      "Ranking de regalos para ciclistas ordenado por utilidad práctica: desde luces y herramientas hasta bidones y guantes, con enlaces a Amazon y sin precios inventados.",
+      "10 regalos para ciclistas ordenados por utilidad: luces, herramientas, bidón, guantes y más. Qué comprar a quien sale en bici, con enlaces a Amazon.",
     date: '2026-12-22',
     readMinutes: 5,
     tags: ["Equipamiento", "Regalos"],
-    socialHook: "Regalos para ciclistas: las ideas más útiles, ordenadas",
-    socialCaption: "Regalos para ciclistas: las ideas más útiles, ordenadas\npedalmap.es/blog/ranking-regalos-ciclistas-reyes\n#ciclismo #pedalmap",
+    socialHook: "10 regalos para ciclistas que se usan de verdad",
+    socialCaption: "10 regalos para ciclistas que se usan de verdad\npedalmap.es/blog/regalos-para-ciclistas\n#ciclismo #pedalmap",
     lead:
       "Si regalas a alguien que sale en bici, acierta con lo que **se gasta, se pierde o se echa en falta**. Este ranking ordena las ideas por utilidad práctica para quien pedalea con frecuencia.",
     primaryCta: {"to": "/route-planner", "label": "Preparar una ruta"},
@@ -188,15 +188,15 @@ export const blogPostsGear: BlogPost[] = [
     relatedPaths: [{"to": "/blog/que-llevar-ruta-larga-bici", "label": "Qué llevar en una ruta larga"}, {"to": "/blog/material-gravel-primera-ruta", "label": "Material para gravel"}, {"to": "/crear-ruta-bicicleta", "label": "Crear ruta"}],
   },
   {
-    slug: "ranking-accesorios-imprescindibles-bici",
-    title: "Accesorios imprescindibles para la bici: ranking por prioridad",
+    slug: "accesorios-bicicleta-imprescindibles",
+    title: "Accesorios para bicicleta imprescindibles: 10 que debes comprar primero",
     description:
-      "Ordenamos los accesorios de ciclismo por prioridad: qué comprar primero si empiezas y qué puede esperar, con enlaces a Amazon.",
+      "Los 10 accesorios de bicicleta imprescindibles ordenados por prioridad: casco, luces, kit de pinchazos y más, con enlaces a Amazon.",
     date: '2026-12-22',
     readMinutes: 5,
     tags: ["Equipamiento", "Accesorios"],
-    socialHook: "Accesorios de bici: qué comprar primero (ranking)",
-    socialCaption: "Accesorios de bici: qué comprar primero (ranking)\npedalmap.es/blog/ranking-accesorios-imprescindibles-bici\n#ciclismo #pedalmap",
+    socialHook: "Accesorios de bici imprescindibles: qué comprar primero",
+    socialCaption: "Accesorios de bici imprescindibles: qué comprar primero\npedalmap.es/blog/accesorios-bicicleta-imprescindibles\n#ciclismo #pedalmap",
     lead:
       "No todo el material pesa igual en tu presupuesto. Este ranking ordena los accesorios por **prioridad de compra**: lo que evita quedarte tirado o te hace más visible va primero.",
     primaryCta: {"to": "/route-planner", "label": "Preparar la ruta"},
@@ -224,15 +224,15 @@ export const blogPostsGear: BlogPost[] = [
     relatedPaths: [{"to": "/blog/que-llevar-ruta-larga-bici", "label": "Qué llevar en una ruta larga"}, {"to": "/blog/hidratacion-nutricion-ruta-bici", "label": "Hidratación y comida"}, {"to": "/crear-ruta-bicicleta", "label": "Crear ruta"}],
   },
   {
-    slug: "ranking-material-gravel-por-prioridad",
-    title: "Material para gravel: ranking de lo que más necesitas",
+    slug: "accesorios-repuestos-gravel",
+    title: "Accesorios y repuestos para gravel: 8 imprescindibles por prioridad",
     description:
-      "Ranking del material de gravel ordenado por prioridad para empezar: neumáticos, repuestos, bolsas y navegación, con enlaces a Amazon.",
+      "Accesorios y repuestos para gravel ordenados por prioridad: kit tubeless, bomba, multiherramienta, bolsas y navegación, con enlaces a Amazon.",
     date: '2026-12-22',
     readMinutes: 5,
     tags: ["Gravel", "Equipamiento"],
-    socialHook: "Material de gravel: qué priorizar (ranking)",
-    socialCaption: "Material de gravel: qué priorizar (ranking)\npedalmap.es/blog/ranking-material-gravel-por-prioridad\n#ciclismo #pedalmap",
+    socialHook: "Accesorios y repuestos para gravel: los 8 imprescindibles",
+    socialCaption: "Accesorios y repuestos para gravel: los 8 imprescindibles\npedalmap.es/blog/accesorios-repuestos-gravel\n#ciclismo #pedalmap",
     lead:
       "El gravel pide algo más de autonomía que la carretera: pistas, tramos sin cobertura y más pinchazos posibles. Este ranking pone primero lo que **más evita problemas** en ruta.",
     primaryCta: {"to": "/route-planner", "label": "Preparar la ruta"},
@@ -258,15 +258,15 @@ export const blogPostsGear: BlogPost[] = [
     relatedPaths: [{"to": "/blog/material-gravel-primera-ruta", "label": "Material para tu primera ruta de gravel"}, {"to": "/blog/planificar-ruta-gravel-espana", "label": "Gravel en España"}, {"to": "/crear-ruta-bicicleta", "label": "Crear ruta"}],
   },
   {
-    slug: "ranking-comida-y-bebida-ruta-bici",
-    title: "Qué llevar para comer y beber en ruta: ranking por situación",
+    slug: "que-comer-y-beber-en-ruta-bici",
+    title: "Qué comer y beber en una ruta en bici: 7 opciones según la salida",
     description:
-      "Ranking de comida y bebida para salidas en bici según duración: de lo básico para rutas cortas a lo que añadir en salidas largas, con enlaces a Amazon.",
+      "Qué comer y beber en una ruta en bici: bidón, barritas, geles, isotónica y más, ordenado por utilidad, con enlaces a Amazon.",
     date: '2026-12-22',
     readMinutes: 5,
     tags: ["Nutrición", "Equipamiento"],
-    socialHook: "Comida y bebida en ruta: qué llevar según la salida",
-    socialCaption: "Comida y bebida en ruta: qué llevar según la salida\npedalmap.es/blog/ranking-comida-y-bebida-ruta-bici\n#ciclismo #pedalmap",
+    socialHook: "Qué comer y beber en una ruta en bici: 7 opciones",
+    socialCaption: "Qué comer y beber en una ruta en bici: 7 opciones\npedalmap.es/blog/que-comer-y-beber-en-ruta-bici\n#ciclismo #pedalmap",
     lead:
       "La comida que llevas depende de **cuánto dura la salida y cómo te sienta**. Este ranking ordena lo más práctico para llevar en el bolsillo o en el cuadro.",
     primaryCta: {"to": "/route-planner", "label": "Preparar la ruta"},
