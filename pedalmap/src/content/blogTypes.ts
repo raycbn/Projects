@@ -1,6 +1,6 @@
 export type RankingIconKey =
   | 'light' | 'tools' | 'pump' | 'gloves' | 'bottle' | 'phone' | 'lock' | 'thermal' | 'backpack'
-  | 'bar' | 'gel' | 'helmet' | 'jacket' | 'bag' | 'drink' | 'seed' | 'repair'
+  | 'bar' | 'gel' | 'helmet' | 'jacket' | 'bag' | 'drink' | 'seed' | 'repair' | 'rearlight' | 'glasses'
 
 export interface RankingItem {
   name: string

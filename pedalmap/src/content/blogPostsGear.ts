@@ -207,7 +207,7 @@ export const blogPostsGear: BlogPost[] = [
         type: 'ranking',
         items: [
           { name: "Casco homologado", why: "Es lo primero. Elige que ajuste bien y que esté homologado; cámbialo tras un golpe fuerte o cuando el fabricante lo indique.", query: "casco ciclismo homologado", icon: 'helmet' },
-          { name: "Luz trasera", why: "Te hace visible a los coches. Una trasera pequeña, recargable, es suficiente para empezar.", query: "luz trasera bicicleta recargable", icon: 'light' },
+          { name: "Luz trasera", why: "Te hace visible a los coches. Una trasera pequeña, recargable, es suficiente para empezar.", query: "luz trasera bicicleta recargable", icon: 'rearlight' },
           { name: "Luz delantera", why: "Imprescindible si pedaleas con poca luz. Mejor que tenga varios modos y batería suficiente para tu salida.", query: "luz delantera bicicleta recargable", icon: 'light' },
           { name: "Kit de pinchazos y desmontables", why: "El imprevisto más frecuente. Aprende a usarlo en casa antes de necesitarlo.", query: "kit pinchazos bicicleta desmontables parches", icon: 'repair' },
           { name: "Bomba portátil", why: "Para recuperar presión en ruta. Verifica la compatibilidad con tus válvulas.", query: "mini bomba bicicleta portatil", icon: 'pump' },

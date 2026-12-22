@@ -1,4 +1,5 @@
 import { absoluteUrl } from '@/lib/site'
+import { RANKINGS } from '@/content/rankingCatalog'
 
 export type HreflangLang = 'es' | 'ca' | 'pt' | 'fr' | 'en'
 
@@ -6,6 +7,15 @@ export interface HreflangEntry {
   lang: HreflangLang
   path: string
 }
+
+/** Cada ranking de producto es la misma guía en los cinco idiomas (el español vive en el blog). */
+const RANKING_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = RANKINGS.map((r) => [
+  { lang: 'es' as const, path: `/blog/${r.slugs.es}` },
+  { lang: 'en' as const, path: `/en/${r.slugs.en}` },
+  { lang: 'fr' as const, path: `/fr/${r.slugs.fr}` },
+  { lang: 'pt' as const, path: `/pt/${r.slugs.pt}` },
+  { lang: 'ca' as const, path: `/ca/${r.slugs.ca}` },
+])
 
 /**
  * Grupos de páginas que son la MISMA guía en distintos idiomas. Google exige que el
@@ -132,6 +142,7 @@ export const HREFLANG_GROUPS: ReadonlyArray<ReadonlyArray<HreflangEntry>> = [
     { lang: 'fr', path: '/fr/itineraires-gravel-espagne' },
     { lang: 'pt', path: '/pt/rotas-gravel-espanha' },
   ],
+  ...RANKING_GROUPS,
 ]
 
 export const LANGUAGE_LABELS: Record<HreflangLang, string> = {
