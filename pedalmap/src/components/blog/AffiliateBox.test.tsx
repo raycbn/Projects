@@ -19,11 +19,20 @@ const base: AffiliateOffer = {
 }
 
 describe('affiliateOffers', () => {
-  it('todas las ofertas del catálogo nacen desactivadas y sin url', () => {
+  it('las ofertas de Awin/HSN siguen desactivadas hasta tener enlace aprobado', () => {
     expect(AFFILIATE_OFFERS.length).toBeGreaterThan(0)
-    for (const o of AFFILIATE_OFFERS) {
+    for (const o of AFFILIATE_OFFERS.filter((x) => x.provider !== 'amazon')) {
       expect(o.enabled).toBe(false)
       expect(isAffiliateOfferActive(o)).toBe(false)
+    }
+  })
+
+  it('las ofertas activas de Amazon llevan el tag pedalmap-21 y https', () => {
+    const amazon = AFFILIATE_OFFERS.filter((x) => x.provider === 'amazon' && x.enabled)
+    expect(amazon.length).toBeGreaterThan(0)
+    for (const o of amazon) {
+      expect(isAffiliateOfferActive(o)).toBe(true)
+      expect(new URL(o.url!).searchParams.get('tag')).toBe('pedalmap-21')
     }
   })
 
@@ -43,9 +52,15 @@ describe('affiliateOffers', () => {
 })
 
 describe('AffiliateBox', () => {
-  it('no renderiza nada con el catálogo actual (todo desactivado)', () => {
-    const { container } = render(<AffiliateBox topics={['equipamiento', 'hidratacion']} slug="x" />)
+  it('no renderiza nada sin tema, y con el catálogo actual solo muestra Amazon con su frase', () => {
+    const { container, unmount } = render(<AffiliateBox slug="x" />)
     expect(container).toBeEmptyDOMElement()
+    unmount()
+    render(<AffiliateBox topics={['equipamiento', 'hidratacion']} slug="x" />)
+    const links = screen.getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    for (const a of links) expect(a.getAttribute('href')).toContain('tag=pedalmap-21')
+    expect(screen.getByText(/Como afiliado de Amazon, obtengo ingresos/)).toBeTruthy()
   })
 
   it('con una oferta activa muestra enlace sponsored, target blank y aviso', () => {
