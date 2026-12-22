@@ -52,9 +52,15 @@ describe('affiliateOffers', () => {
 })
 
 describe('AffiliateBox', () => {
-  it('no renderiza nada con el catálogo actual (todo desactivado)', () => {
-    const { container } = render(<AffiliateBox topics={['equipamiento', 'hidratacion']} slug="x" />)
+  it('no renderiza nada sin tema, y con el catálogo actual solo muestra Amazon con su frase', () => {
+    const { container, unmount } = render(<AffiliateBox slug="x" />)
     expect(container).toBeEmptyDOMElement()
+    unmount()
+    render(<AffiliateBox topics={['equipamiento', 'hidratacion']} slug="x" />)
+    const links = screen.getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    for (const a of links) expect(a.getAttribute('href')).toContain('tag=pedalmap-21')
+    expect(screen.getByText(/Como afiliado de Amazon, obtengo ingresos/)).toBeTruthy()
   })
 
   it('con una oferta activa muestra enlace sponsored, target blank y aviso', () => {
