@@ -1,4 +1,15 @@
-export type BlogBlock = { type: 'h2'; text: string } | { type: 'p'; text: string }
+export interface RankingItem {
+  name: string
+  /** Por qué ocupa ese puesto: criterio práctico, sin precios ni promesas. */
+  why: string
+  /** Búsqueda en amazon.es (el enlace lleva el tag de afiliado). */
+  query: string
+}
+
+export type BlogBlock =
+  | { type: 'h2'; text: string }
+  | { type: 'p'; text: string }
+  | { type: 'ranking'; items: RankingItem[] }
 
 export interface BlogPost {
   slug: string

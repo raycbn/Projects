@@ -929,6 +929,7 @@ export function postPlainParagraphs(post: BlogPost): string[] {
   const out = [post.lead.replace(/\*\*/g, '')]
   for (const b of post.blocks) {
     if (b.type === 'h2') out.push(b.text)
+    else if (b.type === 'ranking') b.items.forEach((it, i) => out.push(`${i + 1}. ${it.name}: ${it.why}`))
     else out.push(b.text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*/g, ''))
   }
   return out

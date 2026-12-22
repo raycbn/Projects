@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { RichText } from '@/components/blog/RichText'
+import { RankingList } from '@/components/blog/RankingList'
 import { AffiliateBox } from '@/components/blog/AffiliateBox'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useJsonLd } from '@/hooks/useJsonLd'
@@ -79,6 +80,8 @@ export function BlogPostPage() {
             >
               {block.text}
             </h2>
+          ) : block.type === 'ranking' ? (
+            <RankingList key={`r-${i}`} items={block.items} slug={post.slug} />
           ) : (
             <p key={`p-${i}-${block.text.slice(0, 24)}`}>
               <RichText text={block.text} />
