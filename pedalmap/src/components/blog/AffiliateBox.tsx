@@ -1,4 +1,4 @@
-import { AFFILIATE_OFFERS, getActiveAffiliateOffers, type AffiliateOffer } from '@/content/affiliateOffers'
+import { AFFILIATE_OFFERS, AMAZON_ASSOCIATE_DISCLOSURE, getActiveAffiliateOffers, type AffiliateOffer } from '@/content/affiliateOffers'
 
 /** Enlaces de afiliado al final de una guía. No renderiza nada si no hay ofertas activas. */
 export function AffiliateBox({
@@ -38,6 +38,7 @@ export function AffiliateBox({
       <p className="mt-3 text-xs text-[var(--color-stone)]">
         Son enlaces de afiliado: si compras a través de ellos, PedalMap puede recibir una comisión sin coste
         extra para ti. La guía no cambia por ello.
+        {offers.some((o) => o.provider === 'amazon') ? ` ${AMAZON_ASSOCIATE_DISCLOSURE}` : ''}
       </p>
     </aside>
   )

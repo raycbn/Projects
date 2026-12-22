@@ -61,4 +61,19 @@ describe('AffiliateBox', () => {
     const { container } = render(<AffiliateBox topics={['gravel']} slug="guia" catalog={[base]} />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('muestra la frase obligatoria de Amazon solo con ofertas de Amazon', () => {
+    const amazon: AffiliateOffer = {
+      ...base,
+      id: 'a1',
+      provider: 'amazon',
+      network: 'amazon',
+      url: 'https://www.amazon.es/s?k=x&tag=pedalmap-21',
+    }
+    const { unmount } = render(<AffiliateBox topics={['equipamiento']} slug="x" catalog={[amazon]} />)
+    expect(screen.getByText(/Como afiliado de Amazon, obtengo ingresos/)).toBeTruthy()
+    unmount()
+    render(<AffiliateBox topics={['equipamiento']} slug="x" catalog={[base]} />)
+    expect(screen.queryByText(/Como afiliado de Amazon/)).toBeNull()
+  })
 })

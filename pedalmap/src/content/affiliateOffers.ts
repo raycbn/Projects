@@ -53,7 +53,29 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     topics: ['hidratacion'],
     enabled: false,
   },
+  {
+    id: 'aff-amazon-ciclismo',
+    provider: 'amazon',
+    network: 'amazon',
+    label: 'Material de ciclismo en Amazon',
+    topics: ['equipamiento', 'gravel'],
+    url: 'https://www.amazon.es/s?k=material+ciclismo&tag=pedalmap-21',
+    enabled: false,
+  },
+  {
+    id: 'aff-amazon-hidratacion',
+    provider: 'amazon',
+    network: 'amazon',
+    label: 'Geles y bebidas para ciclismo en Amazon',
+    topics: ['hidratacion'],
+    url: 'https://www.amazon.es/s?k=geles+energeticos+ciclismo&tag=pedalmap-21',
+    enabled: false,
+  },
 ]
+
+/** Frase obligatoria del programa de Afiliados de Amazon cuando se muestra un enlace suyo. */
+export const AMAZON_ASSOCIATE_DISCLOSURE =
+  'Como afiliado de Amazon, obtengo ingresos por las compras adscritas.'
 
 export function isAffiliateOfferActive(offer: AffiliateOffer): boolean {
   if (!offer.enabled || !offer.url) return false
