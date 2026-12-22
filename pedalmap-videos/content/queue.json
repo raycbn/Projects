@@ -48,7 +48,7 @@
    "voz": "Sadaltager x1,2 · gemini-2.5-flash-preview-tts desde AI Studio (navegador)"
   },
   {
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-30",
    "hora": "21:00",
    "tipo": "reel",
    "slug": "rueda-te-debe-30",
@@ -56,7 +56,7 @@
    "audiencia": "espana",
    "cuenta_youtube": "@pedalmap",
    "formato": "curiosidad",
-   "motivo": "16-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 6.º día seguido: 11–16-dic); sin GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts sin red (speech.platform.bing.com bloqueado por el proxy); Kokoro = otro timbre (no vale). El 16-dic se queda sin vídeo con voz; el guion (atemporal) pasa al miércoles 23-dic, libre. | 17-dic 03:23: tools/tts.py --check sigue en HTTP 403 (7.º día; GEMINI_API_KEY no llega a la sesión). Hoy no tocaba producir: el próximo día de vídeo (dom 20-dic) está a 3 días. | 18-dic 03:23: tools/tts.py --check sigue en HTTP 403 (8.º día; GEMINI_API_KEY no llega). Se mantiene para el 23-dic. | 19-dic 03:23: tools/tts.py --check sigue en HTTP 403 (9.º día). Se mantiene para el 23-dic. | 20-dic 11:30 (ejecución manual): tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (10.º día); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El lunes 21-dic (libre, a 1 día) se queda sin vídeo con voz. Se mantiene para el 23-dic. | 21-dic 03:23: tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (12.º día, 11–21-dic); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El miércoles 23-dic (a 2 días) toca este guion, que ya pasó A–D y G con el sistema de calidad (escrito el 14-dic, después del 11-dic): no hace falta rehacerlo. Sin voz no se produce. Si la producción del 22-dic tampoco tiene voz, el 23-dic queda sin vídeo con voz y el guion pasa al siguiente miércoles libre (30-dic).",
+   "motivo": "16-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 6.º día seguido: 11–16-dic); sin GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts sin red (speech.platform.bing.com bloqueado por el proxy); Kokoro = otro timbre (no vale). El 16-dic se queda sin vídeo con voz; el guion (atemporal) pasa al miércoles 23-dic, libre. | 17-dic 03:23: tools/tts.py --check sigue en HTTP 403 (7.º día; GEMINI_API_KEY no llega a la sesión). Hoy no tocaba producir: el próximo día de vídeo (dom 20-dic) está a 3 días. | 18-dic 03:23: tools/tts.py --check sigue en HTTP 403 (8.º día; GEMINI_API_KEY no llega). Se mantiene para el 23-dic. | 19-dic 03:23: tools/tts.py --check sigue en HTTP 403 (9.º día). Se mantiene para el 23-dic. | 20-dic 11:30 (ejecución manual): tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (10.º día); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El lunes 21-dic (libre, a 1 día) se queda sin vídeo con voz. Se mantiene para el 23-dic. | 21-dic 03:23: tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (12.º día, 11–21-dic); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El miércoles 23-dic (a 2 días) toca este guion, que ya pasó A–D y G con el sistema de calidad (escrito el 14-dic, después del 11-dic): no hace falta rehacerlo. Sin voz no se produce. Si la producción del 22-dic tampoco tiene voz, el 23-dic queda sin vídeo con voz y el guion pasa al siguiente miércoles libre (30-dic). | 22-dic 03:23: tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (13.º día, 11–22-dic); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías; el proxy rechaza texttospeech.googleapis.com y speech.platform.bing.com. No se produce. Pasa al miércoles 30-dic (libre). Si el usuario genera la voz hoy 22-dic en una sesión manual con la clave (como la Bola del Mundo el 21-dic), aún puede ir el 23-dic a las 21:00.",
    "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
    "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (A–D y versión sin sonido hechas; falta E sobre el MP4)",
    "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
@@ -67,11 +67,12 @@
     "tiktok",
     "youtube"
    ],
-   "video_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-23/rueda-te-debe-30-portada.jpg",
+   "video_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
    "duracion_objetivo_s": 50,
    "nota": "Guion atemporal: si el 16-dic pasa sin voz, vale para el siguiente miércoles libre (23-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar.",
-   "fecha_original": "2026-12-16"
+   "fecha_original": "2026-12-16",
+   "nota_reprogramacion": "22-dic 03:23: sin voz (403) → del 23 al miércoles 30-dic (mismo formato curiosidad)."
   },
   {
    "fecha": "2026-12-27",
