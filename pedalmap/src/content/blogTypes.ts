@@ -1,9 +1,15 @@
+export type RankingIconKey =
+  | 'light' | 'tools' | 'pump' | 'gloves' | 'bottle' | 'phone' | 'lock' | 'thermal' | 'backpack'
+  | 'bar' | 'gel' | 'helmet' | 'jacket' | 'bag' | 'drink' | 'seed' | 'repair'
+
 export interface RankingItem {
   name: string
   /** Por qué ocupa ese puesto: criterio práctico, sin precios ni promesas. */
   why: string
   /** Búsqueda en amazon.es (el enlace lleva el tag de afiliado). */
   query: string
+  /** Icono propio (SVG interno). Sin icono, solo se muestra el número. */
+  icon?: RankingIconKey
 }
 
 export type BlogBlock =
