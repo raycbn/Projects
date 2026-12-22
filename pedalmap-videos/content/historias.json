@@ -851,6 +851,69 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-23-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Nochebuena: ¿qué no falta en tu cena? 🦐 marisco / 🍖 cordero o cochinillo / 🐟 besugo al horno / 🍲 lo que haga la abuela · mañana lo quemamos rodando (fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «¿Regalo de último minuto? Que no lo parezca», hoy es Nochebuena; árbol + sobre «Para: mi ciclista»; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único; el código llega al momento, lo imprimes y esta noche bajo el árbol; fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 20:00 reto de Nochebuena (pista nº 1: más de 30 curvas de herradura, zigzag ilustrado con bandera; «3 pistas, A, B o C… te espero a las 8»)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "En Países Bajos hay más bicis que personas: ~23 millones de bicis, ~18 millones de habitantes, ≈1,3 por persona · ¿y tú cuántas tienes? 1️⃣/2️⃣/3️⃣+/🙈 (fondo rosa). Fuentes: dutchnews.nl (22,7 mill., 1,3 por persona) y unep.org",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "20:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel reto de Nochebuena «¿Adivinas qué puerto es?» (Mortirolo; portada) · ¿lo adivinas antes de la solución? (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-2015.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "22:00",
+   "tipo": "reaccion",
+   "tema": "¿Lo has acertado? ✅ a la primera / 🤔 dudé entre dos / ❌ ni de cerca + puntúa el reel 🔥/😐/😴, sin spoilers (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "22:45",
+   "tipo": "puntua_1_5",
+   "tema": "Puntúa tu 2026 en bici de 1 a 5 (1 más sofá que sillín … 5 de leyenda) y cuéntame tu mejor ruta del año (fondo menta; la fija de 21:30 pasa a 22:45 por la reacción de 22:00)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-24-2245.jpg"
   }
  ]
 }
