@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--cream);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 58px Baloo;padding:12px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.scene{position:absolute;inset:0;visibility:hidden}
+.tag{position:absolute;display:inline-block;font:900 50px Nunito;letter-spacing:2px;text-transform:uppercase;color:#fff;padding:12px 28px 8px;border-radius:16px;border:6px solid var(--ink)}
+.card{position:absolute;left:80px;width:920px;height:600px}
+.big{font:800 250px Baloo;line-height:.9;white-space:nowrap}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.opt{position:absolute;left:80px;right:80px;height:190px;border-radius:34px;border:7px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#fff;display:flex;align-items:center;gap:34px;padding:0 40px;font:800 96px Baloo}
+.opt b{display:inline-flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:26px;color:#fff;font:800 92px Baloo;padding-top:10px}
+#wm{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:800 36px Nunito;color:rgba(30,30,30,.55);z-index:9}
+svg text{font:900 34px Nunito;fill:#1E1E1E}
+</style></head><body>
+<div class="dots"></div>
+<div id="wm">pedalmap.es</div>
+
+<!-- s0: gancho -->
+<div class="scene" id="s0">
+ <div class="stk" id="st0" style="left:80px;top:250px;transform:rotate(-5deg)">Reto de Nochebuena 🎄</div>
+ <div class="h" id="q0" style="position:absolute;left:80px;right:60px;top:420px;font-size:150px;line-height:1.08">¿Adivinas qué <span style="background:var(--coral);color:#fff;padding:0 20px;border-radius:18px">puerto</span> es?</div>
+ <svg class="card" id="pf0" viewBox="0 0 920 600" style="top:960px">
+  <rect x="0" y="0" width="920" height="600" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+  <clipPath id="cp0"><rect id="cr0" x="0" y="0" width="0" height="600"/></clipPath><path id="a0" fill="#1E1E1E" opacity=".12" clip-path="url(#cp0)"/><path id="l0" fill="none" stroke="#1E1E1E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="qm"><circle cx="460" cy="250" r="95" fill="#FFD23F" stroke="#1E1E1E" stroke-width="7"/><text x="460" y="292" text-anchor="middle" style="font:800 140px Baloo">?</text></g>
+ </svg>
+ <div id="sub0" style="position:absolute;left:80px;right:80px;top:1610px;font:900 64px Nunito;text-align:center">3 pistas · 1 puerto 🕵️</div>
+</div>
+
+<!-- s1: pista 1 -->
+<div class="scene" id="s1">
+ <div class="tag" id="t1" style="left:80px;top:250px;background:var(--blue);transform:rotate(-3deg)">Pista 1 📏</div>
+ <div class="big" id="k1" style="position:absolute;left:70px;top:400px;color:var(--blue)">0 km</div>
+ <div id="g1" style="position:absolute;left:84px;top:640px;font:900 74px Nunito;line-height:1.15">de subida a <span class="mk">más del 10 %</span><br>de media 😵</div>
+ <svg class="card" id="pf1" viewBox="0 0 920 600" style="top:960px">
+  <rect x="0" y="0" width="920" height="600" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+  <clipPath id="cp1"><rect id="cr1" x="0" y="0" width="0" height="600"/></clipPath><path id="a1" fill="#2E7CF6" opacity=".25" clip-path="url(#cp1)"/><path id="l1" fill="none" stroke="#2E7CF6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40" y="565">0 km</text><text x="880" y="565" text-anchor="end">12 km</text>
+  <g id="lab1" opacity="0"><rect x="440" y="40" width="320" height="76" rx="18" fill="#FFD23F" stroke="#1E1E1E" stroke-width="5"/><text x="600" y="92" text-anchor="middle" style="font-size:42px">1.300 m ⬆️</text></g>
+  <g id="r1"><circle r="22" fill="#FFD23F" stroke="#1E1E1E" stroke-width="6"/><text y="-34" text-anchor="middle" style="font-size:52px">🚴</text></g>
+ </svg>
+</div>
+
+<!-- s2: pista 2 -->
+<div class="scene" id="s2">
+ <div class="tag" id="t2" style="left:80px;top:250px;background:var(--coral);transform:rotate(-3deg)">Pista 2 🐍</div>
+ <div class="h" id="h2" style="position:absolute;left:80px;right:60px;top:390px;font-size:130px">Más de <span id="n2" style="background:var(--yel);padding:0 20px;border-radius:18px">0</span> curvas</div>
+ <div id="g2" style="position:absolute;left:84px;top:680px;font:900 54px Nunito">de herradura, una encima de otra</div>
+ <svg class="card" id="zz" viewBox="0 0 920 760" style="top:860px;height:760px">
+  <rect x="0" y="0" width="920" height="760" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+  <path id="road" fill="none" stroke="#9AA3AE" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="roadc" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="18 18"/>
+  <g id="r2"><circle r="22" fill="#FFD23F" stroke="#1E1E1E" stroke-width="6"/><text y="-34" text-anchor="middle" style="font-size:52px">🚴</text></g>
+ </svg>
+</div>
+
+<!-- s3: pista 3 -->
+<div class="scene" id="s3">
+ <div class="tag" id="t3" style="left:80px;top:250px;background:#1E1E1E;transform:rotate(-3deg)">Pista 3 🏆</div>
+ <div class="h" id="h3" style="position:absolute;left:80px;right:60px;top:390px;font-size:108px;line-height:1.12">En la subida hay un <span style="background:var(--yel);padding:0 18px;border-radius:18px">monumento</span> a un escalador</div>
+ <svg id="mon" viewBox="0 0 600 560" style="position:absolute;left:240px;top:860px;width:600px;height:560px">
+  <ellipse cx="300" cy="520" rx="260" ry="26" fill="#1E1E1E" opacity=".12"/>
+  <rect x="170" y="250" width="260" height="270" rx="14" fill="#D9D3C7" stroke="#1E1E1E" stroke-width="7"/>
+  <rect x="140" y="230" width="320" height="40" rx="10" fill="#C9C1B2" stroke="#1E1E1E" stroke-width="7"/>
+  <rect x="205" y="330" width="190" height="90" rx="10" fill="#FFD23F" stroke="#1E1E1E" stroke-width="5"/>
+  <text x="300" y="390" text-anchor="middle" style="font:900 46px Nunito">🏔️ 🚴</text>
+  <text x="300" y="180" text-anchor="middle" style="font-size:170px">🚴</text>
+ </svg>
+ <div id="g3" style="position:absolute;left:80px;right:80px;top:1450px;font:900 58px Nunito;line-height:1.2">Y sale en el Giro <span class="mk">desde 1990</span> 🇮🇹</div>
+</div>
+
+<!-- s4: opciones -->
+<div class="scene" id="s4">
+ <div class="h" id="q4" style="position:absolute;left:80px;right:60px;top:300px;font-size:150px">¿Cuál es?</div>
+ <div class="opt" id="o1" style="top:560px"><b style="background:var(--blue)">A</b>Angliru 🇪🇸</div>
+ <div class="opt" id="o2" style="top:810px"><b style="background:var(--coral)">B</b>Mortirolo 🇮🇹</div>
+ <div class="opt" id="o3" style="top:1060px"><b style="background:#1E1E1E">C</b>Zoncolan 🇮🇹</div>
+ <div id="e4" style="position:absolute;left:80px;right:80px;top:1360px;font:900 84px Nunito">Comenta tu letra 👇</div>
+</div>
+
+<!-- s5: solución + bucle -->
+<div class="scene" id="s5">
+ <div class="stk" id="st5" style="left:80px;top:260px;transform:rotate(-4deg);background:#fff">Solución 👀</div>
+ <div class="h" id="h5" style="position:absolute;left:80px;right:60px;top:440px;font-size:140px;line-height:1.12">Era la <span style="background:var(--coral);color:#fff;padding:0 22px;border-radius:18px">B</span>: Mortirolo</div>
+ <div id="f5" style="position:absolute;left:80px;right:80px;top:830px;font:900 60px Nunito;line-height:1.3">📏 unos 12 km a más del 10 %<br>🐍 más de 30 curvas<br>🏆 el monumento es a Pantani</div>
+ <div id="e5" style="position:absolute;left:80px;right:80px;top:1220px;font:900 64px Nunito;line-height:1.15">Mira el perfil de <span class="mk">tu puerto</span> en pedalmap.es 👀</div>
+ <div class="stk" id="st6" style="left:200px;top:1490px;transform:rotate(3deg)">¿Adivinas el siguiente? 🤔</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const T=[0,2.4,4.7,7.0,9.4,11.8,14.0];
+const BG=['var(--cream)','var(--sky)','var(--pink)','var(--mint)','var(--yel)','var(--sky)'];
+// perfil ilustrativo del Mortirolo desde Mazzo (totales reales aprox.: ~12 km, ~1.300 m; tramo más duro hacia el km 4–8)
+function prof(G,len,gain){let h=0,p=[[0,0]];G.forEach((g,i)=>{h+=g;p.push([(i+1)*len/G.length,h])});const s=gain/h;return p.map(([x,y])=>[x,y*s])}
+const P=prof([7,10,11,12,13,12,13,12,11,10,9,7],12,1300);
+function draw(lineId,areaId,P,X,Y){const pts=P.map(([x,y])=>[X(x),Y(y)]);const d='M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L');
+ $(lineId).setAttribute('d',d);if(areaId)$(areaId).setAttribute('d',d+` L${pts.at(-1)[0]} 520 L${pts[0][0]} 520Z`);const L=$(lineId).getTotalLength();$(lineId).style.strokeDasharray=L;return L}
+const L0=draw('l0','a0',P,x=>40+x/12*840,y=>520-y/1300*440);
+const L1=draw('l1','a1',P,x=>40+x/12*840,y=>520-y/1300*440);
+// carretera en zigzag (8 lazos visibles, ilustrativa)
+(function(){let d='M120 700',y=700;for(let i=0;i<8;i++){const x1=i%2?120:800;y-=78;d+=` L${x1} ${y+26} Q${i%2?60:860} ${y} ${x1} ${y-26}`;y-=0}
+ $('road').setAttribute('d',d);$('roadc').setAttribute('d',d)})();
+const LR=$('road').getTotalLength();$('road').style.strokeDasharray=LR;
+const fmt=n=>String(Math.round(n));
+function grow(line,L,rider,g,clip){line.style.strokeDashoffset=L*(1-g);const pt=line.getPointAtLength(Math.max(.01,L*g));if(clip)$(clip).setAttribute('width',pt.x);if(rider)$(rider).setAttribute('transform',`translate(${pt.x},${pt.y})`)}
+window.render=t=>{
+ let s=T.findIndex((x,i)=>t>=x&&t<T[i+1]);if(s<0)s=5;
+ for(let i=0;i<6;i++)$('s'+i).style.visibility=i===s?'visible':'hidden';
+ document.body.style.background=BG[s];const lt=t-T[s];
+ if(s===0){
+  $('st0').style.transform=`rotate(-5deg) scale(${back(lt/0.3)})`;
+  $('q0').style.opacity=ease(lt/0.15);$('q0').style.transform=`translateY(${(1-ease(lt/0.3))*-80}px)`;
+  $('pf0').style.transform=`translateY(${(1-ease((lt-0.1)/0.4))*500}px) rotate(${-1+0.5*lt}deg)`;
+  grow($('l0'),L0,null,ease((lt-0.25)/1.2),'cr0');$('a0').style.opacity=.12*ease((lt-0.3)/0.5);
+  $('qm').style.transform=`translate(460px,250px) scale(${back((lt-1.0)/0.4)}) rotate(${Math.sin(lt*6)*6}deg) translate(-460px,-250px)`;
+  $('sub0').style.opacity=ease((lt-1.2)/0.3);
+ } else if(s===1){
+  $('t1').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('k1').textContent=fmt(12*ease((lt-0.1)/0.7))+' km';$('k1').style.transform=`scale(${back((lt-0.1)/0.4)})`;$('k1').style.transformOrigin='left center';
+  $('g1').style.opacity=ease((lt-0.5)/0.3);
+  $('pf1').style.transform=`translateY(${(1-ease(lt/0.35))*500}px) scale(${1+0.02*lt})`;
+  grow($('l1'),L1,'r1',ease((lt-0.25)/1.8),'cr1');$('a1').style.opacity=.25*ease((lt-0.3)/0.5);
+  $('lab1').setAttribute('opacity',ease((lt-1.5)/0.3));
+ } else if(s===2){
+  $('t2').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('h2').style.opacity=ease((lt-0.05)/0.2);
+  $('n2').textContent=fmt(30*ease((lt-0.15)/1.3));
+  $('g2').style.opacity=ease((lt-0.6)/0.3);
+  $('zz').style.transform=`translateY(${(1-ease(lt/0.35))*500}px) rotate(${1-0.5*lt}deg)`;
+  const g=ease((lt-0.15)/1.9);$('road').style.strokeDashoffset=LR*(1-g);$('roadc').style.opacity=g>0.98?1:0;
+  const pt=$('road').getPointAtLength(Math.max(.01,LR*g));$('r2').setAttribute('transform',`translate(${pt.x},${pt.y})`);
+ } else if(s===3){
+  $('t3').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('h3').style.opacity=ease((lt-0.05)/0.25);
+  $('mon').style.transform=`translateY(${(1-back((lt-0.3)/0.5))*600}px) scale(${1+0.03*lt})`;
+  $('g3').style.opacity=ease((lt-1.1)/0.3);$('g3').style.transform=`translateY(${(1-ease((lt-1.1)/0.3))*50}px)`;
+ } else if(s===4){
+  $('q4').style.transform=`scale(${back(lt/0.35)})`;$('q4').style.transformOrigin='left center';
+  ['o1','o2','o3'].forEach((id,i)=>{$(id).style.transform=`translateX(${(1-back((lt-0.2-0.22*i)/0.4))*(i%2?1100:-1100)}px) rotate(${(i-1)*1.2}deg)`});
+  $('e4').style.opacity=ease((lt-1.0)/0.3);$('e4').style.transform=`scale(${1+0.04*Math.sin(lt*8)*cl((lt-1.0)/0.3)})`;
+ } else {
+  $('st5').style.transform=`rotate(-4deg) scale(${back(lt/0.3)})`;
+  $('h5').style.transform=`scale(${back((lt-0.1)/0.4)})`;$('h5').style.transformOrigin='left center';
+  $('f5').style.opacity=ease((lt-0.5)/0.3);
+  $('e5').style.opacity=ease((lt-0.9)/0.3);
+  $('st6').style.transform=`rotate(3deg) scale(${back((lt-1.4)/0.35)})`;
+ }
+};
+render(0);
+</script></body></html>
