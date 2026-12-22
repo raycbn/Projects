@@ -283,7 +283,13 @@ const pages: PageSpec[] = [
     heading: post.title,
     paragraphs: [
       post.lead,
-      ...post.blocks.map((b) => (b.type === 'h2' ? `## ${b.text}` : b.text)),
+      ...post.blocks.map((b) =>
+        b.type === 'h2'
+          ? `## ${b.text}`
+          : b.type === 'ranking'
+            ? b.items.map((it, i) => `${i + 1}. ${it.name}: ${it.why}`).join(' ')
+            : b.text,
+      ),
     ],
     related: post.relatedPaths,
     ctaHtml: `<p><a href="${post.primaryCta.to}">${escapeHtml(post.primaryCta.label)}</a>${

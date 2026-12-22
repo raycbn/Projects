@@ -93,3 +93,10 @@ export function getActiveAffiliateOffers(
   if (!topics || topics.length === 0) return []
   return offers.filter((o) => isAffiliateOfferActive(o) && o.topics.some((t) => topics.includes(t)))
 }
+
+export const AMAZON_TAG = 'pedalmap-21'
+
+/** Enlace de búsqueda en amazon.es con el tag de afiliado (por tipo de producto, no por marca). */
+export function amazonSearchUrl(query: string): string {
+  return `https://www.amazon.es/s?${new URLSearchParams({ k: query, tag: AMAZON_TAG }).toString()}`
+}
