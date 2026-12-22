@@ -15,6 +15,12 @@
     ],
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      { "source": "/blog/ranking-regalos-ciclistas-reyes", "destination": "/blog/regalos-para-ciclistas", "type": 301 },
+      { "source": "/blog/ranking-accesorios-imprescindibles-bici", "destination": "/blog/accesorios-bicicleta-imprescindibles", "type": 301 },
+      { "source": "/blog/ranking-material-gravel-por-prioridad", "destination": "/blog/accesorios-repuestos-gravel", "type": 301 },
+      { "source": "/blog/ranking-comida-y-bebida-ruta-bici", "destination": "/blog/que-comer-y-beber-en-ruta-bici", "type": 301 }
+    ],
     "rewrites": [
       {
         "source": "**",
