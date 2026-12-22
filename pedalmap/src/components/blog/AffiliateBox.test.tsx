@@ -19,11 +19,20 @@ const base: AffiliateOffer = {
 }
 
 describe('affiliateOffers', () => {
-  it('todas las ofertas del catálogo nacen desactivadas y sin url', () => {
+  it('las ofertas de Awin/HSN siguen desactivadas hasta tener enlace aprobado', () => {
     expect(AFFILIATE_OFFERS.length).toBeGreaterThan(0)
-    for (const o of AFFILIATE_OFFERS) {
+    for (const o of AFFILIATE_OFFERS.filter((x) => x.provider !== 'amazon')) {
       expect(o.enabled).toBe(false)
       expect(isAffiliateOfferActive(o)).toBe(false)
+    }
+  })
+
+  it('las ofertas activas de Amazon llevan el tag pedalmap-21 y https', () => {
+    const amazon = AFFILIATE_OFFERS.filter((x) => x.provider === 'amazon' && x.enabled)
+    expect(amazon.length).toBeGreaterThan(0)
+    for (const o of amazon) {
+      expect(isAffiliateOfferActive(o)).toBe(true)
+      expect(new URL(o.url!).searchParams.get('tag')).toBe('pedalmap-21')
     }
   })
 

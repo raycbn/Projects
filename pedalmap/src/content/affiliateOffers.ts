@@ -60,7 +60,7 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     label: 'Material de ciclismo en Amazon',
     topics: ['equipamiento', 'gravel'],
     url: 'https://www.amazon.es/s?k=material+ciclismo&tag=pedalmap-21',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'aff-amazon-hidratacion',
@@ -69,7 +69,7 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     label: 'Geles y bebidas para ciclismo en Amazon',
     topics: ['hidratacion'],
     url: 'https://www.amazon.es/s?k=geles+energeticos+ciclismo&tag=pedalmap-21',
-    enabled: false,
+    enabled: true,
   },
 ]
 
