@@ -12,3 +12,10 @@ describe('RankingList', () => {
     expect(screen.getByText(/Como afiliado de Amazon, obtengo ingresos por las compras adscritas/)).toBeInTheDocument()
   })
 })
+
+describe('RankingList iconos', () => {
+  it('pinta un icono SVG decorativo cuando el puesto lo tiene', () => {
+    const { container } = render(<RankingList slug="x" items={[{ name: 'Luces', why: 'a', query: 'luces', icon: 'light' }]} />)
+    expect(container.querySelectorAll('svg[aria-hidden="true"]').length).toBe(1)
+  })
+})
