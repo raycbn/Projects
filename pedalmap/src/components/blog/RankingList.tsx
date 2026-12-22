@@ -12,7 +12,7 @@ export function RankingList({ items, slug }: { items: RankingItem[]; slug: strin
             <div className="relative shrink-0">
               <span
                 aria-hidden="true"
-                className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--color-mist)_65%,white)] text-[var(--color-forest)] ring-1 ring-[var(--color-fog)]"
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[color-mix(in_oklab,var(--color-mist)_65%,white)] text-[var(--color-forest)] ring-1 ring-[var(--color-fog)]"
               >
                 {item.icon ? <RankingIcon name={item.icon} /> : null}
               </span>
