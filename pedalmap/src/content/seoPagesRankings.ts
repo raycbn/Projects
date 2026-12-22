@@ -43,7 +43,7 @@ export const seoPagesRankings: SeoPageContent[] = LANGS.flatMap((lang) =>
       title: m.title,
       description: m.description,
       heading: m.heading,
-      body: m.intro,
+      body: m.intro.map((t) => t.replace(/\*\*/g, '')),
       ranking: rankingItems(r.items, lang),
       closing: m.closing,
       faqs: [FAQ[lang]],
