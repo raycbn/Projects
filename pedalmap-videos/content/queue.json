@@ -52,13 +52,12 @@
    "hora": "21:00",
    "tipo": "reel",
    "slug": "rueda-te-debe-30",
-   "estado": "guion_listo_sin_voz",
+   "estado": "listo_para_publer",
    "audiencia": "espana",
    "cuenta_youtube": "@pedalmap",
    "formato": "curiosidad",
-   "motivo": "16-dic 03:23: tools/tts.py --check -> HTTP 403 otra vez (GEMINI_API_KEY no llega a la sesión de producción, 6.º día seguido: 11–16-dic); sin GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY ni AZURE_SPEECH_KEY; edge-tts sin red (speech.platform.bing.com bloqueado por el proxy); Kokoro = otro timbre (no vale). El 16-dic se queda sin vídeo con voz; el guion (atemporal) pasa al miércoles 23-dic, libre. | 17-dic 03:23: tools/tts.py --check sigue en HTTP 403 (7.º día; GEMINI_API_KEY no llega a la sesión). Hoy no tocaba producir: el próximo día de vídeo (dom 20-dic) está a 3 días. | 18-dic 03:23: tools/tts.py --check sigue en HTTP 403 (8.º día; GEMINI_API_KEY no llega). Se mantiene para el 23-dic. | 19-dic 03:23: tools/tts.py --check sigue en HTTP 403 (9.º día). Se mantiene para el 23-dic. | 20-dic 11:30 (ejecución manual): tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (10.º día); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El lunes 21-dic (libre, a 1 día) se queda sin vídeo con voz. Se mantiene para el 23-dic. | 21-dic 03:23: tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (12.º día, 11–21-dic); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías en la sesión. El miércoles 23-dic (a 2 días) toca este guion, que ya pasó A–D y G con el sistema de calidad (escrito el 14-dic, después del 11-dic): no hace falta rehacerlo. Sin voz no se produce. Si la producción del 22-dic tampoco tiene voz, el 23-dic queda sin vídeo con voz y el guion pasa al siguiente miércoles libre (30-dic). | 22-dic 03:23: tools/tts.py --check sigue en HTTP 403 PERMISSION_DENIED (13.º día, 11–22-dic); GEMINI_API_KEY, GEMINI_API_KEY_2, GOOGLE_TTS_API_KEY y AZURE_SPEECH_KEY vacías; el proxy rechaza texttospeech.googleapis.com y speech.platform.bing.com. No se produce. Pasa al miércoles 30-dic (libre). Si el usuario genera la voz hoy 22-dic en una sesión manual con la clave (como la Bola del Mundo el 21-dic), aún puede ir el 23-dic a las 21:00.",
    "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
-   "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (A–D y versión sin sonido hechas; falta E sobre el MP4)",
+   "auditoria": "content/auditorias/2026-12-16_rueda-te-debe-30.md (media 8,0)",
    "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
    "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
    "ia": true,
@@ -72,7 +71,14 @@
    "duracion_objetivo_s": 50,
    "nota": "Guion atemporal: si el 16-dic pasa sin voz, vale para el siguiente miércoles libre (23-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien produce la voz (AI Studio u otra sesión con GEMINI_API_KEY), hacer arte + render + autoauditoría E y pasarlo a listo_para_programar.",
    "fecha_original": "2026-12-16",
-   "nota_reprogramacion": "22-dic 03:23: sin voz (403) → del 23 al miércoles 30-dic (mismo formato curiosidad)."
+   "nota_reprogramacion": "22-dic 03:23: sin voz (403) → del 23 al miércoles 30-dic (mismo formato curiosidad).",
+   "duracion_s": 43,
+   "destino": "publer",
+   "instagram": "Tu amigo que nunca da un relevo te debe un 30 % 😏\nEn una simulación de un pelotón de 121 ciclistas, los de en medio notaban solo un 5–7 % del aire. Y el que tira también gana algo: un 2–3 % gracias al de detrás.\nMándaselo al que se pasa la salida a tu rueda.\n¿Tú qué eres? A 💪 tiro yo / B a rueda\nMira dónde te da el viento de cara en tu ruta en pedalmap.es (link en la bio)\n#ciclismo #grupeta #ciclismoderuta #sabiasque #curiosidades",
+   "tiktok": "El que va a tu rueda se ahorra hasta un 30 %… y tú también ganas algo. ¿A (tiras) o B (a rueda)? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
+   "tiktok_title": "Ir a rueda: quién le debe qué a quién 😏",
+   "youtube_title": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
+   "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades"
   },
   {
    "fecha": "2026-12-27",
@@ -80,13 +86,12 @@
    "hora": "21:00",
    "tipo": "reel",
    "slug": "stelvio-cima-coppi",
-   "estado": "guion_listo_sin_voz",
+   "estado": "listo_para_publer",
    "audiencia": "espana",
    "cuenta_youtube": "@pedalmap",
    "formato": "puerto",
-   "motivo": "18-dic 03:23: tools/tts.py --check -> HTTP 403 (GEMINI_API_KEY no llega a la sesión de producción, 8.º día: 11–18-dic); sin claves de reserva; Kokoro = otro timbre (no vale). Guion pasado por A–D + versión sin sonido. | 19-dic 03:23: tools/tts.py --check sigue en HTTP 403 (9.º día, 11–19-dic): GEMINI_API_KEY no llega a la sesión; el proxy de la nube rechaza texttospeech.googleapis.com (Chirp 3 HD) y speech.platform.bing.com (edge-tts); Kokoro = otro timbre. No se produce. Si la tarea de producción del 20-dic tampoco tiene voz, pasa al domingo 27-dic (libre). | 20-dic 11:30 (manual): TTS sigue en 403; se mantiene para el 27-dic. | 21-dic 03:23: TTS sigue en 403 (12.º día); se mantiene para el 27-dic.",
    "borrador": "content/borradores/2026-12-20_stelvio-cima-coppi.md",
-   "auditoria": "content/auditorias/2026-12-20_stelvio-cima-coppi.md (A–D, G y versión sin sonido hechas; falta E sobre el MP4)",
+   "auditoria": "content/auditorias/2026-12-20_stelvio-cima-coppi.md (media 8,0)",
    "titulo": "El punto más alto del Giro tiene nombre de persona",
    "titulo_youtube": "Por qué la cima más alta del Giro se llama Cima Coppi | Puertos con historia",
    "ia": true,
@@ -95,10 +100,17 @@
     "tiktok",
     "youtube"
    ],
-   "video_url": "https://pedalmap.es/social/2026-12-20/stelvio-cima-coppi.mp4",
-   "cover_url": "https://pedalmap.es/social/2026-12-20/stelvio-cima-coppi-portada.jpg",
+   "video_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi-portada.jpg",
    "duracion_objetivo_s": 50,
-   "nota": "Guion atemporal: si el 20-dic pasa sin voz, vale para el siguiente domingo libre (27-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien genera la voz (AI Studio u otra sesión con GEMINI_API_KEY): arte + render + autoauditoría E y pasarlo a listo_para_programar."
+   "nota": "Guion atemporal: si el 20-dic pasa sin voz, vale para el siguiente domingo libre (27-dic). Textos de IG, TikTok y YouTube en el borrador. Si alguien genera la voz (AI Studio u otra sesión con GEMINI_API_KEY): arte + render + autoauditoría E y pasarlo a listo_para_programar.",
+   "duracion_s": 41,
+   "destino": "publer",
+   "instagram": "El punto más alto del Giro tiene nombre de persona 🏔️\nEn 1953, Coppi iba a casi 2 minutos del líder a un día del final… y en la primera subida del Giro al Stelvio le dio la vuelta a la carrera. Desde 1965 la cima más alta de cada Giro se llama «Cima Coppi».\nMándaselo al de tu grupeta que siempre dice «vamos sobrados».\n¿Tú lo subirías? 🚴 Lo subo / 😅 Ni loco\nMete tu ruta en pedalmap.es (link en la bio) y dime cuál es tu Cima Coppi.\n#ciclismo #stelvio #giroditalia #puertos #historiadelciclismo",
+   "tiktok": "Por qué el techo del Giro se llama Cima Coppi: lo que pasó en el Stelvio en 1953 🏔️ ¿Cuál es la tuya? Míralo en pedalmap.es (link en la bio) #ciclismo #stelvio #giro #puertos",
+   "tiktok_title": "Stelvio: la cima con nombre de persona",
+   "youtube_title": "Por qué la cima más alta del Giro se llama Cima Coppi | Puertos con historia",
+   "youtube_description": "El Stelvio (2.757 m) entró en el Giro en 1953: Coppi iba a casi dos minutos de Koblet a un día del final, atacó en la subida y ganó la carrera. Desde 1965 el punto más alto de cada Giro se llama Cima Coppi. Desde Prato: 48 curvas, unos 24 km y más de 1.800 m de desnivel. Planifica tu ruta en https://pedalmap.es #ciclismo #stelvio #giroditalia"
   }
  ],
  "variacion": {
@@ -330,10 +342,10 @@
    "slug": "reto-adivina-mortirolo",
    "audiencia": "espana",
    "titulo": "Reto de Nochebuena: ¿adivinas qué puerto es? (Mortirolo)",
-   "video_url": "https://pedalmap.es/social/2026-12-24/reto-adivina-mortirolo.mp4",
+   "video_url": "https://pedalmap.es/social/2026-12-24/reto-adivina-mortirolo-voz.mp4",
    "cover_url": "https://pedalmap.es/social/2026-12-24/reto-adivina-mortirolo-portada.jpg",
-   "duracion_s": 14,
-   "ia": false,
+   "duracion_s": 17,
+   "ia": true,
    "redes": [
     "instagram",
     "tiktok",
@@ -347,7 +359,8 @@
    "tiktok_title": "¿A, B o C? Adivina el puerto en 3 pistas 🤔",
    "youtube_title": "¿Adivinas qué puerto es? 3 pistas de un puerto del Giro 🚴",
    "programado": "2026-12-22",
-   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Reto del jueves; Italia (cuenta como pieza de fuera de España)."
+   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Reto del jueves; Italia (cuenta como pieza de fuera de España).",
+   "nota_voz": "22-dic: versión con voz montada y publicada en pedalmap.es. En Publer sigue la versión SIN voz; falta sustituir el vídeo."
   }
  ]
 }

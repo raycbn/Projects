@@ -144,3 +144,21 @@ los fotogramas sin render; no está listo para programar.
 - Como estaba previsto, el Stelvio pasa al **domingo 27-dic, 21:00** (mismo formato «Puertos con historia»); el guion
   (A–D, G y versión sin sonido) no cambia. rueda-te-debe-30 sigue para el miércoles 23-dic.
 - Lunes 21-dic (historias del ciclismo): sin pieza; no se escribe un tercer borrador sin voz con dos en cola.
+
+
+## E. Autoauditoría (22-dic, sobre el MP4 final de 40,6 s)
+Voz: AI Studio, Gemini 2.5 Flash TTS, Sadaltager, a 1,2x (grabada a mano; no se llamó al TTS). Voz comprobada por transcripción automática del MP4 final, no de oído. La grabación coincide con el guion. −14,4 LUFS. «Paredes de nieve»: segunda fuente encontrada (italia.it), se mantiene. Fotogramas revisados.
+
+| Criterio | Nota |
+|---|---|
+| Gancho | 8 |
+| Claridad | 8 |
+| Originalidad | 8 |
+| Retención | 8 |
+| Utilidad / emoción | 8 |
+| Credibilidad | 8 |
+| Compartidos | 8 |
+| Guardados | 7 |
+| Plataforma | 8 |
+| Voz y audio | 8 |
+**Media: 7,9** · programable. Debilidad: ilustración sencilla y algún tramo de 3 s con poco movimiento.

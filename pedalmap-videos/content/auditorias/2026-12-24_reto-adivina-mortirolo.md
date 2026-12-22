@@ -67,3 +67,7 @@ plano 3 y de la solución, etiqueta 1.300 m sin tapar al ciclista, verde de la m
 Fuentes: climbfinder.com (Mortirolo – Mazzo di Valtellina), pjammcycling.com (Passo Mortirolo – Mazzo di Valtellina),
 cyclingnews.com («Passo del Mortirolo – why the jewel of the Giro…» y «Summit of fearsome Mortirolo climb renamed after Marco Pantani»),
 bormio.eu (Mortirolo pass from Mazzo di Valtellina).
+
+
+## Versión con voz (22-dic)
+17,2 s, escenas ajustadas a la narración, música por debajo de la voz, −14 LUFS. Voz: AI Studio, Gemini 2.5 Flash TTS, Sadaltager, a 1,2x (grabada a mano; no se llamó al TTS). Voz comprobada por transcripción automática del MP4 final, no de oído. La grabación coincide con el texto de `content/voz/LEEME.md`. Lleva etiqueta IA. Archivo: `reto-adivina-mortirolo-voz.mp4`. No se ha repetido la puntuación completa.

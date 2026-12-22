@@ -1,6 +1,6 @@
 # Domingo 27-dic-2026 (antes 20-dic, movido por falta de voz) · 21:00 · Puertos con historia nº 4: el Stelvio y por qué el techo del Giro tiene nombre de persona
 
-Estado: `guion_listo_sin_voz` (18-dic, tarea de producción). `tools/tts.py --check` → HTTP 403 «Permission denied on the
+Estado: `listo_para_publer` (22-dic: voz grabada en AI Studio, vídeo montado para el 27-dic; lo de abajo es el historial). Antes: `guion_listo_sin_voz` (18-dic, tarea de producción). `tools/tts.py --check` → HTTP 403 «Permission denied on the
 service»: GEMINI_API_KEY no llega a esta sesión (8.º día seguido, 11–18-dic) y no hay claves de reserva. No se
 produce con Kokoro (otro timbre: «Voz y audio» < 7).
 Si alguien genera la voz (AI Studio, como el 11 y el 13-dic, u otra sesión con la clave), producir ESTE el 19 o el 20-dic;

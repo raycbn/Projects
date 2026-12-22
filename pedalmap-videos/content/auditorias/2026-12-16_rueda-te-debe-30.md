@@ -113,3 +113,21 @@ Utilidad 8 · Credibilidad 8 · Compartidos 9 · Guardados 7 · Plataforma 8 · 
 - ScienceDaily (2018): https://www.sciencedaily.com/releases/2018/07/180711105539.htm
 - Ficha del artículo: https://research.tue.nl/nl/publications/aerodynamic-drag-in-cycling-pelotons-new-insights-by-cfd-simulati/
 - Cycling Weekly (Swiss Side, distancias de rebufo; contexto): https://cyclingweekly.com/news/product-news/close-need-benefit-drafting-349941
+
+
+## E. Autoauditoría (22-dic, sobre el MP4 final de 43 s)
+Voz: AI Studio, Gemini 2.5 Flash TTS, Sadaltager, a 1,2x (grabada a mano; no se llamó al TTS). Voz comprobada por transcripción automática del MP4 final, no de oído. La grabación coincide con el guion. −13,9 LUFS. Fotogramas revisados. Sale el miércoles 30-dic.
+
+| Criterio | Nota |
+|---|---|
+| Gancho | 9 |
+| Claridad | 8 |
+| Originalidad | 8 |
+| Retención | 8 |
+| Utilidad / emoción | 8 |
+| Credibilidad | 8 |
+| Compartidos | 8 |
+| Guardados | 7 |
+| Plataforma | 8 |
+| Voz y audio | 8 |
+**Media: 8,0** · programable. Debilidad: varios planos repiten la pareja de ciclistas.
