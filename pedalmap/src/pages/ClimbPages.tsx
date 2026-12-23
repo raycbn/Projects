@@ -8,6 +8,7 @@ import { useJsonLd } from '@/hooks/useJsonLd'
 import { buildFuelUrl, isFuelEmbeddedApp } from '@/lib/fuel'
 import {
   CLIMB_ATTRIBUTION,
+  OSM_VERIFIED_TOPS,
   averageGrade,
   climbBySlug,
   climbFuelContext,
@@ -214,10 +215,14 @@ export function ClimbPage() {
         <a className="underline" href={osmUrl(climb.start.lat, climb.start.lng)} target="_blank" rel="noreferrer">
           ver en el mapa
         </a>
-        {' · '}Cima:{' '}
-        <a className="underline" href={osmUrl(climb.top.lat, climb.top.lng)} target="_blank" rel="noreferrer">
-          ver en el mapa
-        </a>
+        {(OSM_VERIFIED_TOPS.has(climb.slug) || profile) && (
+          <>
+            {' · '}Cima:{' '}
+            <a className="underline" href={osmUrl(climb.top.lat, climb.top.lng)} target="_blank" rel="noreferrer">
+              ver en el mapa
+            </a>
+          </>
+        )}
         {province && (
           <>
             {' · '}

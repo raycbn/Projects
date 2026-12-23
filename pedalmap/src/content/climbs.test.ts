@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CLIMBS,
+  OSM_VERIFIED_TOPS,
   averageGrade,
   climbBySlug,
   climbFuelContext,
@@ -38,6 +39,11 @@ describe('S15 · catálogo de puertos', () => {
       expect(climb.topM, climb.slug).toBeGreaterThan(climb.gainM * 0.4)
       expect(climb.osmName.length).toBeGreaterThan(2)
     }
+  })
+
+  it('las cimas contrastadas con OSM son puertos del catálogo', () => {
+    expect(OSM_VERIFIED_TOPS.size).toBeGreaterThanOrEqual(20)
+    for (const slug of OSM_VERIFIED_TOPS) expect(climbBySlug(slug), slug).toBeTruthy()
   })
 
   it('meta SEO como estimación y con JSON-LD', () => {

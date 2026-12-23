@@ -51,7 +51,7 @@ describe('S15 · perfiles de puertos', () => {
   })
 
   it('URL de BRouter con salida, puntos intermedios y cima', () => {
-    expect(brouterUrl(climb)).toContain('lonlats=-4.0578,40.7408|-4.00358,40.78891&profile=fastbike')
+    expect(brouterUrl(climb)).toContain('lonlats=-4.0578,40.7408|-4.0053,40.7857&profile=fastbike')
     const withVia = { ...climb, via: [{ lat: 40.76, lng: -4.03 }] }
     expect(brouterUrl(withVia)).toContain('|-4.03,40.76|')
   })
@@ -70,7 +70,7 @@ describe('S15 · perfiles de puertos', () => {
     expect(url).toContain('bounded=1')
     const best = nearestHit(climb.top, [
       { lat: '40.79', lon: '-4.0', name: 'Navacerrada' },
-      { lat: '40.7889', lon: '-4.0036', name: 'Puerto de Navacerrada', extratags: { ele: '1858' } },
+      { lat: '40.7858', lon: '-4.0054', name: 'Puerto de Navacerrada', extratags: { ele: '1858' } },
     ])
     expect(best?.name).toBe('Puerto de Navacerrada')
     expect(best?.distanceMeters).toBeLessThan(50)

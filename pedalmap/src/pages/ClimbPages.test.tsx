@@ -60,6 +60,15 @@ describe('S15 · páginas de puertos', () => {
     await waitFor(() => expect(screen.getByText(/no está disponible ahora mismo/)).toBeTruthy())
     expect(screen.getByText('≈ 12,5 km')).toBeTruthy()
     expect(screen.getByText('≈ 1.266 m')).toBeTruthy()
+    // La cima del Angliru está contrastada con OSM: el enlace al mapa sale aunque no haya perfil.
+    expect(screen.getAllByRole('link', { name: 'ver en el mapa' })).toHaveLength(2)
+  })
+
+  it('sin perfil ni cima contrastada no enlaza la cima en el mapa', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }))
+    renderAt('/puertos/alto-de-arrate')
+    await waitFor(() => expect(screen.getByText(/no está disponible ahora mismo/)).toBeTruthy())
+    expect(screen.getAllByRole('link', { name: 'ver en el mapa' })).toHaveLength(1)
   })
 
   it('un puerto desconocido vuelve al índice, que lista los 30', () => {
