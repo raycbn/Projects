@@ -1316,5 +1316,50 @@
   "texto": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades",
   "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
   "cuenta_youtube": "PedalMap"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "19:30",
+  "tipo": "POST",
+  "media_url": [
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-1.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-2.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-3.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-4.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-5.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-6.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-7.jpg"
+  ],
+  "titulo_tiktok": "Lo que tu cuñado le debe a los ciclistas 🎁",
+  "estado": "pendiente",
+  "pieza": "c03-cunado",
+  "audiencia": "espana",
+  "formato": "carrusel",
+  "red": "instagram",
+  "texto": "Para tu cuñado, el que se queja de los ciclistas en la carretera 🎁\nEn 1880, 6 años antes del primer coche, los ciclistas ya pedían carreteras asfaltadas. Y el neumático con aire nació en un triciclo.\n\nMándaselo a tu cuñado (ya sabes cuál) 😂\n¿Cuál no sabías? Responde con el número 👇\n¿Sales a rodar el 26? Mira tu ruta y el viento en pedalmap.es (link en la bio)\n\n#ciclismo #navidad #curiosidades #historiadelciclismo #cuñados",
+  "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub (commit 3648489) responde 200."
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "19:30",
+  "tipo": "POST",
+  "media_url": [
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-1.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-2.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-3.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-4.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-5.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-6.jpg",
+   "https://pedalmap.es/social/2026-12-25/c03-cunado-7.jpg"
+  ],
+  "titulo_tiktok": "Lo que tu cuñado le debe a los ciclistas 🎁",
+  "estado": "pendiente",
+  "pieza": "c03-cunado",
+  "audiencia": "espana",
+  "formato": "carrusel",
+  "red": "tiktok",
+  "texto": "5 cosas que tu cuñado le debe a los ciclistas 🎁 ¿Cuál no sabías? Responde con el número 👇 Tu ruta del 26, en pedalmap.es (link en la bio) #ciclismo #navidad #curiosidades #cuñado",
+  "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub (commit 3648489) responde 200. TikTok: carrusel de fotos con música automática (autoAddMusic).",
+  "autoAddMusic": true
  }
 ]

@@ -53,6 +53,10 @@
 - ✅ c02-mitos (18-dic): «5 cosas que tu grupeta cree… y son mentira» — giroscopio (Science 2011), piernas depiladas (Specialized 2014),
   presión en asfalto rugoso (René Herse/BQ, SILCA), viento de cara ×4 (Sheldon Brown, Princeton), calcetines UCI 1.3.033
   (Cyclingnews, Cycling Weekly). Fuentes completas en content/auditorias/2026-12-18_c02-mitos.md.
+- ✅ c03-cunado (25-dic): «5 cosas que tu cuñado le debe a los ciclistas» — League of American Wheelmen 1880 y Good Roads
+  (Wikipedia, Smithsonian), neumático de Dunlop 1887–88 (NMS, Wikipedia), tienda de bicis de los Wright y vuelo de 12 s (NPS, NASM),
+  rodamiento de Suriray 1869 (Wikipedia, transportationhistory.org), Opel bicis 1886 / coche 1899 (Stellantis, Wikipedia).
+  Fuentes completas en content/auditorias/2026-12-25_c03-cunado.md.
 
 ## Puerto exprés (martes y sábado)
 - ✅ bola-del-mundo-hormigon (22-dic): desde el Puerto de Navacerrada ~3 km (climbfinder 3,2; dangerousroads 3,1), ~12 % de media
