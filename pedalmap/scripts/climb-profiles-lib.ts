@@ -110,6 +110,12 @@ export function overpassTopQuery(climb: Climb, radiusMeters = 5000): string {
   )
 }
 
+/** Consulta Overpass para contrastar el pueblo de salida con OSM (solo verificación en CI). */
+export function overpassStartQuery(climb: Climb, radiusMeters = 4000): string {
+  const name = climb.start.name.split('(')[0].trim().replace(/["\\]/g, '')
+  return `[out:json][timeout:25];node(around:${radiusMeters},${climb.start.lat},${climb.start.lng})["place"]["name"~"^${name}$",i];out body;`
+}
+
 export type OsmNode = { lat: number; lon: number; tags?: Record<string, string> }
 
 const KIND_RANK = (tags: Record<string, string> = {}): number =>

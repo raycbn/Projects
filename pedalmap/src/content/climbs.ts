@@ -59,12 +59,12 @@ const c = (
 const p = (name: string, lat: number, lng: number): ClimbPlace => ({ name, lat, lng })
 
 export const CLIMBS: readonly Climb[] = [
-  c('puerto-de-navacerrada', 'Puerto de Navacerrada', 'Navacerrada', 'madrid', p('Cercedilla', 40.7408, -4.0578), [40.7857, -4.0053], 11.6, 670, 1858, 'El clásico de la sierra de Guadarrama por la M-622, con pinares y rampas sostenidas en el tramo final.'),
-  c('puerto-de-la-morcuera', 'Puerto de la Morcuera', 'Morcuera', 'madrid', p('Miraflores de la Sierra', 40.8128, -3.7636), [40.8386, -3.8337], 10.3, 650, 1796, 'Subida regular y abierta desde Miraflores, con vistas al embalse de Santillana.'),
-  c('puerto-de-canencia', 'Puerto de Canencia', 'Canencia', 'madrid', p('Miraflores de la Sierra', 40.8128, -3.7636), [40.8676, -3.7457], 7.3, 380, 1524, 'Puerto corto y tendido entre robledales, ideal para encadenar con la Morcuera.'),
-  c('puerto-de-cotos', 'Puerto de Cotos', 'Cotos', 'madrid', p('Rascafría', 40.9036, -3.8794), [40.8236, -3.9614], 17.5, 680, 1830, 'Larga subida por el valle del Lozoya pasando junto al monasterio de El Paular.'),
-  c('alto-del-leon', 'Alto del León', 'Le[oó]n', 'madrid', p('Guadarrama', 40.6727, -4.0889), [40.7128, -4.1336], 9.0, 540, 1511, 'El puerto histórico de la N-VI entre Madrid y Segovia, de pendiente suave y constante.'),
-  c('alto-de-l-angliru', "Alto de l'Angliru", 'Angliru', 'asturias', p('La Vega (Riosa)', 43.2271, -5.8873), [43.2219, -5.9367], 12.5, 1266, 1570, 'Uno de los puertos más duros de Europa: los últimos 6 km superan el 13 % de media con rampas por encima del 20 %.'),
+  c('puerto-de-navacerrada', 'Puerto de Navacerrada', 'Navacerrada', 'madrid', p('Cercedilla', 40.7408, -4.0578), [40.78891, -4.00358], 10.0, 700, 1858, 'El clásico de la sierra de Guadarrama por la M-622, con pinares y rampas sostenidas en el tramo final.'),
+  c('puerto-de-la-morcuera', 'Puerto de la Morcuera', 'Morcuera', 'madrid', p('Miraflores de la Sierra', 40.8128, -3.7636), [40.82822, -3.83188], 11.0, 650, 1773, 'Subida regular y abierta desde Miraflores, con vistas al embalse de Santillana.'),
+  c('puerto-de-canencia', 'Puerto de Canencia', 'Canencia', 'madrid', p('Miraflores de la Sierra', 40.8128, -3.7636), [40.86888, -3.76379], 8.0, 380, 1504, 'Puerto corto y tendido entre robledales, ideal para encadenar con la Morcuera.'),
+  c('puerto-de-cotos', 'Puerto de Cotos', 'Cotos', 'madrid', p('Rascafría', 40.9036, -3.8794), [40.82327, -3.96243], 16.0, 690, 1830, 'Larga subida por el valle del Lozoya pasando junto al monasterio de El Paular.'),
+  c('alto-del-leon', 'Alto del León', 'Le[oó]n', 'madrid', p('Guadarrama', 40.6727, -4.0889), [40.71012, -4.1402], 8.0, 520, 1511, 'El puerto histórico de la N-VI entre Madrid y Segovia, de pendiente suave y constante.'),
+  c('alto-de-l-angliru', "Alto de l'Angliru", 'Angliru', 'asturias', p('La Vega (Riosa)', 43.2271, -5.8873), [43.22569, -5.93803], 12.5, 1266, 1570, 'Uno de los puertos más duros de Europa: los últimos 6 km superan el 13 % de media con rampas por encima del 20 %.'),
   c('lagos-de-covadonga', 'Lagos de Covadonga', 'Ercina|Enol', 'asturias', p('Covadonga', 43.3093, -5.0562), [43.2716, -4.9844], 12.5, 900, 1108, 'Mítica subida a los lagos de los Picos de Europa, irregular y con La Huesera como tramo más exigente.'),
   c('puerto-de-pajares', 'Puerto de Pajares', 'Pajares', 'asturias', p('Puente de los Fierros', 43.0787, -5.771), [42.9914, -5.764], 14.5, 860, 1378, 'La vertiente asturiana del paso a León, larga y con los kilómetros finales más duros.'),
   c('mirador-del-fito', 'Mirador del Fito', 'Fito', 'asturias', p('Arriondas', 43.3895, -5.1866), [43.43, -5.203], 10.0, 560, 600, 'Subida desde el Sella hasta el mirador sobre la costa y los Picos de Europa.'),
