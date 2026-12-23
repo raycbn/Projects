@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Plantilla de carrusel · estilo «Curiosidades ilustradas» (fondos claros por slide, Baloo 2 / Nunito,
+     pegatinas, papel girado y marca de agua pequeña pedalmap.es). Fuentes: npm i @fontsource/baloo-2 @fontsource/nunito
+     Copiar, cambiar contenido (7 slides: portada con gancho, 5 de valor, CTA «Guárdalo») y renderizar con render.py -->
+<style>
+@font-face{font-family:Baloo;font-weight:700;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#ccc;display:flex;flex-direction:column;gap:40px;padding:40px}
+.s{width:1080px;height:1350px;color:var(--ink);position:relative;overflow:hidden;font-family:Nunito;padding:96px 88px}
+.cream{background:var(--cream)}.sky{background:var(--sky)}.pink{background:var(--pink)}.mint{background:var(--mint)}.yel{background:var(--yel)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px;pointer-events:none}
+.s>*{position:relative}
+.pg{position:absolute!important;top:64px;right:88px;font:900 30px Nunito;color:rgba(30,30,30,.45)}
+.wm{position:absolute!important;left:0;right:0;bottom:48px;text-align:center;font:800 30px Nunito;color:rgba(30,30,30,.55)}
+.stk{display:inline-block;font:800 46px Baloo;padding:8px 30px 2px;border-radius:20px;border:6px solid var(--ink);box-shadow:7px 7px 0 var(--ink);background:var(--yel)}
+.big{font:800 112px/0.95 Baloo}
+.h{font:800 92px/0.98 Baloo}
+.num{display:inline-flex;align-items:center;justify-content:center;width:170px;height:170px;border-radius:50%;background:var(--coral);color:#fff;border:7px solid var(--ink);box-shadow:8px 8px 0 var(--ink);font:800 110px Baloo;padding-top:14px}
+.p{font:700 42px/1.35 Nunito;max-width:880px}
+.p b{font-weight:900;color:var(--coral)}
+.mk{white-space:nowrap;background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.paper{background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--ink);padding:36px}
+.stat{font:800 72px Baloo;line-height:1}
+.lab{font:800 30px Nunito;color:rgba(30,30,30,.65);margin-top:6px}
+.emo{font-size:130px;line-height:1}
+</style></head><body>
+<style>
+.tt{font:800 74px/1 Baloo;margin-top:34px}
+.giant{font:800 190px/0.9 Baloo;color:var(--coral);-webkit-text-stroke:6px var(--ink);text-shadow:10px 10px 0 var(--ink)}
+.src{position:absolute!important;left:88px;right:88px;bottom:104px;font:800 25px Nunito;color:rgba(30,30,30,.55)}
+.hoy{display:inline-block;font:800 34px Baloo;background:var(--blue);color:#fff;border:5px solid var(--ink);border-radius:14px;padding:4px 18px 0}
+.row{display:flex;align-items:center;gap:34px}
+</style>
+
+<!-- 1 PORTADA -->
+<div class="s cream" id="s1"><div class="dots"></div>
+<div class="pg">1/7</div>
+<div class="stk" style="transform:rotate(-5deg);margin-top:30px">Especial Navidad 🎄</div>
+<div class="big" style="margin-top:56px">5 cosas que tu <span class="mk">cuñado</span> le debe a los ciclistas 🎁</div>
+<div class="p" style="margin-top:38px">Sí, el que se queja de las bicis.<br>La nº 1 le va a escocer.</div>
+<svg style="position:absolute;left:96px;bottom:140px" width="520" height="360" viewBox="0 0 520 360">
+ <!-- regalo -->
+ <rect x="40" y="150" width="300" height="190" rx="14" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="10"/>
+ <rect x="20" y="110" width="340" height="60" rx="12" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="10"/>
+ <rect x="168" y="110" width="44" height="230" fill="#FFD23F" stroke="#1E1E1E" stroke-width="8"/>
+ <path d="M190 110 C150 40 90 50 110 95 C120 115 170 112 190 110 C210 112 260 115 270 95 C290 50 230 40 190 110Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="9" stroke-linejoin="round"/>
+ <!-- rueda que asoma -->
+ <g fill="none" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round">
+  <circle cx="420" cy="260" r="80" fill="#E3F1FF"/><circle cx="420" cy="260" r="10" fill="#1E1E1E"/>
+  <path d="M420 180 V340 M340 260 H500 M363 203 L477 317 M477 203 L363 317" stroke-width="4"/>
+ </g>
+</svg>
+<div class="paper" style="position:absolute;right:88px;bottom:440px;padding:18px 28px;transform:rotate(5deg);font:800 42px Baloo">«Las bicis, por el arcén» 🙄</div>
+<div style="position:absolute;right:88px;bottom:190px;font:900 42px Nunito;transform:rotate(-4deg)">Desliza 👉</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 2 carreteras -->
+<div class="s sky" id="s2"><div class="dots"></div>
+<div class="pg">2/7</div>
+<div class="num" style="transform:rotate(-6deg)">1</div>
+<div class="tt">Las carreteras asfaltadas</div>
+<div class="row" style="margin-top:30px"><div class="giant">1880</div>
+ <div class="p" style="font-size:38px;max-width:420px">6 años antes del <b>primer coche</b> (Benz, 1886)</div></div>
+<div class="p" style="margin-top:34px">Ese año los ciclistas de EE. UU. montaron un club, la <b>League of American Wheelmen</b>, para exigir carreteras decentes.</div>
+<div class="p" style="margin-top:18px">Su revista <span class="mk">«Good Roads»</span> llegó al <b>millón</b> de ejemplares 📰</div>
+<svg style="position:absolute;left:88px;right:88px;bottom:150px" width="904" height="170" viewBox="0 0 904 170">
+ <path d="M0 150 L250 40 H654 L904 150Z" fill="#9AA3AD" stroke="#1E1E1E" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M452 50 V70 M452 95 V120 M452 140 V150" stroke="#FFD23F" stroke-width="14" stroke-linecap="round"/>
+ <g fill="none" stroke="#1E1E1E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(560 18)">
+  <circle cx="30" cy="70" r="26" fill="#fff"/><circle cx="130" cy="70" r="26" fill="#fff"/>
+  <path d="M30 70 L65 70 L100 40 L55 40 Z M65 70 L48 25 M100 40 L130 70 M100 40 L96 22"/>
+ </g>
+</svg>
+<div class="src">Fuentes: Good Roads Movement (Wikipedia) · Smithsonian Magazine</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 3 neumático -->
+<div class="s pink" id="s3"><div class="dots"></div>
+<div class="pg">3/7</div>
+<div class="num" style="transform:rotate(5deg)">2</div>
+<div class="tt">El neumático con aire</div>
+<div class="p" style="margin-top:30px">1887, Belfast. Un veterinario, <b>John Boyd Dunlop</b>, ve que su hijo se queja de los baches con el triciclo…</div>
+<div class="p" style="margin-top:18px">…y le mete <span class="mk">aire</span> a las ruedas. Lo patenta en <b>1888</b> 💨</div>
+<div class="hoy" style="margin-top:36px;transform:rotate(-2deg)">HOY</div>
+<div class="p" style="margin-top:14px;max-width:540px">Lo llevan las 4 ruedas del coche de tu cuñado 🚗</div>
+<svg style="position:absolute;right:80px;bottom:150px" width="380" height="360" viewBox="0 0 380 360">
+ <g fill="none" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="190" cy="170" r="140" fill="#1E1E1E"/><circle cx="190" cy="170" r="98" fill="#fff"/>
+  <circle cx="190" cy="170" r="14" fill="#FFD23F"/>
+  <path d="M190 72 V268 M92 170 H288 M121 101 L259 239 M259 101 L121 239" stroke-width="5"/>
+ </g>
+ <g fill="#2E7CF6"><circle cx="330" cy="60" r="16"/><circle cx="355" cy="25" r="10"/><circle cx="300" cy="30" r="8"/></g>
+ <text x="190" y="350" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="40">¡con aire!</text>
+</svg>
+<div class="src" style="right:440px">Antes lo había patentado un escocés, Robert Thomson (1846), y Dunlop no lo sabía. Fuentes: National Museums Scotland · Wikipedia</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 4 avión -->
+<div class="s mint" id="s4"><div class="dots"></div>
+<div class="pg">4/7</div>
+<div class="num" style="transform:rotate(-4deg)">3</div>
+<div class="tt">El avión ✈️</div>
+<div class="p" style="margin-top:30px">Los hermanos <b>Wright</b> tenían una <span class="mk">tienda de bicis</span> en Dayton (EE. UU.).</div>
+<div class="p" style="margin-top:18px">Con lo que ganaban vendiendo y arreglando bicis pagaron sus pruebas. Nadie les financió.</div>
+<div class="row" style="margin-top:36px"><div class="giant" style="font-size:170px">12 s</div>
+ <div class="p" style="font-size:38px;max-width:430px">duró el primer vuelo, el <b>17 de diciembre de 1903</b></div></div>
+<svg style="position:absolute;right:70px;bottom:205px" width="700" height="220" viewBox="0 0 700 220">
+ <path d="M10 200 C140 195 230 160 300 120" fill="none" stroke="#2E7CF6" stroke-width="7" stroke-dasharray="16 13" stroke-linecap="round"/>
+ <g stroke="#1E1E1E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="320" y="40" width="360" height="24" rx="6" fill="#FFF4D6"/><rect x="320" y="120" width="360" height="24" rx="6" fill="#FFF4D6"/>
+  <path d="M365 64 V120 M440 64 V120 M560 64 V120 M635 64 V120" fill="none"/>
+  <rect x="470" y="84" width="60" height="22" rx="6" fill="#FFD23F"/>
+  <path d="M300 70 V140" fill="none"/><path d="M286 82 L314 128 M314 82 L286 128" fill="none" stroke-width="6"/>
+ </g>
+ <text x="500" y="200" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="38">¡despegamos!</text>
+</svg>
+<div class="src">Fuentes: National Park Service · Smithsonian National Air and Space Museum</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 5 rodamientos -->
+<div class="s cream" id="s5"><div class="dots"></div>
+<div class="pg">5/7</div>
+<div class="num" style="transform:rotate(6deg)">4</div>
+<div class="tt">Los rodamientos de bolas</div>
+<div class="p" style="margin-top:30px">1869, París. Un mecánico de bicis, <b>Jules Suriray</b>, patenta el rodamiento de bolas para la rueda.</div>
+<div class="p" style="margin-top:18px">Ese noviembre, la bici que los llevaba <span class="mk">gana la París–Ruán</span>, la primera gran carrera de ciudad a ciudad 🏆</div>
+<div class="hoy" style="margin-top:36px;transform:rotate(2deg)">HOY</div>
+<div class="p" style="margin-top:14px;max-width:560px">Van en las ruedas de su coche, en su lavadora… en casi todo lo que gira ⚙️</div>
+<svg style="position:absolute;right:88px;bottom:150px" width="320" height="320" viewBox="0 0 320 320">
+ <circle cx="160" cy="160" r="140" fill="#FFD23F" stroke="#1E1E1E" stroke-width="10"/>
+ <circle cx="160" cy="160" r="62" fill="#FFF4D6" stroke="#1E1E1E" stroke-width="10"/>
+ <g fill="#fff" stroke="#1E1E1E" stroke-width="6">
+  <circle cx="160" cy="60" r="26"/><circle cx="231" cy="89" r="26"/><circle cx="260" cy="160" r="26"/><circle cx="231" cy="231" r="26"/>
+  <circle cx="160" cy="260" r="26"/><circle cx="89" cy="231" r="26"/><circle cx="60" cy="160" r="26"/><circle cx="89" cy="89" r="26"/>
+ </g>
+</svg>
+<div class="src" style="right:440px">Patente francesa nº 86.680 (2-ago-1869). Fuentes: Wikipedia · Transportation History</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 6 Opel -->
+<div class="s sky" id="s6"><div class="dots"></div>
+<div class="pg">6/7</div>
+<div class="num" style="transform:rotate(-5deg)">5</div>
+<div class="tt">Hasta su marca de coches</div>
+<div class="p" style="margin-top:30px"><b>Opel</b> hacía bicis antes que coches:</div>
+<div style="display:flex;gap:30px;margin-top:34px">
+ <div class="paper" style="flex:1;transform:rotate(-2deg);text-align:center"><div style="font-size:80px">🚲</div><div class="stat" style="font-size:110px">1886</div><div class="lab">su primera bici</div></div>
+ <div class="paper" style="flex:1;transform:rotate(2deg);text-align:center"><div style="font-size:80px">🚗</div><div class="stat" style="font-size:110px;color:var(--coral)">1899</div><div class="lab">su primer coche</div></div>
+</div>
+<div class="p" style="margin-top:44px">Y en los años 20 fue el <span class="mk">mayor fabricante de bicis</span> del mundo 🤯</div>
+<div class="src">Fuentes: Opel (prensa de Stellantis, 160 años) · Wikipedia (Adam Opel, Opel Patent Motor Car)</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 7 CTA -->
+<div class="s yel" id="s7"><div class="dots"></div>
+<div class="pg">7/7</div>
+<div class="stk" style="transform:rotate(-5deg);background:#fff;margin-top:30px">📌 Guárdalo para la sobremesa</div>
+<div class="big" style="margin-top:56px;font-size:96px">¿Cuál no sabías? 👀</div>
+<div class="p" style="margin-top:20px;font-size:48px"><b>Responde con el número: 1, 2, 3, 4 o 5</b></div>
+<div class="p" style="margin-top:30px">Y mándaselo a tu <b>cuñado</b>. Ya sabes cuál 😂</div>
+<div style="margin-top:40px;font-size:150px;line-height:1;transform:rotate(-4deg)">🎁🚲</div>
+<div class="paper" style="position:absolute;left:88px;right:88px;bottom:150px;transform:rotate(1.5deg)">
+ <div style="font:800 56px/1.05 Baloo">¿Sales a rodar el 26?</div>
+ <div style="font:800 38px/1.3 Nunito;margin-top:16px">Mira tu ruta y el viento en <span style="color:var(--blue)">pedalmap.es</span> y dime cuántos km haces 👇</div>
+</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+</body></html>
