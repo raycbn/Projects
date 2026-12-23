@@ -28,6 +28,7 @@ export const es = {
   'footer.loop': 'Circular',
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Avituallamiento',
+  'footer.climbs': 'Puertos de montaña',
   'footer.privacy': 'Privacidad',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Ajustes de cookies',

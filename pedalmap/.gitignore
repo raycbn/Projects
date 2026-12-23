@@ -65,3 +65,5 @@ __pycache__/
 
 # S05 · generada al compilar (scripts/build-demo-route.ts)
 public/data/demo-route.json
+# S15 · perfiles de puertos generados al compilar (scripts/build-climb-profiles.ts)
+public/data/puertos/

@@ -39,6 +39,11 @@ if ! npx vite-node scripts/build-demo-route.ts; then
   echo "::warning::Ruta de demo no generada: /planificador-demo se publica sin mapa."
 fi
 
+# S15 · perfiles de los 30 puertos (BRouter, una vez por versión del catálogo; caché en el CI).
+if ! npx vite-node scripts/build-climb-profiles.ts; then
+  echo "::warning::Perfiles de puertos no generados: /puertos se publica con las cifras de referencia."
+fi
+
 echo "Building with API=$VITE_PEDALMAP_API_URL stripe=$VITE_STRIPE_ENABLED"
 npm run build
 

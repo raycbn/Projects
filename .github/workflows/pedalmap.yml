@@ -59,6 +59,18 @@ jobs:
         continue-on-error: true
         working-directory: Projects/pedalmap
         run: npx vite-node scripts/build-demo-route.ts
+      # S15 · si cambia el catálogo de puertos, contrasta las cimas con OpenStreetMap (solo informa).
+      - name: Puertos · cimas frente a OSM
+        continue-on-error: true
+        working-directory: Projects/pedalmap
+        run: |
+          if git diff --quiet HEAD~1 -- src/content/climbs.ts 2>/dev/null; then echo "Catálogo de puertos sin cambios."; exit 0; fi
+          npx vite-node scripts/verify-climb-catalog.ts
+      # S15 · perfiles de los puertos con BRouter y validación contra el catálogo (aviso, no bloquea).
+      - name: Puertos · generar y validar perfiles
+        continue-on-error: true
+        working-directory: Projects/pedalmap
+        run: npx vite-node scripts/build-climb-profiles.ts
       - name: Web · build de comprobación
         working-directory: Projects/pedalmap
         run: npm run build
@@ -126,6 +138,14 @@ jobs:
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Falta FIREBASE_SERVICE_ACCOUNT: reglas no desplegadas."; exit 0; fi
           npx -y firebase-tools@15.26.0 deploy --only firestore:rules,firestore:indexes --project pedalmap-79b3a --non-interactive
+
+      # S15 · perfiles de puertos: se regeneran solo si cambia el catálogo (0 llamadas a BRouter si no).
+      - name: Puertos · caché de perfiles
+        if: steps.changed.outputs.web == 'true'
+        uses: actions/cache@v4
+        with:
+          path: Projects/pedalmap/public/data/puertos
+          key: climb-profiles-${{ hashFiles('Projects/pedalmap/src/content/climbs.ts', 'Projects/pedalmap/scripts/climb-profiles-lib.ts') }}
 
       - name: Web · build y deploy (preview → smoke → live)
         if: steps.changed.outputs.web == 'true'
