@@ -29,6 +29,7 @@ export const fr: Messages = {
   'footer.loop': 'Boucle',
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Ravitaillement',
+  'footer.climbs': 'Cols de montagne',
   'footer.privacy': 'Confidentialité',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Paramètres des cookies',

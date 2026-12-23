@@ -38,6 +38,17 @@ import {
   supplyTotals,
   type SupplyDetail,
 } from '../src/content/supplyPages'
+import {
+  CLIMBS,
+  averageGrade,
+  climbIndexMeta,
+  climbMeta,
+  climbPath,
+  climbProvince,
+  climbsByGain,
+  fmtNumber,
+  nearbyClimbs,
+} from '../src/content/climbs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -528,6 +539,41 @@ for (const route of await loadPublicRoutes()) {
         ...sameCommunity(province).map((p) => ({ to: supplyPath(p.slug), label: `Avituallamiento en ${p.name}` })),
       ],
       ctaHtml: `<p><a href="/route-planner">Planificar una ruta por ${escapeHtml(province.name)}</a> · <a href="/avituallamiento">Todas las provincias</a> · <a href="/">Inicio</a></p>`,
+    })
+  }
+}
+
+// S15 · catálogo de 30 puertos: cifras de referencia, salida y enlace a Fuel (el perfil se carga en la web).
+{
+  const index = climbIndexMeta()
+  pages.push({
+    path: index.path,
+    title: index.title,
+    description: index.description,
+    heading: index.heading,
+    paragraphs: [
+      ...index.intro,
+      ...climbsByGain().map(
+        (x) =>
+          `[${x.name}](${climbPath(x.slug)}) desde ${x.start.name} (${climbProvince(x)?.name ?? ''}): ${fmtNumber(x.lengthKm, 1)} km, +${fmtNumber(x.gainM)} m, ${fmtNumber(averageGrade(x), 1)} %`,
+      ),
+    ],
+    jsonLd: index.jsonLd,
+  })
+  for (const climb of CLIMBS) {
+    const meta = climbMeta(climb)
+    pages.push({
+      path: meta.path,
+      title: meta.title,
+      description: meta.description,
+      heading: meta.heading,
+      paragraphs: meta.intro,
+      jsonLd: meta.jsonLd,
+      related: [
+        { to: '/puertos', label: 'Todos los puertos' },
+        ...nearbyClimbs(climb).map((x) => ({ to: climbPath(x.slug), label: x.name })),
+      ],
+      ctaHtml: `<p><a href="${meta.path}">Ver perfil por kilómetros</a> · <a href="/fuel">Plan de comida en Fuel</a> · <a href="/puertos">Todos los puertos</a></p>`,
     })
   }
 }

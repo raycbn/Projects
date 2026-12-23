@@ -16,6 +16,7 @@ import { hreflangLinks } from '../src/content/hreflang'
 import { PROVINCES } from '../src/content/provinces'
 import { SUPPLY_INDEX_PATH, supplyPath } from '../src/content/supplyPages'
 import { SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
+import { CLIMBS, CLIMB_INDEX_PATH, climbPath } from '../src/content/climbs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -89,9 +90,16 @@ const supplyEntries: Entry[] = [
   })),
 ]
 
+// S15 · catálogo de puertos (lastmod = fecha de esta versión del catálogo).
+const climbsLastmod = '2026-12-23'
+const climbEntries: Entry[] = [
+  { loc: `https://pedalmap.es${CLIMB_INDEX_PATH}`, changefreq: 'monthly', priority: '0.75', lastmod: climbsLastmod },
+  ...CLIMBS.map((x) => ({ loc: `https://pedalmap.es${climbPath(x.slug)}`, changefreq: 'monthly', priority: '0.7', lastmod: climbsLastmod })),
+]
+
 const seen = new Set<string>()
 const all: Entry[] = []
-for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyEntries, ...routeEntries]) {
+for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyEntries, ...climbEntries, ...routeEntries]) {
   if (seen.has(entry.loc)) continue
   seen.add(entry.loc)
   all.push(entry)
