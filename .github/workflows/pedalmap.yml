@@ -59,13 +59,13 @@ jobs:
         continue-on-error: true
         working-directory: Projects/pedalmap
         run: npx vite-node scripts/build-demo-route.ts
-      # S15 · si cambia el catálogo de puertos, contrasta las cimas con OpenStreetMap (solo informa).
+      # S15 · si cambia el catálogo de puertos, contrasta cimas y salidas con OpenStreetMap (Nominatim; solo informa).
       - name: Puertos · cimas frente a OSM
         continue-on-error: true
         working-directory: Projects/pedalmap
         run: |
           if git diff --quiet HEAD~1 -- src/content/climbs.ts 2>/dev/null; then echo "Catálogo de puertos sin cambios."; exit 0; fi
-          npx vite-node scripts/verify-climb-catalog.ts
+          timeout 600 npx vite-node scripts/verify-climb-catalog.ts
       # S15 · perfiles de los puertos con BRouter y validación contra el catálogo (aviso, no bloquea).
       - name: Puertos · generar y validar perfiles
         continue-on-error: true

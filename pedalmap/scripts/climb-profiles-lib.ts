@@ -14,6 +14,8 @@ export const TOLERANCE = {
   endMeters: 400,
 }
 
+export const GAIN_HYSTERESIS_METERS = 10
+
 /** Huella del catálogo: si no cambia, los perfiles en caché siguen valiendo. */
 export function catalogHash(climbs: readonly Climb[]): string {
   const data = climbs.map((x) => [x.slug, x.start.lat, x.start.lng, x.top.lat, x.top.lng, x.via ?? []])
@@ -50,12 +52,24 @@ export function buildClimbProfile(
     }
   }
 
+  // Desnivel con histéresis: el modelo de elevación (SRTM) mete dientes de sierra que inflan la suma.
   let gain = 0
   let top = -Infinity
-  for (let i = 0; i < profile.length; i += 1) {
-    top = Math.max(top, profile[i][1])
-    if (i > 0 && profile[i][1] > profile[i - 1][1]) gain += profile[i][1] - profile[i - 1][1]
+  let low = profile[0][1]
+  let high = profile[0][1]
+  for (const [, ele] of profile) {
+    top = Math.max(top, ele)
+    if (ele > high) high = ele
+    if (high - ele >= GAIN_HYSTERESIS_METERS) {
+      gain += high - low
+      low = ele
+      high = ele
+    } else if (ele < low) {
+      low = ele
+      high = ele
+    }
   }
+  gain += high - low
   const last = points[points.length - 1]
   return {
     slug: climb.slug,
@@ -94,37 +108,40 @@ export function verifyClimbProfile(
   return errors
 }
 
-/** Consulta Overpass para contrastar la cima con OSM (solo verificación en CI). */
-export function overpassTopQuery(climb: Climb, radiusMeters = 5000): string {
-  const { lat, lng } = climb.top
-  const name = climb.osmName.replace(/"/g, '')
-  const around = `(around:${radiusMeters},${lat},${lng})`
-  return (
-    `[out:json][timeout:25];(` +
-    `node${around}["mountain_pass"="yes"]["name"~"${name}",i];` +
-    `node${around}["natural"~"^(peak|saddle)$"]["name"~"${name}",i];` +
-    `node${around}["tourism"~"^(viewpoint|attraction)$"]["name"~"${name}",i];` +
-    `node${around}["place"]["name"~"${name}",i];` +
-    `node${around}["amenity"="place_of_worship"]["name"~"${name}",i];` +
-    `);out body;`
-  )
+/** Búsqueda en Nominatim (OSM) acotada a una caja alrededor de un punto (solo verificación en CI). */
+export function nominatimUrl(query: string, near: { lat: number; lng: number }, boxDeg = 0.15): string {
+  const viewbox = [near.lng - boxDeg, near.lat + boxDeg, near.lng + boxDeg, near.lat - boxDeg].map((v) => v.toFixed(4)).join(',')
+  const params = new URLSearchParams({
+    q: query,
+    format: 'jsonv2',
+    countrycodes: 'es',
+    limit: '5',
+    extratags: '1',
+    viewbox,
+    bounded: '1',
+  })
+  return `https://nominatim.openstreetmap.org/search?${params.toString()}`
 }
 
-/** Consulta Overpass para contrastar el pueblo de salida con OSM (solo verificación en CI). */
-export function overpassStartQuery(climb: Climb, radiusMeters = 4000): string {
-  const name = climb.start.name.split('(')[0].trim().replace(/["\\]/g, '')
-  return `[out:json][timeout:25];node(around:${radiusMeters},${climb.start.lat},${climb.start.lng})["place"]["name"~"^${name}$",i];out body;`
+export type NominatimHit = {
+  lat: string
+  lon: string
+  name?: string
+  display_name?: string
+  category?: string
+  type?: string
+  extratags?: Record<string, string> | null
 }
 
-export type OsmNode = { lat: number; lon: number; tags?: Record<string, string> }
-
-const KIND_RANK = (tags: Record<string, string> = {}): number =>
-  tags.mountain_pass === 'yes' ? 0 : tags.natural === 'saddle' ? 1 : tags.natural === 'peak' ? 2 : 3
-
-/** El mejor candidato OSM para la cima: puertos antes que picos, y el más cercano. */
-export function bestTopCandidate(climb: Climb, nodes: OsmNode[]): (OsmNode & { distanceMeters: number }) | null {
-  const ranked = nodes
-    .map((n) => ({ ...n, distanceMeters: Math.round(haversineMeters({ lat: n.lat, lng: n.lon }, climb.top)) }))
-    .sort((a, b) => KIND_RANK(a.tags) - KIND_RANK(b.tags) || a.distanceMeters - b.distanceMeters)
+/** El resultado más cercano al punto del catálogo, con su distancia. */
+export function nearestHit(
+  near: { lat: number; lng: number },
+  hits: NominatimHit[],
+): (NominatimHit & { latN: number; lngN: number; distanceMeters: number }) | null {
+  const ranked = hits
+    .map((h) => ({ ...h, latN: Number(h.lat), lngN: Number(h.lon) }))
+    .filter((h) => Number.isFinite(h.latN) && Number.isFinite(h.lngN))
+    .map((h) => ({ ...h, distanceMeters: Math.round(haversineMeters({ lat: h.latN, lng: h.lngN }, near)) }))
+    .sort((a, b) => a.distanceMeters - b.distanceMeters)
   return ranked[0] ?? null
 }

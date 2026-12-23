@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { CLIMBS, climbBySlug } from '../src/content/climbs'
 import {
-  bestTopCandidate,
   brouterUrl,
   buildClimbProfile,
   catalogHash,
-  overpassTopQuery,
+  nearestHit,
+  nominatimUrl,
   verifyClimbProfile,
 } from './climb-profiles-lib'
 
@@ -63,23 +63,24 @@ describe('S15 · perfiles de puertos', () => {
     expect(catalogHash(moved)).not.toBe(h)
   })
 
-  it('Overpass: consulta con el nombre y elige el puerto más cercano', () => {
-    expect(overpassTopQuery(climb)).toContain('["mountain_pass"="yes"]["name"~"Navacerrada",i]')
-    const best = bestTopCandidate(climb, [
-      { lat: 40.79, lon: -4.0, tags: { name: 'Navacerrada', place: 'village' } },
-      { lat: 40.7889, lon: -4.0036, tags: { name: 'Puerto de Navacerrada', mountain_pass: 'yes', ele: '1858' } },
+  it('Nominatim: búsqueda acotada y resultado más cercano', () => {
+    const url = nominatimUrl('Puerto de Navacerrada', climb.top)
+    expect(url).toContain('q=Puerto+de+Navacerrada')
+    expect(url).toContain('countrycodes=es')
+    expect(url).toContain('bounded=1')
+    const best = nearestHit(climb.top, [
+      { lat: '40.79', lon: '-4.0', name: 'Navacerrada' },
+      { lat: '40.7889', lon: '-4.0036', name: 'Puerto de Navacerrada', extratags: { ele: '1858' } },
     ])
-    expect(best?.tags?.mountain_pass).toBe('yes')
+    expect(best?.name).toBe('Puerto de Navacerrada')
     expect(best?.distanceMeters).toBeLessThan(50)
-    expect(bestTopCandidate(climb, [])).toBeNull()
+    expect(nearestHit(climb.top, [])).toBeNull()
+  })
+
+  it('el desnivel ignora dientes de sierra de menos de 10 m', () => {
+    const saw = fakeCoords().map((c, i) => [c[0], c[1], c[2] + (i % 2 ? 4 : 0)])
+    const file = buildClimbProfile(saw, climb, { source: 't', generatedAt: 'x' })
+    expect(file.gainMeters).toBeLessThan(700)
   })
 })
 
-describe('S15 · verificación de la salida en OSM', () => {
-  it('busca el pueblo por su nombre exacto, sin el paréntesis', async () => {
-    const { overpassStartQuery } = await import('./climb-profiles-lib')
-    const q = overpassStartQuery(climbBySlug('alto-de-l-angliru')!)
-    expect(q).toContain('["place"]["name"~"^La Vega$",i]')
-    expect(q).toContain('around:4000,43.2271,-5.8873')
-  })
-})

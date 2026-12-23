@@ -1,79 +1,56 @@
 /**
- * S15 · Contrasta el catálogo de puertos con OpenStreetMap (Overpass).
+ * S15 · Contrasta el catálogo de puertos con OpenStreetMap (Nominatim).
  *
- * Para cada puerto busca, cerca de la cima del catálogo, un nodo OSM con su nombre (puerto de
- * montaña, collado, pico, mirador, lugar o santuario) y, cerca de la salida, el pueblo con ese
- * nombre; informa de la distancia y la cota. Se lanza en el CI cuando cambia
- * `src/content/climbs.ts`; no bloquea (solo informa). Reintenta si Overpass limita peticiones.
+ * Para cada puerto busca la cima por su nombre (y el nombre alternativo entre paréntesis) y el
+ * pueblo de salida, dentro de una caja alrededor del punto del catálogo, e informa del resultado
+ * OSM más cercano, su distancia y su cota. Se lanza en el CI cuando cambia
+ * `src/content/climbs.ts`; no bloquea (solo informa). 1 petición por segundo (política de uso).
  *
  * Uso: vite-node scripts/verify-climb-catalog.ts
  */
 import { CLIMBS, type Climb } from '../src/content/climbs'
-import { haversineMeters } from '../src/lib/stats'
-import { bestTopCandidate, overpassStartQuery, overpassTopQuery, type OsmNode } from './climb-profiles-lib'
+import { nearestHit, nominatimUrl, type NominatimHit } from './climb-profiles-lib'
 
 const gha = Boolean(process.env.GITHUB_ACTIONS)
-const MAX_OK_METERS = 600
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+const MAX_TOP_METERS = 600
+const MAX_START_METERS = 1500
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function overpass(query: string): Promise<OsmNode[]> {
-  let last = ''
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      const res = await fetch(ENDPOINTS[attempt % ENDPOINTS.length], {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'PedalMap/1.0 (pedalmap.es)' },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(40_000),
-      })
-      if (res.ok) return ((await res.json()) as { elements?: OsmNode[] }).elements ?? []
-      last = `Overpass respondió ${res.status}`
-    } catch (err) {
-      last = err instanceof Error ? err.message : String(err)
-    }
-    await sleep(8000 * (attempt + 1))
-  }
-  throw new Error(last)
+async function search(query: string, near: { lat: number; lng: number }): Promise<NominatimHit[]> {
+  await sleep(1100)
+  const res = await fetch(nominatimUrl(query, near), {
+    headers: { 'user-agent': 'PedalMap/1.0 (https://pedalmap.es; verificación del catálogo de puertos)' },
+    signal: AbortSignal.timeout(20_000),
+  })
+  if (!res.ok) throw new Error(`Nominatim respondió ${res.status}`)
+  return (await res.json()) as NominatimHit[]
 }
 
-function warn(climb: Climb, msg: string) {
-  console.log(`${gha ? '::warning title=S15 OSM::' : 'AVISO '}${climb.slug}: ${msg}`)
+function report(climb: Climb, what: string, hit: ReturnType<typeof nearestHit>, max: number): boolean {
+  if (!hit) {
+    console.log(`${gha ? '::warning title=S15 OSM::' : 'AVISO '}${climb.slug}: ${what} sin resultado en OSM`)
+    return false
+  }
+  const ele = hit.extratags?.ele ?? '?'
+  const line = `${what} OSM «${hit.name || hit.display_name}» (${hit.category}/${hit.type}) ${hit.latN.toFixed(5)},${hit.lngN.toFixed(5)} ele=${ele} a ${hit.distanceMeters} m`
+  const ok = hit.distanceMeters <= max
+  console.log(`${ok ? 'OK ' : gha ? '::warning title=S15 OSM::' : 'AVISO '}${climb.slug}: ${line}`)
+  return ok
 }
 
 async function main() {
   let ok = 0
   for (const climb of CLIMBS) {
     try {
-      const best = bestTopCandidate(climb, await overpass(overpassTopQuery(climb, 8000)))
-      if (!best) throw new Error('cima: sin nodo OSM con ese nombre a menos de 8 km')
-      const tags = best.tags ?? {}
-      const kind = tags.mountain_pass ? 'mountain_pass' : (tags.natural ?? tags.tourism ?? tags.place ?? tags.amenity)
-      const line = `cima OSM «${tags.name}» (${kind}) ${best.lat.toFixed(5)},${best.lon.toFixed(5)} ele=${tags.ele ?? '?'} a ${best.distanceMeters} m`
-      if (best.distanceMeters > MAX_OK_METERS) warn(climb, line)
-      else {
-        ok += 1
-        console.log(`OK ${climb.slug}: ${line}`)
-      }
+      const names = [climb.name.replace(/\s*\(.*\)\s*/, ''), climb.name.match(/\(([^)]+)\)/)?.[1]].filter(Boolean) as string[]
+      let hits: NominatimHit[] = []
+      for (const n of names) hits = hits.concat(await search(n, climb.top))
+      if (report(climb, 'cima', nearestHit(climb.top, hits), MAX_TOP_METERS)) ok += 1
+      const town = climb.start.name.split('(')[0].trim()
+      report(climb, 'salida', nearestHit(climb.start, await search(town, climb.start)), MAX_START_METERS)
     } catch (err) {
-      warn(climb, err instanceof Error ? err.message : String(err))
+      console.log(`${gha ? '::warning title=S15 OSM::' : 'AVISO '}${climb.slug}: ${err instanceof Error ? err.message : String(err)}`)
     }
-    await sleep(2500)
-    try {
-      const places = await overpass(overpassStartQuery(climb))
-      const near = places
-        .map((n) => ({ n, d: Math.round(haversineMeters({ lat: n.lat, lng: n.lon }, climb.start)) }))
-        .sort((a, b) => a.d - b.d)[0]
-      if (!near) warn(climb, `salida: no hay «${climb.start.name}» en OSM a menos de 4 km`)
-      else {
-        const line = `salida OSM «${near.n.tags?.name}» ${near.n.lat.toFixed(5)},${near.n.lon.toFixed(5)} a ${near.d} m`
-        if (near.d > 1500) warn(climb, line)
-        else console.log(`OK ${climb.slug}: ${line}`)
-      }
-    } catch (err) {
-      warn(climb, `salida: ${err instanceof Error ? err.message : String(err)}`)
-    }
-    await sleep(2500)
   }
   console.log(`Cimas contrastadas con OSM: ${ok}/${CLIMBS.length}`)
 }
