@@ -914,6 +914,62 @@
    "destino": "publer",
    "metricool_id": null,
    "archivo": "h-2026-12-24-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "09:00",
+   "tipo": "fecha_senalada",
+   "tema": "¡Feliz Navidad! ¿Cómo pasas hoy el día? 🚴 salidita para abrir el apetito / 🍽️ de comida en comida / 🛋️ sofá, manta y peli / 🎁 montando lo de Papá Noel (fondo crema)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «¿Papá Noel se olvidó de tu ciclista? Los Reyes aún llegan a tiempo»; tarjetas 25 DIC tachado → 6 ENE ✅; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, código al momento, sin renovación; fondo rosa)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso carrusel 19:30 «5 cosas que tu cuñado le debe a los ciclistas» (pista: «guárdalo para la sobremesa… va de tu cuñado», pegatina «Las bicis, por el arcén» 🙄; fondo menta)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "14:00",
+   "tipo": "plan_finde",
+   "tema": "Finde de Navidad: ¿cuándo sales en bici? 🌅 sábado 26 / ☀️ domingo 27 / 💪 los dos / 🛋️ ya en enero · viento y desnivel en pedalmap.es (fondo azul)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "19:45",
+   "tipo": "ya_esta",
+   "tema": "Ya está: carrusel «5 cosas que tu cuñado le debe a los ciclistas» (primer slide; fondo crema)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1945.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "21:30",
+   "tipo": "reaccion",
+   "tema": "¿Cuál le enseñarías a tu cuñado? 1 carreteras / 2 neumático con aire / 3 avión / 4 rodamientos / 5 Opel + puntúa el carrusel 🔥/😐/😴 (fondo menta)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "22:45",
+   "tipo": "esto_o_aquello",
+   "tema": "Para rodar con frío: 🦵 culotte largo de invierno o 🧦 culotte corto + perneras (fondo rosa; la fija de 21:30 pasa a 22:45 por la reacción de 21:30)",
+   "destino": "publer",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2245.jpg"
   }
  ]
 }

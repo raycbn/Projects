@@ -1361,5 +1361,68 @@
   "texto": "5 cosas que tu cuñado le debe a los ciclistas 🎁 ¿Cuál no sabías? Responde con el número 👇 Tu ruta del 26, en pedalmap.es (link en la bio) #ciclismo #navidad #curiosidades #cuñado",
   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Imágenes publicadas por el Action (log «Publicado ✔»); pedalmap.es no se puede comprobar desde la nube (proxy), la copia raw de GitHub (commit 3648489) responde 200. TikTok: carrusel de fotos con música automática (autoAddMusic).",
   "autoAddMusic": true
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "09:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-0900.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "11:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1100.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "12:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1230.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "14:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1400.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "19:45",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-1945.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "21:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2130.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-25",
+  "hora": "22:45",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2245.jpg",
+  "texto": "",
+  "estado": "pendiente"
  }
 ]
