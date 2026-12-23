@@ -51,8 +51,14 @@ async function main() {
   for (const climb of CLIMBS) {
     const file = join(outDir, `${climb.slug}.json`)
     try {
-      const res = await fetch(brouterUrl(climb, PROFILE), { signal: AbortSignal.timeout(45_000) })
-      if (!res.ok) throw new Error(`BRouter respondió ${res.status}`)
+      // El servidor público responde a veces 400/429 por carga: hasta 3 intentos espaciados.
+      let res: Response | null = null
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (attempt > 0) await sleep(5000 * attempt)
+        res = await fetch(brouterUrl(climb, PROFILE), { signal: AbortSignal.timeout(45_000) }).catch(() => null)
+        if (res?.ok) break
+      }
+      if (!res?.ok) throw new Error(`BRouter respondió ${res?.status ?? 'sin respuesta'}`)
       const fc = (await res.json()) as { features?: Array<{ geometry?: { coordinates?: number[][] } }> }
       const built = buildClimbProfile(fc.features?.[0]?.geometry?.coordinates ?? [], climb, {
         source: `BRouter (${PROFILE}) · datos © OpenStreetMap contributors (ODbL)`,
@@ -71,7 +77,7 @@ async function main() {
       index.failed.push({ slug: climb.slug, reason })
       console.log(`${gha ? '::warning title=S15 puerto::' : 'AVISO '}${climb.slug}: ${reason}`)
     }
-    await sleep(400)
+    await sleep(1000)
   }
   writeFileSync(indexPath, `${JSON.stringify(index, null, 1)}\n`)
   const summary = `Perfiles de puertos: ${index.verified.length}/${CLIMBS.length} válidos`
