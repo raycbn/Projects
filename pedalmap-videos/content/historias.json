@@ -970,6 +970,56 @@
    "tema": "Para rodar con frío: 🦵 culotte largo de invierno o 🧦 culotte corto + perneras (fondo rosa; la fija de 21:30 pasa a 22:45 por la reacción de 21:30)",
    "destino": "publer",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2245.jpg"
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "09:00",
+   "tipo": "plan_finde",
+   "tema": "Sábado de Navidad: ¿hoy toca puerto? 🏔️ puerto mítico, ¡por fin! / 🌊 llanito por la costa / 🍽️ sobras de ayer y sofá · 30 puertos míticos con su perfil en pedalmap.es/puertos (novedad S15) (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-26-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "10:00",
+   "tipo": "ya_esta",
+   "tema": "Nuevo reel en el perfil: Alto de Las Palmas, Medellín en 16 segundos (portada; reel de madrugada 02:30 para LATAM) (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-26-1000.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1000.jpg"
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Faltan 11 días para Reyes» 🐪, calendario con el 6 de enero rodeado; «que este año le traigan kilómetros»; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, código al momento, sin renovación; fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-26-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Montserrat (montaña de rocas como dedos gigantes, monasterio y tren cremallera arriba, a una hora de Barcelona) (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-26-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Montserrat desde Monistrol (Barcelona; ≈8,5 km, ≈6,7 %, +570 m, monasterio a 720 m) · puntúa 1-5 tus ganas (fondo azul). Fuentes: climbfinder.com (8,5 km, 573 m, 6,7 %) y bikeclimbs.com (8,9 km, 579 m, 6,5 %)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-26-2130.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-2130.jpg"
   }
  ]
 }
