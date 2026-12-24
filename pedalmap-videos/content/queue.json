@@ -115,11 +115,12 @@
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pregunta en 2.ª persona «¿Paras arriba en Navacerrada?» + carretera que pasa de asfalto a pista de hormigón hasta las antenas (sin voz)",
-  "ultima_duracion": "15 s",
-  "ultimo_movimiento": "6 planos: carretera que se dibuja hasta el cartel del puerto con 🛑 y pista gris que sube, tarjeta con rampa de losas, perfil empinado con etiquetas 16 %/23 % y sacudida, cierre amarillo con pegatina «🛑 ¿PARAS?» (bucle)",
+  "ultima_apertura": "pegatina «Medellín, Colombia» + «Esta subida empieza en un barrio» con contador «16 km hacia arriba» y edificios (sin voz)",
+  "ultima_duracion": "16 s",
+  "ultimo_movimiento": "6 planos: edificios que rebotan y carretera curva que se dibuja hasta la bandera, tarjeta con cartel «✈️ Aeropuerto» y avión que cruza, perfil regular con ciclista, cierre amarillo A/B/C con pegatina «SAN DIEGO · KM 0» (bucle)",
   "ultimo_carrusel": "c03-cunado (25-dic): 5 inventos que vienen de la bici «para tu cuñado»; slide con año/cifra gigante + «HOY» ligado al cuñado y fuente; portada con regalo + rueda y pegatina «Las bicis, por el arcén»",
-  "ultimo_reto": "reto-adivina-mortirolo (24-dic): «adivina el puerto» con 3 pistas (km/%, curvas en zigzag, monumento + Giro), 3 opciones A/B/C y solución al final; 14 s; bucle «¿Adivinas el siguiente?»"
+  "ultimo_reto": "reto-adivina-mortirolo (24-dic): «adivina el puerto» con 3 pistas (km/%, curvas en zigzag, monumento + Giro), 3 opciones A/B/C y solución al final; 14 s; bucle «¿Adivinas el siguiente?»",
+  "ultimo_puerto_express": "las-palmas-aeropuerto (26-dic, LATAM, Colombia)"
  },
  "programadas": [
   {
@@ -382,6 +383,32 @@
    "auditoria": "content/auditorias/2026-12-25_c03-cunado.md",
    "nota_auditoria": 8.2,
    "ia": false
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "02:30",
+   "tipo": "reel",
+   "formato": "puerto_express",
+   "slug": "las-palmas-aeropuerto",
+   "audiencia": "latam",
+   "titulo": "Alto de Las Palmas: la subida que es la carretera al aeropuerto",
+   "video_url": "https://pedalmap.es/social/2026-12-26/las-palmas-aeropuerto.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-26/las-palmas-aeropuerto-portada.jpg",
+   "duracion_s": 16,
+   "ia": false,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "cuenta_youtube": "@pedalmap",
+   "destino": "publer",
+   "auditoria": "content/auditorias/2026-12-26_las-palmas-aeropuerto.md (media 8,1)",
+   "instagram": "Esta subida empieza en un barrio de Medellín… y es la carretera al aeropuerto ✈️\nAlto de Las Palmas: unos 16 km desde San Diego al 6 % de media, +950 m de desnivel y arriba casi 2.500 m.\n\nMándaselo a ese amigo de Medellín que solo sube Las Palmas en taxi rumbo al aeropuerto 👀\n¿La subes en bici, vuelas o te vas en bus hasta la cima? Responde 🚴 / ✈️ / 🚌 👇\nMira la pendiente km a km de tu subida en pedalmap.es (link en la bio)\n\n#ciclismo #ciclismoderuta #puertosdemontaña #colombiaciclismo #bicicleta",
+   "tiktok": "16 km de subida que empiezan en un barrio… y llevan al aeropuerto ✈️ Alto de Las Palmas, Medellín 🇨🇴 ¿En bici o en avión? Tu subida, km a km, en pedalmap.es (link en la bio) #ciclismo #puertos #ciclismoderuta #colombia",
+   "tiktok_title": "Las Palmas en 16 segundos 🚴 la subida al aeropuerto",
+   "programado": "2026-12-24",
+   "nota": "Cupo de Metricool de diciembre agotado (20/20) → Publer. Puerto exprés del sábado para LATAM (Colombia), fuera de España. 200 no comprobable desde la nube (proxy); despliegue confirmado por el Action."
   }
  ]
 }

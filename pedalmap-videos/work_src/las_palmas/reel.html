@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--mint);color:var(--ink);font-family:Nunito;overflow:hidden;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px}
+.h{font-family:Baloo;font-weight:800;line-height:.95}
+.stk{position:absolute;font:800 58px Baloo;padding:12px 34px 4px;border-radius:22px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--yel);white-space:nowrap}
+.scene{position:absolute;inset:0;visibility:hidden}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.card{position:absolute;left:80px;right:80px;border-radius:32px;background:#fff;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);overflow:hidden}
+.tag{display:inline-block;font:900 50px Nunito;letter-spacing:2px;text-transform:uppercase;background:var(--ink);color:#fff;padding:12px 28px 8px;border-radius:16px}
+#wm{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:800 36px Nunito;color:rgba(30,30,30,.55);z-index:9}
+#prof{position:absolute;left:80px;top:880px;width:920px;height:640px}
+#prof .lab{font:900 34px Nunito;fill:var(--ink)}
+.big{font:800 250px Baloo;line-height:.9;white-space:nowrap}
+</style></head><body>
+<div class="dots"></div>
+<div id="wm">pedalmap.es</div>
+
+<!-- s0: gancho -->
+<div class="scene" id="s0" style="z-index:3">
+ <div class="stk" id="st0" style="left:80px;top:240px;transform:rotate(-4deg)">Medellín, Colombia 🇨🇴</div>
+ <div class="h" id="hk0" style="position:absolute;left:80px;right:80px;top:420px;font-size:112px;white-space:nowrap">Esta subida</div>
+ <div class="h" id="hk1" style="position:absolute;left:80px;right:80px;top:540px;font-size:88px;white-space:nowrap">empieza en un <span style="background:var(--blue);color:#fff;padding:0 20px;border-radius:18px">barrio</span></div>
+ <div id="row" style="position:absolute;left:70px;top:690px;display:flex;align-items:flex-end;gap:26px">
+  <div class="big" id="n16" style="color:var(--coral);font-size:220px">0</div>
+  <div class="h" style="font-size:96px;padding-bottom:22px">km hacia arriba</div>
+ </div>
+ <svg id="city" width="1080" height="640" viewBox="0 0 1080 640" style="position:absolute;left:0;top:960px">
+  <path d="M-20 640 L-20 420 L260 300 L520 150 L760 40 L1100 -20 L1100 640Z" fill="#2E7CF6" opacity=".16"/>
+  <path id="rd" d="M120 560 C300 540 380 500 470 450 S640 380 600 330 S720 250 820 210 S900 120 1000 70" fill="none" stroke="#1E1E1E" stroke-width="30" stroke-linecap="round"/>
+  <path id="rd2" d="M120 560 C300 540 380 500 470 450 S640 380 600 330 S720 250 820 210 S900 120 1000 70" fill="none" stroke="#FFD23F" stroke-width="6" stroke-dasharray="18 18" stroke-linecap="round"/>
+  <g id="bld"></g>
+  <g id="top0" transform="translate(1000,70)"><line x1="0" y1="0" x2="0" y2="-80" stroke="#1E1E1E" stroke-width="6"/><path d="M0 -80 L54 -64 L0 -48Z" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="4"/></g>
+  <g id="rider0"><circle r="20" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/><text y="-30" text-anchor="middle" style="font-size:48px">🚴</text></g>
+ </svg>
+</div>
+
+<!-- s1: segundo gancho -->
+<div class="scene" id="s1" style="z-index:3">
+ <div class="tag" id="t1" style="position:absolute;left:80px;top:290px;transform:rotate(-3deg)">Y ojo…</div>
+ <div class="h" id="h1a" style="position:absolute;left:80px;right:80px;top:420px;font-size:112px;line-height:1.18;white-space:nowrap">es la carretera<br>al <span style="background:var(--coral);color:#fff;padding:0 20px;border-radius:18px">aeropuerto</span></div>
+ <div class="card" id="c1" style="top:820px;height:640px">
+  <svg width="908" height="628" viewBox="0 0 908 628" style="position:absolute;left:0;top:0">
+   <rect x="0" y="0" width="908" height="628" fill="#E3F1FF"/>
+   <g id="clouds"><ellipse cx="160" cy="120" rx="90" ry="34" fill="#fff"/><ellipse cx="640" cy="90" rx="110" ry="38" fill="#fff"/><ellipse cx="420" cy="210" rx="80" ry="28" fill="#fff"/></g>
+   <path d="M0 628 L0 470 L300 380 L560 300 L908 260 L908 628Z" fill="#DDF5EA" stroke="#1E1E1E" stroke-width="5"/>
+   <path d="M40 628 C240 560 420 470 560 420 S800 330 908 320" fill="none" stroke="#1E1E1E" stroke-width="26" stroke-linecap="round"/>
+   <g id="sign" transform="translate(520,360)"><rect x="-6" y="0" width="12" height="150" fill="#1E1E1E"/><rect x="-200" y="-90" width="400" height="100" rx="16" fill="#2E7CF6" stroke="#1E1E1E" stroke-width="5"/><text x="0" y="-25" text-anchor="middle" style="font:900 48px Nunito;fill:#fff">✈️ Aeropuerto</text></g>
+   <g id="cyc" transform="translate(200,560)"><circle r="22" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="5"/><text y="-32" text-anchor="middle" style="font-size:54px">🚴</text></g>
+   <text id="plane" x="-200" y="150" style="font-size:150px">✈️</text>
+  </svg>
+ </div>
+</div>
+
+<!-- s2-s4: perfil y datos -->
+<div class="scene" id="s2" style="z-index:3">
+ <div class="tag" id="t2" style="position:absolute;left:80px;top:260px;transform:rotate(-3deg)">Alto de Las Palmas</div>
+ <div class="h" id="d2" style="position:absolute;left:80px;right:80px;top:390px;font-size:120px"></div>
+ <div class="h" id="d2s" style="position:absolute;left:80px;right:80px;top:640px;font:900 58px Nunito;line-height:1.12"></div>
+</div>
+<svg id="prof" viewBox="0 0 920 640" style="z-index:4;visibility:hidden;overflow:visible">
+ <rect x="0" y="0" width="920" height="640" rx="32" fill="#fff" stroke="#1E1E1E" stroke-width="6"/>
+ <clipPath id="cp"><rect id="cpr" x="0" y="0" width="0" height="640"/></clipPath><path id="area" fill="#FFD23F" opacity=".55" clip-path="url(#cp)"/>
+ <path id="line" fill="none" stroke="#2E7CF6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="40" y="600" class="lab">San Diego (km 0)</text>
+ <g id="flag"><line x1="0" y1="0" x2="0" y2="-70" stroke="#1E1E1E" stroke-width="6"/><path d="M0 -70 L50 -55 L0 -40Z" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="4"/></g>
+ <g id="rider"><circle r="22" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="6"/><text y="-36" text-anchor="middle" style="font-size:52px">🚴</text></g>
+</svg>
+
+<!-- s5: cierre -->
+<div class="scene" id="s5" style="z-index:3">
+ <div class="h" id="e1" style="position:absolute;left:80px;right:80px;top:320px;font-size:112px;line-height:1.2;white-space:nowrap">¿La subes en<br><span style="background:var(--coral);color:#fff;padding:0 22px;border-radius:18px">bici</span> o en avión?</div>
+ <div id="e3" style="position:absolute;left:80px;right:80px;top:740px;font:900 62px Nunito;line-height:1.3">🚴 En bici, hasta arriba<br>✈️ Yo vuelo<br>🚌 En bus hasta la cima</div>
+ <div id="e2" style="position:absolute;left:80px;right:80px;top:1060px;font:900 64px Nunito;line-height:1.15">Mira la pendiente km a km de <span style="background:#fff;padding:0 12px;border-radius:12px">tu subida</span> en pedalmap.es 👀</div>
+ <div id="e4" class="stk" style="left:470px;top:1460px;background:#fff;font-size:52px;transform:rotate(6deg)">SAN DIEGO · KM 0</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const back=t=>{const c=1.9;t=cl(t);return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const fmt=(n,d)=>{let s=n.toFixed(d);let [a,b]=s.split('.');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b?a+','+b:a};
+const T=[0,2.7,5.3,7.7,10.1,12.5,16.0];
+const BG=['var(--mint)','var(--sky)','var(--cream)','var(--pink)','var(--cream)','var(--yel)'];
+// edificios del barrio (abajo a la izquierda)
+const BL=[[30,90,150,'#FFE3EC'],[130,70,220,'#FFD23F'],[210,80,120,'#fff'],[300,60,180,'#FF6B4A'],[370,70,100,'#E3F1FF'],[450,55,140,'#fff']];
+const BG_=[];BL.forEach(([x,w,h,c],i)=>{const g=document.createElementNS(NS,'g');
+ let win='';for(let yy=640-h+24;yy<620;yy+=40)for(let xx=x+14;xx<x+w-18;xx+=26)win+=`<rect x="${xx}" y="${yy}" width="12" height="18" fill="#1E1E1E" opacity=".55"/>`;
+ g.innerHTML=`<rect x="${x}" y="${640-h}" width="${w}" height="${h}" fill="${c}" stroke="#1E1E1E" stroke-width="5"/>${win}`;$('bld').appendChild(g);BG_.push(g)});
+const RD=$('rd'),RL=RD.getTotalLength();RD.style.strokeDasharray=RL;
+// perfil ilustrativo: 15,6 km, de ~1.550 a ~2.500 m, regular al 5,5-7 %
+const G=[5.5,6,6.5,6,6.5,7,6,6.5,6,5.5,6.5,6,6.5,6,5.5,6];
+let pts=[[0,0]],h=0;G.forEach((g,i)=>{const dx=i===15?0.6:1;h+=g*10*dx;pts.push([pts.at(-1)[0]+dx,h])});
+const sc=950/h;pts=pts.map(([x,y])=>[x,y*sc]);
+const X=x=>40+x/15.6*800, Y=y=>560-y/950*450;
+const P=pts.map(([x,y])=>[X(x),Y(y)]);
+const dline='M'+P.map(p=>p.join(' ')).join(' L');
+$('line').setAttribute('d',dline);$('area').setAttribute('d',dline+` L${P.at(-1)[0]} 560 L40 560Z`);
+const line=$('line'),L=line.getTotalLength();line.style.strokeDasharray=L;
+$('flag').setAttribute('transform',`translate(${P.at(-1)[0]},${P.at(-1)[1]})`);
+const S=[
+ {u:' km',sub:'de subida desde San Diego, en plena ciudad',k:15.6,dec:1,col:'var(--blue)'},
+ {u:' %',sub:'de media durante casi 16 km, sin tregua',k:6,dec:0,col:'var(--coral)'},
+ {u:' m',sub:'de desnivel: arriba, casi 2.500 m 🏁',k:950,dec:0,col:'var(--blue)',pre:'+'},
+];
+window.render=t=>{
+ let s=T.findIndex((x,i)=>t>=x&&t<T[i+1]); if(s<0)s=5;
+ const vis=k=>k===s||(s>=2&&s<=4&&k===2);
+ for(let i=0;i<=5;i++){const e=$('s'+i);if(e)e.style.visibility=vis(i)?'visible':'hidden'}
+ document.body.style.background=BG[s];
+ const lt=t-T[s];
+ $('prof').style.visibility=(s>=2&&s<=4)?'visible':'hidden';
+ if(s===0){
+  $('st0').style.transform=`rotate(-4deg) scale(${back(lt/0.35)})`;
+  $('hk0').style.opacity=ease((lt-0.05)/0.25);$('hk0').style.transform=`translateX(${(1-ease(lt/0.35))*-160}px)`;
+  $('hk1').style.opacity=ease((lt-0.25)/0.25);$('hk1').style.transform=`translateX(${(1-ease((lt-0.25)/0.35))*160}px)`;
+  const k=ease((lt-0.3)/1.6);$('n16').textContent=Math.round(16*Math.min(1,k*1.08));
+  $('row').style.transform=`scale(${back((lt-0.3)/0.4)})`;$('row').style.transformOrigin='left bottom';
+  BG_.forEach((g,i)=>{g.style.transform=`translateY(${(1-back((lt-0.1-i*0.06)/0.4))*400}px)`});
+  const kr=Math.min(1,k*1.08);RD.style.strokeDashoffset=RL*(1-kr);$('rd2').style.opacity=kr>0.99?1:0;
+  const p=RD.getPointAtLength(Math.max(0.01,RL*kr));$('rider0').setAttribute('transform',`translate(${p.x},${p.y})`);
+  $('top0').style.opacity=kr>0.97?1:0;
+  $('city').style.transform=`translateY(${(1-ease(lt/0.5))*300}px) scale(${1+0.03*lt})`;
+ } else if(s===1){
+  $('t1').style.transform=`rotate(-3deg) scale(${back(lt/0.3)})`;
+  $('h1a').style.opacity=ease((lt-0.1)/0.3);$('h1a').style.transform=`translateX(${(1-ease((lt-0.1)/0.3))*120}px)`;
+  $('c1').style.transform=`rotate(1.5deg) translateY(${(1-back((lt-0.35)/0.5))*1000}px)`;
+  $('plane').setAttribute('x',-200+ease((lt-0.7)/1.8)*1250);$('plane').setAttribute('y',190-ease((lt-0.7)/1.8)*120);
+  $('sign').setAttribute('transform',`translate(520,360) scale(${back((lt-0.8)/0.4)})`);
+  const c=ease((lt-0.5)/2);$('cyc').setAttribute('transform',`translate(${200+c*260},${560-c*95})`);
+  $('clouds').setAttribute('transform',`translate(${-lt*30},0)`);
+ } else if(s<=4){
+  const d=S[s-2];
+  $('t2').style.transform=`rotate(-3deg) scale(${s===2?back(lt/0.3):1})`;
+  $('d2').innerHTML=`<span style="color:${d.col};font-size:210px">${d.pre||''}${fmt(d.k*ease((lt-0.1)/0.7),d.dec)}${d.u}</span>`;
+  $('d2').style.transform=`scale(${back(lt/0.4)})`;$('d2').style.transformOrigin='left center';
+  $('d2s').textContent=d.sub;$('d2s').style.opacity=ease((lt-0.4)/0.3);
+  const g=cl((t-T[2]-0.1)/(T[4]+1.6-T[2]));const ge=1-Math.pow(1-g,1.5);
+  line.style.strokeDashoffset=L*(1-ge);
+  const pt=line.getPointAtLength(Math.max(0.01,L*ge));$('cpr').setAttribute('width',pt.x);$('rider').setAttribute('transform',`translate(${pt.x},${pt.y})`);
+  $('area').style.opacity=.55*ease((t-T[2])/0.6);
+  $('flag').style.opacity=s===4?1:0;
+  $('prof').style.transform=`scale(${1+0.025*(t-T[2])/7}) rotate(${-1+0.3*(t-T[2])}deg)`;
+ } else {
+  $('e1').style.transform=`scale(${back(lt/0.45)})`;
+  $('e3').style.opacity=ease((lt-0.6)/0.4);$('e3').style.transform=`translateY(${(1-ease((lt-0.6)/0.4))*60}px)`;
+  $('e2').style.opacity=ease((lt-1.3)/0.4);
+  $('e4').style.transform=`rotate(6deg) scale(${back((lt-2.4)/0.4)})`;
+ }
+};
+render(0);
+</script></body></html>
