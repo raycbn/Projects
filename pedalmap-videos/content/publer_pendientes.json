@@ -1231,7 +1231,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-26/las-palmas-aeropuerto.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-26/las-palmas-aeropuerto-portada.jpg",
   "titulo_tiktok": "Las Palmas en 16 segundos 🚴 la subida al aeropuerto",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "las-palmas-aeropuerto",
   "audiencia": "latam",
   "ia": false,
@@ -1279,7 +1279,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-27/stelvio-cima-coppi-portada.jpg",
   "titulo_tiktok": "Stelvio: la cima con nombre de persona",
-  "estado": "pendiente",
+  "estado": "programada_publer",
   "pieza": "stelvio-cima-coppi",
   "audiencia": "espana",
   "ia": true,
@@ -1464,7 +1464,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "caducada"
  },
  {
   "fecha": "2026-12-25",
@@ -1473,7 +1473,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c7d76668e080174aad8fb041be79ec1d31e7d970/pedalmap/public/social/historias/h-2026-12-25-2245.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "caducada"
  },
  {
   "fecha": "2026-12-26",
@@ -1482,7 +1482,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-26",
@@ -1491,7 +1491,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1000.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-26",
@@ -1500,7 +1500,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-26",
@@ -1509,7 +1509,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-1400.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-26",
@@ -1518,7 +1518,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-27",
@@ -1527,7 +1527,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-0900.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-27",
@@ -1536,7 +1536,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-1100.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-27",
