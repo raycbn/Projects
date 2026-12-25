@@ -1,0 +1,1 @@
+2026-12-25 22:57 CET | push a master: funciona | Publer: sin comprobar, el navegador en la nube (mcp__remote-browser__*) no está disponible en esta sesión
