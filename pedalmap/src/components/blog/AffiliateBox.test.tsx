@@ -19,9 +19,9 @@ const base: AffiliateOffer = {
 }
 
 describe('affiliateOffers', () => {
-  it('las ofertas de Awin/HSN siguen desactivadas hasta tener enlace aprobado', () => {
+  it('las ofertas de Awin siguen desactivadas hasta tener enlace aprobado', () => {
     expect(AFFILIATE_OFFERS.length).toBeGreaterThan(0)
-    for (const o of AFFILIATE_OFFERS.filter((x) => x.provider !== 'amazon')) {
+    for (const o of AFFILIATE_OFFERS.filter((x) => x.provider !== 'amazon' && x.provider !== 'hsn')) {
       expect(o.enabled).toBe(false)
       expect(isAffiliateOfferActive(o)).toBe(false)
     }
@@ -34,6 +34,19 @@ describe('affiliateOffers', () => {
       expect(isAffiliateOfferActive(o)).toBe(true)
       expect(new URL(o.url!).searchParams.get('tag')).toBe('pedalmap-21')
     }
+  })
+
+  it('las ofertas de HSN son recuadros de www.hsnstore.com con el código PEDALMAP', () => {
+    const hsn = AFFILIATE_OFFERS.filter((x) => x.provider === 'hsn' && x.enabled)
+    expect(hsn.length).toBeGreaterThan(0)
+    for (const o of hsn) {
+      expect(isAffiliateOfferActive(o)).toBe(true)
+      const embed = new URL(o.embedSrc!)
+      expect(embed.hostname).toBe('www.hsnstore.com')
+      expect(atob(embed.searchParams.get('linkid')!)).toContain('||PEDALMAP||')
+    }
+    expect(isAffiliateOfferActive({ ...hsn[0], embedSrc: 'https://evil.example.com/x' })).toBe(false)
+    expect(isAffiliateOfferActive({ ...hsn[0], embedSrc: 'http://www.hsnstore.com/x' })).toBe(false)
   })
 
   it('exige enabled y url https', () => {
@@ -69,6 +82,13 @@ describe('AffiliateBox', () => {
     expect(link).toHaveAttribute('href', base.url)
     expect(link).toHaveAttribute('rel', expect.stringContaining('sponsored'))
     expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.getByText(/enlaces de afiliado/i)).toBeInTheDocument()
+  })
+
+  it('con HSN muestra los recuadros incrustados y el aviso de comisión', () => {
+    const { container } = render(<AffiliateBox topics={['hidratacion']} slug="guia" />)
+    const frames = container.querySelectorAll('iframe[src^="https://www.hsnstore.com/affiliate/iframe/product"]')
+    expect(frames.length).toBe(2)
     expect(screen.getByText(/enlaces de afiliado/i)).toBeInTheDocument()
   })
 
