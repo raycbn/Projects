@@ -18,6 +18,8 @@ export interface Env {
   PLAY_SERVICE_ACCOUNT?: string
   /** Secreto en la URL de push de Pub/Sub para /play/rtdn. */
   PLAY_RTDN_TOKEN?: string
+  /** A05 · destino del aviso de compras de Play sin verificar (por defecto soporte@pedalmap.es). */
+  PLAY_ALERT_EMAIL?: string
   STRIPE_PRICE_MONTHLY: string
   STRIPE_PRICE_YEARLY: string
   /** Pack Grupeta 4 seats — 14,99 €/mes */

@@ -1,7 +1,13 @@
 import { handleBetaClaim, revokeAutomatedBetaClaims } from './betaProgram'
 import { isAutomatedTestAccount } from './automatedAccounts'
 import { handleAccountDelete } from './accountDeletion'
-import { handlePlayGift, handlePlayRtdn, handlePlayVerify, refreshExpiringPlayPurchases } from './playBilling'
+import {
+  alertUnverifiedPlayPurchases,
+  handlePlayGift,
+  handlePlayRtdn,
+  handlePlayVerify,
+  refreshExpiringPlayPurchases,
+} from './playBilling'
 import type { Env } from './types'
 import { corsHeaders, json } from './types'
 import { handleOrsProxy } from './ors'
@@ -410,13 +416,24 @@ export default {
     // Cron propio de la campaña de la beta Android: el diario ya agota las 50
     // subpeticiones de la cuenta gratuita de Workers.
     if (controller?.cron === ANDROID_BETA_CRON) {
+      let betaChecked = 0
       try {
         const beta = await runAndroidBetaCampaign(env)
+        betaChecked = beta.checked
         console.log('[cron android beta]', JSON.stringify(beta))
       } catch (err) {
+        betaChecked = Number.POSITIVE_INFINITY
         console.error('[cron android beta] failed', {
           errorName: err instanceof Error ? err.name : 'UnknownError',
         })
+      }
+      // A05 · compras de Play sin verificar (≤ 7 subpeticiones): solo si la campaña dejó cupo.
+      if (betaChecked <= 2) {
+        try {
+          console.log('[cron play unverified]', JSON.stringify(await alertUnverifiedPlayPurchases(env)))
+        } catch (err) {
+          console.error('[cron play unverified] failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
+        }
       }
       return
     }
