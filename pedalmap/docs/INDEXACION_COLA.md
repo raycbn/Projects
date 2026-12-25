@@ -1,0 +1,7 @@
+# Cola de URLs nuevas para pedir indexación en Search Console
+
+La tarea diaria de entradas añade aquí, abajo, cada URL pública nueva que crea (una por línea, con fecha).
+La tarea «Pedir indexación diaria en Search Console» las toma por orden, 10 al día, y al hacerlo las marca
+con «[hecha AAAA-MM-DD]». Si la URL ya aparece indexada en Search Console, se marca «[ya indexada]».
+
+## Pendientes
