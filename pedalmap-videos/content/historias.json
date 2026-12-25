@@ -1020,6 +1020,76 @@
    "metricool_id": null,
    "archivo": "h-2026-12-26-2130.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/e722cfe8bf004666b13bcf7b644457e54c119c39/pedalmap/public/social/historias/h-2026-12-26-2130.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Domingo 27: ¿cómo va la quema del turrón? 🔥 ya llevo dos salidas / 🚴 hoy salgo, prometido / 🛋️ en enero empiezo (fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Un regalo que no ocupa sitio en el trastero»; otro bidón/maillot/luces tachados; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, código al momento, sin renovación, faltan 10 días para Reyes; fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 21:00 Stelvio «Cima Coppi» (pistas: montaña de Italia, 48 curvas numeradas, su cima lleva nombre de persona; fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-1230.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "14:00",
+   "tipo": "sabias_que",
+   "tema": "«Pelotón» viene del francés peloton (pelote = ovillo, pelota; peloton = pelotita): el grupo parece una bola que rueda · ¿y tú en el pelotón eres? 🐑 el de rueda / 💨 el que tira / 🍩 el descolgado (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "21:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel Stelvio «El punto más alto del Giro tiene nombre de persona» (portada; fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-2115.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-2115.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "22:00",
+   "tipo": "esto_o_aquello",
+   "tema": "En ruta, ¿cómo te orientas? 🗺️ ruta en el GPS o 🧠 de memoria, «por aquí era» + tu peor «me he perdido» (fondo menta; la fija de 21:30 pasa a 22:00 por el «ya está» de 21:15)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-2200.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "23:00",
+   "tipo": "reaccion",
+   "tema": "Stelvio: 48 curvas hasta la Cima Coppi · ¿tú lo subirías? 🚴 lo subo / 😅 ni loco + puntúa el reel 🔥/😐/😴 (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-27-2300.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-2300.jpg"
   }
  ]
 }
