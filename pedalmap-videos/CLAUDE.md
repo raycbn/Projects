@@ -5,6 +5,30 @@ en español de España. Mismo motor que yestopaso (`engine/`, `tools/`, voz Gemi
 y marca PedalMap. El objetivo es atraer ciclistas a **pedalmap.es** (planificador de rutas: desnivel, viento,
 superficie, GPX, modo Objetivo).
 
+## Estilo 3D (obligatorio en todos los vídeos nuevos desde el 26-dic-2026, decisión del usuario)
+
+Todos los reels y Shorts, también los de martes, jueves y sábado que antes iban sin voz, son **animación 3D con acabado de película
+infantil, con ciclistas humanos** además de animales. Referencias aprobadas: «Te debe un 30 %» (28-dic) y «Piernas depiladas» (29-dic).
+**Si algo de este archivo choca con esta sección, manda esta sección.**
+- **Motor y guía:** están en el repo privado `raycbn/yestopaso-videos`, carpeta `motor3d/` (este repo es público: no copiar aquí el motor ni las
+  voces). Clonarlo con acceso de lectura, leer `motor3d/GUIA.md` y el código de `motor3d/pi_.py` y `motor3d/pm.py`, y trabajar en su
+  `work3d/<slug>/`. No modificar ni subir nada a ese repo desde las tareas de PedalMap.
+- **Se mantiene** el tono de «Curiosidades ilustradas»: alegre, fondos crema, azul, rosa y menta, Baloo 2 y Nunito, marca de agua discreta,
+  nada del verde de la marca, tráfico a pedalmap.es sin parecer un anuncio. Lo que cambia es el dibujo: 3D en vez de ilustración plana.
+- **Voz fija Sadaltager** con `motor3d/voz.py` (clon de nuestro narrador sintético, sin cuota ni clave) y `SP=1.16`. Que falle
+  `tools/tts.py --check` ya NO impide producir; Gemini queda de reserva. Puerto exprés y reto llevan ahora voz corta (20–35 s).
+  En las piezas para Europa en inglés, `IDIOMA='en'`.
+- Puertos: perfil o relieve 3D con las cifras reales y un ciclista subiéndolo. Sin parecido a ciclistas reales.
+- Los carruseles (viernes) y las historias de Instagram siguen como hasta ahora.
+- Si el motor no se instala o el render no termina, no volver al 2D ni dejar piezas a medias: guardar guion y código, avisar con
+  PushNotification y reintentarlo en la siguiente ejecución.
+- Código de cada pieza (`guion.py`, `pieza.py`, `voz.json`) en `work_src/<slug>/`.
+
+### Reparto desde el 26-dic-2026
+- **Producción** hace TODOS los vídeos de la parrilla: lunes, miércoles y domingo, y también martes, jueves y sábado. Una pieza por
+  ejecución: la del primer día de vídeo libre a ≤ 2 días. Hay tareas de respaldo a otras horas: cerrojo en `content/en_curso.json`.
+- **Publicación** ya no crea reels: programa lo que deja producción y hace el carrusel del viernes.
+
 ## Estilo «Curiosidades ilustradas» (obligatorio desde el 5-dic-2026, elegido por el usuario)
 El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de «publicidad de PedalMap».
 - Fondos claros y vivos que cambian por plano: crema `#FFF4D6`, azul cielo `#E3F1FF`, rosa `#FFE3EC`, menta `#DDF5EA`;

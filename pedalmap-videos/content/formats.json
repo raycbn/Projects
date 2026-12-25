@@ -4,28 +4,31 @@
    "dia": "lunes",
    "duracion": "45-75 s",
    "voz": "Sadaltager",
-   "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
+   "estilo": "3D (repo privado yestopaso-videos, motor3d/GUIA.md), fondos claros de la cuenta: personas de la época con su bici y decorado propio",
    "titulo_yt": "La historia de {tema} | Historias del ciclismo",
    "hashtags_ig": "#ciclismo #historiadelciclismo #tourdefrancia #lavuelta #ciclismoespaña #bicicleta #ciclistas #curiosidades",
-   "hashtags_tt": "#ciclismo #historia #tourdefrancia #curiosidades"
+   "hashtags_tt": "#ciclismo #historia #tourdefrancia #curiosidades",
+   "estilo_2d_anterior": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es"
   },
   "curiosidad": {
    "dia": "miercoles",
    "duracion": "30-60 s",
    "voz": "Sadaltager",
-   "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
+   "estilo": "3D (repo privado yestopaso-videos, motor3d/GUIA.md), fondos claros de la cuenta: ciclistas humanos y experimento u objeto en grande",
    "titulo_yt": "¿Por qué {pregunta}? | Curiosidades del ciclismo",
    "hashtags_ig": "#ciclismo #curiosidades #ciclismoderuta #gravel #mtb #sabiasque #bicicleta #ciclistas",
-   "hashtags_tt": "#ciclismo #sabiasque #curiosidades #bici"
+   "hashtags_tt": "#ciclismo #sabiasque #curiosidades #bici",
+   "estilo_2d_anterior": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es"
   },
   "puerto": {
    "dia": "domingo",
    "duracion": "45-75 s",
    "voz": "Sadaltager",
-   "estilo": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es",
+   "estilo": "3D (repo privado yestopaso-videos, motor3d/GUIA.md), fondos claros de la cuenta: relieve o carretera del puerto y ciclista subiéndolo",
    "titulo_yt": "{puerto}: el puerto que {gancho} | Puertos míticos",
    "hashtags_ig": "#ciclismo #puertos #ciclismoderuta #ciclismoespaña #desnivel #rutasenbici #ciclistas #montaña",
-   "hashtags_tt": "#ciclismo #puertos #ciclismoespaña #rutasenbici"
+   "hashtags_tt": "#ciclismo #puertos #ciclismoespaña #rutasenbici",
+   "estilo_2d_anterior": "Curiosidades ilustradas: fondos claros y vivos, ilustración plana tipo cuaderno, pegatinas y emojis, tipografía Baloo 2/Nunito, ritmo rápido; marca de agua pedalmap.es; dato final sacado de pedalmap.es"
   },
   "carrusel": {
    "dia": "viernes",
@@ -38,10 +41,9 @@
    ]
   },
   "puerto_express": {
-   "nombre": "Puerto exprés (reel sin voz)",
-   "duracion": "12-20 s",
-   "sin_voz": true,
-   "plantilla": "templates/reel1.html + templates/rec.py (con música de la red: TikTok autoAddMusic; en Instagram, audio en tendencia lo añade el usuario si quiere)",
+   "nombre": "Puerto exprés (reel 3D con voz corta)",
+   "duracion": "20-35 s",
+   "sin_voz": false,
    "estructura": [
     "0-2 s: gancho por capas con el nombre del puerto o la cifra más bestia («21 curvas», «2.000 m en 30 km»)",
     "2-6 s: segundo gancho / contradicción",
@@ -62,13 +64,15 @@
     "#puertosdemontaña",
     "#{pais}ciclismo",
     "#bicicleta"
-   ]
+   ],
+   "estilo_2d_anterior": "templates/reel1.html + templates/rec.py (con música de la red: TikTok autoAddMusic; en Instagram, audio en tendencia lo añade el usuario si quiere)",
+   "estilo": "3D (repo privado yestopaso-videos, motor3d/GUIA.md), fondos claros de la cuenta: perfil 3D que se levanta, ciclista encima y 3 datos",
+   "voz": "Sadaltager (motor3d/voz.py)"
   },
   "reto": {
-   "nombre": "Reto o dilema ciclista (reel sin voz, interactivo)",
-   "duracion": "8-15 s",
-   "sin_voz": true,
-   "plantilla": "templates/reel1.html + templates/rec.py",
+   "nombre": "Reto o dilema ciclista (reel 3D con voz corta, interactivo)",
+   "duracion": "20-35 s",
+   "sin_voz": false,
    "estructura": [
     "0-2 s: pregunta en segunda persona («¿Subes esto o vas por el llano 20 km más?»)",
     "2-8 s: dos opciones A/B con perfil y cifras reales de pedalmap.es",
@@ -92,7 +96,10 @@
     "#grupeta",
     "#ciclismoderuta",
     "#bicicleta"
-   ]
+   ],
+   "estilo_2d_anterior": "templates/reel1.html + templates/rec.py",
+   "estilo": "3D (repo privado yestopaso-videos, motor3d/GUIA.md), fondos claros de la cuenta: dos ciclistas o dos rutas enfrentadas, A y B",
+   "voz": "Sadaltager (motor3d/voz.py)"
   }
  },
  "parrilla_semanal": {
@@ -111,7 +118,7 @@
   "puerto_express_sabado": "02:30 (= 19:30–20:30 en México y Colombia; pieza pensada para LATAM)",
   "reto": "20:00"
  },
- "voz_fija": "Sadaltager (TTS_SPEED 1.2)",
+ "voz_fija": "Sadaltager con motor3d/voz.py (SP 1.16); reserva: tools/tts.py",
  "internacional": {
   "desde": "2026-12-11",
   "regla": "PedalMap ya está disponible en más países (LATAM, Andorra, Francia, Portugal). Al menos 2 piezas por semana sobre puertos, rutas o historias de fuera de España, con datos de pedalmap.es. Español claro y entendible en LATAM (sin jerga muy local de España en esas piezas), cifras en km y m.",
