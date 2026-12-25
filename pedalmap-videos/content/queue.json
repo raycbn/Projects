@@ -78,7 +78,8 @@
    "tiktok": "El que va a tu rueda se ahorra hasta un 30 %… y tú también ganas algo. ¿A (tiras) o B (a rueda)? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
    "tiktok_title": "Ir a rueda: quién le debe qué a quién 😏",
    "youtube_title": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
-   "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades"
+   "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades",
+   "nota_duplicado": "El guion sale el 28-dic en 3D: esta versión 2D no debe publicarse también. Retirada de Publer pendiente de confirmar con el usuario."
   },
   {
    "fecha": "2026-12-27",
@@ -111,6 +112,37 @@
    "tiktok_title": "Stelvio: la cima con nombre de persona",
    "youtube_title": "Por qué la cima más alta del Giro se llama Cima Coppi | Puertos con historia",
    "youtube_description": "El Stelvio (2.757 m) entró en el Giro en 1953: Coppi iba a casi dos minutos de Koblet a un día del final, atacó en la subida y ganó la carrera. Desde 1965 el punto más alto de cada Giro se llama Cima Coppi. Desde Prato: 48 curvas, unos 24 km y más de 1.800 m de desnivel. Planifica tu ruta en https://pedalmap.es #ciclismo #stelvio #giroditalia"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "rueda-te-debe-30-3d",
+   "estado": "listo_para_publer",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "formato": "curiosidad",
+   "borrador": "content/borradores/2026-12-16_rueda-te-debe-30.md",
+   "titulo": "Tu amigo que nunca da un relevo te debe un 30 %",
+   "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2026-12-28/rueda-te-debe-30-3d.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-28/rueda-te-debe-30-3d-portada.jpg",
+   "duracion_objetivo_s": 50,
+   "nota": "Versión 3D del mismo guion y voz, aprobada por el usuario el 25-dic-2026. Ya está en publer_pendientes.json (28-dic, 21:00).",
+   "fecha_original": "2026-12-16",
+   "duracion_s": 43,
+   "destino": "publer",
+   "instagram": "Tu amigo que nunca da un relevo te debe un 30 % 😏\nEn una simulación de un pelotón de 121 ciclistas, los de en medio notaban solo un 5–7 % del aire. Y el que tira también gana algo: un 2–3 % gracias al de detrás.\nMándaselo al que se pasa la salida a tu rueda.\n¿Tú qué eres? A 💪 tiro yo / B a rueda\nMira dónde te da el viento de cara en tu ruta en pedalmap.es (link en la bio)\n#ciclismo #grupeta #ciclismoderuta #sabiasque #curiosidades",
+   "tiktok": "El que va a tu rueda se ahorra hasta un 30 %… y tú también ganas algo. ¿A (tiras) o B (a rueda)? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
+   "tiktok_title": "Ir a rueda: quién le debe qué a quién 😏",
+   "youtube_title": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
+   "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades"
   }
  ],
  "variacion": {
