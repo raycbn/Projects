@@ -52,7 +52,7 @@
    "hora": "21:00",
    "tipo": "reel",
    "slug": "rueda-te-debe-30",
-   "estado": "listo_para_publer",
+   "estado": "cancelada",
    "audiencia": "espana",
    "cuenta_youtube": "@pedalmap",
    "formato": "curiosidad",
@@ -79,7 +79,7 @@
    "tiktok_title": "Ir a rueda: quién le debe qué a quién 😏",
    "youtube_title": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
    "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades",
-   "nota_duplicado": "El guion sale el 28-dic en 3D: esta versión 2D no debe publicarse también. Retirada de Publer pendiente de confirmar con el usuario."
+   "nota_duplicado": "Sustituida por la versión 3D del 28-dic. Quitada de Publer el 26-dic-2026 con el OK del usuario. No publicar."
   },
   {
    "fecha": "2026-12-27",
@@ -441,6 +441,37 @@
    "tiktok_title": "Ir a rueda: quién le debe qué a quién 😏",
    "youtube_title": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
    "youtube_description": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "piernas-depiladas-3d",
+   "estado": "programada_publer",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "formato": "curiosidad",
+   "titulo": "¿Por qué los ciclistas se depilan las piernas?",
+   "titulo_youtube": "¿Por qué los ciclistas se depilan las piernas? | Curiosidades del ciclismo",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d.mp4",
+   "cover_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d-portada.jpg",
+   "nota": "Pieza 3D con personas, aprobada por el usuario el 26-dic-2026. TikTok y YouTube programados; Instagram en borrador hasta que haya hueco (límite de 10).",
+   "fuentes": [
+    "road.cc",
+    "ScienceABC"
+   ],
+   "duracion_s": 46.6,
+   "destino": "publer",
+   "instagram": "¿Por qué los ciclistas se depilan las piernas? 🦵\nEn 1987 lo midieron con una pierna falsa y pelo pegado: 5 segundos en una hora. En 2014 lo repitieron con ciclistas de verdad y salieron entre 50 y 80 segundos en 40 km (ojo: lo midió una marca de bicis).\nMándaselo al que tú y yo sabemos 👀\n¿Tú qué eres? A 🪒 cuchilla / B 🐻 oso\nBusca una ruta con el viento a favor en pedalmap.es (link en la bio)\n#ciclismo #grupeta #ciclismoderuta #sabiasque #curiosidades",
+   "tiktok": "Tu cuñado dice que es por presumir… y algo de razón tiene 😏 ¿Tú qué eres: A, cuchilla, o B, oso? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
+   "youtube_title": "¿Por qué los ciclistas se depilan las piernas? | Curiosidades del ciclismo",
+   "youtube_description": "En 1987 lo midieron con una pierna falsa y pelo pegado: unos 5 segundos en una hora. En 2014 Specialized lo repitió con ciclistas en el túnel de viento y salieron entre 50 y 80 segundos en 40 km (lo midió una marca de bicis y depende de lo peludo que seas). Además, el masaje tira menos y las heridas se limpian mejor. Busca una ruta con el viento a favor: https://pedalmap.es Fuentes: road.cc y ScienceABC. #ciclismo #grupeta #curiosidades"
   }
  ]
 }

@@ -1325,14 +1325,14 @@
   "media_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
   "titulo_tiktok": "Ir a rueda: quién le debe qué a quién 😏",
-  "estado": "en_espera",
+  "estado": "cancelada",
   "pieza": "rueda-te-debe-30",
   "audiencia": "espana",
   "ia": true,
   "red": "instagram",
   "tipo": "REEL",
   "texto": "Tu amigo que nunca da un relevo te debe un 30 % 😏\nEn una simulación de un pelotón de 121 ciclistas, los de en medio notaban solo un 5–7 % del aire. Y el que tira también gana algo: un 2–3 % gracias al de detrás.\nMándaselo al que se pasa la salida a tu rueda.\n¿Tú qué eres? A 💪 tiro yo / B a rueda\nMira dónde te da el viento de cara en tu ruta en pedalmap.es (link en la bio)\n#ciclismo #grupeta #ciclismoderuta #sabiasque #curiosidades",
-  "nota": "No subir: el mismo guion sale el 28-dic en versión 3D (nunca la misma pieza dos veces)."
+  "nota": "No subir: el mismo guion sale el 28-dic en versión 3D. Nunca llegó a Publer."
  },
  {
   "fecha": "2026-12-30",
@@ -1340,7 +1340,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
   "titulo_tiktok": "Ir a rueda: quién le debe qué a quién 😏",
-  "estado": "programada_publer",
+  "estado": "cancelada",
   "pieza": "rueda-te-debe-30",
   "audiencia": "espana",
   "ia": true,
@@ -1348,7 +1348,7 @@
   "tipo": "REEL",
   "texto": "El que va a tu rueda se ahorra hasta un 30 %… y tú también ganas algo. ¿A (tiras) o B (a rueda)? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
   "autoAddMusic": false,
-  "nota": "El MP4 ya lleva voz y música: no añadir música automática. OJO: mismo guion que la versión 3D del 28-dic; pendiente de que el usuario confirme quitarla de Publer."
+  "nota": "No subir: el mismo guion sale el 28-dic en versión 3D. Quitada de Publer el 26-dic-2026 con el OK del usuario."
  },
  {
   "fecha": "2026-12-30",
@@ -1356,7 +1356,7 @@
   "media_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30.mp4",
   "portada_url": "https://pedalmap.es/social/2026-12-30/rueda-te-debe-30-portada.jpg",
   "titulo_tiktok": "Ir a rueda: quién le debe qué a quién 😏",
-  "estado": "programada_publer",
+  "estado": "cancelada",
   "pieza": "rueda-te-debe-30",
   "audiencia": "espana",
   "ia": true,
@@ -1365,7 +1365,7 @@
   "texto": "Ir pegado a una rueda ahorra hasta un 30 % del esfuerzo; en mitad de un pelotón de 121 ciclistas solo notas un 5–7 % del aire, y el que tira gana un 2–3 % gracias al de detrás (estudios de Bert Blocken, TU Eindhoven). Mira dónde te da el viento de cara en tu ruta: https://pedalmap.es #ciclismo #grupeta #curiosidades",
   "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
   "cuenta_youtube": "PedalMap",
-  "nota": "OJO: mismo guion que la versión 3D del 28-dic; pendiente de que el usuario confirme quitarla de Publer."
+  "nota": "No subir: el mismo guion sale el 28-dic en versión 3D. Quitada de Publer el 26-dic-2026 con el OK del usuario."
  },
  {
   "fecha": "2026-12-25",
@@ -1630,5 +1630,53 @@
   "titulo_youtube": "¿Cuánto te ahorras yendo a rueda? (y por qué el de delante también gana) | Curiosidades del ciclismo",
   "cuenta_youtube": "PedalMap",
   "nota": "Versión 3D aprobada por el usuario el 25-dic-2026. El MP4 ya lleva voz y música: no añadir música automática. Programada a mano en Publer el 25-dic (IG, TikTok y YouTube, con etiqueta de IA)."
+ },
+ {
+  "fecha": "2026-12-29",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d-portada.jpg",
+  "titulo_tiktok": "¿Por qué los ciclistas se depilan las piernas? 🦵",
+  "estado": "borrador_publer",
+  "pieza": "piernas-depiladas-3d",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "instagram",
+  "tipo": "REEL",
+  "texto": "¿Por qué los ciclistas se depilan las piernas? 🦵\nEn 1987 lo midieron con una pierna falsa y pelo pegado: 5 segundos en una hora. En 2014 lo repitieron con ciclistas de verdad y salieron entre 50 y 80 segundos en 40 km (ojo: lo midió una marca de bicis).\nMándaselo al que tú y yo sabemos 👀\n¿Tú qué eres? A 🪒 cuchilla / B 🐻 oso\nBusca una ruta con el viento a favor en pedalmap.es (link en la bio)\n#ciclismo #grupeta #ciclismoderuta #sabiasque #curiosidades",
+  "nota": "Pieza 3D aprobada por el usuario el 26-dic-2026. El MP4 ya lleva voz y música: no añadir música automática. BORRADOR en Publer con fecha 29-dic 21:00: Instagram estaba en el límite gratuito de 10 programadas. Programar ese borrador cuando haya hueco; no crear otra."
+ },
+ {
+  "fecha": "2026-12-29",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d-portada.jpg",
+  "titulo_tiktok": "¿Por qué los ciclistas se depilan las piernas? 🦵",
+  "estado": "programada_publer",
+  "pieza": "piernas-depiladas-3d",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "tiktok",
+  "tipo": "REEL",
+  "texto": "Tu cuñado dice que es por presumir… y algo de razón tiene 😏 ¿Tú qué eres: A, cuchilla, o B, oso? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
+  "autoAddMusic": false,
+  "nota": "Pieza 3D aprobada por el usuario el 26-dic-2026. El MP4 ya lleva voz y música: no añadir música automática. Programada en Publer con etiqueta de IA."
+ },
+ {
+  "fecha": "2026-12-29",
+  "hora": "21:00",
+  "media_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d.mp4",
+  "portada_url": "https://pedalmap.es/social/2026-12-29/piernas-depiladas-3d-portada.jpg",
+  "titulo_tiktok": "¿Por qué los ciclistas se depilan las piernas? 🦵",
+  "estado": "programada_publer",
+  "pieza": "piernas-depiladas-3d",
+  "audiencia": "espana",
+  "ia": true,
+  "red": "youtube",
+  "tipo": "SHORT",
+  "texto": "En 1987 lo midieron con una pierna falsa y pelo pegado: unos 5 segundos en una hora. En 2014 Specialized lo repitió con ciclistas en el túnel de viento y salieron entre 50 y 80 segundos en 40 km (lo midió una marca de bicis y depende de lo peludo que seas). Además, el masaje tira menos y las heridas se limpian mejor. Busca una ruta con el viento a favor: https://pedalmap.es Fuentes: road.cc y ScienceABC. #ciclismo #grupeta #curiosidades",
+  "titulo_youtube": "¿Por qué los ciclistas se depilan las piernas? | Curiosidades del ciclismo",
+  "cuenta_youtube": "PedalMap",
+  "nota": "Pieza 3D aprobada por el usuario el 26-dic-2026. El MP4 ya lleva voz y música: no añadir música automática. Programada en Publer con etiqueta de IA."
  }
 ]
