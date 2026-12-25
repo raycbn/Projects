@@ -713,6 +713,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    /** A05 · compras de Play cobradas y aún sin ligar a una cuenta (alertas del Worker). */
+    match /playUnverified/{tokenKey} {
+      allow read, write: if false;
+    }
+
     match /lifecycleEmails/{sendId} {
       allow read, write: if false;
     }

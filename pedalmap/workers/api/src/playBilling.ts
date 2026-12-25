@@ -353,6 +353,166 @@ export async function handlePlayVerify(request: Request, env: Env, uid: string):
   }
 }
 
+// --- Notificaciones en tiempo real (RTDN) y alertas (A05) -------------------------
+
+/** Tipos de subscriptionNotification que significan «hay un periodo pagado». */
+export const RTDN_PAID_TYPES = new Set([
+  1, // SUBSCRIPTION_RECOVERED
+  2, // SUBSCRIPTION_RENEWED
+  4, // SUBSCRIPTION_PURCHASED
+  7, // SUBSCRIPTION_RESTARTED
+])
+
+export type RtdnEvent =
+  | { kind: 'test' }
+  | { kind: 'subscription'; purchaseToken: string; notificationType: number; productId: string }
+  | { kind: 'oneTime'; purchaseToken: string; notificationType: number; productId: string }
+  | { kind: 'voided'; purchaseToken: string; productType: number; orderId: string }
+  | { kind: 'ignored'; reason: string }
+
+/** Decodifica el push de Pub/Sub (DeveloperNotification en base64). Puro, sin red. */
+export function parseRtdn(push: unknown): RtdnEvent {
+  const data = (push as { message?: { data?: unknown } } | null)?.message?.data
+  if (typeof data !== 'string' || !data) return { kind: 'ignored', reason: 'no_data' }
+  let n: Record<string, any>
+  try {
+    n = JSON.parse(atob(data))
+  } catch {
+    return { kind: 'ignored', reason: 'bad_json' }
+  }
+  if (!n || n.packageName !== PLAY_PACKAGE_NAME) return { kind: 'ignored', reason: 'other_package' }
+  if (n.testNotification) return { kind: 'test' }
+  const token = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length <= 4096 ? v : '')
+  if (n.subscriptionNotification) {
+    const s = n.subscriptionNotification
+    const purchaseToken = token(s.purchaseToken)
+    if (!purchaseToken) return { kind: 'ignored', reason: 'no_token' }
+    return {
+      kind: 'subscription',
+      purchaseToken,
+      notificationType: Number(s.notificationType) || 0,
+      productId: String(s.subscriptionId || ''),
+    }
+  }
+  if (n.oneTimeProductNotification) {
+    const o = n.oneTimeProductNotification
+    const purchaseToken = token(o.purchaseToken)
+    if (!purchaseToken) return { kind: 'ignored', reason: 'no_token' }
+    return { kind: 'oneTime', purchaseToken, notificationType: Number(o.notificationType) || 0, productId: String(o.sku || '') }
+  }
+  if (n.voidedPurchaseNotification) {
+    const v = n.voidedPurchaseNotification
+    const purchaseToken = token(v.purchaseToken)
+    if (!purchaseToken) return { kind: 'ignored', reason: 'no_token' }
+    return { kind: 'voided', purchaseToken, productType: Number(v.productType) || 0, orderId: String(v.orderId || '').slice(0, 64) }
+  }
+  return { kind: 'ignored', reason: 'unknown_type' }
+}
+
+export type UnverifiedReason = 'not_linked' | 'refresh_failed' | 'gift_voided'
+
+/**
+ * Apunta una compra que Play ha cobrado y el Worker no ha podido ligar a una cuenta
+ * (la app no llamó a /play/verify, falló la API…). El cron avisa si sigue así.
+ * Solo crea el documento si no existe (precondición), para conservar firstSeenAt.
+ */
+async function recordUnverified(
+  ctx: FsCtx,
+  purchaseToken: string,
+  info: { productId: string; notificationType: number; reason: UnverifiedReason },
+  now = new Date(),
+): Promise<void> {
+  const key = await tokenKey(purchaseToken)
+  const res = await fetch(`${ctx.base}:commit`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      writes: [
+        {
+          update: {
+            name: `projects/${ctx.projectId}/databases/(default)/documents/playUnverified/${key}`,
+            fields: {
+              tokenKey: { stringValue: key },
+              productId: { stringValue: info.productId.slice(0, 64) },
+              notificationType: { integerValue: String(info.notificationType) },
+              reason: { stringValue: info.reason },
+              status: { stringValue: 'pending' },
+              firstSeenAt: { timestampValue: now.toISOString() },
+            },
+          },
+          currentDocument: { exists: false },
+        },
+      ],
+    }),
+  })
+  // 409/400 FAILED_PRECONDITION = ya estaba apuntada: correcto.
+  if (!res.ok && res.status !== 409 && res.status !== 400) {
+    console.warn('[play rtdn] unverified not recorded', { status: res.status })
+  }
+}
+
+async function recordRtdnTest(ctx: FsCtx, now = new Date()): Promise<void> {
+  await fetch(`${ctx.base}:commit`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      writes: [
+        {
+          update: {
+            name: `projects/${ctx.projectId}/databases/(default)/documents/playUnverified/_rtdn_test`,
+            fields: { status: { stringValue: 'test' }, lastTestAt: { timestampValue: now.toISOString() } },
+          },
+        },
+      ],
+    }),
+  }).catch(() => undefined)
+}
+
+/** Procesa un evento RTDN ya decodificado. Exportado para tests. */
+export async function processRtdnEvent(env: Env, event: RtdnEvent): Promise<string> {
+  if (event.kind === 'ignored') return `ignored:${event.reason}`
+  const ctx = await fsCtx(env)
+  if (event.kind === 'test') {
+    await recordRtdnTest(ctx)
+    return 'test'
+  }
+  if (event.kind === 'oneTime') {
+    // El regalo se canjea por /play/gift desde la app; aquí no hay nada que refrescar.
+    return 'one_time'
+  }
+  if (event.kind === 'voided') {
+    if (event.productType === 2) {
+      // Regalo reembolsado o anulado: el código ya emitido sigue vivo; que lo revise una persona.
+      await recordUnverified(ctx, event.purchaseToken, { productId: PLAY_GIFT_PRODUCT_ID, notificationType: 0, reason: 'gift_voided' })
+      return 'gift_voided'
+    }
+    // Suscripción anulada: Play la devuelve sin acceso y persist() baja el plan.
+    const v = await refreshKnownPlayPurchase(env, event.purchaseToken).catch(() => null)
+    return v ? 'voided_refreshed' : 'voided_unknown'
+  }
+  try {
+    const v = await refreshKnownPlayPurchase(env, event.purchaseToken)
+    if (v) return 'refreshed'
+    if (RTDN_PAID_TYPES.has(event.notificationType)) {
+      await recordUnverified(ctx, event.purchaseToken, {
+        productId: event.productId,
+        notificationType: event.notificationType,
+        reason: 'not_linked',
+      })
+      return 'not_linked'
+    }
+    return 'unknown_token'
+  } catch (err) {
+    console.warn('[play rtdn] refresh failed', { errorName: err instanceof Error ? err.name : 'UnknownError' })
+    await recordUnverified(ctx, event.purchaseToken, {
+      productId: event.productId,
+      notificationType: event.notificationType,
+      reason: 'refresh_failed',
+    })
+    return 'refresh_failed'
+  }
+}
+
 /**
  * POST /play/rtdn?token=… — push de Pub/Sub con las notificaciones de Play.
  * Siempre responde 200 salvo token incorrecto, para que Pub/Sub no reintente en bucle.
@@ -362,17 +522,128 @@ export async function handlePlayRtdn(request: Request, env: Env): Promise<Respon
   if (!env.PLAY_RTDN_TOKEN || url.searchParams.get('token') !== env.PLAY_RTDN_TOKEN) {
     return json({ error: 'forbidden' }, 403)
   }
+  let result = 'ignored'
   try {
-    const push = (await request.json()) as { message?: { data?: string } }
-    const decoded = push.message?.data ? JSON.parse(atob(push.message.data)) : null
-    const token = decoded?.subscriptionNotification?.purchaseToken as string | undefined
-    if (decoded?.packageName === PLAY_PACKAGE_NAME && token) {
-      await refreshKnownPlayPurchase(env, token)
-    }
+    result = await processRtdnEvent(env, parseRtdn(await request.json()))
   } catch (err) {
     console.warn('[play rtdn] ignored', { errorName: err instanceof Error ? err.name : 'UnknownError' })
   }
+  console.log('[play rtdn]', result)
   return json({ ok: true })
+}
+
+/** Minutos que se da a la app para llamar a /play/verify antes de avisar. */
+export const UNVERIFIED_GRACE_MINUTES = 30
+/** Pocas filas por ejecución: el cron comparte el cupo de 50 subpeticiones. */
+export const UNVERIFIED_ROWS_PER_RUN = 3
+const DEFAULT_ALERT_EMAIL = 'soporte@pedalmap.es'
+
+export function unverifiedAlertEmail(
+  to: string,
+  rows: Array<{ tokenKey: string; productId: string; reason: string; firstSeenAt: string; notificationType: number }>,
+): { to: string; subject: string; text: string } {
+  const why: Record<string, string> = {
+    not_linked: 'Play la cobró, pero la app no la ha verificado (no está ligada a ninguna cuenta).',
+    refresh_failed: 'No se pudo consultar a Google Play al recibir la notificación.',
+    gift_voided: 'Tarjeta regalo reembolsada o anulada en Play: el código emitido sigue activo.',
+  }
+  const lines = rows.map(
+    (r) => `- ${r.productId || '(producto desconocido)'} · ${why[r.reason] ?? r.reason} · desde ${r.firstSeenAt} · tipo ${r.notificationType} · clave ${r.tokenKey}`,
+  )
+  return {
+    to,
+    subject: `PedalMap · ${rows.length} compra(s) de Google Play sin verificar`,
+    text: [
+      'Aviso automático del Worker (A05).',
+      '',
+      ...lines,
+      '',
+      'Qué hacer: busca el pedido en Play Console → Gestión de pedidos. Si es de un usuario real, pídele que abra la app con su cuenta (la app re-sincroniza la compra al abrirse); si no aparece en 3 días, reembólsalo.',
+      'La clave es sha256(purchaseToken) y coincide con el documento playUnverified/<clave> de Firestore.',
+    ].join('\n'),
+  }
+}
+
+/**
+ * Cron: compras apuntadas en playUnverified hace más de UNVERIFIED_GRACE_MINUTES. Si ya se
+ * ligaron (playPurchases existe) se marcan «resolved»; si no, un único email y «alerted».
+ */
+export async function alertUnverifiedPlayPurchases(
+  env: Env,
+  nowMs = Date.now(),
+): Promise<{ checked: number; alerted: number; resolved: number; skipped?: string }> {
+  if (!env.PLAY_RTDN_TOKEN) return { checked: 0, alerted: 0, resolved: 0, skipped: 'rtdn_not_configured' }
+  if (!firestoreServiceAccount(env)) return { checked: 0, alerted: 0, resolved: 0, skipped: 'no_service_account' }
+  const ctx = await fsCtx(env)
+  const res = await fetch(`${ctx.base}:runQuery`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: 'playUnverified' }],
+        where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'pending' } } },
+        limit: UNVERIFIED_ROWS_PER_RUN,
+      },
+    }),
+  })
+  if (!res.ok) return { checked: 0, alerted: 0, resolved: 0, skipped: 'query_failed' }
+  type F = Record<string, { stringValue?: string; integerValue?: string; timestampValue?: string }>
+  const docs = ((await res.json()) as Array<{ document?: { name?: string; fields?: F } }>)
+    .map((r) => r.document)
+    .filter((d): d is { name: string; fields: F } => Boolean(d?.name && d.fields))
+  const due = docs.filter((d) => {
+    const seen = Date.parse(d.fields.firstSeenAt?.timestampValue || '')
+    return Number.isFinite(seen) && nowMs - seen >= UNVERIFIED_GRACE_MINUTES * 60000
+  })
+  const toAlert: Array<{ name: string; row: Parameters<typeof unverifiedAlertEmail>[1][number] }> = []
+  const resolved: string[] = []
+  for (const d of due) {
+    const key = d.fields.tokenKey?.stringValue || ''
+    const reason = d.fields.reason?.stringValue || ''
+    const linked = reason !== 'gift_voided' && key ? await readPlayIndex(ctx, key).catch(() => null) : null
+    if (linked?.uid) {
+      resolved.push(d.name)
+      continue
+    }
+    toAlert.push({
+      name: d.name,
+      row: {
+        tokenKey: key,
+        productId: d.fields.productId?.stringValue || '',
+        reason,
+        firstSeenAt: d.fields.firstSeenAt?.timestampValue || '',
+        notificationType: Number(d.fields.notificationType?.integerValue ?? 0),
+      },
+    })
+  }
+  let alerted = 0
+  if (toAlert.length) {
+    const to = (env.PLAY_ALERT_EMAIL || DEFAULT_ALERT_EMAIL).trim()
+    try {
+      const r = await sendMail(env, unverifiedAlertEmail(to, toAlert.map((a) => a.row)))
+      if (r?.sent) alerted = toAlert.length
+    } catch {
+      console.warn('[play alert] email failed')
+    }
+  }
+  const marks = [
+    ...resolved.map((name) => ({ name, status: 'resolved' })),
+    ...(alerted ? toAlert.map((a) => ({ name: a.name, status: 'alerted' })) : []),
+  ]
+  if (marks.length) {
+    const at = new Date(nowMs).toISOString()
+    await fetch(`${ctx.base}:commit`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        writes: marks.map((m) => ({
+          update: { name: m.name, fields: { status: { stringValue: m.status }, handledAt: { timestampValue: at } } },
+          updateMask: { fieldPaths: ['status', 'handledAt'] },
+        })),
+      }),
+    }).catch(() => undefined)
+  }
+  return { checked: due.length, alerted, resolved: resolved.length }
 }
 
 // --- Tarjeta regalo (compra única) ------------------------------------------------

@@ -882,6 +882,19 @@ describe('Firestore Rules — S08 tarjeta regalo', () => {
   })
 })
 
+describe('Firestore Rules — A05 compras de Play sin verificar', () => {
+  it('playUnverified no se puede leer ni escribir desde clientes', async () => {
+    await seed('playUnverified/abc', { tokenKey: 'abc', productId: 'pedalmap_premium', reason: 'not_linked', status: 'pending' })
+    const anon = testEnv.unauthenticatedContext().firestore()
+    const owner = registeredContext('cyclist-a').firestore()
+    await assertFails(getDocFromServer(doc(anon, 'playUnverified/abc')))
+    await assertFails(getDocFromServer(doc(owner, 'playUnverified/abc')))
+    await assertFails(getDocs(collection(owner, 'playUnverified')))
+    await assertFails(setDoc(doc(owner, 'playUnverified/abc'), { status: 'resolved' }, { merge: true }))
+    await assertFails(deleteDoc(doc(owner, 'playUnverified/abc')))
+  })
+})
+
 describe('Firestore Rules — S10 emails de ciclo de vida', () => {
   it('lifecycleEmails no se puede leer ni escribir desde clientes', async () => {
     await seed('lifecycleEmails/cyclist-a_welcome_once', { uid: 'cyclist-a', kind: 'welcome', key: 'once' })
