@@ -5,4 +5,4 @@ La tarea «Pedir indexación diaria en Search Console» las toma por orden, 10 a
 con «[hecha AAAA-MM-DD]». Si la URL ya aparece indexada en Search Console, se marca «[ya indexada]».
 
 ## Pendientes
-- 2026-12-26 https://pedalmap.es/blog/cafeina-ruta-bici-cuando-tiene-sentido
+- 2026-12-26 https://pedalmap.es/blog/cafeina-ruta-bici-cuando-tiene-sentido [hecha 2026-12-26]
