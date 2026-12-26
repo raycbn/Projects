@@ -2,6 +2,10 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-26 · Entrada diaria: cafeína en ruta (blog PedalMap)
+- **Hecho**: entrada nueva `/blog/cafeina-ruta-bici-cuando-tiene-sentido` (criterios para decidir si tomar cafeína, cómo probarla; fuente: posición de la ISSN). Productos: HSN Evoenergy gel con cafeína (HSNS-EEGGC, oferta `aff-hsn-gel-cafeina`) y búsqueda de Amazon «geles con cafeina ciclismo» (tag pedalmap-21). URL añadida a `INDEXACION_COLA.md`.
+- **Mirar la próxima vez**: impresiones de la entrada; los productos HSN sin usar: L-glutamina (HRS-MG).
+
 ## 2026-12-21 · Madrid y guía general «rutas para bicicleta»
 - **Cifras (28 días, 22/11-19/12)**: 13 clics, 169 impresiones, CTR 7,7 %, posición media 53,8 (semana anterior: 14 clics, 170 impresiones, posición 55). Países: España 141 impresiones/12 clics, Francia 3/1, México 8, Colombia 4, Chile 2, Argentina 2, EE. UU. 2; sin impresiones relevantes en EN/PT. URLs: 52 indexadas, 102 sin indexar (96 «Descubierta: actualmente sin indexar», 2 noindex, 2 redirección, 1 canónica, 1 rastreada sin indexar); /en/, /fr/ y /pt/ no aparecen entre las páginas con impresiones.
 - **Datos que mandan**: /rutas-bicicleta-madrid 86 impresiones y 0 clics (mayor página tras la home); consultas «rutas para bicicleta» (33), «rutas en bicicleta madrid rio» (13), «rutas bici madrid» (7), «rutas en bicicleta» (6), «ruta de bicicleta» (3). Resto: marca.
