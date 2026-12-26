@@ -27,6 +27,8 @@ infantil, con ciclistas humanos** además de animales. Referencias aprobadas: «
 ### Reparto desde el 26-dic-2026
 - **Producción** hace TODOS los vídeos de la parrilla: lunes, miércoles y domingo, y también martes, jueves y sábado. Una pieza por
   ejecución: la del primer día de vídeo libre a ≤ 2 días. Hay tareas de respaldo a otras horas: cerrojo en `content/en_curso.json`.
+  La principal es la **v3 (03:23)**; respaldos: v1 (09:34) y v2 (14:34). La v1 y la v2 nunca consiguieron voz con Gemini (403 del 11 al
+  22-dic). Qué funcionó en cada ejecución se apunta en `content/estado_produccion.md`.
 - **Publicación** ya no crea reels: programa lo que deja producción y hace el carrusel del viernes.
 
 ## Estilo «Curiosidades ilustradas» (obligatorio desde el 5-dic-2026, elegido por el usuario)
