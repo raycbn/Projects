@@ -290,4 +290,60 @@ export const blogPostsGear: BlogPost[] = [
     ],
     relatedPaths: [{"to": "/blog/hidratacion-nutricion-ruta-bici", "label": "Hidratación y nutrición"}, {"to": "/blog/que-llevar-ruta-larga-bici", "label": "Qué llevar en una ruta larga"}, {"to": "/crear-ruta-bicicleta", "label": "Crear ruta"}],
   },
+  {
+    slug: "cafeina-ruta-bici-cuando-tiene-sentido",
+    title: "Cafeína en una salida en bici: cuándo tiene sentido y cómo probarla",
+    description:
+      "Cuándo puede tener sentido tomar cafeína en una ruta en bici (café, gel o chicle), qué criterios mirar y cómo probarla en entrenamientos sin estropear el sueño ni el estómago.",
+    date: "2026-12-26",
+    readMinutes: 5,
+    tags: ["Nutrición", "Equipamiento"],
+    socialHook: "Cafeína en la bici: cuándo sí y cómo probarla",
+    socialCaption:
+      "Cafeína en la bici: cuándo tiene sentido y cómo probarla en entrenamientos.\npedalmap.es/blog/cafeina-ruta-bici-cuando-tiene-sentido\n#ciclismo #nutricion #pedalmap",
+    lead:
+      "La cafeína puede ayudar a algunas personas en salidas largas o exigentes, pero **no a todas** y no siempre se tolera bien. Aquí van los criterios para decidir si te interesa y cómo probarla sin sorpresas.",
+    primaryCta: { to: "/route-planner", label: "Planificar la salida" },
+    secondaryCtas: [
+      { to: "/blog/hidratacion-nutricion-ruta-bici", label: "Hidratación y nutrición" },
+    ],
+    affiliateTopics: ["cafeina"],
+    blocks: [
+      { type: "h2", text: "Qué dice la evidencia, en pocas palabras" },
+      {
+        type: "p",
+        text: "La [posición de la Sociedad Internacional de Nutrición Deportiva (ISSN)](https://jissn.biomedcentral.com/articles/10.1186/s12970-020-00383-4) sobre cafeína recoge que puede mejorar el rendimiento en ejercicio, que los efectos secundarios aumentan con la dosis y que la respuesta varía mucho de una persona a otra, por genética y por lo acostumbrada que esté al café. Su conclusión práctica es probarla antes en entrenamiento para ver cómo respondes. Esto no es consejo médico: si tienes problemas de corazón, ansiedad, hipertensión o estás embarazada, consúltalo con un profesional.",
+      },
+      { type: "h2", text: "Cuándo puede tener sentido" },
+      {
+        type: "p",
+        text: "Suele interesar en salidas largas, en la última parte de una [marcha cicloturista](/blog/preparar-marcha-cicloturista) o cuando llevas muchas horas y notas bajón de concentración. En una salida corta y tranquila rara vez aporta algo que compense. Si ya tomas café antes de salir, piensa cuánta cafeína llevas encima antes de añadir más.",
+      },
+      { type: "h2", text: "Café, gel, chicle: qué elegir" },
+      {
+        type: "p",
+        text: "El café de la mañana es la opción más sencilla y la que ya conoces. Un gel con cafeína es cómodo de llevar en el bolsillo y suma carbohidratos a la vez, pero entonces cuenta como parte de tu plan de comida: revisa en la etiqueta cuánta cafeína y cuántos carbohidratos trae. Si tu estómago es sensible, empieza por la opción más suave y en cantidad pequeña.",
+      },
+      { type: "h2", text: "Cuatro criterios antes de comprar" },
+      {
+        type: "p",
+        text: "1) **Etiqueta clara**: cafeína por unidad indicada. 2) **Sabor y textura** que toleres pedaleando. 3) **Carbohidratos** que aporta, para encajarlos en tu plan de [hidratación y comida](/blog/hidratacion-nutricion-ruta-bici). 4) **Hora de la salida**: la cafeína tarde puede empeorar el sueño de esa noche, así que piensa a qué hora la tomarías.",
+      },
+      { type: "h2", text: "Cómo probarla sin riesgos" },
+      {
+        type: "p",
+        text: "Pruébala en un entrenamiento, nunca el día importante, y empieza por una cantidad pequeña. Anota cómo te sientes: nervios, taquicardia, molestias de estómago o sueño peor esa noche son señales para dejarla o reducirla. Combínala con agua y con el resto de tu comida; para repartirlo, mira [qué comer y beber en ruta](/blog/que-comer-y-beber-en-ruta-bici) y calcula tu plan en [Fuel](https://fuel.pedalmap.es/planner).",
+      },
+      { type: "h2", text: "Y con calor, cuidado" },
+      {
+        type: "p",
+        text: "En días de mucho calor la prioridad es el agua y las sales, no la cafeína. Si dudas, empieza por lo básico que explicamos en [entrenar con calor](/blog/entrenar-calor-verano-bici).",
+      },
+    ],
+    relatedPaths: [
+      { to: "/blog/que-comer-y-beber-en-ruta-bici", label: "Qué comer y beber en ruta" },
+      { to: "/blog/hidratacion-nutricion-ruta-bici", label: "Hidratación y nutrición" },
+      { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
+    ],
+  },
 ]

@@ -91,6 +91,15 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     enabled: true,
   },
   {
+    id: "aff-amazon-cafeina",
+    provider: "amazon",
+    network: "amazon",
+    label: "Geles con cafeína para ciclismo en Amazon",
+    topics: ["cafeina"],
+    url: "https://www.amazon.es/s?k=geles+con+cafeina+ciclismo&tag=pedalmap-21",
+    enabled: true,
+  },
+  {
     id: "aff-hsn-dextrosa",
     provider: "hsn",
     network: "direct",
@@ -98,6 +107,17 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     topics: ["hidratacion"],
     embedSrc: hsnProductEmbed(
       "cHJvZHVjdHx8SFJTLURFWHx8UEVEQUxNQVB8fGh0dHBzOi8vd3d3LmhzbnN0b3JlLmNvbS9tYXJjYXMvcmF3LXNlcmllcy9kZXh0cm9zYS1lbi1wb2x2bw==",
+    ),
+    enabled: true,
+  },
+  {
+    id: "aff-hsn-gel-cafeina",
+    provider: "hsn",
+    network: "direct",
+    label: "Evoenergy gel con cafeína de HSN",
+    topics: ["cafeina"],
+    embedSrc: hsnProductEmbed(
+      "cHJvZHVjdHx8SFNOUy1FRUdHQ3x8UEVEQUxNQVB8fGh0dHBzOi8vd3d3LmhzbnN0b3JlLmNvbS9tYXJjYXMvc3BvcnQtc2VyaWVzL2V2b2VuZXJneS1nZWwtY29uLWNhZmVpbmE=",
     ),
     enabled: true,
   },
