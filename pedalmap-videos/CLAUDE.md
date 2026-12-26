@@ -27,8 +27,8 @@ infantil, con ciclistas humanos** además de animales. Referencias aprobadas: «
 ### Reparto desde el 26-dic-2026
 - **Producción** hace TODOS los vídeos de la parrilla: lunes, miércoles y domingo, y también martes, jueves y sábado. Una pieza por
   ejecución: la del primer día de vídeo libre a ≤ 2 días. Hay tareas de respaldo a otras horas: cerrojo en `content/en_curso.json`.
-  La principal es la **v3 (03:23)**; respaldos: v1 (09:34) y v2 (14:34). La v1 y la v2 nunca consiguieron voz con Gemini (403 del 11 al
-  22-dic). Qué funcionó en cada ejecución se apunta en `content/estado_produccion.md`.
+  La principal es la **v3 (03:23)**; respaldos: v1 (09:34) y v2 (14:34). La tarea de las 03:23 (v1) no consiguió voz con Gemini
+  (403 del 11 al 22-dic); de la v2 y la v3 no hay ninguna pieza propia registrada a 26-dic. Qué funcionó en cada ejecución se apunta en `content/estado_produccion.md`.
 - **Publicación** ya no crea reels: programa lo que deja producción y hace el carrusel del viernes.
 
 ## Estilo «Curiosidades ilustradas» (obligatorio desde el 5-dic-2026, elegido por el usuario)
@@ -175,7 +175,7 @@ ciclista? → pedalmap.es/regalo», variando el diseño y el gancho cada día.
 
 ## Reparto entre dos tareas programadas (importante)
 
-La voz (GEMINI_API_KEY) solo está en el entorno de nube «Default» y Metricool solo en la otra tarea, así que el trabajo se reparte:
+(Histórico, anterior al 26-dic-2026: horarios y voz los fija ahora «Reparto desde el 26-dic-2026»; la voz ya no necesita GEMINI_API_KEY.)
 
 - **Producción (03:23, entorno Default, con voz, SIN Metricool).** Decide qué toca con la parrilla y `content/queue.json`
   (en `queue.json` → `programadas` están las fechas ya ocupadas en Metricool; no hace falta consultarlo).
