@@ -1090,6 +1090,76 @@
    "metricool_id": null,
    "archivo": "h-2026-12-27-2300.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/cddced50607a769c24c471c0114eea65c4285797/pedalmap/public/social/historias/h-2026-12-27-2300.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "09:00",
+   "tipo": "fecha_senalada",
+   "tema": "Día de los Inocentes: ¿verdad o inocentada? 1) Tour 1904, corredores en tren / 2) mínimo UCI 6,8 kg / 3) la Vuelta es más antigua que el Tour · mándame el número, solución a las 14:00 (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Esto NO es una inocentada ✋ ¿Aún sin regalo de Reyes para tu ciclista?»; tarjeta amarilla 1 año de Premium con Fuel, sello coral 39,99 € pago único, código al momento, sin renovación, faltan 9 días; botón azul; fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 21:00 «Tu amigo que nunca da un relevo te debe un 30 %» (pista: el de tu grupeta que va a tu rueda 🐑 y «Te debe un… ¿?? %», adivina la cifra; fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-1230.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "14:00",
+   "tipo": "solucion_inocentada",
+   "tema": "Solución: la inocentada era la 3 (Tour 1903, Vuelta 1935); 1904 con tren y 6,8 kg UCI son verdad · ¿la has pillado? ✅/🤡 (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "21:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel «Te debe un 30 %» (portada 3D) · lo tienes en el perfil (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-2115.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2115.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "22:00",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Etiqueta al de tu grupeta que ya ha dicho «en enero me pongo en serio» (lista Propósitos 2027 sin marcar; fondo rosa; la fija de 21:30 pasa a 22:00 por el «ya está» de 21:15)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-2200.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "23:00",
+   "tipo": "reaccion",
+   "tema": "Y tú, en la grupeta, ¿qué eres? 💨 el que tira / 🔄 relevos, lo justo / 🐑 a rueda y calladito + puntúa el reel 🔥/😐/😴 (fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-28-2300.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2300.jpg"
   }
  ]
 }

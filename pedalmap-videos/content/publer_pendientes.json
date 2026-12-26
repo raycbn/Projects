@@ -1678,5 +1678,68 @@
   "titulo_youtube": "¿Por qué los ciclistas se depilan las piernas? | Curiosidades del ciclismo",
   "cuenta_youtube": "PedalMap",
   "nota": "Pieza 3D aprobada por el usuario el 26-dic-2026. El MP4 ya lleva voz y música: no añadir música automática. Programada en Publer con etiqueta de IA."
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "09:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-0900.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "11:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1100.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "12:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1230.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "14:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-1400.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "21:15",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2115.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "22:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2200.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-28",
+  "hora": "23:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2300.jpg",
+  "texto": "",
+  "estado": "pendiente"
  }
 ]

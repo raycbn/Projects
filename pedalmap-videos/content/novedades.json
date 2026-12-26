@@ -140,6 +140,16 @@
    "desde": "2026-12-23",
    "hasta": null,
    "nota": "S15 del plan de crecimiento: /puertos y 30 páginas /puertos/<puerto>, públicas y sin cuenta."
+  },
+  {
+   "fecha": "2026-12-26",
+   "titulo": "Recuadros de HSN con código PEDALMAP en las guías de hidratación y nutrición del blog",
+   "url": "https://pedalmap.es/blog/que-comer-y-beber-en-ruta-bici",
+   "para_quien": "lectores del blog",
+   "promo": false,
+   "desde": "2026-12-26",
+   "hasta": null,
+   "nota": "Commit c121a28 (26/12): afiliación directa con HSN. Apuntada por la tarea de historias; es afiliación y la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte."
   }
  ]
 }
