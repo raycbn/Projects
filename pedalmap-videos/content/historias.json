@@ -1160,6 +1160,76 @@
    "metricool_id": null,
    "archivo": "h-2026-12-28-2300.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/6e4dcd81a72160886a07d98faa367749dd3aa38b/pedalmap/public/social/historias/h-2026-12-28-2300.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "¿Qué ruido de la bici te saca de quicio? 🔩 «clac, clac» del pedalier / ⛓️ cadena chirriando / 🛞 «psssss» del pinchazo / 📳 GPS «fuera de ruta» (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Carta a los Reyes: ¿y si esta vez la carta la escribes tú?»; papel de carta rayado «Queridos Reyes Magos: este año ha subido puertos y ha dado relevos (casi siempre). Se merece: 1 año de rutas»; tarjeta amarilla 1 año de Premium con Fuel, sello coral 39,99 € pago único, código al momento, sin renovación, faltan 8 días; fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 21:00 «¿Por qué los ciclistas se depilan las piernas?» (pista: 🪒 «va de algo que hacen casi todos los ciclistas… y tu cuñado no entiende»; fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-1230.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "14:00",
+   "tipo": "esto_o_aquello",
+   "tema": "Acabas la ruta y… 🍺 caña en el bar con la grupeta o 🚿 ducha y sofá, directo a casa (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "21:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel 3D «¿Por qué se depilan las piernas?» (portada) · lo tienes en el perfil (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-2115.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-2115.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "22:00",
+   "tipo": "puerto_ilustrado",
+   "tema": "Calar Alto desde Gérgal (Sierra de Los Filabres, Almería): 22,4 km, 6,4 %, +1.430 m, cima ≈2.150 m con observatorios · ¿lo tienes en tu lista? 💪/😱 · perfil en pedalmap.es/puertos (fondo crema; la fija de 21:30 pasa a 22:00 por el «ya está» de 21:15). Fuentes: climbfinder.com (22,4 km, 1.432 m, 6,4 %, 2.153 m) y cyclefiesta.com (22,5 km, 1.420 m, 6,3 %, 2.155 m)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-2200.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "23:00",
+   "tipo": "reaccion",
+   "tema": "Y tú… ¿te depilas las piernas? 🦵 sí, siempre / 🙅 ni de broma / 🤫 solo en verano + puntúa el reel 🔥/😐/😴 (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-29-2300.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/fdec0e1e89255700e546aa354cb2f18100ee6b27/pedalmap/public/social/historias/h-2026-12-29-2300.jpg"
   }
  ]
 }
