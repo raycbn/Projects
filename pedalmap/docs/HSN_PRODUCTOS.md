@@ -7,7 +7,7 @@ Para añadir un producto, pegar aquí el código que da el panel y decir si ya e
 
 | Producto | Ref | URL del producto | linkid | Usado en |
 |---|---|---|---|---|
-| L-glutamina Kyowa Quality en polvo | HRS-MG | https://www.hsnstore.com/marcas/raw-series/l-glutamina-kyowa-quality-en-polvo | cHJvZHVjdHx8SFJTLU1HfHxQRURBTE1BUHx8aHR0cHM6Ly93d3cuaHNuc3RvcmUuY29tL21hcmNhcy9yYXctc2VyaWVzL2wtZ2x1dGFtaW5hLWt5b3dhLXF1YWxpdHktZW4tcG9sdm8= | (ninguno) |
+| L-glutamina Kyowa Quality en polvo | HRS-MG | https://www.hsnstore.com/marcas/raw-series/l-glutamina-kyowa-quality-en-polvo | cHJvZHVjdHx8SFJTLU1HfHxQRURBTE1BUHx8aHR0cHM6Ly93d3cuaHNuc3RvcmUuY29tL21hcmNhcy9yYXctc2VyaWVzL2wtZ2x1dGFtaW5hLWt5b3dhLXF1YWxpdHktZW4tcG9sdm8= | Fuel (glutamina-recuperacion-que-dice-la-evidencia) |
 | Dextrosa en polvo | HRS-DEX | https://www.hsnstore.com/marcas/raw-series/dextrosa-en-polvo | cHJvZHVjdHx8SFJTLURFWHx8UEVEQUxNQVB8fGh0dHBzOi8vd3d3LmhzbnN0b3JlLmNvbS9tYXJjYXMvcmF3LXNlcmllcy9kZXh0cm9zYS1lbi1wb2x2bw== | affiliateOffers.ts, Fuel (cho-drink) |
 | Barrita Sneekers proteica | HSNF-BSPECA | https://www.hsnstore.com/marcas/food-series/barrita-sneekers-proteica | cHJvZHVjdHx8SFNORi1CU1BFQ0F8fFBFREFMTUFQfHxodHRwczovL3d3dy5oc25zdG9yZS5jb20vbWFyY2FzL2Zvb2Qtc2VyaWVzL2JhcnJpdGEtc25lZWtlcnMtcHJvdGVpY2E= | affiliateOffers.ts, Fuel (bar) |
 | Evolytes (sales de electrolitos) | HSNS-ELY | https://www.hsnstore.com/marcas/sport-series/evolytes-sales-de-electrolitos | cHJvZHVjdHx8SFNOUy1FTFl8fFBFREFMTUFQfHxodHRwczovL3d3dy5oc25zdG9yZS5jb20vbWFyY2FzL3Nwb3J0LXNlcmllcy9ldm9seXRlcy1zYWxlcy1kZS1lbGVjdHJvbGl0b3M= | Fuel (electrolytes) |
