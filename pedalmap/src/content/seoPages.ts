@@ -439,6 +439,7 @@ const seoPagesBase: SeoPageContent[] = [
     ],
     related: [
       { to: '/rutas-para-bicicleta', label: 'Rutas para bicicleta: guía' },
+      { to: '/rutas-bicicleta-sierra-madrid', label: 'Rutas por la sierra de Madrid' },
       { to: '/rutas-mtb-madrid', label: 'MTB Madrid' },
       { to: '/rutas-gravel-madrid', label: 'Gravel Madrid' },
       { to: '/rutas-bicicleta-madrid-rio', label: 'Madrid Río' },
@@ -463,6 +464,7 @@ const seoPagesBase: SeoPageContent[] = [
     related: [
       { to: '/rutas-bicicleta-madrid', label: 'Bici Madrid' },
       { to: '/rutas-gravel-madrid', label: 'Gravel Madrid' },
+      { to: '/rutas-bicicleta-sierra-madrid', label: 'Rutas por la sierra de Madrid' },
       { to: '/planificador-rutas-mtb', label: 'Planificador MTB' },
       { to: '/crear-ruta-gpx', label: 'Crear GPX' },
     ],
@@ -482,6 +484,7 @@ const seoPagesBase: SeoPageContent[] = [
     related: [
       { to: '/rutas-bicicleta-madrid', label: 'Bici Madrid' },
       { to: '/rutas-mtb-madrid', label: 'MTB Madrid' },
+      { to: '/rutas-bicicleta-sierra-madrid', label: 'Rutas por la sierra de Madrid' },
       { to: '/planificador-rutas-gravel', label: 'Planificador gravel' },
       { to: '/blog/planificar-ruta-gravel-espana', label: 'Guía gravel' },
     ],
@@ -900,14 +903,64 @@ const seoPagesBase: SeoPageContent[] = [
         q: '¿Puedo llevar la ruta al Garmin o al móvil?',
         a: 'Sí. Exporta el GPX desde PedalMap y cárgalo en tu Garmin, Wahoo, OsmAnd u Organic Maps.',
       },
+      {
+        q: '¿Dónde dejo la bici o el coche para rodar por Madrid Río?',
+        a: 'Lo más práctico es llegar en bici o en transporte público y empezar a rodar desde cualquier punto del parque lineal. Si necesitas aparcar la bici o el coche, consulta los aparcabicis y las zonas de aparcamiento actuales del Ayuntamiento, porque cambian y no conviene fiarse de datos antiguos. Cuando elijas el punto de salida, marca el origen en el mapa y traza un ida y vuelta para ver la distancia real.',
+      },
+      {
+        q: '¿Cuántos kilómetros tiene una salida típica por Madrid Río?',
+        a: 'Depende de cuánto quieras enlazar: puedes quedarte en un tramo corto del río o sumar Casa de Campo. Traza el recorrido en el planificador y mira la distancia calculada, o usa el modo Objetivo circular para ajustarla.',
+      },
     ],
     related: [
       { to: '/rutas-bicicleta-madrid', label: 'Rutas bici Madrid' },
+      { to: '/rutas-bicicleta-sierra-madrid', label: 'Rutas por la sierra de Madrid' },
       { to: '/rutas-casa-de-campo-madrid', label: 'Casa de Campo' },
       { to: '/puerto-navacerrada-bici', label: 'Navacerrada' },
       { to: '/ruta-circular-bicicleta', label: 'Ruta circular por kilómetros' },
       { to: '/blog/viento-en-la-ruta', label: 'Viento en la ruta' },
       { to: '/crear-ruta-bicicleta', label: 'Crear ruta' },
+    ],
+  },
+  {
+    path: '/rutas-bicicleta-sierra-madrid',
+    kind: 'city',
+    title: 'Rutas en bici por la sierra de Madrid: puertos y GPX | PedalMap',
+    description:
+      'Rutas en bicicleta por la sierra de Madrid: cómo planificar Navacerrada, Cercedilla, El Escorial y Manzanares El Real con desnivel, viento y GPX.',
+    heading: 'Rutas en bicicleta por la sierra de Madrid',
+    body: [
+      'La sierra de Guadarrama queda a poca distancia de Madrid y concentra las salidas con más desnivel de la zona: puertos como Navacerrada, valles como el de Cercedilla, el entorno de El Escorial o los pueblos de la falda como Manzanares El Real. Se puede subir en bici de carretera, y también hay pistas y caminos para gravel y MTB.',
+      'Lo primero que cambia respecto a rodar por la ciudad es el desnivel. Antes de salir conviene trazar la ruta completa, mirar el perfil de elevación y decidir hasta dónde llegas con el tiempo y las piernas que tienes. En montaña, una salida corta en kilómetros puede ser larga en metros de subida, y la vuelta a casa también cuenta.',
+      'Con PedalMap trazas la aproximación desde tu barrio o desde el punto donde dejes el coche, eliges perfil de carretera, gravel o MTB según el firme que busques, y ves distancia, desnivel y composición del suelo. El viento relativo a la ruta ayuda a decidir el sentido: en una subida larga, un viento de cara se nota mucho y uno de cola en el descenso puede cambiar la salida.',
+      'Una forma sensata de empezar es elegir un puerto concreto, trazar la ida y la vuelta por el mismo itinerario y revisar el perfil. Si quieres algo más suave, mira la guía de Madrid Río y Casa de Campo y ve sumando desnivel poco a poco. Para una subida clásica, la guía del Puerto de Navacerrada reúne lo que conviene mirar antes de salir.',
+      'Antes de cada salida comprueba el estado actual de las carreteras y de las pistas, el tiempo y las normas de los espacios protegidos de la sierra, porque pueden cambiar según la época. Lleva agua, comida y luces si vas a volver tarde, y descarga el GPX al Garmin, al Wahoo o al móvil para no depender de la cobertura.',
+    ],
+    faqs: [
+      {
+        q: '¿Qué rutas en bici hay por la sierra de Madrid?',
+        a: 'Las más habituales son las subidas a puertos como Navacerrada, las salidas por el valle de Cercedilla, los alrededores de El Escorial y los pueblos de la falda como Manzanares El Real. En PedalMap puedes trazar cualquiera de ellas desde tu origen y ver el desnivel antes de salir.',
+      },
+      {
+        q: '¿Puedo hacer gravel o MTB por la sierra de Madrid?',
+        a: 'Sí, hay pistas y caminos. Elige el perfil gravel o MTB en el planificador para priorizar el firme adecuado y revisa en el terreno el estado de cada tramo y las normas del espacio protegido.',
+      },
+      {
+        q: '¿Cómo preparo una salida con mucho desnivel?',
+        a: 'Traza la ruta completa, mira el perfil de elevación y calcula la salida con margen para la vuelta. Comprueba el tiempo y el estado de las carreteras el mismo día, y lleva agua, comida y ropa de abrigo.',
+      },
+      {
+        q: '¿Puedo llevar la ruta al Garmin o al móvil?',
+        a: 'Sí. Exporta el GPX desde PedalMap y cárgalo en tu Garmin, Wahoo, OsmAnd u Organic Maps.',
+      },
+    ],
+    related: [
+      { to: '/puerto-navacerrada-bici', label: 'Puerto de Navacerrada' },
+      { to: '/rutas-bicicleta-madrid', label: 'Rutas bici Madrid' },
+      { to: '/rutas-bicicleta-madrid-rio', label: 'Madrid Río' },
+      { to: '/rutas-gravel-madrid', label: 'Gravel Madrid' },
+      { to: '/rutas-mtb-madrid', label: 'MTB Madrid' },
+      { to: '/calcular-desnivel-ruta-bici', label: 'Calcular desnivel' },
     ],
   },
   {

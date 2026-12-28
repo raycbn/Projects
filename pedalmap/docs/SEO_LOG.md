@@ -2,6 +2,12 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-28 · Sierra de Madrid y refuerzo de Madrid Río
+- **Cifras (28 días, 29/11-26/12)**: 17 clics, 151 impresiones, CTR 11,3 %, posición media 56,9 (semana 21/12: 13 clics, 169 impresiones, posición 53,8). Países: España 127 impresiones/16 clics, Francia 3/1, México 4, EE. UU. 3, Chile 2, Colombia 2; nada relevante en EN/PT. Páginas: home 42 impr/17 clics, /rutas-bicicleta-madrid 74/0, /que-es-pedalmap 15/1, /planificador-rutas-bici 22, /route-planner 19, /crear-ruta-gpx 15, /rutas-bicicleta-madrid-rio 11, /en/cycling-route-planner 7. Indexación: 99 indexadas, 269 sin indexar (257 «Descubierta: sin indexar», validación iniciada; 7 rastreada sin indexar; 2 noindex; 2 redirección; 1 canónica). Antes: 52 indexadas, 102 sin indexar.
+- **Datos que mandan**: consultas «rutas para bicicleta» (22), «rutas en bicicleta madrid rio» (13), «rutas en bici por la sierra de madrid» (5) y «rutas de bicicleta sierra de madrid» (4) sin página propia para la sierra, «parking para bicicletas madrid rio» (4).
+- **Hecho**: página nueva /rutas-bicicleta-sierra-madrid (enlazada desde Madrid, MTB Madrid, Gravel Madrid y Madrid Río; añadida a llms.txt y a la cola de indexación). Madrid Río: 2 FAQs nuevas (dónde dejar la bici, kilómetros de una salida) y enlace a la sierra, sin cambiar title ni description. No se tocó el title de /rutas-bicicleta-madrid (cambiado el 21-12; aún sin datos). Sitemap en 321 URLs.
+- **Mirar la próxima vez**: si /rutas-bicicleta-sierra-madrid aparece y con qué consultas; CTR de /rutas-bicicleta-madrid (74 impresiones, 0 clics: valorar el title si sigue igual); evolución de «Descubierta: sin indexar» (257); primeras impresiones en EN/FR/PT.
+
 ## 2026-12-28 · Entrada diaria: electrolitos en ruta (blog PedalMap)
 - **Hecho**: entrada nueva `/blog/electrolitos-ruta-bici-cuando-hacen-falta` (cuándo tienen sentido, formatos, criterios de compra, cómo probarlos; fuente leída: declaración de posición de la NATA sobre reposición de líquidos, 2017). Productos: HSN Evolytes (HSNS-ELY, oferta `aff-hsn-evolytes`) y búsqueda de Amazon «electrolitos sobres tabletas deporte» (tag pedalmap-21, oferta `aff-amazon-electrolitos`). URL añadida a `INDEXACION_COLA.md`.
 - **Mirar la próxima vez**: impresiones de la entrada; HSN sin usar en PedalMap: L-glutamina (HRS-MG) y Evoenergy gel sin cafeína (HSNS-EEGSC).
