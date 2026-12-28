@@ -24,6 +24,16 @@ import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../src/lib/site'
 import { markdownLinksToHtml } from '../src/lib/markdownInline'
 import { publicRoutePage } from '../src/lib/publicRouteSeo'
 import { loadPublicRoutes } from './public-routes'
+import {
+  BIKE_COLLECTION_TITLE,
+  collectionForRoute,
+  groupRouteCollections,
+  routeCollectionMeta,
+  routeCollectionPath,
+  routeCollectionsIndexMeta,
+  routeItemFacts,
+  type RouteCollectionsData,
+} from '../src/content/routeCollections'
 import { PROVINCES } from '../src/content/provinces'
 import { SUPPLY_COUNTS, SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
 import {
@@ -479,16 +489,80 @@ const pages: PageSpec[] = [
 ]
 
 // S13 · rutas públicas indexables (/route/:slug): título, meta y JSON-LD reales para buscadores.
-for (const route of await loadPublicRoutes()) {
+const publicRoutes = await loadPublicRoutes()
+const routeCollections = groupRouteCollections(publicRoutes)
+for (const route of publicRoutes) {
   const page = publicRoutePage(route)
+  const collection = collectionForRoute(route, routeCollections)
+  const collectionProvince = collection ? PROVINCES.find((p) => p.slug === collection.provinceSlug) : undefined
   pages.push({
     ...page,
     related: [
+      ...(collection && collectionProvince
+        ? [
+            {
+              to: routeCollectionPath(collection.provinceSlug, collection.bikeType),
+              label: `Rutas en ${BIKE_COLLECTION_TITLE[collection.bikeType]} por ${collectionProvince.name}`,
+            },
+          ]
+        : []),
       { to: '/explorar', label: 'Más rutas de la comunidad' },
       { to: '/crear-ruta-bicicleta', label: 'Crear tu ruta en bici' },
     ],
     ctaHtml: `<p><a href="${escapeHtml(page.path)}">Ver mapa y perfil</a> · <a href="/route-planner">Abrir planificador</a> · <a href="/explorar">Explorar</a></p>`,
   })
+}
+
+// S16 · provincia × tipo de bici con rutas reales (mínimo 3). Datos para la web en dist/data/rutas-bici.json.
+{
+  const data: RouteCollectionsData = { generatedAt: new Date().toISOString(), collections: routeCollections }
+  mkdirSync(join(dist, 'data'), { recursive: true })
+  writeFileSync(join(dist, 'data', 'rutas-bici.json'), `${JSON.stringify(data)}\n`)
+  console.log(`rutas-bici: ${routeCollections.length} páginas provincia × bici`)
+  const index = routeCollectionsIndexMeta(routeCollections)
+  pages.push({
+    path: index.path,
+    title: index.title,
+    description: index.description,
+    heading: index.heading,
+    paragraphs: [
+      ...index.intro,
+      ...routeCollections.map((c) => {
+        const province = PROVINCES.find((p) => p.slug === c.provinceSlug)!
+        return `[Rutas en ${BIKE_COLLECTION_TITLE[c.bikeType]} por ${province.name}](${routeCollectionPath(c.provinceSlug, c.bikeType)}) (${c.total} rutas)`
+      }),
+    ],
+    jsonLd: index.jsonLd,
+  })
+  const mdSafe = (s: string) => s.replace(/[[\]()*]/g, '')
+  for (const c of routeCollections) {
+    const province = PROVINCES.find((p) => p.slug === c.provinceSlug)!
+    const meta = routeCollectionMeta(c, province)
+    pages.push({
+      path: meta.path,
+      title: meta.title,
+      description: meta.description,
+      heading: meta.heading,
+      paragraphs: [
+        ...meta.intro,
+        '## Rutas',
+        ...c.routes.map((r) => `[${mdSafe(r.title)}](/route/${r.slug}) — ${routeItemFacts(r)}`),
+      ],
+      jsonLd: meta.jsonLd,
+      related: [
+        { to: '/rutas-bici', label: 'Rutas en bici por provincia' },
+        ...routeCollections
+          .filter((o) => o !== c && (o.provinceSlug === c.provinceSlug || o.bikeType === c.bikeType))
+          .slice(0, 12)
+          .map((o) => ({
+            to: routeCollectionPath(o.provinceSlug, o.bikeType),
+            label: `${BIKE_COLLECTION_TITLE[o.bikeType]} en ${PROVINCES.find((p) => p.slug === o.provinceSlug)!.name}`,
+          })),
+        { to: `/avituallamiento/${province.slug}`, label: `Avituallamiento en ${province.name}` },
+      ],
+      ctaHtml: `<p><a href="/route-planner">Planificar una ruta por ${escapeHtml(province.name)}</a> · <a href="/rutas-bici">Todas las provincias</a> · <a href="/">Inicio</a></p>`,
+    })
+  }
 }
 
 // S14 · avituallamiento por provincia: recuentos, selección de puntos y atribución ODbL.

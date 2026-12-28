@@ -30,6 +30,7 @@ export const fr: Messages = {
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Ravitaillement',
   'footer.climbs': 'Cols de montagne',
+  'footer.routeCollections': 'Itinéraires par province',
   'footer.privacy': 'Confidentialité',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Paramètres des cookies',

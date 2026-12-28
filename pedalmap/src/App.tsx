@@ -49,6 +49,12 @@ const SupplyIndexPage = lazy(() => import('@/pages/SupplyPages').then((m) => ({ 
 const SupplyProvincePage = lazy(() => import('@/pages/SupplyPages').then((m) => ({ default: m.SupplyProvincePage })))
 const ClimbIndexPage = lazy(() => import('@/pages/ClimbPages').then((m) => ({ default: m.ClimbIndexPage })))
 const ClimbPage = lazy(() => import('@/pages/ClimbPages').then((m) => ({ default: m.ClimbPage })))
+const RouteCollectionsIndexPage = lazy(() =>
+  import('@/pages/RouteCollectionPages').then((m) => ({ default: m.RouteCollectionsIndexPage })),
+)
+const RouteCollectionPage = lazy(() =>
+  import('@/pages/RouteCollectionPages').then((m) => ({ default: m.RouteCollectionPage })),
+)
 const RegaloPage = lazy(() => import('@/pages/RegaloPage').then((m) => ({ default: m.RegaloPage })))
 const PremiumPage = lazy(() => import('@/pages/PremiumPage').then((m) => ({ default: m.PremiumPage })))
 const SharedRoutePage = lazy(() => import('@/pages/SharedRoutePage').then((m) => ({ default: m.SharedRoutePage })))
@@ -228,6 +234,8 @@ export default function App() {
               <Route path="avituallamiento/:provincia" element={<SupplyProvincePage />} />
               <Route path="puertos" element={<ClimbIndexPage />} />
               <Route path="puertos/:slug" element={<ClimbPage />} />
+              <Route path="rutas-bici" element={<RouteCollectionsIndexPage />} />
+              <Route path="rutas-bici/:provincia/:bici" element={<RouteCollectionPage />} />
               <Route path="android-beta" element={<AndroidBetaPage />} />
               <Route path="perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="ciclista/:uid" element={<PublicCyclistPage />} />

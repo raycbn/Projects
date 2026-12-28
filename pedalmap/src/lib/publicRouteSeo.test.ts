@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   PUBLIC_ROUTES_MAX,
   publicRouteFromRestDoc,
@@ -6,6 +6,7 @@ import {
   publicRoutesFromRunQuery,
   publicRoutesRunQueryBody,
   publicRouteSitemapEntries,
+  startPointFromRestDoc,
   type RestDocument,
 } from './publicRouteSeo'
 
@@ -98,8 +99,39 @@ describe('publicRoutesFromRunQuery', () => {
   })
 })
 
+describe('S16 · provincia de salida', () => {
+  const wp = (lat: number, lng: number, order: number, kind?: string) => ({
+    mapValue: {
+      fields: {
+        order: { integerValue: String(order) },
+        ...(kind ? { kind: { stringValue: kind } } : {}),
+        position: { mapValue: { fields: { lat: { doubleValue: lat }, lng: { doubleValue: lng } } } },
+      },
+    },
+  })
+
+  it('toma el waypoint start (o el de menor order) y descarta posiciones inválidas', () => {
+    const doc = restDoc({ waypoints: { arrayValue: { values: [wp(40.5, -3.9, 1), wp(42.1, 2.76, 2, 'start'), wp(99, 0, 0)] } } })
+    expect(startPointFromRestDoc(doc)).toEqual({ lat: 42.1, lon: 2.76 })
+    const byOrder = restDoc({ waypoints: { arrayValue: { values: [wp(40.5, -3.9, 3), wp(41, -4, 1)] } } })
+    expect(startPointFromRestDoc(byOrder)).toEqual({ lat: 41, lon: -4 })
+    expect(startPointFromRestDoc(restDoc())).toBeNull()
+  })
+
+  it('con localizador añade provinceSlug y no guarda coordenadas', () => {
+    const rows = [{ document: restDoc({ waypoints: { arrayValue: { values: [wp(42.1, 2.76, 0, 'start')] } } }) }]
+    const locate = vi.fn().mockReturnValue('girona')
+    const [route] = publicRoutesFromRunQuery(rows, locate)
+    expect(locate).toHaveBeenCalledWith(2.76, 42.1)
+    expect(route.provinceSlug).toBe('girona')
+    expect(JSON.stringify(route)).not.toMatch(/42\.1|2\.76|lat|lng/)
+    const [noStart] = publicRoutesFromRunQuery([{ document: restDoc() }], locate)
+    expect(noStart.provinceSlug).toBeNull()
+  })
+})
+
 describe('publicRoutesRunQueryBody', () => {
-  it('filtra por isPublic y no pide geometría ni autor', () => {
+  it('filtra por isPublic y no pide geometría ni autor (waypoints solo para la provincia, S16)', () => {
     const body = publicRoutesRunQueryBody()
     expect(body.structuredQuery.where.fieldFilter).toEqual({
       field: { fieldPath: 'isPublic' },
@@ -108,7 +140,7 @@ describe('publicRoutesRunQueryBody', () => {
     })
     const fields = body.structuredQuery.select.fields.map((f) => f.fieldPath)
     expect(fields).not.toContain('geometry')
-    expect(fields).not.toContain('waypoints')
+    expect(fields).toContain('waypoints')
     expect(fields).not.toContain('userId')
   })
 })

@@ -17,6 +17,7 @@ import { PROVINCES } from '../src/content/provinces'
 import { SUPPLY_INDEX_PATH, supplyPath } from '../src/content/supplyPages'
 import { SUPPLY_SNAPSHOT_AT } from '../src/content/supplyIndex.generated'
 import { CLIMBS, CLIMB_INDEX_PATH, climbPath } from '../src/content/climbs'
+import { ROUTE_COLLECTIONS_INDEX_PATH, groupRouteCollections, routeCollectionPath } from '../src/content/routeCollections'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -76,7 +77,22 @@ const blogEntries: Entry[] = blogPosts.map((post) => ({
 }))
 
 // S13 · rutas públicas de la comunidad con enlace compartido.
-const routeEntries: Entry[] = publicRouteSitemapEntries(await loadPublicRoutes())
+const publicRoutes = await loadPublicRoutes()
+const routeEntries: Entry[] = publicRouteSitemapEntries(publicRoutes)
+
+// S16 · provincia × tipo de bici (solo las que tienen al menos 3 rutas reales).
+const collectionEntries: Entry[] = [
+  { loc: `https://pedalmap.es${ROUTE_COLLECTIONS_INDEX_PATH}`, changefreq: 'weekly', priority: '0.7' },
+  ...groupRouteCollections(publicRoutes).map((c) => {
+    const lastmod = c.routes.map((r) => r.updatedAt ?? '').sort().at(-1)
+    return {
+      loc: `https://pedalmap.es${routeCollectionPath(c.provinceSlug, c.bikeType)}`,
+      changefreq: 'weekly',
+      priority: '0.65',
+      ...(lastmod ? { lastmod } : {}),
+    }
+  }),
+]
 
 // S14 · avituallamiento por provincia (lastmod = fecha del extracto OSM).
 const supplyLastmod = SUPPLY_SNAPSHOT_AT.slice(0, 10) || today
@@ -99,7 +115,7 @@ const climbEntries: Entry[] = [
 
 const seen = new Set<string>()
 const all: Entry[] = []
-for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyEntries, ...climbEntries, ...routeEntries]) {
+for (const entry of [...staticEntries, ...seoEntries, ...blogEntries, ...supplyEntries, ...climbEntries, ...collectionEntries, ...routeEntries]) {
   if (seen.has(entry.loc)) continue
   seen.add(entry.loc)
   all.push(entry)

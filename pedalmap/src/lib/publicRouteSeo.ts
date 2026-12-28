@@ -36,7 +36,15 @@ export type PublicRouteSeo = {
   elevationGainMeters: number
   /** AAAA-MM-DD o null. */
   updatedAt: string | null
+  /**
+   * S16 · Provincia (slug de `PROVINCES`) del punto de salida, calculada en el build con los
+   * límites del IGN. Las coordenadas nunca salen del build: solo este slug.
+   */
+  provinceSlug?: string | null
 }
+
+/** Localiza la provincia de un punto (lon, lat); null si está fuera de España. */
+export type ProvinceLocator = (lon: number, lat: number) => string | null
 
 /** Valor de un campo del formato REST de Firestore. */
 type RestValue = {
@@ -47,6 +55,7 @@ type RestValue = {
   timestampValue?: string
   nullValue?: null
   mapValue?: { fields?: Record<string, RestValue> }
+  arrayValue?: { values?: RestValue[] }
 }
 
 export type RestDocument = { name?: string; fields?: Record<string, RestValue> }
@@ -95,8 +104,28 @@ export function publicRouteFromRestDoc(doc: RestDocument): PublicRouteSeo | null
   }
 }
 
-/** Respuesta de `documents:runQuery` → rutas indexables, sin duplicados, recientes primero. */
-export function publicRoutesFromRunQuery(rows: unknown): PublicRouteSeo[] {
+/** Punto de salida (waypoint `start`, o el de menor `order`) de un documento REST. */
+export function startPointFromRestDoc(doc: RestDocument): { lat: number; lon: number } | null {
+  const values = doc.fields?.waypoints?.arrayValue?.values
+  if (!Array.isArray(values) || values.length === 0) return null
+  let best: { lat: number; lon: number; rank: number } | null = null
+  for (const v of values) {
+    const f = v.mapValue?.fields ?? {}
+    const pos = f.position?.mapValue?.fields ?? {}
+    const lat = num(pos.lat)
+    const lon = num(pos.lng)
+    if (lat == null || lon == null || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue
+    const rank = str(f.kind) === 'start' ? -1 : (num(f.order) ?? Number.MAX_SAFE_INTEGER)
+    if (!best || rank < best.rank) best = { lat, lon, rank }
+  }
+  return best ? { lat: best.lat, lon: best.lon } : null
+}
+
+/**
+ * Respuesta de `documents:runQuery` → rutas indexables, sin duplicados, recientes primero.
+ * Con `locate`, cada ruta lleva la provincia de su salida (S16); las coordenadas se descartan.
+ */
+export function publicRoutesFromRunQuery(rows: unknown, locate?: ProvinceLocator): PublicRouteSeo[] {
   if (!Array.isArray(rows)) return []
   const seen = new Set<string>()
   const out: PublicRouteSeo[] = []
@@ -106,6 +135,10 @@ export function publicRoutesFromRunQuery(rows: unknown): PublicRouteSeo[] {
     const route = publicRouteFromRestDoc(doc)
     if (!route || seen.has(route.slug)) continue
     seen.add(route.slug)
+    if (locate) {
+      const start = startPointFromRestDoc(doc)
+      route.provinceSlug = start ? locate(start.lon, start.lat) : null
+    }
     out.push(route)
   }
   out.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
@@ -125,7 +158,8 @@ export function publicRoutesRunQueryBody(limit = PUBLIC_ROUTES_MAX * 2) {
         },
       },
       select: {
-        fields: ['title', 'shareSlug', 'bikeType', 'type', 'stats', 'isPublic', 'updatedAt', 'createdAt'].map(
+        // `waypoints` solo para situar la salida en su provincia (S16); nunca se publica.
+        fields: ['title', 'shareSlug', 'bikeType', 'type', 'stats', 'isPublic', 'updatedAt', 'createdAt', 'waypoints'].map(
           (fieldPath) => ({ fieldPath }),
         ),
       },
