@@ -48,14 +48,16 @@ describe('S16 · páginas provincia × bici', () => {
     expect(screen.getByText('La Morcuera').closest('a')?.getAttribute('href')).toBe('/route/morcuera')
     expect(screen.getAllByText('42 km · ≈ 650 m+ · circular')).toHaveLength(3)
     expect(screen.getByRole('note').textContent).toMatch(/estimación, no una medición/)
-    expect(document.title).toBe('3 rutas en bici de carretera por Madrid | PedalMap')
+    await waitFor(() => expect(document.title).toBe('3 rutas en bici de carretera por Madrid | PedalMap'))
   })
 
   it('sin 3 rutas: mensaje para compartir y noindex', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => data }))
     renderAt('/rutas-bici/soria/mtb')
     await waitFor(() => expect(screen.getByText(/Todavía no hay 3 rutas públicas/)).toBeTruthy())
-    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/)
+    await waitFor(() =>
+      expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/),
+    )
   })
 
   it('el índice enlaza las combinaciones disponibles', async () => {
