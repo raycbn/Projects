@@ -25,6 +25,7 @@ import {
   type ClimbProfileFile,
 } from '@/content/climbs'
 import type { ElevationPoint } from '@/domain/types'
+import { TELEGRAM_CHANNEL_URL } from '@/lib/socialLinks'
 
 function Brand() {
   return (
@@ -40,6 +41,17 @@ function Attribution() {
       {CLIMB_ATTRIBUTION}{' '}
       <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
         © OpenStreetMap
+      </a>
+    </p>
+  )
+}
+
+function TelegramNote() {
+  return (
+    <p className="mt-10 rounded-2xl border border-[var(--color-fog)] bg-white p-4 text-sm text-[var(--color-stone)]">
+      Cada viernes publicamos una ruta con su GPX en nuestro canal de Telegram, gratis.{' '}
+      <a className="font-semibold underline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noreferrer">
+        Ver el canal
       </a>
     </p>
   )
@@ -84,6 +96,7 @@ export function ClimbIndexPage() {
           </li>
         ))}
       </ul>
+      <TelegramNote />
       <Attribution />
     </main>
   )
@@ -250,6 +263,7 @@ export function ClimbPage() {
           </ul>
         </nav>
       )}
+      <TelegramNote />
       <Attribution />
     </main>
   )
