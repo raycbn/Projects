@@ -10,11 +10,13 @@ import { claimServerGpxExport } from '@/lib/planSync'
 import { useAuth } from '@/app/AuthContext'
 import { consumeGuestGpx } from '@/lib/freemium'
 import { useT } from '@/i18n/i18n'
-import { TELEGRAM_CHANNEL_URL } from '@/lib/socialLinks'
+import { TelegramInviteCard } from '@/components/route/TelegramInviteCard'
 
 interface GpsExportPanelProps {
   route: RouteDraft
   onPremiumRequired?: (reason?: string) => void
+  /** La página ya enseña la invitación a Telegram o un aviso de Premium. */
+  hideTelegramInvite?: boolean
 }
 
 /** Free / freemium bike GPS apps we can hand a GPX to via share or download. */
@@ -51,19 +53,6 @@ const FREE_GPS_APPS = [
   },
 ] as const
 
-const TELEGRAM_INVITE_KEY = 'pm_telegram_gpx_invite'
-
-/** La invitación al canal sale una sola vez por navegador, tras la primera exportación. */
-function takeTelegramInvite(): boolean {
-  try {
-    if (localStorage.getItem(TELEGRAM_INVITE_KEY)) return false
-    localStorage.setItem(TELEGRAM_INVITE_KEY, '1')
-    return true
-  } catch {
-    return false
-  }
-}
-
 function gpxFileName(route: RouteDraft): string {
   const slug = (route.title || 'ruta')
     .toLowerCase()
@@ -74,7 +63,7 @@ function gpxFileName(route: RouteDraft): string {
   return `${slug || 'ruta'}.gpx`
 }
 
-export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps) {
+export function GpsExportPanel({ route, onPremiumRequired, hideTelegramInvite }: GpsExportPanelProps) {
   const { t } = useT()
   const { profile } = useAuth()
   const [message, setMessage] = useState<string | null>(null)
@@ -124,7 +113,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
             ? t('gpsx.downloaded')
             : t('gpsx.downloadedFree'),
     )
-    if (outcome !== 'canceled' && takeTelegramInvite()) setShowTelegram(true)
+    if (outcome !== 'canceled') setShowTelegram(true)
   }
 
   async function shareToApps() {
@@ -149,7 +138,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
           ? t('gpsx.saved')
           : t('gpsx.exported'),
     )
-    if (takeTelegramInvite()) setShowTelegram(true)
+    setShowTelegram(true)
   }
 
   const trialHint =
@@ -188,20 +177,7 @@ export function GpsExportPanel({ route, onPremiumRequired }: GpsExportPanelProps
       </div>
 
       {message && <p className="text-xs text-[var(--color-trail)]">{message}</p>}
-      {showTelegram && (
-        <p className="rounded-2xl border border-[var(--color-fog)] bg-white p-3 text-sm text-[var(--color-stone)]">
-          {t('gpsx.telegram')}{' '}
-          <a
-            className="font-semibold text-[var(--color-forest)] underline"
-            href={TELEGRAM_CHANNEL_URL}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => track('telegram_opened', { source: 'gpx_export' })}
-          >
-            {t('gpsx.telegramLink')}
-          </a>
-        </p>
-      )}
+      {showTelegram && !hideTelegramInvite && <TelegramInviteCard source="gpx_export" />}
 
       <ul className="space-y-1.5">
         {FREE_GPS_APPS.map((app) => (

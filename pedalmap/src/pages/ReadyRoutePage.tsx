@@ -13,6 +13,7 @@ import { RouteRoadbook } from '@/components/route/RouteRoadbook'
 import { WeatherContextPanel } from '@/components/route/WeatherContextPanel'
 import { BestDeparturePanel } from '@/components/route/BestDeparturePanel'
 import { CircularWindDirectionPanel } from '@/components/route/CircularWindDirectionPanel'
+import { TelegramInviteCard } from '@/components/route/TelegramInviteCard'
 import { GpsExportPanel } from '@/components/gpx/GpsExportPanel'
 import { RideChooserSheet } from '@/components/route/RideChooserSheet'
 import { RouteOptionsPicker } from '@/components/route/RouteOptionsPicker'
@@ -130,6 +131,7 @@ export function ReadyRoutePage() {
   const [publishBusy, setPublishBusy] = useState(false)
   const [optionsBusy, setOptionsBusy] = useState(false)
   const [windWatchBusy, setWindWatchBusy] = useState(false)
+  const [telegramInvite, setTelegramInvite] = useState(false)
   const [postSaveHint, setPostSaveHint] = useState<'wind' | 'explore' | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [authSheetOpen, setAuthSheetOpen] = useState(false)
@@ -625,6 +627,7 @@ export function ReadyRoutePage() {
             : t('ready.saved'),
         )
         setPostSaveHint('wind')
+        setTelegramInvite(true)
       }
       const routeSlugForNotification = packet?.shareSlug ?? null
       track('route_saved', {
@@ -1145,6 +1148,9 @@ export function ReadyRoutePage() {
               </div>
             </div>
           ) : null}
+          {telegramInvite && packet?.savedRouteId && !paywallReason ? (
+            <TelegramInviteCard source="route_saved" />
+          ) : null}
         </div>
 
         <RouteSummary stats={draft.stats} />
@@ -1246,6 +1252,7 @@ export function ReadyRoutePage() {
           <div className="border-t border-[var(--color-fog)] px-1 pb-2 pt-1">
             <GpsExportPanel
               route={draft}
+              hideTelegramInvite={telegramInvite || Boolean(paywallReason)}
               onPremiumRequired={(reason) =>
             showPaywall(reason === 'guest_identity_limit_reached' ? reason : 'gpx_export')
           }

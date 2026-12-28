@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { RouteWeatherPanel } from '@/components/route/RouteWeatherPanel'
+import { TelegramInviteCard } from '@/components/route/TelegramInviteCard'
 import { RideChooserSheet } from '@/components/route/RideChooserSheet'
 import { AuthCaptureSheet } from '@/components/auth/AuthCaptureSheet'
 import { useResumePendingAuthAction } from '@/hooks/useResumePendingAuthAction'
@@ -70,6 +71,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
   }
   const [authSheetOpen, setAuthSheetOpen] = useState(false)
   const [authSheetKind, setAuthSheetKind] = useState<PendingAuthKind>('save')
+  const [telegramInvite, setTelegramInvite] = useState(false)
   const [savedRouteId, setSavedRouteId] = useState<string | null>(null)
   const [shareSlug, setShareSlug] = useState<string | null>(null)
   const [selectedWindWindow, setSelectedWindWindow] = useState<RideWindowAdvice | null>(null)
@@ -84,6 +86,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
     setSavedRouteId(null)
     setShareSlug(null)
     setMessage(null)
+    setTelegramInvite(false)
   }, [draftKey])
 
   const windOverlay = useMemo(() => {
@@ -201,6 +204,7 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
             ? t('ready.savedBestWindow', { caption: draftToSave.bestWindWindow.caption })
             : t('ready.saved'),
         )
+        setTelegramInvite(true)
       }
       track('route_saved', {
         distance_m: draft.stats.distanceMeters,
@@ -390,6 +394,8 @@ export function TraceReadyPanel({ draft, showPaywall, onWindOverlayChange }: Pro
           ) : null}
         </div>
       ) : null}
+
+      {telegramInvite ? <TelegramInviteCard source="route_saved" /> : null}
 
       <details
         className="rounded-2xl bg-[var(--color-mist)]/50"

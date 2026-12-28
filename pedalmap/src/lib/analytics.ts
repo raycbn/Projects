@@ -7,6 +7,8 @@ export type AnalyticsEvent =
   | 'gpx_exported'
   | 'gpx_imported'
   | 'telegram_opened'
+  | 'telegram_invite_shown'
+  | 'telegram_invite_dismissed'
   | 'weather_forecast_loaded'
   | 'paywall_shown'
   | 'premium_clicked'
