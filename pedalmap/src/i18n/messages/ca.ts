@@ -1468,6 +1468,8 @@ export const ca: Messages = {
   'gpsx.downloaded': 'GPX baixat. Obre’l amb OsmAnd, Organic Maps, Garmin Connect o Wahoo.',
   'gpsx.downloadedFree': 'GPX baixat · prova Free d’aquesta setmana.',
   'gpsx.exported': 'GPX exportat.',
+  'gpsx.telegram': 'Vols una ruta així cada divendres? La publiquem amb el GPX a Telegram, gratis (en castellà).',
+  'gpsx.telegramLink': 'Veure el canal',
   'gpsx.left': 'Free: {n} GPX aquesta setmana.',
   'gpsx.used': 'Free: GPX d’aquesta setmana utilitzat. Premium = il·limitat.',
   'gpsx.title': 'Exportar al GPS',

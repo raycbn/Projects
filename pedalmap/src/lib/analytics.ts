@@ -6,6 +6,7 @@ export type AnalyticsEvent =
   | 'route_shared'
   | 'gpx_exported'
   | 'gpx_imported'
+  | 'telegram_opened'
   | 'weather_forecast_loaded'
   | 'paywall_shown'
   | 'premium_clicked'

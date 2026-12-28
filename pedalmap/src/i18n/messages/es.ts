@@ -1467,6 +1467,8 @@ export const es = {
   'gpsx.downloaded': 'GPX descargado. Ábrelo con OsmAnd, Organic Maps, Garmin Connect o Wahoo.',
   'gpsx.downloadedFree': 'GPX descargado · prueba Free de esta semana.',
   'gpsx.exported': 'GPX exportado.',
+  'gpsx.telegram': '¿Quieres una ruta así cada viernes? La publicamos con su GPX en Telegram, gratis.',
+  'gpsx.telegramLink': 'Ver el canal',
   'gpsx.left': 'Free: {n} GPX esta semana.',
   'gpsx.used': 'Free: GPX de esta semana usado. Premium = ilimitado.',
   'gpsx.title': 'Exportar a GPS',
