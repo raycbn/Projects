@@ -2,6 +2,10 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-28 · Entrada diaria: electrolitos en ruta (blog PedalMap)
+- **Hecho**: entrada nueva `/blog/electrolitos-ruta-bici-cuando-hacen-falta` (cuándo tienen sentido, formatos, criterios de compra, cómo probarlos; fuente leída: declaración de posición de la NATA sobre reposición de líquidos, 2017). Productos: HSN Evolytes (HSNS-ELY, oferta `aff-hsn-evolytes`) y búsqueda de Amazon «electrolitos sobres tabletas deporte» (tag pedalmap-21, oferta `aff-amazon-electrolitos`). URL añadida a `INDEXACION_COLA.md`.
+- **Mirar la próxima vez**: impresiones de la entrada; HSN sin usar en PedalMap: L-glutamina (HRS-MG) y Evoenergy gel sin cafeína (HSNS-EEGSC).
+
 ## 2026-12-27 · Entrada diaria: glutamina y recuperación (blog Fuel)
 - **Hecho**: guía nueva `/blog/glutamina-recuperacion-que-dice-la-evidencia` en fuel.pedalmap.es (SportFuel PR #13, desplegada). Enfoque por criterios; fuente leída: consenso del IOC sobre suplementos (Maughan et al., 2018) y ISSN. Productos: HSN L-glutamina Kyowa Quality (HRS-MG, oferta `aff-glutamine-hsn`) y búsqueda de Amazon «L-glutamina en polvo» (tag pedalmap-21). Las guías de Fuel ahora admiten recuadros de HSN (`offerProductIds`). URL añadida a `INDEXACION_COLA.md`.
 - **Mirar la próxima vez**: impresiones de la entrada; productos HSN sin usar en Fuel: Evoenergy gel con cafeína (HSNS-EEGGC).

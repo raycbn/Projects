@@ -7,3 +7,4 @@ con «[hecha AAAA-MM-DD]». Si la URL ya aparece indexada en Search Console, se 
 ## Pendientes
 - 2026-12-26 https://pedalmap.es/blog/cafeina-ruta-bici-cuando-tiene-sentido [hecha 2026-12-26]
 - 2026-12-27 https://fuel.pedalmap.es/blog/glutamina-recuperacion-que-dice-la-evidencia [hecha 2026-12-27]
+- 2026-12-28 https://pedalmap.es/blog/electrolitos-ruta-bici-cuando-hacen-falta

@@ -100,6 +100,15 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     enabled: true,
   },
   {
+    id: "aff-amazon-electrolitos",
+    provider: "amazon",
+    network: "amazon",
+    label: "Electrolitos en sobres o tabletas para deporte en Amazon",
+    topics: ["electrolitos"],
+    url: "https://www.amazon.es/s?k=electrolitos+sobres+tabletas+deporte&tag=pedalmap-21",
+    enabled: true,
+  },
+  {
     id: "aff-hsn-dextrosa",
     provider: "hsn",
     network: "direct",
@@ -129,6 +138,17 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     topics: ["hidratacion"],
     embedSrc: hsnProductEmbed(
       "cHJvZHVjdHx8SFNORi1CU1BFQ0F8fFBFREFMTUFQfHxodHRwczovL3d3dy5oc25zdG9yZS5jb20vbWFyY2FzL2Zvb2Qtc2VyaWVzL2JhcnJpdGEtc25lZWtlcnMtcHJvdGVpY2E=",
+    ),
+    enabled: true,
+  },
+  {
+    id: "aff-hsn-evolytes",
+    provider: "hsn",
+    network: "direct",
+    label: "Evolytes (sales de electrolitos) de HSN",
+    topics: ["electrolitos"],
+    embedSrc: hsnProductEmbed(
+      "cHJvZHVjdHx8SFNOUy1FTFl8fFBFREFMTUFQfHxodHRwczovL3d3dy5oc25zdG9yZS5jb20vbWFyY2FzL3Nwb3J0LXNlcmllcy9ldm9seXRlcy1zYWxlcy1kZS1lbGVjdHJvbGl0b3M=",
     ),
     enabled: true,
   },
