@@ -346,4 +346,60 @@ export const blogPostsGear: BlogPost[] = [
       { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
     ],
   },
+  {
+    slug: "electrolitos-ruta-bici-cuando-hacen-falta",
+    title: "Electrolitos en la bici: cuándo hacen falta y cómo elegirlos",
+    description:
+      "Cuándo pueden tener sentido los electrolitos en una salida en bici, por qué depende de cuánto sudas y cómo elegir sales, tabletas o bebida sin pasarte.",
+    date: "2026-12-28",
+    readMinutes: 5,
+    tags: ["Nutrición", "Equipamiento"],
+    socialHook: "Electrolitos en la bici: cuándo hacen falta y cuándo no",
+    socialCaption:
+      "Electrolitos en la bici: cuándo hacen falta, cómo elegirlos y por qué más no es mejor.\npedalmap.es/blog/electrolitos-ruta-bici-cuando-hacen-falta\n#ciclismo #nutricion #pedalmap",
+    lead:
+      "Los electrolitos no son obligatorios en cada salida. Pueden ayudar cuando **sudas mucho o la ruta es larga**, y sobran en un paseo corto y fresco. Aquí van los criterios para decidir sin pasarte.",
+    primaryCta: { to: "/route-planner", label: "Planificar la salida" },
+    secondaryCtas: [
+      { to: "/blog/hidratacion-nutricion-ruta-bici", label: "Hidratación y nutrición" },
+    ],
+    affiliateTopics: ["electrolitos"],
+    blocks: [
+      { type: "h2", text: "Qué dice la evidencia, en pocas palabras" },
+      {
+        type: "p",
+        text: "La [declaración de posición de la NATA sobre reposición de líquidos](https://pmc.ncbi.nlm.nih.gov/articles/PMC5634236) (2017) insiste en que cada persona suda una cantidad distinta y pierde una cantidad distinta de sodio, así que las recomendaciones deberían basarse en datos individuales y no en promedios. Añade que el sodio durante el ejercicio ayuda a algunas personas y tiene un efecto limitado en otras, y que conviene practicarlo antes. También recuerda que el riesgo principal está en beber más de lo que se suda, no en quedarse corto de sales. Esto no es consejo médico: si tienes problemas de corazón, de riñón o tensión alta, consúltalo con un profesional antes de tomar sales.",
+      },
+      { type: "h2", text: "Cuándo puede tener sentido" },
+      {
+        type: "p",
+        text: "Suele interesar en salidas largas, con calor o cuando sudas mucho (ropa con marcas blancas de sal, sabor salado en la cara). En una salida corta y tranquila, el agua y una comida normal bastan. Si ya tomas bebida isotónica o geles con sodio, mira la etiqueta antes de sumar más. Para el contexto general, repasa [hidratación y nutrición en ruta](/blog/hidratacion-nutricion-ruta-bici) y [entrenar con calor](/blog/entrenar-calor-verano-bici).",
+      },
+      { type: "h2", text: "Sobres, tabletas o bebida lista: qué elegir" },
+      {
+        type: "p",
+        text: "Los **sobres o sales en polvo** se mezclan en el bidón y permiten ajustar la cantidad. Las **tabletas efervescentes** son cómodas de llevar, pero revisa que no sean solo sabor. La **bebida isotónica con carbohidratos** resuelve líquido, energía y sales a la vez, a costa de menos control sobre cada parte. No hay una opción mejor para todos: elige la que puedas beber a gusto durante horas.",
+      },
+      { type: "h2", text: "Cuatro criterios antes de comprar" },
+      {
+        type: "p",
+        text: "1) **Etiqueta clara**: sodio por dosis indicado, no solo «electrolitos». 2) **Sabor** que aguantes en el bidón con calor. 3) **Carbohidratos o no**: si ya llevas geles o barritas, quizá prefieras sales sin azúcar; si no, una bebida con carbohidratos te ahorra otro producto. 4) **Dosis ajustable**: empezar con poco y subir es más seguro que pasarse. Si además quieres repartir la comida, mira [qué comer y beber en ruta](/blog/que-comer-y-beber-en-ruta-bici).",
+      },
+      { type: "h2", text: "Cómo probarlos sin sorpresas" },
+      {
+        type: "p",
+        text: "Pruébalos en un entrenamiento, nunca el día importante, y empieza por la dosis más baja de la etiqueta. Notar el estómago revuelto, mucha sed o hinchazón es motivo para reducir. No sustituyen al agua: la regla de fondo es no beber más de lo que sudas. Para ajustar los tiempos y las cantidades de tu salida, calcula tu plan en [Fuel](https://fuel.pedalmap.es/planner).",
+      },
+      { type: "h2", text: "Y antes de salir" },
+      {
+        type: "p",
+        text: "Prepara la ruta con el [planificador](/crear-ruta-bicicleta), mira dónde hay fuentes y comprueba el viento y el desnivel, que también cambian cuánto vas a sudar.",
+      },
+    ],
+    relatedPaths: [
+      { to: "/blog/hidratacion-nutricion-ruta-bici", label: "Hidratación y nutrición" },
+      { to: "/blog/entrenar-calor-verano-bici", label: "Entrenar con calor" },
+      { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
+    ],
+  },
 ]
