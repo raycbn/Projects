@@ -184,6 +184,9 @@ export function AppShell() {
               <Link className="hover:text-[var(--color-forest)]" to="/puertos">
                 {t('footer.climbs')}
               </Link>
+              <Link className="hover:text-[var(--color-forest)]" to="/rutas-bici">
+                {t('footer.routeCollections')}
+              </Link>
               <Link className="hover:text-[var(--color-forest)]" to="/rutas-bicicleta-madrid">
                 Madrid
               </Link>

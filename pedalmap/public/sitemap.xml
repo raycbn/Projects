@@ -290,6 +290,9 @@
   <url><loc>https://pedalmap.es/puertos/la-covatilla</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pedalmap.es/puertos/puerto-de-honduras</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pedalmap.es/puertos/alto-de-el-morredero</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pedalmap.es/rutas-bici</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pedalmap.es/rutas-bici/madrid/carretera</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://pedalmap.es/rutas-bici/madrid/mtb</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.65</priority></url>
   <url><loc>https://pedalmap.es/route/estoy-aqui-daganzo-de-arriba-b5rm9a</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://pedalmap.es/route/estoy-aqui-daganzo-de-arriba-ie7n8g</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://pedalmap.es/route/castelldefels-la-plana-novella-ha2kf2</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>

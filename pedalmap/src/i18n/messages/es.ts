@@ -29,6 +29,7 @@ export const es = {
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Avituallamiento',
   'footer.climbs': 'Puertos de montaña',
+  'footer.routeCollections': 'Rutas por provincia',
   'footer.privacy': 'Privacidad',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Ajustes de cookies',

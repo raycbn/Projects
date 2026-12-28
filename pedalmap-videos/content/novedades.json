@@ -150,6 +150,16 @@
    "desde": "2026-12-26",
    "hasta": null,
    "nota": "Commit c121a28 (26/12): afiliación directa con HSN. Apuntada por la tarea de historias; es afiliación y la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte."
+  },
+  {
+   "fecha": "2026-12-28",
+   "titulo": "Rutas en bici por provincia y tipo de bici, con rutas reales de la comunidad (Madrid: carretera y MTB)",
+   "url": "https://pedalmap.es/rutas-bici",
+   "para_quien": "ciclistas que buscan rutas ya hechas cerca de casa",
+   "promo": false,
+   "desde": "2026-12-28",
+   "hasta": null,
+   "nota": "S16 del plan de crecimiento: /rutas-bici y /rutas-bici/<provincia>/<bici>, públicas y sin cuenta; solo se abren con al menos 3 rutas públicas reales. Al arrancar: /rutas-bici/madrid/carretera (9) y /rutas-bici/madrid/mtb (5). Crecen solas cuando la comunidad comparte rutas."
   }
  ]
 }

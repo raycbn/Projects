@@ -30,6 +30,7 @@ export const ca: Messages = {
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Avituallament',
   'footer.climbs': 'Ports de muntanya',
+  'footer.routeCollections': 'Rutes per província',
   'footer.privacy': 'Privadesa',
   'footer.cookies': 'Galetes',
   'footer.cookieSettings': 'Configuració de galetes',

@@ -31,6 +31,7 @@ export const pt: Messages = {
   'footer.vsKomoot': 'vs Komoot',
   'footer.supply': 'Abastecimento',
   'footer.climbs': 'Subidas de montanha',
+  'footer.routeCollections': 'Rotas por província',
   'footer.privacy': 'Privacidade',
   'footer.cookies': 'Cookies',
   'footer.cookieSettings': 'Definições de cookies',
