@@ -16,6 +16,7 @@
     "cleanUrls": true,
     "trailingSlash": false,
     "redirects": [
+      { "source": "/telegram", "destination": "https://t.me/pedalmap", "type": 302 },
       { "source": "/blog/ranking-regalos-ciclistas-reyes", "destination": "/blog/regalos-para-ciclistas", "type": 301 },
       { "source": "/blog/ranking-accesorios-imprescindibles-bici", "destination": "/blog/accesorios-bicicleta-imprescindibles", "type": 301 },
       { "source": "/blog/ranking-material-gravel-por-prioridad", "destination": "/blog/accesorios-repuestos-gravel", "type": 301 },

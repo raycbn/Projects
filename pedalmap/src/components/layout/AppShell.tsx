@@ -4,6 +4,7 @@ import { useAuth } from '@/app/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { CookieBanner } from '@/components/legal/CookieBanner'
 import { BRAND_EMAILS } from '@/lib/brandEmails'
+import { TELEGRAM_CHANNEL_URL } from '@/lib/socialLinks'
 import { isNativeApp } from '@/lib/platform'
 import { NativeTabBar } from '@/components/native/NativeTabBar'
 import { AndroidBetaBanner } from '@/components/native/AndroidBetaBanner'
@@ -130,6 +131,9 @@ export function AppShell() {
               {t('footer.analyticsPrivacy')}
             </button>
             <a href={`mailto:${BRAND_EMAILS.hello}`}>{t('footer.contact')}</a>
+            <a href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noreferrer">
+              Telegram
+            </a>
           </nav>
           <div className="mt-4 flex justify-center">
             <LanguageSelect />
@@ -217,6 +221,9 @@ export function AppShell() {
                 href={`mailto:${BRAND_EMAILS.hello}`}
               >
                 {t('footer.contact')}
+              </a>
+              <a className="hover:text-[var(--color-forest)]" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noreferrer">
+                Telegram
               </a>
             </nav>
           </div>

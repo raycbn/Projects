@@ -61,6 +61,10 @@ El tono es ALEGRE y de CURIOSIDADES, nunca de misterio ni de suspense. Nada de �
 - Reto final al espectador que solo se resuelve en la web: «Busca tu puerto en pedalmap.es y dime en comentarios
   cuánto desnivel tiene» / «¿Te pilla viento de cara? Míralo en pedalmap.es».
 - Texto de Instagram y TikTok: «Link en la bio» + el reto. Una sola mención hablada a pedalmap.es, al final.
+- **Canal de Telegram (desde el 28-dic-2026):** en los textos de Instagram y TikTok de los reels de puertos y rutas para España, la única llamada es
+  «Cada viernes, una ruta con su GPX en nuestro Telegram: enlace en la bio», en lugar de «Link en la bio». No prometer el GPX del puerto del vídeo
+  salvo que salga en el canal. Rutas de enero de 2027 (viernes): 1 Jaizkibel, 8 Coll de Rates, 15 Coll de Sóller, 22 Montserrat, 29 Mirador del Fito.
+  El «puerto exprés» del martes anterior trata del mismo puerto si ese martes sigue libre. En YouTube, `https://pedalmap.es/telegram`. En los demás reels no cambia nada, y la voz tampoco.
 - Series que enganchan (p. ej. «Puertos con historia nº 1, 2, 3…») para que sigan la cuenta.
 
 ## Un canal para todos, con publicaciones por público (desde el 11-dic-2026)
