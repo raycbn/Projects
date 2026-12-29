@@ -9,3 +9,4 @@ con «[hecha AAAA-MM-DD]». Si la URL ya aparece indexada en Search Console, se 
 - 2026-12-27 https://fuel.pedalmap.es/blog/glutamina-recuperacion-que-dice-la-evidencia [hecha 2026-12-27]
 - 2026-12-28 https://pedalmap.es/blog/electrolitos-ruta-bici-cuando-hacen-falta
 - 2026-12-28 https://pedalmap.es/rutas-bicicleta-sierra-madrid
+- 2026-12-29 https://fuel.pedalmap.es/blog/cafeina-antes-de-entrenar-cuanta-y-cuando
