@@ -160,6 +160,16 @@
    "desde": "2026-12-28",
    "hasta": null,
    "nota": "S16 del plan de crecimiento: /rutas-bici y /rutas-bici/<provincia>/<bici>, públicas y sin cuenta; solo se abren con al menos 3 rutas públicas reales. Al arrancar: /rutas-bici/madrid/carretera (9) y /rutas-bici/madrid/mtb (5). Crecen solas cuando la comunidad comparte rutas."
+  },
+  {
+   "fecha": "2026-12-28",
+   "titulo": "Canal de Telegram de PedalMap: cada viernes una ruta con su GPX (pedalmap.es/telegram), con tarjeta de invitación al guardar o exportar una ruta",
+   "url": "https://pedalmap.es/telegram",
+   "para_quien": "ciclistas que quieren una ruta lista cada finde",
+   "promo": false,
+   "desde": "2026-12-28",
+   "hasta": null,
+   "nota": "Commits 122ddae (enlace /telegram → t.me/pedalmap, pie y puertos) y PR #190 (9d4224f, tarjeta al guardar/exportar). /telegram responde 302 a t.me/pedalmap (29/12). Apuntada por la tarea de historias; la franja de 11:00 la ocupa la tarjeta regalo hasta Reyes, así que no se anuncia aparte: se menciona en las historias de los posts de la ruta del finde (31-dic: GPX de Jaizkibel el 1 de enero)."
   }
  ]
 }

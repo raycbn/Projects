@@ -1840,5 +1840,68 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c746eefccc0862d7834e1316ef786d9e8ae45094/pedalmap/public/social/historias/h-2026-12-30-2200.jpg",
   "texto": "",
   "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "09:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-0900.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "11:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1100.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "12:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1230.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "13:15",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1315.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "14:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1400.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "15:00",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1500.jpg",
+  "texto": "",
+  "estado": "pendiente"
+ },
+ {
+  "fecha": "2026-12-31",
+  "hora": "21:30",
+  "red": "instagram",
+  "tipo": "STORY",
+  "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-2130.jpg",
+  "texto": "",
+  "estado": "pendiente"
  }
 ]

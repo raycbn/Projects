@@ -1270,6 +1270,76 @@
    "metricool_id": null,
    "archivo": "h-2026-12-30-2200.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/c746eefccc0862d7834e1316ef786d9e8ae45094/pedalmap/public/social/historias/h-2026-12-30-2200.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "09:00",
+   "tipo": "fecha_senalada",
+   "tema": "Nochevieja: ¿cómo despides 2026? 🚴 última salida del año / 🏃 San Silvestre / 🍇 entrenando para las uvas / 🛋️ guardando fuerzas para la cena (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-0900.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «12 uvas, 12 meses de rutas» con racimo ilustrado; «¿Su propósito para 2027? Más kilómetros. El regalo de Reyes, ya lo tienes»; tarjeta amarilla 1 año de Premium con Fuel, sello coral 39,99 € pago único, código al momento, sin renovación, faltan 6 días para Reyes; botón azul; fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1100.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso post 13:00 Alto de Jaizkibel (pistas: se sube con el mar al lado, arriba suele pegar el viento, para estrenar el año; montaña ilustrada con bandera «?»; fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-1230.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1230.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "13:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: post «¿Estrenarías el año subiendo Jaizkibel?» (imagen del post, perfil 9,2 km +426 m 4,6 %) · lo tienes en el perfil (fondo azul)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-1315.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1315.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "14:00",
+   "tipo": "truco_rapido",
+   "tema": "¿Sales el 1 de enero? Déjalo todo listo antes de las uvas: luces y GPS cargando, ruedas infladas, ropa en la silla, bidón y barrita con las llaves · ¿qué se te olvida siempre? (fondo crema)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1400.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "15:00",
+   "tipo": "reaccion",
+   "tema": "¿Estrenarías 2027 subiendo Jaizkibel? 💪 me apunto el día 1 / 😱 ¿con ese viento? ni loco + puntúa el post 🔥/😐/😴 · mañana el GPX gratis en nuestro Telegram (fondo menta)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-1500.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1500.jpg"
+  },
+  {
+   "fecha": "2026-12-31",
+   "hora": "21:30",
+   "tipo": "esto_o_aquello",
+   "tema": "En 2027 quiero… 🏔️ más puertos o 📏 más kilómetros · ¡feliz año nuevo! (fondo rosa)",
+   "destino": "publer",
+   "metricool_id": null,
+   "archivo": "h-2026-12-31-2130.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-2130.jpg"
   }
  ]
 }
