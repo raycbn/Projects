@@ -18,6 +18,7 @@ import com.pedalmap.app.plugins.LocalNotificationPlugin;
 import com.pedalmap.app.plugins.NativePrintPlugin;
 import com.pedalmap.app.plugins.HealthConnectPlugin;
 import com.pedalmap.app.plugins.PlayBillingPlugin;
+import com.pedalmap.app.plugins.PlayIntegrityPlugin;
 import com.pedalmap.app.plugins.RouteSharePlugin;
 
 import java.io.IOException;
@@ -57,6 +58,7 @@ public class MainActivity extends BridgeActivity {
       DocumentPickerPlugin.class,
       LocalNotificationPlugin.class,
       PlayBillingPlugin.class,
+      PlayIntegrityPlugin.class,
       RouteSharePlugin.class,
       NativePrintPlugin.class,
       HealthConnectPlugin.class,

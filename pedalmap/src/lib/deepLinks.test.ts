@@ -1,5 +1,6 @@
 import manifest from '../../android/app/src/main/AndroidManifest.xml?raw'
 import assetLinksRaw from '../../public/.well-known/assetlinks.json?raw'
+import shortcutsXml from '../../android/app/src/main/res/xml/shortcuts.xml?raw'
 import { describe, expect, it } from 'vitest'
 import { APP_LINK_HOSTS, APP_LINK_PATHS, APP_LINK_PATH_PREFIXES, isRepeatableDeepLink, resolveDeepLink } from './deepLinks'
 
@@ -105,5 +106,26 @@ describe('notificación de grabación (A04)', () => {
     expect(isRepeatableDeepLink('pedalmap://shortcut/record_finish')).toBe(true)
     expect(isRepeatableDeepLink('pedalmap://shortcut/create_route')).toBe(false)
     expect(isRepeatableDeepLink('https://pedalmap.es/route/abc')).toBe(false)
+  })
+})
+
+describe('atajos de la app (A06)', () => {
+  const shortcutUrls = [...shortcutsXml.matchAll(/android:data="([^"]+)"/g)].map((m) => m[1])
+
+  it('incluye «Crear ruta» y «Grabar salida» primero', () => {
+    const ids = [...shortcutsXml.matchAll(/android:shortcutId="([^"]+)"/g)].map((m) => m[1])
+    expect(ids.slice(0, 2)).toEqual(['create_route', 'record_ride'])
+  })
+
+  it('cada atajo abre una pantalla conocida', () => {
+    expect(shortcutUrls.length).toBeGreaterThanOrEqual(4)
+    for (const url of shortcutUrls) {
+      expect(resolveDeepLink(url), url).not.toBeNull()
+    }
+    expect(resolveDeepLink('pedalmap://shortcut/record')?.target).toBe('/actividad')
+  })
+
+  it('la app acepta abrir archivos TCX además de GPX', () => {
+    expect(manifest).toContain('android:mimeType="application/vnd.garmin.tcx+xml"')
   })
 })

@@ -1,3 +1,4 @@
+import { playIntegrityHeaders } from '@/lib/playIntegrity'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { getFirebaseAuth } from '@/lib/firebase'
 import { track } from '@/lib/analytics'
@@ -86,7 +87,11 @@ async function verifyOnServer(purchaseToken: string): Promise<{ plan: 'premium' 
   if (!base || !user) throw new Error(t('err.signInForPremium'))
   const res = await fetch(`${base}/play/verify`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${await user.getIdToken()}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${await user.getIdToken()}`,
+      'Content-Type': 'application/json',
+      ...(await playIntegrityHeaders('play_verify', user.uid)),
+    },
     body: JSON.stringify({ purchaseToken }),
   })
   const data = (await res.json().catch(() => ({}))) as { error?: string; plan?: 'premium' | 'free'; premiumUntil?: string | null }
@@ -146,7 +151,11 @@ async function issueGiftOnServer(purchaseToken: string): Promise<string> {
   if (!base || !user) throw new Error(t('apiErr.auth_required'))
   const res = await fetch(`${base}/play/gift`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${await user.getIdToken()}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${await user.getIdToken()}`,
+      'Content-Type': 'application/json',
+      ...(await playIntegrityHeaders('play_gift', user.uid)),
+    },
     body: JSON.stringify({ purchaseToken, locale: getLocale() }),
   })
   const data = (await res.json().catch(() => ({}))) as { error?: string; giftCode?: string }

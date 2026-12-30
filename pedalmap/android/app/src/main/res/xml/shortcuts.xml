@@ -15,6 +15,19 @@
   </shortcut>
 
   <shortcut
+    android:shortcutId="record_ride"
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_record_ride"
+    android:shortcutShortLabel="@string/shortcut_record_ride">
+    <intent
+      android:action="android.intent.action.VIEW"
+      android:targetPackage="com.pedalmap.app"
+      android:targetClass="com.pedalmap.app.MainActivity"
+      android:data="pedalmap://shortcut/record" />
+    <categories android:name="android.intent.category.DEFAULT" />
+  </shortcut>
+
+  <shortcut
     android:shortcutId="my_routes"
     android:enabled="true"
     android:icon="@drawable/ic_shortcut_my_routes"

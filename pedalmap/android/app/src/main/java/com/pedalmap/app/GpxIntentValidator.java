@@ -2,7 +2,7 @@ package com.pedalmap.app;
 
 import java.util.Locale;
 
-/** Validates inbound GPX URI metadata before MainActivity reads the file. */
+/** Validates inbound GPX/TCX URI metadata before MainActivity reads the file (TCX desde A06). */
 final class GpxIntentValidator {
     private GpxIntentValidator() {}
 
@@ -28,14 +28,17 @@ final class GpxIntentValidator {
             return true;
         }
 
-        return path != null && path.toLowerCase(Locale.ROOT).endsWith(".gpx");
+        if (path == null) return false;
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".gpx") || lower.endsWith(".tcx");
     }
 
     static boolean isSupportedGpxMime(String mimeType) {
         String normalized = normalizeMime(mimeType);
         return "application/gpx+xml".equals(normalized)
                 || "text/xml".equals(normalized)
-                || "application/xml".equals(normalized);
+                || "application/xml".equals(normalized)
+                || "application/vnd.garmin.tcx+xml".equals(normalized);
     }
 
     private static boolean allowsExtensionFallback(String mimeType) {

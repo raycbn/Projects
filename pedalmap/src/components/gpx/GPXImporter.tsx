@@ -53,7 +53,7 @@ export function GPXImporter({ onImported }: GPXImporterProps) {
         <input
           ref={inputRef}
           type="file"
-          accept=".gpx,application/gpx+xml,text/xml"
+          accept=".gpx,.tcx,application/gpx+xml,application/vnd.garmin.tcx+xml,text/xml"
           className="sr-only"
           aria-label={t('aria.importGpx')}
           onChange={handleWebPick}

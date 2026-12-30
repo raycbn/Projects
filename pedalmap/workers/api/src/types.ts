@@ -18,6 +18,8 @@ export interface Env {
   PLAY_SERVICE_ACCOUNT?: string
   /** Secreto en la URL de push de Pub/Sub para /play/rtdn. */
   PLAY_RTDN_TOKEN?: string
+  /** A06 · Play Integrity en /beta/claim, /play/verify y /play/gift: off (por defecto), monitor o enforce. */
+  PLAY_INTEGRITY_MODE?: string
   /** A05 · destino del aviso de compras de Play sin verificar (por defecto soporte@pedalmap.es). */
   PLAY_ALERT_EMAIL?: string
   STRIPE_PRICE_MONTHLY: string
@@ -113,7 +115,7 @@ export function corsHeaders(env: Env, request: Request): HeadersInit {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Allow-Headers':
-      'Content-Type, Authorization, Stripe-Signature, X-PedalMap-Ops-Token, X-PedalMap-Platform',
+      'Content-Type, Authorization, Stripe-Signature, X-PedalMap-Ops-Token, X-PedalMap-Platform, X-Play-Integrity',
     'Access-Control-Max-Age': '86400',
   }
 }
