@@ -1340,6 +1340,76 @@
    "metricool_id": null,
    "archivo": "h-2026-12-31-2130.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-2130.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "1 de enero: ¿estrenas 2027 en bici? 🚴 salida de Año Nuevo / 😴 resaca de uvas / 📺 concierto de Año Nuevo y sofá / ☕ café largo… y mañana salgo (fondo menta)",
+   "destino": "metricool",
+   "metricool_id": 493585183,
+   "archivo": "h-2027-01-01-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-0900.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Faltan 5 días para Reyes · Sin envíos ni agobios»: tres camellos camino del regalo; «¿y si el paquete no llega a tiempo? Este regalo es un código: llega al momento»; tarjeta amarilla 1 año de Premium con Fuel, sello coral 39,99 € pago único, sin renovación; botón azul; fondo crema). /regalo respondió 200 el 30-dic",
+   "destino": "metricool",
+   "metricool_id": 493585454,
+   "archivo": "h-2027-01-01-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-1100.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso carrusel 19:30 «Apunta: 5 fechas de 2027 que tu grupeta no se puede perder» (pista: calendario 2027 con «?», «y una quizá nunca pasó» 🤔; fondo rosa)",
+   "destino": "metricool",
+   "metricool_id": 493585468,
+   "archivo": "h-2027-01-01-1230.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-1230.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "14:00",
+   "tipo": "plan_finde",
+   "tema": "Primer finde de 2027: ¿qué toca? 🏔️ un puerto, a lo grande / 🌊 llanito y café / 🌲 gravel y barro / 🛋️ el lunes ya si eso · desnivel y viento en pedalmap.es (fondo azul)",
+   "destino": "metricool",
+   "metricool_id": 493585481,
+   "archivo": "h-2027-01-01-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-1400.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "19:45",
+   "tipo": "ya_esta",
+   "tema": "Ya está: carrusel c04-2027 «5 fechas de 2027» (primer slide) · lo tienes en el perfil (fondo menta)",
+   "destino": "metricool",
+   "metricool_id": 493585498,
+   "archivo": "h-2027-01-01-1945.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-1945.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "21:30",
+   "tipo": "reaccion",
+   "tema": "¿Cuál vas a ver? 1 Giro Mortirolo dos veces (8–30 may) / 2 Tour sale de Escocia (2–25 jul) / 3 Mundial en Alta Saboya (24 ago–5 sep) / 4 Vuelta sale de Santiago (4–26 sep) / 5 leyenda de Campagnolo (11 nov) + puntúa el carrusel 🔥/😐/😴 (fondo crema)",
+   "destino": "metricool",
+   "metricool_id": 493585512,
+   "archivo": "h-2027-01-01-2130.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-2130.jpg"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "22:45",
+   "tipo": "sabias_que",
+   "tema": "«Bicicleta» es mitad latín (bi- = dos) y mitad griego (kýklos = rueda, círculo), llegó del francés bicyclette · ¿cómo llamas a la tuya? 🚲 la bici / 🐴 la burra / 🏎️ la máquina / 🤫 «la vieja» (fondo rosa; la fija de 21:30 pasa a 22:45 por la reacción de 21:30). Fuente: RAE/DLE (bicicleta, del fr. bicyclette) y Etymonline (bicycle: bi- latín + kyklos griego)",
+   "destino": "metricool",
+   "metricool_id": 493585519,
+   "archivo": "h-2027-01-01-2245.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-2245.jpg"
   }
  ]
 }
