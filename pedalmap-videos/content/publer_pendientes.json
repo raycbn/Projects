@@ -1893,7 +1893,7 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-1500.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  },
  {
   "fecha": "2026-12-31",
@@ -1902,6 +1902,6 @@
   "tipo": "STORY",
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-2130.jpg",
   "texto": "",
-  "estado": "pendiente"
+  "estado": "programada_publer"
  }
 ]
