@@ -402,4 +402,60 @@ export const blogPostsGear: BlogPost[] = [
       { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
     ],
   },
+  {
+    slug: "geles-ciclismo-como-elegirlos-y-probarlos",
+    title: "Geles para ir en bici: cómo elegirlos, cuándo tomarlos y cómo probarlos",
+    description:
+      "Qué mirar al elegir geles de carbohidratos para una salida en bici: etiqueta, textura, cuándo tomarlos, cuánta agua y cómo probarlos en entrenamientos para no arriesgar el estómago.",
+    date: "2026-12-30",
+    readMinutes: 5,
+    tags: ["Nutrición", "Equipamiento"],
+    socialHook: "Geles en la bici: cómo elegirlos y probarlos",
+    socialCaption:
+      "Geles en la bici: qué mirar en la etiqueta, cuándo tomarlos y cómo probarlos sin sorpresas.\npedalmap.es/blog/geles-ciclismo-como-elegirlos-y-probarlos\n#ciclismo #nutricion #pedalmap",
+    lead:
+      "Un gel es una forma compacta de llevar carbohidratos, útil en salidas largas o intensas. **No es obligatorio** y no todos los estómagos lo llevan igual: aquí van los criterios para elegirlo y probarlo.",
+    primaryCta: { to: "/route-planner", label: "Planificar la salida" },
+    secondaryCtas: [
+      { to: "/blog/que-comer-y-beber-en-ruta-bici", label: "Qué comer y beber en ruta" },
+    ],
+    affiliateTopics: ["geles"],
+    blocks: [
+      { type: "h2", text: "Qué dice la evidencia, en pocas palabras" },
+      {
+        type: "p",
+        text: "La revisión de [Jeukendrup (2014) sobre carbohidratos durante el ejercicio](https://pmc.ncbi.nlm.nih.gov/articles/PMC4008807) plantea que la cantidad útil depende de la duración: en esfuerzos de una hora bastan cantidades pequeñas, en salidas de dos o tres horas se habla de hasta unos 60 g por hora y solo en ultrarresistencia se sube hacia unos 90 g por hora, con mezclas de varios tipos de azúcar. También advierte de que algunas personas notan molestias digestivas con cantidades grandes y recomienda practicar la estrategia en entrenamientos. (El autor trabaja en un instituto de una marca de bebidas deportivas, así que conviene leerlo como una referencia más, no como una norma.) Esto no es consejo médico: si tienes diabetes o problemas digestivos, consúltalo con un profesional.",
+      },
+      { type: "h2", text: "Cuándo tiene sentido un gel" },
+      {
+        type: "p",
+        text: "Suele interesar en salidas de más de una hora y media o dos, en tramos intensos o cuando te cuesta masticar algo sólido. En un paseo corto, el desayuno y el agua suelen bastar. Si ya llevas barritas o comida real, el gel puede ser un recurso para los momentos de más esfuerzo; el reparto general lo tienes en [qué comer y beber en ruta](/blog/que-comer-y-beber-en-ruta-bici) y en [hidratación y nutrición](/blog/hidratacion-nutricion-ruta-bici).",
+      },
+      { type: "h2", text: "Cuatro criterios antes de comprar" },
+      {
+        type: "p",
+        text: "1) **Carbohidratos por unidad**: la etiqueta debe indicarlos, para que puedas sumar tu plan. 2) **Textura y sabor**: algunos son muy densos o dulces y cuesta tragarlos con esfuerzo; si es tu caso, busca algo más líquido. 3) **Con o sin cafeína**: si no sabes cómo te sienta, empieza sin ella; si luego te interesa, mira la [guía de cafeína en ruta](/blog/cafeina-ruta-bici-cuando-tiene-sentido). 4) **Formato**: que puedas abrirlo con una mano y guardarlo sin ensuciar el bolsillo.",
+      },
+      { type: "h2", text: "Cómo tomarlos" },
+      {
+        type: "p",
+        text: "Acompáñalos con agua, porque un gel concentrado sin líquido puede sentarte peor. Reparte la toma en el tiempo en lugar de tomar varios seguidos, y no esperes a quedarte sin fuerzas para empezar a comer. Si usas también bebida con carbohidratos o sales, cuéntalo en el total: el [artículo sobre electrolitos](/blog/electrolitos-ruta-bici-cuando-hacen-falta) explica cuándo sumarlas.",
+      },
+      { type: "h2", text: "Cómo probarlos sin sorpresas" },
+      {
+        type: "p",
+        text: "Pruébalos en entrenamientos, nunca el día importante, y empieza con pocos. Anota cómo te sienta el estómago, si notas hinchazón, náuseas o prisas por parar, y ajusta la cantidad o cambia de producto. Para calcular los tiempos y las cantidades de tu salida, usa [Fuel](https://fuel.pedalmap.es/planner).",
+      },
+      { type: "h2", text: "Y antes de salir" },
+      {
+        type: "p",
+        text: "Prepara la ruta con el [planificador](/crear-ruta-bicicleta), mira dónde puedes rellenar el bidón y calcula cuántas horas vas a estar fuera: de ahí sale cuánto llevar.",
+      },
+    ],
+    relatedPaths: [
+      { to: "/blog/que-comer-y-beber-en-ruta-bici", label: "Qué comer y beber en ruta" },
+      { to: "/blog/cafeina-ruta-bici-cuando-tiene-sentido", label: "Cafeína en ruta" },
+      { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
+    ],
+  },
 ]
