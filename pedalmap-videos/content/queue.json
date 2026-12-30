@@ -472,6 +472,32 @@
    "tiktok": "Tu cuñado dice que es por presumir… y algo de razón tiene 😏 ¿Tú qué eres: A, cuchilla, o B, oso? Mira el viento de tu ruta en pedalmap.es, link en la bio #ciclismo #grupeta #sabiasque #bici",
    "youtube_title": "¿Por qué los ciclistas se depilan las piernas? | Curiosidades del ciclismo",
    "youtube_description": "En 1987 lo midieron con una pierna falsa y pelo pegado: unos 5 segundos en una hora. En 2014 Specialized lo repitió con ciclistas en el túnel de viento y salieron entre 50 y 80 segundos en 40 km (lo midió una marca de bicis y depende de lo peludo que seas). Además, el masaje tira menos y las heridas se limpian mejor. Busca una ruta con el viento a favor: https://pedalmap.es Fuentes: road.cc y ScienceABC. #ciclismo #grupeta #curiosidades"
+  },
+  {
+   "fecha": "2027-01-01",
+   "hora": "19:30",
+   "tipo": "carrusel",
+   "slug": "c04-2027",
+   "titulo": "Apunta: 5 fechas de 2027 que tu grupeta no se puede perder",
+   "audiencia": "espana",
+   "redes": [
+    "instagram",
+    "tiktok"
+   ],
+   "destino": "metricool",
+   "metricool_id": 493391910,
+   "metricool_uuid": "4514683709032188407",
+   "media_url": [
+    "https://pedalmap.es/social/2027-01-01/c04-2027-1.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-2.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-3.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-4.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-5.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-6.jpg",
+    "https://pedalmap.es/social/2027-01-01/c04-2027-7.jpg"
+   ],
+   "auditoria": "content/auditorias/2027-01-01_c04-2027.md (media 8,3)",
+   "estado": "programada_metricool"
   }
  ]
 }

@@ -57,6 +57,10 @@
   (Wikipedia, Smithsonian), neumático de Dunlop 1887–88 (NMS, Wikipedia), tienda de bicis de los Wright y vuelo de 12 s (NPS, NASM),
   rodamiento de Suriray 1869 (Wikipedia, transportationhistory.org), Opel bicis 1886 / coche 1899 (Stellantis, Wikipedia).
   Fuentes completas en content/auditorias/2026-12-25_c03-cunado.md.
+- ✅ c04-2027 (1-ene-2027): «Apunta: 5 fechas de 2027 que tu grupeta no se puede perder» — Giro Trieste–Roma con doble Mortirolo
+  y Gavia (ProCycling UK, Escape Collective), Tour desde Edimburgo con Tourmalet+Portet (Cycling Weekly, NBC), Mundial «súper» de
+  20 títulos en Alta Saboya (UCI, Cyclingnews), Vuelta desde Santiago 4–26 sept (Brújula Bike, Domestique), leyenda de Campagnolo
+  1927 desmentida (Wikipedia, René Herse). Fuentes completas en content/auditorias/2027-01-01_c04-2027.md.
 
 ## Puerto exprés (martes y sábado)
 - ✅ bola-del-mundo-hormigon (22-dic): desde el Puerto de Navacerrada ~3 km (climbfinder 3,2; dangerousroads 3,1), ~12 % de media
