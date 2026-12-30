@@ -51,6 +51,9 @@ GIFT_CARDS_ENABLED = "true"
 LIFECYCLE_EMAILS_ENABLED = "true"
 # S12 · prueba inversa de 14 días de Premium al registrarse (sin tarjeta). Apagada hasta decidir encenderla.
 REVERSE_TRIAL_ENABLED = "false"
+# A06 · Play Integrity en /beta/claim, /play/verify y /play/gift: "off" | "monitor" | "enforce".
+# Encender primero en "monitor" tras vincular el proyecto de Cloud en Play Console (Integridad de la app).
+PLAY_INTEGRITY_MODE = "off"
 SOCIAL_CAMPAIGN_START = "2026-08-12"
 # PREMIUM_ALLOWLIST: Cloudflare secret (not committed). Includes brand + both
 # developer Auth emails. Rotate with:

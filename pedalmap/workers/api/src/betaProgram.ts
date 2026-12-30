@@ -1,3 +1,4 @@
+import { checkPlayIntegrity } from './playIntegrity'
 import type { Env } from './types'
 import { json } from './types'
 import { adminGetDocument, writeUserPlan } from './firestore'
@@ -116,6 +117,9 @@ export async function handleBetaClaim(request: Request, env: Env): Promise<Respo
   if (isAutomatedTestAccount(identity.email)) {
     return json({ error: 'Cuenta de pruebas automáticas.', code: 'beta_test_device' }, 403)
   }
+  // A06 · Play Integrity (según PLAY_INTEGRITY_MODE; apagado por defecto).
+  const integrity = await checkPlayIntegrity(request, env, 'beta_claim', identity.uid)
+  if (integrity) return integrity
   const result = await claimBetaReward(env, identity.uid)
   if (!result.ok) {
     const messages = {

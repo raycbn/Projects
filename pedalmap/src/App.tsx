@@ -181,7 +181,7 @@ function GpxImportHandler() {
         navigate('/route-planner')
       } catch (error) {
         console.error('[gpx-import] parse error', error)
-        alert('No se pudo importar el GPX. Comprueba que el archivo sea válido.')
+        alert('No se pudo importar el archivo. Comprueba que sea un GPX o TCX válido.')
       }
     }
     window.addEventListener('pedalmap-gpx-import', onGpxImport)

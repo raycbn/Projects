@@ -68,6 +68,9 @@ jobs:
       # Push nativas (A03): encendidas en internal/alpha (prueba cerrada); en production solo
       # con la variable del repositorio PEDALMAP_NATIVE_PUSH=true, tras probarlas en la beta.
       VITE_NATIVE_PUSH: ${{ vars.PEDALMAP_NATIVE_PUSH || (inputs.track != 'production' && 'true') || 'false' }}
+      # Play Integrity (A06): la app solo pide tokens con la variable PEDALMAP_PLAY_INTEGRITY=true, tras
+      # vincular el proyecto de Cloud en Play Console → Integridad de la app. El Worker decide con PLAY_INTEGRITY_MODE.
+      VITE_PLAY_INTEGRITY: ${{ vars.PEDALMAP_PLAY_INTEGRITY || 'false' }}
       # Grabación en segundo plano (A04): el servicio en primer plano de ubicación solo entra en el AAB
       # con la variable PEDALMAP_RECORDING_SERVICE=true, tras declararlo en Play Console (si no, Play
       # rechaza la versión). En los PR se compila siempre para comprobar el manifest combinado.

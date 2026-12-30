@@ -1,3 +1,4 @@
+import { playIntegrityHeaders } from '@/lib/playIntegrity'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/app/AuthContext'
 import { getFirebaseAuth } from '@/lib/firebase'
@@ -50,6 +51,7 @@ export function AndroidBetaReward() {
             Authorization: `Bearer ${await current.getIdToken()}`,
             'Content-Type': 'application/json',
             'X-PedalMap-Platform': 'android',
+            ...(await playIntegrityHeaders('beta_claim', current.uid)),
           },
         })
         const data = (await res.json().catch(() => ({}))) as { premiumUntil?: string; alreadyClaimed?: boolean; code?: string }

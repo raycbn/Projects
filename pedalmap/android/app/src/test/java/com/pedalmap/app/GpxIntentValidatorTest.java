@@ -52,4 +52,22 @@ public class GpxIntentValidatorTest {
     public void rejectsNullUriMetadata() {
         assertFalse(GpxIntentValidator.isGpxFile(null, null, null, null));
     }
+
+    @Test
+    public void acceptsTcxMime() {
+        assertTrue(GpxIntentValidator.isGpxFile(
+                "content", "/document/42", "application/vnd.garmin.tcx+xml", null));
+    }
+
+    @Test
+    public void acceptsTcxExtensionWithGenericMime() {
+        assertTrue(GpxIntentValidator.isGpxFile(
+                "content", "/document/salida.TCX", "application/octet-stream", null));
+    }
+
+    @Test
+    public void rejectsFitFiles() {
+        assertFalse(GpxIntentValidator.isGpxFile(
+                "content", "/document/salida.fit", "application/octet-stream", null));
+    }
 }

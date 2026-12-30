@@ -1,3 +1,4 @@
+import { checkPlayIntegrity } from './playIntegrity'
 import { handleBetaClaim, revokeAutomatedBetaClaims } from './betaProgram'
 import { isAutomatedTestAccount } from './automatedAccounts'
 import { handleAccountDelete } from './accountDeletion'
@@ -848,6 +849,8 @@ export default {
           key: identity.uid,
         })
         if (limited) return withCors(env, request, limited)
+        const integrity = await checkPlayIntegrity(request, env, 'play_verify', identity.uid)
+        if (integrity) return withCors(env, request, integrity)
         return withCors(env, request, await handlePlayVerify(request, env, identity.uid))
       }
 
@@ -861,6 +864,8 @@ export default {
           key: identity.uid,
         })
         if (limited) return withCors(env, request, limited)
+        const integrity = await checkPlayIntegrity(request, env, 'play_gift', identity.uid)
+        if (integrity) return withCors(env, request, integrity)
         return withCors(env, request, await handlePlayGift(request, env, identity.uid, identity.email ?? null))
       }
 

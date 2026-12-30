@@ -169,7 +169,29 @@ export interface ImportedGpx {
   distanceMeters: number
 }
 
+/** ¿Es un TCX de Garmin (actividad o curso) en lugar de un GPX? */
+export function isTcxDocument(doc: Document): boolean {
+  return doc.documentElement?.localName === 'TrainingCenterDatabase'
+}
+
+/** Puntos de un TCX: `<Trackpoint>` con `<Position>`; los que no tienen posición (pausas, solo pulso) se saltan. */
+function parseTcxTrackPoints(doc: Document): ImportedGpx['points'] {
+  return [...doc.querySelectorAll('Trackpoint')].map((node) => {
+    const lat = Number(node.querySelector('Position > LatitudeDegrees')?.textContent ?? Number.NaN)
+    const lng = Number(node.querySelector('Position > LongitudeDegrees')?.textContent ?? Number.NaN)
+    const ele = node.querySelector('AltitudeMeters')?.textContent
+    const time = node.querySelector('Time')?.textContent ?? undefined
+    return {
+      lat,
+      lng,
+      elevationMeters: ele !== undefined && ele !== null && ele !== '' ? Number(ele) : undefined,
+      time,
+    }
+  }).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180)
+}
+
 function parseTrackPoints(doc: Document): ImportedGpx['points'] {
+  if (isTcxDocument(doc)) return parseTcxTrackPoints(doc)
   // A PedalMap GPX may carry the same full geometry as both <rte> and <trk>.
   // Prefer <trk> to avoid concatenating or distorting the imported geometry.
   const trackPoints = [...doc.querySelectorAll('trkpt')]
@@ -199,11 +221,14 @@ export function parseGpx(xml: string): ImportedGpx {
     throw new Error(t('err.gpxTooFew'))
   }
 
+  const tcx = isTcxDocument(doc)
   const name =
+    (tcx ? doc.querySelector('Course > Name')?.textContent?.trim() : undefined) ||
     doc.querySelector('trk > name')?.textContent?.trim() ||
     doc.querySelector('metadata > name')?.textContent?.trim() ||
     t('routeTitle.imported')
   const description =
+    (tcx ? doc.querySelector('Activity > Notes, Course > Notes')?.textContent?.trim() : undefined) ||
     doc.querySelector('trk > desc')?.textContent?.trim() ||
     doc.querySelector('metadata > desc')?.textContent?.trim() ||
     undefined
