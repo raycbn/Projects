@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Plantilla de carrusel · estilo «Curiosidades ilustradas» (fondos claros por slide, Baloo 2 / Nunito,
+     pegatinas, papel girado y marca de agua pequeña pedalmap.es). Fuentes: npm i @fontsource/baloo-2 @fontsource/nunito
+     Copiar, cambiar contenido (7 slides: portada con gancho, 5 de valor, CTA «Guárdalo») y renderizar con render.py -->
+<style>
+@font-face{font-family:Baloo;font-weight:700;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:700;src:url(node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+:root{--cream:#FFF4D6;--sky:#E3F1FF;--pink:#FFE3EC;--mint:#DDF5EA;--yel:#FFD23F;--blue:#2E7CF6;--coral:#FF6B4A;--ink:#1E1E1E}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#ccc;display:flex;flex-direction:column;gap:40px;padding:40px}
+.s{width:1080px;height:1350px;color:var(--ink);position:relative;overflow:hidden;font-family:Nunito;padding:96px 88px}
+.cream{background:var(--cream)}.sky{background:var(--sky)}.pink{background:var(--pink)}.mint{background:var(--mint)}.yel{background:var(--yel)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,30,30,.08) 3px,transparent 3.5px);background-size:46px 46px;pointer-events:none}
+.s>*{position:relative}
+.pg{position:absolute!important;top:64px;right:88px;font:900 30px Nunito;color:rgba(30,30,30,.45)}
+.wm{position:absolute!important;left:0;right:0;bottom:48px;text-align:center;font:800 30px Nunito;color:rgba(30,30,30,.55)}
+.stk{display:inline-block;font:800 46px Baloo;padding:8px 30px 2px;border-radius:20px;border:6px solid var(--ink);box-shadow:7px 7px 0 var(--ink);background:var(--yel)}
+.big{font:800 112px/0.95 Baloo}
+.h{font:800 92px/0.98 Baloo}
+.num{display:inline-flex;align-items:center;justify-content:center;width:170px;height:170px;border-radius:50%;background:var(--coral);color:#fff;border:7px solid var(--ink);box-shadow:8px 8px 0 var(--ink);font:800 110px Baloo;padding-top:14px}
+.p{font:700 42px/1.35 Nunito;max-width:880px}
+.p b{font-weight:900;color:var(--coral)}
+.mk{white-space:nowrap;background:linear-gradient(transparent 58%,var(--yel) 58%,var(--yel) 92%,transparent 92%)}
+.paper{background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--ink);padding:36px}
+.stat{font:800 72px Baloo;line-height:1}
+.lab{font:800 30px Nunito;color:rgba(30,30,30,.65);margin-top:6px}
+.emo{font-size:130px;line-height:1}
+</style></head><body>
+<style>
+.tt{font:800 74px/1 Baloo;margin-top:34px}
+.giant{font:800 190px/0.9 Baloo;color:var(--coral);-webkit-text-stroke:6px var(--ink);text-shadow:10px 10px 0 var(--ink)}
+.src{position:absolute!important;left:88px;right:88px;bottom:104px;font:800 25px Nunito;color:rgba(30,30,30,.55)}
+.hoy{display:inline-block;font:800 34px Baloo;background:var(--blue);color:#fff;border:5px solid var(--ink);border-radius:14px;padding:4px 18px 0}
+.row{display:flex;align-items:center;gap:34px}
+</style>
+<style>
+.when{display:inline-block;font:800 40px Baloo;background:#fff;border:5px solid var(--ink);border-radius:14px;padding:6px 20px 0;box-shadow:6px 6px 0 var(--ink)}
+</style>
+
+<!-- 1 PORTADA -->
+<div class="s cream" id="s1"><div class="dots"></div>
+<div class="pg">1/7</div>
+<div class="stk" style="transform:rotate(-5deg);margin-top:30px">Feliz 2027 🥂</div>
+<div class="big" style="margin-top:56px">Apunta: 5 fechas de <span class="mk">2027</span> que tu grupeta no se puede perder ✍️</div>
+<div class="p" style="margin-top:38px">De mayo a noviembre.<br>Y la nº 5 quizá nunca pasó.</div>
+<svg style="position:absolute;left:96px;bottom:140px" width="520" height="380" viewBox="0 0 520 380">
+ <rect x="20" y="40" width="400" height="320" rx="22" fill="#fff" stroke="#1E1E1E" stroke-width="10"/>
+ <rect x="20" y="40" width="400" height="90" rx="22" fill="#FF6B4A" stroke="#1E1E1E" stroke-width="10"/>
+ <rect x="20" y="100" width="400" height="30" fill="#FF6B4A"/>
+ <path d="M20 130 H420" stroke="#1E1E1E" stroke-width="10"/>
+ <path d="M110 15 V70 M330 15 V70" stroke="#1E1E1E" stroke-width="14" stroke-linecap="round"/>
+ <text x="220" y="112" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="64" fill="#fff">2027</text>
+ <g fill="#E3F1FF" stroke="#1E1E1E" stroke-width="5">
+  <rect x="55" y="160" width="70" height="56" rx="8"/><rect x="145" y="160" width="70" height="56" rx="8"/><rect x="235" y="160" width="70" height="56" rx="8" fill="#FFD23F"/><rect x="325" y="160" width="70" height="56" rx="8"/>
+  <rect x="55" y="236" width="70" height="56" rx="8"/><rect x="145" y="236" width="70" height="56" rx="8" fill="#FFE3EC"/><rect x="235" y="236" width="70" height="56" rx="8"/><rect x="325" y="236" width="70" height="56" rx="8" fill="#DDF5EA"/>
+ </g>
+ <g fill="none" stroke="#1E1E1E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(300 250)">
+  <circle cx="40" cy="80" r="34" fill="#fff"/><circle cx="150" cy="80" r="34" fill="#fff"/>
+  <path d="M40 80 L80 80 L118 44 L66 44 Z M80 80 L60 26 M118 44 L150 80 M118 44 L114 22"/>
+ </g>
+</svg>
+<div class="paper" style="position:absolute;right:88px;bottom:330px;padding:18px 28px;transform:rotate(5deg);font:800 42px Baloo">¿Sofá o bici? 🛋️🚲</div>
+<div style="position:absolute;right:88px;bottom:190px;font:900 42px Nunito;transform:rotate(-4deg)">Desliza 👉</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 2 GIRO -->
+<div class="s pink" id="s2"><div class="dots"></div>
+<div class="pg">2/7</div>
+<div class="row"><div class="num" style="transform:rotate(-6deg)">1</div><div class="when" style="transform:rotate(2deg)">8–30 de mayo</div></div>
+<div class="tt">El Giro, de Trieste a Roma</div>
+<div class="row" style="margin-top:26px"><div class="giant">2×</div>
+ <div class="p" style="font-size:40px;max-width:500px">el <b>Mortirolo</b> en la misma etapa, con el <b>Gavia</b> en medio</div></div>
+<div class="p" style="margin-top:28px">Y casi al final, llegada al <span class="mk">Zoncolan</span>: unos 10 km cerca del 12 % 😵</div>
+<svg style="position:absolute;left:88px;right:88px;bottom:150px" width="904" height="290" viewBox="0 -40 904 290">
+ <path d="M0 240 L120 200 L230 60 L330 190 L450 20 L560 190 L670 60 L780 200 L904 240Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="8" stroke-linejoin="round"/>
+ <g font-family="Baloo" font-weight="800" font-size="34" text-anchor="middle" fill="#1E1E1E">
+  <text x="230" y="48">Mortirolo</text><text x="450" y="14" fill="#FF6B4A">Gavia</text><text x="670" y="48">Mortirolo</text>
+ </g>
+</svg>
+<div class="src" style="bottom:104px">Fuentes: ProCycling UK · Escape Collective · Flashscore</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 3 TOUR -->
+<div class="s sky" id="s3"><div class="dots"></div>
+<div class="pg">3/7</div>
+<div class="row"><div class="num" style="transform:rotate(5deg)">2</div><div class="when" style="transform:rotate(-2deg)">2–25 de julio</div></div>
+<div class="tt">El Tour sale de Edimburgo</div>
+<div class="row" style="margin-top:26px"><div class="giant" style="font-size:170px">1.ª</div>
+ <div class="p" style="font-size:40px;max-width:520px">vez que arranca en <b>Escocia</b>. Luego pasa por Inglaterra y Gales</div></div>
+<div class="p" style="margin-top:28px">En la etapa 18, <span class="mk">Tourmalet y Portet</span> juntos por primera vez ⛰️</div>
+<div class="p" style="margin-top:18px">Y 71 km de contrarreloj: lo máximo desde 2012 ⏱️</div>
+<svg style="position:absolute;left:88px;right:88px;bottom:150px" width="904" height="300" viewBox="0 -40 904 300">
+ <path d="M0 250 L180 220 L330 40 L470 200 L640 20 L800 200 L904 250Z" fill="#fff" stroke="#1E1E1E" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M300 76 L330 40 L360 76 L345 70 L330 84 L315 70Z M610 56 L640 20 L670 56 L655 50 L640 64 L625 50Z" fill="#E3F1FF" stroke="#1E1E1E" stroke-width="6" stroke-linejoin="round"/>
+ <g font-family="Baloo" font-weight="800" font-size="36" text-anchor="middle"><text x="330" y="22">Tourmalet</text><text x="640" y="2" fill="#FF6B4A">Portet</text><text x="470" y="245" font-size="30">etapa 18</text></g>
+ <g fill="none" stroke="#1E1E1E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(120 150) rotate(-12)">
+  <circle cx="24" cy="56" r="22" fill="#FFD23F"/><circle cx="104" cy="56" r="22" fill="#FFD23F"/><path d="M24 56 L54 56 L84 30 L44 30 Z M54 56 L40 18 M84 30 L104 56 M84 30 L80 14"/></g>
+</svg>
+<div class="src">Fuentes: Cycling Weekly · NBC Sports · Cyclingnews</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 4 MUNDIAL -->
+<div class="s mint" id="s4"><div class="dots"></div>
+<div class="pg">4/7</div>
+<div class="row"><div class="num" style="transform:rotate(-4deg)">3</div><div class="when" style="transform:rotate(2deg)">24 ago – 5 sept</div></div>
+<div class="tt">Un Mundial «súper» en los Alpes</div>
+<div class="row" style="margin-top:26px"><div class="giant">20</div>
+ <div class="p" style="font-size:40px;max-width:560px">Mundiales a la vez en Alta Saboya (Francia): carretera, MTB, pista, gravel… <b>288 títulos</b></div></div>
+<div class="p" style="margin-top:28px">La carretera pasa por la <span class="mk">cuesta de Domancy</span>: 2,5 km al 9,4 %. Ahí ganó Hinault el Mundial de 1980 🌈</div>
+<svg style="position:absolute;right:88px;bottom:150px" width="420" height="200" viewBox="0 0 420 200">
+ <path d="M0 195 L140 60 L190 100 L270 10 L420 195Z" fill="#fff" stroke="#1E1E1E" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M240 45 L270 10 L300 45 L285 40 L270 52 L255 40Z" fill="#E3F1FF" stroke="#1E1E1E" stroke-width="6" stroke-linejoin="round"/>
+ <g stroke-width="12" fill="none" stroke-linecap="round"><path d="M20 190 Q210 120 400 190" stroke="#FF6B4A"/><path d="M40 196 Q210 136 380 196" stroke="#FFD23F"/><path d="M60 200 Q210 152 360 200" stroke="#2E7CF6"/></g>
+</svg>
+<div class="src" style="right:540px">Fuentes: UCI · Cyclingnews</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 5 VUELTA -->
+<div class="s cream" id="s5"><div class="dots"></div>
+<div class="pg">5/7</div>
+<div class="row"><div class="num" style="transform:rotate(6deg)">4</div><div class="when" style="transform:rotate(-2deg)">4–26 de septiembre</div></div>
+<div class="tt">La Vuelta sale de Santiago</div>
+<div class="p" style="margin-top:30px">Primera etapa desde <b>Santiago de Compostela</b>, con guiños al Camino. Y final el día 26 en <b>Madrid</b>.</div>
+<div class="p" style="margin-top:22px">Empieza <span class="mk">más tarde de lo normal</span>: así no choca con el Mundial.</div>
+<div class="hoy" style="margin-top:36px;transform:rotate(2deg)">TRUCO</div>
+<div class="p" style="margin-top:14px;max-width:560px">Agosto sin Vuelta = más salidas tuyas 😏</div>
+<svg style="position:absolute;right:88px;bottom:150px" width="300" height="300" viewBox="0 0 300 300">
+ <path d="M150 280 L40 90 Q150 0 260 90 Z" fill="#FFD23F" stroke="#1E1E1E" stroke-width="10" stroke-linejoin="round"/>
+ <g stroke="#1E1E1E" stroke-width="7" stroke-linecap="round"><path d="M150 270 L70 95 M150 270 L110 60 M150 270 L150 50 M150 270 L190 60 M150 270 L230 95"/></g>
+</svg>
+<div class="src" style="right:420px">Fuentes: Brújula Bike · Domestique · Cyclingnews</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 6 CAMPAGNOLO -->
+<div class="s sky" id="s6"><div class="dots"></div>
+<div class="pg">6/7</div>
+<div class="row"><div class="num" style="transform:rotate(-5deg)">5</div><div class="when" style="transform:rotate(2deg)">11 de noviembre</div></div>
+<div class="tt">100 años de una leyenda</div>
+<div class="p" style="margin-top:28px">1927, Croce d'Aune (Dolomitas). Nieva. <b>Tullio Campagnolo</b> no puede aflojar las palomillas de su rueda con el frío…</div>
+<div class="p" style="margin-top:18px">…pierde la carrera y, dicen, se le ocurre el <span class="mk">cierre rápido</span> 🔧</div>
+<div class="stk" style="margin-top:34px;transform:rotate(-3deg);background:var(--coral);color:#fff;font-size:40px">¿Seguro? 🤔</div>
+<div class="p" style="margin-top:18px;font-size:38px">Los historiadores de René Herse no encuentran esa carrera en 1927 ni la patente de 1930. Puede que <b>nunca pasara</b>.</div>
+<div class="src">Fuentes: Wikipedia (Tullio Campagnolo) · René Herse Cycles («A Reappraisal of Tullio Campagnolo»)</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+<!-- 7 CTA -->
+<div class="s yel" id="s7"><div class="dots"></div>
+<div class="pg">7/7</div>
+<div class="stk" style="transform:rotate(-5deg);background:#fff;margin-top:30px">📌 Guárdalo para todo el año</div>
+<div class="big" style="margin-top:56px;font-size:96px">¿Cuál vas a ver? 👀</div>
+<div class="p" style="margin-top:20px;font-size:48px"><b>Responde con el número: 1, 2, 3, 4 o 5</b></div>
+<div class="p" style="margin-top:30px">Y mándaselo al de tu grupeta que en julio no sale del <b>sofá</b> 🛋️</div>
+<div style="margin-top:40px;font-size:150px;line-height:1;transform:rotate(-4deg)">🗓️🚴</div>
+<div class="paper" style="position:absolute;left:88px;right:88px;bottom:150px;transform:rotate(1.5deg)">
+ <div style="font:800 56px/1.05 Baloo">¿Te atreves con uno de sus puertos?</div>
+ <div style="font:800 38px/1.3 Nunito;margin-top:16px">Busca el Mortirolo o el Tourmalet en <span style="color:var(--blue)">pedalmap.es</span> y dime cuánto desnivel tiene 👇</div>
+</div>
+<div class="wm">pedalmap.es</div>
+</div>
+
+</body></html>
