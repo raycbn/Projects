@@ -2,6 +2,10 @@
 
 Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución, la más reciente arriba. Qué se hizo, por qué (dato de Search Console) y qué mirar la próxima vez.
 
+## 2026-12-30 · Entrada diaria: geles para ir en bici (blog PedalMap)
+- **Hecho**: entrada nueva `/blog/geles-ciclismo-como-elegirlos-y-probarlos` (criterios de etiqueta, textura, con/sin cafeína, cómo tomarlos y probarlos; fuente leída: Jeukendrup 2014, carbohidratos durante el ejercicio, con aviso de su conflicto de interés). Productos: HSN Evoenergy gel sin cafeína (HSNS-EEGSC, oferta `aff-hsn-gel-sin-cafeina`) y búsqueda de Amazon «geles carbohidratos ciclismo sin cafeina» (tag pedalmap-21, oferta `aff-amazon-geles`). URL añadida a `INDEXACION_COLA.md`. Sitemap en 322 URLs.
+- **Mirar la próxima vez**: impresiones de la entrada; HSN sin usar en PedalMap: L-glutamina (HRS-MG).
+
 ## 2026-12-29 · Entrada diaria: cafeína antes de entrenar (blog Fuel)
 - **Hecho**: guía nueva `/blog/cafeina-antes-de-entrenar-cuanta-y-cuando` en fuel.pedalmap.es (SportFuel PR #15, desplegada, 200). Enfoque por criterios (mg por kg, momento, efectos adversos, probar antes); fuente leída: posición de la ISSN sobre cafeína (Guest et al., 2021). Productos: HSN Evoenergy gel con cafeína (HSNS-EEGGC, oferta `aff-gel-caffeine-hsn`) y búsqueda de Amazon «geles con cafeína deporte» (tag pedalmap-21). URL añadida a `INDEXACION_COLA.md`.
 - **Mirar la próxima vez**: impresiones de la entrada; en Fuel quedan sin recuadro de HSN las guías de geles, electrolitos y barritas (ya tienen oferta en catálogo, no en `offerProductIds`); HSN sin usar en PedalMap: L-glutamina (HRS-MG) y gel sin cafeína (HSNS-EEGSC).

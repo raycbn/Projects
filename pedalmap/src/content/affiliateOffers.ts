@@ -152,6 +152,26 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     ),
     enabled: true,
   },
+  {
+    id: "aff-amazon-geles",
+    provider: "amazon",
+    network: "amazon",
+    label: "Geles de carbohidratos sin cafeína para ciclismo en Amazon",
+    topics: ["geles"],
+    url: "https://www.amazon.es/s?k=geles+carbohidratos+ciclismo+sin+cafeina&tag=pedalmap-21",
+    enabled: true,
+  },
+  {
+    id: "aff-hsn-gel-sin-cafeina",
+    provider: "hsn",
+    network: "direct",
+    label: "Evoenergy gel sin cafeína de HSN",
+    topics: ["geles"],
+    embedSrc: hsnProductEmbed(
+      "cHJvZHVjdHx8SFNOUy1FRUdTQ3x8UEVEQUxNQVB8fGh0dHBzOi8vd3d3LmhzbnN0b3JlLmNvbS9tYXJjYXMvc3BvcnQtc2VyaWVzL2V2b2VuZXJneS1nZWwtc2luLWNhZmVpbmE=",
+    ),
+    enabled: true,
+  },
 ];
 
 /** Frase obligatoria del programa de Afiliados de Amazon cuando se muestra un enlace suyo. */
