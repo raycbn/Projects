@@ -1410,6 +1410,42 @@
    "metricool_id": 493585519,
    "archivo": "h-2027-01-01-2245.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/527bce8878503607853c5bc3c7478f143e604fb6/pedalmap/public/social/historias/h-2027-01-01-2245.jpg"
+  },
+  {
+   "fecha": "2027-01-02",
+   "hora": "09:00",
+   "tipo": "plan_finde",
+   "tema": "Primer sábado de 2027: ¿estrenas el año con 27 km (uno por año)? 🐣 27 km y churros / 🚴 50 km, turrón que quemar / 🚀 100 km / 🛋️ 0 km, mañana empiezo · tus 27 km con desnivel y viento en pedalmap.es (fondo azul)",
+   "destino": "metricool",
+   "metricool_id": 495637855,
+   "archivo": "h-2027-01-02-0900.jpg"
+  },
+  {
+   "fecha": "2027-01-02",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Reyes, en 4 días 👑 Que los Reyes lo dejen en su zapatilla»: código al momento, lo imprimes y lo dejas junto a sus zapatillas; tarjeta amarilla 1 año de Premium con Fuel, 39,99 € pago único, botón coral; fondo rosa)",
+   "destino": "metricool",
+   "metricool_id": 495637881,
+   "archivo": "h-2027-01-02-1100.jpg"
+  },
+  {
+   "fecha": "2027-01-02",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Coll de Sóller (pistas: está en una isla; unas 30 curvas de herradura por esta cara; le abrieron un túnel por debajo y casi no pasan coches; montaña ilustrada junto al mar; fondo menta)",
+   "destino": "metricool",
+   "metricool_id": 495637911,
+   "archivo": "h-2027-01-02-1400.jpg"
+  },
+  {
+   "fecha": "2027-01-02",
+   "hora": "21:30",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Coll de Sóller desde Sóller (Mallorca, carretera vieja a Palma; unos 8 km, +460 m, 5–6 %, cima 497 m; catálogo PedalMap 7,4 km/+450 m y climbfinder 8,9 km/+473 m) · ¿lo habías acertado? ✅/❌ · ¿lo subirías en una escapada a Mallorca? (fondo crema)",
+   "destino": "metricool",
+   "metricool_id": 495637940,
+   "archivo": "h-2027-01-02-2130.jpg"
   }
  ]
 }
