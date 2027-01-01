@@ -101,6 +101,20 @@ export default defineConfig(({ mode }) => ({
     // normal `exports` resolution (alias to a dir would break react-router/dom).
     dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // S17: MapLibre (~800 KB) en su propio chunk. Solo se baja al abrir un mapa y,
+            // como casi nunca cambia de versión, la caché lo conserva entre despliegues
+            // aunque cambie el código de MapView.
+            { name: 'maplibre', test: /node_modules[\\/]maplibre-gl[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   // Allow Cloudflare quick tunnels / localtunnel hosts for public previews.
   preview: {
     host: true,
