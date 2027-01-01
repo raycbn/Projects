@@ -20,6 +20,11 @@ Lo lee la tarea semanal antes de decidir qué hacer. Una entrada por ejecución,
 - **Hecho**: página nueva /rutas-bicicleta-sierra-madrid (enlazada desde Madrid, MTB Madrid, Gravel Madrid y Madrid Río; añadida a llms.txt y a la cola de indexación). Madrid Río: 2 FAQs nuevas (dónde dejar la bici, kilómetros de una salida) y enlace a la sierra, sin cambiar title ni description. No se tocó el title de /rutas-bicicleta-madrid (cambiado el 21-12; aún sin datos). Sitemap en 321 URLs.
 - **Mirar la próxima vez**: si /rutas-bicicleta-sierra-madrid aparece y con qué consultas; CTR de /rutas-bicicleta-madrid (74 impresiones, 0 clics: valorar el title si sigue igual); evolución de «Descubierta: sin indexar» (257); primeras impresiones en EN/FR/PT.
 
+## 2027-01-01 · Entrada diaria: proteína tras entrenar (blog Fuel)
+- **Hecho**: guía nueva `/blog/proteina-despues-de-entrenar-cuanta-y-cuando` en fuel.pedalmap.es (SportFuel PR #17, desplegada). Fuente leída: posición de la ISSN sobre proteína y ejercicio (Jäger et al., 2017). Productos: HSN Barrita Sneekers proteica (HSNF-BSPECA, oferta `aff-protein-bar-hsn`) y búsqueda de Amazon «proteína whey en polvo» (tag pedalmap-21). URL añadida a `INDEXACION_COLA.md`.
+- **Mirar la próxima vez**: impresiones de la entrada. No hay script de IndexNow en `pedalmap/scripts` (solo el workflow de PedalMap), así que no se avisó.
+- **Pendiente para Ray**: pegar en `HSN_PRODUCTOS.md` el código de una proteína en polvo (whey o aislado) y de una creatina desde hsnstore.com/affiliate/create/link/product; encajan con esta guía y con las de recuperación.
+
 ## 2026-12-28 · Entrada diaria: electrolitos en ruta (blog PedalMap)
 - **Hecho**: entrada nueva `/blog/electrolitos-ruta-bici-cuando-hacen-falta` (cuándo tienen sentido, formatos, criterios de compra, cómo probarlos; fuente leída: declaración de posición de la NATA sobre reposición de líquidos, 2017). Productos: HSN Evolytes (HSNS-ELY, oferta `aff-hsn-evolytes`) y búsqueda de Amazon «electrolitos sobres tabletas deporte» (tag pedalmap-21, oferta `aff-amazon-electrolitos`). URL añadida a `INDEXACION_COLA.md`.
 - **Mirar la próxima vez**: impresiones de la entrada; HSN sin usar en PedalMap: L-glutamina (HRS-MG) y Evoenergy gel sin cafeína (HSNS-EEGSC).
