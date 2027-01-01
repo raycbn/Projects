@@ -1446,6 +1446,46 @@
    "destino": "metricool",
    "metricool_id": 495637940,
    "archivo": "h-2027-01-02-2130.jpg"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "09:00",
+   "tipo": "etiqueta_grupeta",
+   "tema": "Etiqueta al de tu grupeta que dice «hoy vamos tranquilos» y en la primera cuesta pone 35 km/h (🚀/🥵/🤥; fondo menta)",
+   "destino": "metricool",
+   "metricool_id": 497344078,
+   "archivo": "h-2027-01-03-0900.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/54b35543788bd83835982c362cf759c903b52519/pedalmap/public/social/historias/h-2027-01-03-0900.jpg"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Faltan 3 días 🐪🐪🐪 · Este año, ni carbón ni calcetines 🧦» tachados; «que los Reyes le traigan un año de rutas», código al momento, sin envíos ni colas; tarjeta amarilla 1 año de Premium con Fuel, sello coral 39,99 € pago único, sin renovación; botón azul; fondo azul). /regalo respondió 200 el 1-ene",
+   "destino": "metricool",
+   "metricool_id": 497344091,
+   "archivo": "h-2027-01-03-1100.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/54b35543788bd83835982c362cf759c903b52519/pedalmap/public/social/historias/h-2027-01-03-1100.jpg"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "14:00",
+   "tipo": "esto_o_aquello",
+   "tema": "Guantes de invierno: 🧤 gordos y calentitos (no atinas con los cambios) o 🖐️ finos y con tacto (dedos congelados) + tu truco contra el frío (fondo rosa)",
+   "destino": "metricool",
+   "metricool_id": 497344106,
+   "archivo": "h-2027-01-03-1400.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/54b35543788bd83835982c362cf759c903b52519/pedalmap/public/social/historias/h-2027-01-03-1400.jpg"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "21:30",
+   "tipo": "sabias_que",
+   "tema": "El maillot de líder de la Vuelta no siempre fue rojo: 1935 naranja → muchos años amarillo, como el del Tour → oro → rojo desde 2010 · ¿cuál le queda mejor? 🟠/🟡/🥇/🔴 (fondo crema; sin pieza del día, la fija queda a las 21:30). Fuentes: rouleur.cc (naranja 1935, amarillo 1955–1997, oro 1998–2009, rojo desde 2010) y domestiquecycling.com (naranja 1935, amarillo desde 1955, oro hasta 2009, rojo desde 2010)",
+   "destino": "metricool",
+   "metricool_id": 497344119,
+   "archivo": "h-2027-01-03-2130.jpg",
+   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/54b35543788bd83835982c362cf759c903b52519/pedalmap/public/social/historias/h-2027-01-03-2130.jpg"
   }
  ]
 }
