@@ -11,4 +11,5 @@ con «[hecha AAAA-MM-DD]». Si la URL ya aparece indexada en Search Console, se 
 - 2026-12-28 https://pedalmap.es/rutas-bicicleta-sierra-madrid
 - 2026-12-29 https://fuel.pedalmap.es/blog/cafeina-antes-de-entrenar-cuanta-y-cuando
 - 2026-12-30 https://pedalmap.es/blog/geles-ciclismo-como-elegirlos-y-probarlos
+- 2026-12-31 https://fuel.pedalmap.es/blog/dextrosa-en-polvo-ciclismo-cuando-tiene-sentido
 - 2027-01-01 https://fuel.pedalmap.es/blog/proteina-despues-de-entrenar-cuanta-y-cuando
