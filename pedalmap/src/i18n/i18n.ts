@@ -2,12 +2,19 @@ import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'r
 import { setAppLocaleTag } from '@/lib/locale'
 import { AUTO_DETECT_LOCALE, DEFAULT_LOCALE, INTL_TAG, isLocale, matchLocale, type Locale } from './locales'
 import { es, type MessageKey, type Messages } from './messages/es'
-import { ca } from './messages/ca'
-import { pt } from './messages/pt'
-import { fr } from './messages/fr'
-import { en } from './messages/en'
 
-const CATALOG: Record<Locale, Messages> = { es, ca, pt, fr, en }
+/**
+ * El español va en el bundle principal; los demás idiomas se descargan solo si hacen falta
+ * (S17: ~120 KB gzip menos en la ruta crítica). Mientras llegan, `t` cae al español.
+ */
+const LOADERS: Record<Exclude<Locale, 'es'>, () => Promise<Messages>> = {
+  ca: () => import('./messages/ca').then((m) => m.ca),
+  pt: () => import('./messages/pt').then((m) => m.pt),
+  fr: () => import('./messages/fr').then((m) => m.fr),
+  en: () => import('./messages/en').then((m) => m.en),
+}
+const CATALOG: Partial<Record<Locale, Messages>> = { es }
+const pending = new Map<Locale, Promise<void>>()
 const STORAGE_KEY = 'pm_locale'
 
 function detect(autoDetect: boolean): Locale {
@@ -22,7 +29,14 @@ function detect(autoDetect: boolean): Locale {
 }
 
 let current: Locale = DEFAULT_LOCALE
+/** Cambia con el idioma y cuando llega su catálogo: es lo que vigila `useT`. */
+let version = 0
 const listeners = new Set<() => void>()
+
+function notify() {
+  version += 1
+  for (const fn of listeners) fn()
+}
 
 function apply(locale: Locale) {
   current = locale
@@ -30,10 +44,47 @@ function apply(locale: Locale) {
   if (typeof document !== 'undefined') document.documentElement.lang = locale
 }
 
-/** Arranque: idioma guardado o el del navegador. */
+/** ¿Está ya descargado el catálogo de ese idioma? */
+export function isLocaleLoaded(locale: Locale = current): boolean {
+  return Boolean(CATALOG[locale])
+}
+
+/**
+ * Descarga (una vez) el catálogo de un idioma. Al llegar, si es el idioma activo, vuelve a
+ * pintar. Si falla la red, se queda en español y se puede reintentar más tarde.
+ */
+export function loadLocaleMessages(locale: Locale): Promise<void> {
+  if (CATALOG[locale] || locale === 'es') return Promise.resolve()
+  let task = pending.get(locale)
+  if (!task) {
+    task = LOADERS[locale]()
+      .then((messages) => {
+        CATALOG[locale] = messages
+        if (current === locale) notify()
+      })
+      .catch(() => {
+        /* sin red: seguimos en español */
+      })
+      .finally(() => pending.delete(locale))
+    pending.set(locale, task)
+  }
+  return task
+}
+
+/** Arranque: idioma guardado o el del navegador (su catálogo empieza a descargarse). */
 export function initLocale(autoDetect = AUTO_DETECT_LOCALE): Locale {
   apply(detect(autoDetect))
+  void loadLocaleMessages(current)
   return current
+}
+
+/** Resuelve cuando el catálogo del idioma activo está listo (o tras `timeoutMs`). */
+export function whenLocaleReady(timeoutMs = 1500): Promise<void> {
+  if (isLocaleLoaded()) return Promise.resolve()
+  return Promise.race([
+    loadLocaleMessages(current),
+    new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+  ])
 }
 
 export function getLocale(): Locale {
@@ -48,7 +99,8 @@ export function setLocale(locale: Locale): void {
     /* se mantiene solo en esta sesión */
   }
   apply(locale)
-  for (const fn of listeners) fn()
+  void loadLocaleMessages(locale)
+  notify()
   // Fuel (embebido en /fuel) escucha este evento para cambiar de idioma a la vez.
   try {
     window.dispatchEvent(new CustomEvent('pm-locale-change', { detail: locale }))
@@ -69,7 +121,7 @@ export function onLocaleChange(fn: () => void): () => void {
 
 /** Texto traducido; `{nombre}` se sustituye por `vars.nombre`. Sin traducción → español. */
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
-  const text = CATALOG[current][key] ?? es[key] ?? key
+  const text = CATALOG[current]?.[key] ?? es[key] ?? key
   if (!vars) return text
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
 }
@@ -79,17 +131,21 @@ export function t(key: MessageKey, vars?: Record<string, string | number>): stri
  * coloca la parte resaltada donde le toca en la frase.
  */
 export function tRich(key: MessageKey, vars: Record<string, ReactNode>): ReactNode[] {
-  const text = CATALOG[current][key] ?? es[key] ?? key
+  const text = CATALOG[current]?.[key] ?? es[key] ?? key
   return text.split(/(\{\w+\})/g).map((part, i) => {
     const name = /^\{(\w+)\}$/.exec(part)?.[1]
     return createElement(Fragment, { key: i }, name && name in vars ? vars[name] : part)
   })
 }
 
+function getVersion(): number {
+  return version
+}
+
 /** Hook: devuelve `t` y vuelve a pintar el componente al cambiar de idioma. */
 export function useT(): { t: typeof t; tRich: typeof tRich; locale: Locale } {
-  const locale = useSyncExternalStore(subscribe, getLocale, getLocale)
-  return { t, tRich, locale }
+  useSyncExternalStore(subscribe, getVersion, getVersion)
+  return { t, tRich, locale: current }
 }
 
 /** Solo para tests. */

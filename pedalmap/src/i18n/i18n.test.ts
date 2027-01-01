@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { APP_LOCALE } from '@/lib/locale'
-import { __resetLocaleForTests, getLocale, setLocale, t } from './i18n'
+import { __resetLocaleForTests, getLocale, isLocaleLoaded, loadLocaleMessages, setLocale, t, whenLocaleReady } from './i18n'
 import { LOCALES, matchLocale } from './locales'
 import { es } from './messages/es'
 import { ca } from './messages/ca'
@@ -29,14 +29,33 @@ describe('matchLocale', () => {
 })
 
 describe('t / setLocale', () => {
-  it('translates and updates the format locale', () => {
+  it('translates and updates the format locale', async () => {
     expect(t('nav.myRoutes')).toBe('Mis rutas')
     setLocale('fr')
     expect(getLocale()).toBe('fr')
+    await loadLocaleMessages('fr')
     expect(t('nav.myRoutes')).toBe('Mes itinéraires')
     expect(APP_LOCALE).toBe('fr-FR')
     expect(document.documentElement.lang).toBe('fr')
     expect(localStorage.getItem('pm_locale')).toBe('fr')
+  })
+})
+
+describe('carga bajo demanda', () => {
+  it('solo el español está en el bundle; el resto llega al pedirlo', async () => {
+    expect(isLocaleLoaded('es')).toBe(true)
+    expect(isLocaleLoaded('pt')).toBe(false)
+    __resetLocaleForTests('pt')
+    // Mientras llega el catálogo, cae al español en vez de mostrar claves.
+    expect(t('nav.myRoutes')).toBe('Mis rutas')
+    await whenLocaleReady()
+    expect(isLocaleLoaded('pt')).toBe(true)
+    expect(t('nav.myRoutes')).toBe(pt['nav.myRoutes'])
+  })
+
+  it('i18n.ts no importa de forma estática otros idiomas', async () => {
+    const src = (await import('./i18n.ts?raw')).default
+    expect(src).not.toMatch(/^import[^\n]*messages\/(ca|pt|fr|en)'/m)
   })
 })
 
