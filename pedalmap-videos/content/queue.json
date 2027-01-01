@@ -112,16 +112,58 @@
    "tiktok_title": "Stelvio: la cima con nombre de persona",
    "youtube_title": "Por qué la cima más alta del Giro se llama Cima Coppi | Puertos con historia",
    "youtube_description": "El Stelvio (2.757 m) entró en el Giro en 1953: Coppi iba a casi dos minutos de Koblet a un día del final, atacó en la subida y ganó la carrera. Desde 1965 el punto más alto de cada Giro se llama Cima Coppi. Desde Prato: 48 curvas, unos 24 km y más de 1.800 m de desnivel. Planifica tu ruta en https://pedalmap.es #ciclismo #stelvio #giroditalia"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "veleta-techo-europa",
+   "estado": "listo_para_programar",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "formato": "puerto",
+   "titulo": "La carretera asfaltada más alta de Europa no está en los Alpes: está en Granada",
+   "titulo_youtube": "La carretera más alta de Europa está en Granada: el Veleta en bici | Puertos con historia",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2027-01-03/veleta-techo-europa.mp4",
+   "cover_url": "https://pedalmap.es/social/2027-01-03/veleta-techo-europa-portada.jpg",
+   "ruta_mp4": "pedalmap/public/social/2027-01-03/veleta-techo-europa.mp4",
+   "ruta_portada": "pedalmap/public/social/2027-01-03/veleta-techo-europa-portada.jpg",
+   "duracion_s": 57,
+   "auditoria": "content/auditorias/2027-01-03_veleta-techo-europa.md",
+   "nota_autoauditoria": 8.3,
+   "nota": "Pieza 3D con voz (motor3d, Sadaltager) producida por v4 el 1-ene. El MP4 ya lleva voz y música: no añadir música automática. El sábado 2-ene 02:30 no se produjo: esa hora cae antes de la tarea de publicación (04:13).",
+   "fuentes": [
+    "Wikipedia (Veleta; List of highest paved roads in Europe)",
+    "dangerousroads.org",
+    "Cyclist",
+    "quaeldich.de",
+    "Cycling UK",
+    "cols-cyclisme.com",
+    "IRAM",
+    "pedalmap.es"
+   ],
+   "instagram": "La carretera asfaltada más alta de Europa no está en los Alpes. Está en Granada 🏔️\nEl asfalto del Veleta llega a unos 3.300 m, más de 500 por encima del Stelvio. A 2.500 m hay una barrera para los coches; las bicis siguen. Ahora está nevado: guárdatelo para el verano.\nMándaselo al que ya está mirando vuelos a los Alpes.\n¿Hasta dónde llegas? A, la barrera / B, la cima\nCada viernes, una ruta con su GPX en nuestro Telegram: enlace en la bio\n#ciclismo #sierranevada #granada #puertos #ciclismoderuta",
+   "tiktok": "El Veleta sube más que el Stelvio y a partir de 2.500 m los coches no pasan 🚴 ¿A, la barrera, o B, la cima? Cada viernes, una ruta con su GPX en nuestro Telegram: enlace en la bio #ciclismo #puertos #sierranevada #granada",
+   "tiktok_title": "La carretera más alta de Europa está en Granada",
+   "youtube_title": "La carretera más alta de Europa está en Granada: el Veleta en bici | Puertos con historia",
+   "youtube_description": "El asfalto del Pico Veleta (Sierra Nevada) llega a unos 3.300 m: es la carretera asfaltada más alta de Europa, más de 500 m por encima del Stelvio (2.757 m). Los coches particulares se quedan en la barrera de la Hoya de la Mora, a unos 2.500 m; las bicis pueden seguir, con asfalto cada vez más roto y piedras al final. Desde Granada son unos 40 km y 2.700 m de subida. En invierno está cubierta de nieve.\nPerfil hasta la barrera (30 km, 6 % de media): https://pedalmap.es/puertos/sierra-nevada-hoya-de-la-mora\nUna ruta con GPX cada viernes: https://pedalmap.es/telegram\nFuentes: Wikipedia, dangerousroads.org, Cyclist, quaeldich.de, Cycling UK, cols-cyclisme.com e IRAM.\n#ciclismo #puertos #sierranevada"
   }
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "pegatina «Medellín, Colombia» + «Esta subida empieza en un barrio» con contador «16 km hacia arriba» y edificios (sin voz)",
-  "ultima_duracion": "16 s",
-  "ultimo_movimiento": "6 planos: edificios que rebotan y carretera curva que se dibuja hasta la bandera, tarjeta con cartel «✈️ Aeropuerto» y avión que cruza, perfil regular con ciclista, cierre amarillo A/B/C con pegatina «SAN DIEGO · KM 0» (bucle)",
+  "ultima_apertura": "ruptura de creencia: «La carretera asfaltada más alta de Europa no está en los Alpes», ciclista de frente con el Veleta y su carretera en zigzag detrás",
+  "ultima_duracion": "57 s",
+  "ultimo_movimiento": "23 planos 3D de alta montaña (sin árboles): mapa de España en relieve, barrera y coche, columnas de altitud, antena, burbujas de oxígeno, asfalto que se rompe, nieve, perfil que crece, móvil; bucle",
   "ultimo_carrusel": "c03-cunado (25-dic): 5 inventos que vienen de la bici «para tu cuñado»; slide con año/cifra gigante + «HOY» ligado al cuñado y fuente; portada con regalo + rueda y pegatina «Las bicis, por el arcén»",
   "ultimo_reto": "reto-adivina-mortirolo (24-dic): «adivina el puerto» con 3 pistas (km/%, curvas en zigzag, monumento + Giro), 3 opciones A/B/C y solución al final; 14 s; bucle «¿Adivinas el siguiente?»",
-  "ultimo_puerto_express": "las-palmas-aeropuerto (26-dic, LATAM, Colombia)"
+  "ultimo_puerto_express": "las-palmas-aeropuerto (26-dic, LATAM, Colombia)",
+  "ultimo_puerto": "veleta-techo-europa (3-ene)"
  },
  "programadas": [
   {
