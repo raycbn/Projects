@@ -1479,13 +1479,84 @@
   },
   {
    "fecha": "2027-01-03",
-   "hora": "21:30",
+   "hora": "22:00",
    "tipo": "sabias_que",
-   "tema": "El maillot de líder de la Vuelta no siempre fue rojo: 1935 naranja → muchos años amarillo, como el del Tour → oro → rojo desde 2010 · ¿cuál le queda mejor? 🟠/🟡/🥇/🔴 (fondo crema; sin pieza del día, la fija queda a las 21:30). Fuentes: rouleur.cc (naranja 1935, amarillo 1955–1997, oro 1998–2009, rojo desde 2010) y domestiquecycling.com (naranja 1935, amarillo desde 1955, oro hasta 2009, rojo desde 2010)",
+   "tema": "El maillot de líder de la Vuelta no siempre fue rojo: 1935 naranja → muchos años amarillo, como el del Tour → oro → rojo desde 2010 · ¿cuál le queda mejor? 🟠/🟡/🥇/🔴 (fondo crema; la fija pasa de 21:30 a 22:00 por el «ya está» de 21:15 del reel Veleta, programado después). Fuentes: rouleur.cc (naranja 1935, amarillo 1955–1997, oro 1998–2009, rojo desde 2010) y domestiquecycling.com (naranja 1935, amarillo desde 1955, oro hasta 2009, rojo desde 2010)",
    "destino": "metricool",
-   "metricool_id": 497344119,
+   "metricool_id": 498992496,
    "archivo": "h-2027-01-03-2130.jpg",
    "media_url": "https://raw.githubusercontent.com/raycbn/Projects/54b35543788bd83835982c362cf759c903b52519/pedalmap/public/social/historias/h-2027-01-03-2130.jpg"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 21:00 Veleta «La carretera asfaltada más alta de Europa» (pregunta ¿dónde está? 🇫🇷 Alpes franceses / 🇮🇹 Dolomitas / 🇨🇭 Suiza · mándame tu apuesta; fondo crema)",
+   "destino": "metricool",
+   "metricool_id": 498992346
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "21:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel Veleta «La carretera asfaltada más alta de Europa» (portada) · lo tienes en el perfil (fondo azul)",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-03",
+   "hora": "23:00",
+   "tipo": "reaccion",
+   "tema": "¿Hasta dónde subirías el Veleta (en verano)? 🚧 hasta la barrera 2.500 m / 🏔️ hasta arriba ~3.300 m / 🛋️ desde el sofá + puntúa el reel 🔥/😐/😴 (fondo rosa)",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "09:00",
+   "tipo": "encuesta_emoji",
+   "tema": "Primer lunes de 2027: ¿cómo están tus piernas? 🚀 frescas y con ganas / 🍰 con dos kilos de turrón / 🐌 oxidadas tras las fiestas / 🛋️ ¿qué piernas? (fondo menta)",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "11:00",
+   "tipo": "promo",
+   "tema": "Tarjeta regalo → pedalmap.es/regalo (gancho: «Faltan 2 días para Reyes 👑 ¿Se te ha pasado el regalo? Este llega aunque lo compres el día 5 por la noche 🌙» con despertador ilustrado; tarjeta amarilla 1 año de Premium, Fuel incluido, sin renovación, código al momento, sello coral 39,99 € pago único; botón azul; fondo crema). /regalo respondió 200 el 2-ene",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "12:30",
+   "tipo": "aviso_publicacion",
+   "tema": "Aviso reel 21:00 «Cambiar de marcha es para mayores de 45» (pista: «en el Tour estuvo PROHIBIDO algo que tú haces 100 veces en cada salida» 🚴❓, adivina qué; fondo rosa). El reel estaba listo_para_programar en queue.json",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "14:00",
+   "tipo": "adivina_el_puerto",
+   "tema": "Adivina el puerto: Rocacorba (pistas: Cataluña, cerca de un lago; los pros que viven en Girona lo suben para medirse; arriba antenas y rampa de parapente; montaña ilustrada con parapente) · solución a las 22:00 (fondo azul)",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "21:15",
+   "tipo": "ya_esta",
+   "tema": "Ya está: reel «Cambiar de marcha es para mayores de 45» (portada 3D) · lo tienes en el perfil (fondo menta)",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "22:00",
+   "tipo": "solucion_puerto",
+   "tema": "Solución: Rocacorba (Girona, junto al lago de Banyoles): ≈10 km desde Pujarnol, ≈7 %, máx. 13 %, +750 m hasta las antenas · ¿lo habías acertado? ✅/❌ · perfil en pedalmap.es/puertos (fondo crema; la fija de 21:30 pasa a 22:00 por el «ya está» de 21:15). Fuentes: pjammcycling.com (10,4 km, +757 m, 7,2 %, antenas a 912 m) y eatsleepcycle.com (10 km al 7 % desde el puente del Matamors, rampas del 13 %); catálogo PedalMap 10 km",
+   "destino": "publer"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "23:00",
+   "tipo": "reaccion",
+   "tema": "¿Cuántas veces cambias de marcha en una salida? 🤯 ni idea, ¿cien? / ⚙️ lo justo / 🐐 subo todo con la misma + puntúa el reel 🔥/😐/😴 (fondo rosa)",
+   "destino": "publer"
   }
  ]
 }
