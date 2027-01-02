@@ -1903,5 +1903,21 @@
   "media_url": "https://raw.githubusercontent.com/raycbn/Projects/0e13c6afd0581e9b0b3eff4f31ac6fe36fb7bdfd/pedalmap/public/social/historias/h-2026-12-31-2130.jpg",
   "texto": "",
   "estado": "programada_publer"
+ },
+ {
+  "fecha": "2027-01-03",
+  "hora": "21:00",
+  "red": "youtube",
+  "tipo": "SHORT",
+  "media_url": "https://pedalmap.es/social/2027-01-03/veleta-techo-europa.mp4",
+  "portada_url": "https://pedalmap.es/social/2027-01-03/veleta-techo-europa-portada.jpg",
+  "texto": "El asfalto del Pico Veleta (Sierra Nevada) llega a unos 3.300 m: es la carretera asfaltada más alta de Europa, más de 500 m por encima del Stelvio (2.757 m). Los coches particulares se quedan en la barrera de la Hoya de la Mora, a unos 2.500 m; las bicis pueden seguir, con asfalto cada vez más roto y piedras al final. Desde Granada son unos 40 km y 2.700 m de subida. En invierno está cubierta de nieve.\nPerfil hasta la barrera (30 km, 6 % de media): https://pedalmap.es/puertos/sierra-nevada-hoya-de-la-mora\nUna ruta con GPX cada viernes: https://pedalmap.es/telegram\nFuentes: Wikipedia, dangerousroads.org, Cyclist, quaeldich.de, Cycling UK, cols-cyclisme.com e IRAM.\n#ciclismo #puertos #sierranevada",
+  "titulo_youtube": "La carretera más alta de Europa está en Granada: el Veleta en bici | Puertos con historia",
+  "cuenta_youtube": "@pedalmap",
+  "ia": true,
+  "audiencia": "espana",
+  "pieza": "veleta-techo-europa",
+  "estado": "pendiente",
+  "nota": "Pieza 3D con voz y música: no añadir música automática. Etiqueta de IA activada. Categoría Deportes, no hecho para niños."
  }
 ]
