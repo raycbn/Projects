@@ -49,7 +49,7 @@ Gana el 1; el 2 queda como golpe central (s. 12–16) y el 5, como pregunta fina
 | Gancho | 8 | título desde el primer fotograma y tres ciclistas codo con codo |
 | Claridad | 9 | una idea por plano |
 | Originalidad | 8 | almendros en flor, Calpe, caracol, almuerzo; planos laterales y de espaldas |
-| Retención | 8 | 19 cortes en 33 s; plano más largo, 2,7 s |
+| Retención | 8 | 20 planos en 33 s; el más largo, 3 s |
 | Utilidad / emoción | 8 | comparación 11:53 frente a 26 min y broma del almuerzo |
 | Credibilidad | 9 | dos fuentes por dato y perfil real |
 | Compartidos | 9 | el del Strava |
