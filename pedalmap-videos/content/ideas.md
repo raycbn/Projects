@@ -4,7 +4,7 @@
 - El primer Tour de Francia (1903) nació para vender un periódico (L'Auto). Por qué el maillot es amarillo.
 - La primera Vuelta a España (1935) y su contexto.
 - Bahamontes, «el Águila de Toledo», primer español en ganar el Tour (1959).
-- El invento del cambio de marchas: por qué en el Tour estuvo prohibido durante décadas.
+- El invento del cambio de marchas: por qué en el Tour estuvo prohibido durante décadas. ✅ 4-ene-2027, pieza 3D «Cambiar de marcha es para mayores de 45» (fuentes en content/auditorias/2027-01-04_cambio-prohibido-tour.md)
 - La «draisiana» (1817): la bici sin pedales que nació tras un año sin verano.
 - Las mujeres y la bici: el «vestido racional» y el sufragismo a pedales.
 - El récord de la hora: de Desgrange a hoy.

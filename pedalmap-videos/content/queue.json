@@ -112,17 +112,60 @@
    "tiktok_title": "Stelvio: la cima con nombre de persona",
    "youtube_title": "Por qué la cima más alta del Giro se llama Cima Coppi | Puertos con historia",
    "youtube_description": "El Stelvio (2.757 m) entró en el Giro en 1953: Coppi iba a casi dos minutos de Koblet a un día del final, atacó en la subida y ganó la carrera. Desde 1965 el punto más alto de cada Giro se llama Cima Coppi. Desde Prato: 48 curvas, unos 24 km y más de 1.800 m de desnivel. Planifica tu ruta en https://pedalmap.es #ciclismo #stelvio #giroditalia"
+  },
+  {
+   "fecha": "2027-01-04",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "cambio-prohibido-tour",
+   "estado": "listo_para_programar",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "formato": "historia",
+   "titulo": "Cambiar de marcha es para mayores de 45 (lo escribió el padre del Tour)",
+   "titulo_youtube": "Por qué el Tour prohibió cambiar de marcha hasta 1937 | Historias del ciclismo",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2027-01-04/cambio-prohibido-tour.mp4",
+   "cover_url": "https://pedalmap.es/social/2027-01-04/cambio-prohibido-tour-portada.jpg",
+   "ruta_mp4": "pedalmap/public/social/2027-01-04/cambio-prohibido-tour.mp4",
+   "ruta_portada": "pedalmap/public/social/2027-01-04/cambio-prohibido-tour-portada.jpg",
+   "duracion_s": 54.6,
+   "auditoria": "content/auditorias/2027-01-04_cambio-prohibido-tour.md",
+   "nota_autoauditoria": 8.2,
+   "nota": "Pieza 3D con voz (motor3d, Sadaltager) producida por v4 el 2-ene. El MP4 ya lleva voz y música: no añadir música automática.",
+   "fuentes": [
+    "Clifford Graves (randonneurs.bc.ca)",
+    "Pikara Magazine",
+    "velopapet",
+    "ronnydeschepper.com",
+    "ebykr",
+    "René Herse",
+    "BikeRadar",
+    "Labicycle",
+    "pedalmap.es"
+   ],
+   "instagram": "Cambiar de marcha es para mayores de 45. Lo escribió el creador del Tour 😅\nSus estrellas no pudieron usar el cambio hasta 1937: paraban al pie del puerto, sacaban la rueda y le daban la vuelta. Y en 1902 Marthe Hesse ya había subido el Tourmalet con tres marchas y sin bajarse.\nMándaselo al de tu grupeta que ya ha cumplido los 45.\nLa eléctrica: ¿A, es trampa / B, dame unos años?\nElige puerto en pedalmap.es (link en la bio)\n#ciclismo #historiadelciclismo #tourdefrancia #grupeta #ciclismoderuta",
+   "tiktok": "En el Tour, para cambiar de marcha tenías que sacar la rueda y darle la vuelta 🚴 La eléctrica: ¿A, es trampa, o B, dame unos años? Tu próximo puerto, en pedalmap.es (link en la bio) #ciclismo #historia #tourdefrancia #grupeta",
+   "tiktok_title": "Cambiar de marcha es para mayores de 45",
+   "youtube_title": "Por qué el Tour prohibió cambiar de marcha hasta 1937 | Historias del ciclismo",
+   "youtube_description": "«Sigo creyendo que el cambio es solo para mayores de 45 años», escribió Henri Desgrange, creador del Tour de Francia. Sus estrellas no pudieron usar el cambio hasta 1937: la rueda trasera llevaba un piñón a cada lado y había que sacarla y girarla. En agosto de 1902, en una prueba del Touring Club de Francia, Marthe Hesse fue una de las cuatro personas que subieron el Tourmalet sin bajarse de la bici, con tres marchas.\n30 puertos de España con su perfil: https://pedalmap.es/puertos\nFuentes: Clifford Graves, Pikara Magazine, velopapet, ebykr, René Herse, BikeRadar y Labicycle.\n#ciclismo #historiadelciclismo #tourdefrancia"
   }
  ],
  "variacion": {
   "voz": "Sadaltager 1,2x (fija)",
-  "ultima_apertura": "ruptura de creencia: «La carretera asfaltada más alta de Europa no está en los Alpes», ciclista de frente con el Veleta y su carretera en zigzag detrás",
-  "ultima_duracion": "57 s",
-  "ultimo_movimiento": "23 planos 3D de alta montaña (sin árboles): mapa de España en relieve, barrera y coche, columnas de altitud, antena, burbujas de oxígeno, asfalto que se rompe, nieve, perfil que crece, móvil; bucle",
+  "ultima_apertura": "frase provocadora citada: «Cambiar de marcha es para mayores de 45», ciclista que mira una señal «SOLO +45»",
+  "ultima_duracion": "54,6 s",
+  "ultimo_movimiento": "31 planos 3D: pueblo de época y camino de tierra, hoja con la cita, rueda de dos caras, piñones y cadena en grande, Tourmalet, personajes de espaldas, tarta, móvil con lista de puertos; bucle",
   "ultimo_carrusel": "c03-cunado (25-dic): 5 inventos que vienen de la bici «para tu cuñado»; slide con año/cifra gigante + «HOY» ligado al cuñado y fuente; portada con regalo + rueda y pegatina «Las bicis, por el arcén»",
   "ultimo_reto": "reto-adivina-mortirolo (24-dic): «adivina el puerto» con 3 pistas (km/%, curvas en zigzag, monumento + Giro), 3 opciones A/B/C y solución al final; 14 s; bucle «¿Adivinas el siguiente?»",
   "ultimo_puerto_express": "las-palmas-aeropuerto (26-dic, LATAM, Colombia)",
-  "ultimo_puerto": "veleta-techo-europa (3-ene)"
+  "ultimo_puerto": "veleta-techo-europa (3-ene)",
+  "ultima_historia": "cambio-prohibido-tour (4-ene)"
  },
  "programadas": [
   {
