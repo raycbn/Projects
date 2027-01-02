@@ -458,4 +458,71 @@ export const blogPostsGear: BlogPost[] = [
       { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
     ],
   },
+  {
+    slug: "ropa-bici-invierno-capas-frio",
+    title: "Ropa para ir en bici con frío: capas, manos y pies sin pasarte",
+    description:
+      "Cómo vestirte para salir en bici en invierno: capas que evacuan el sudor, cómo proteger cabeza, manos y pies, y qué material merece la pena según tus salidas.",
+    date: "2027-01-02",
+    readMinutes: 5,
+    tags: ["Equipamiento", "Invierno"],
+    socialHook: "Salir en bici con frío: capas, manos y pies",
+    socialCaption:
+      "Salir en bici con frío: cómo vestirte por capas, qué proteger primero y qué material merece la pena.\npedalmap.es/blog/ropa-bici-invierno-capas-frio\n#ciclismo #invierno #pedalmap",
+    lead:
+      "En invierno no se trata de abrigarse más, sino de **abrigarse bien**: capas que dejen salir el sudor y que puedas quitar o poner sobre la marcha. Estos son los criterios, ordenados por lo que más se nota.",
+    primaryCta: { to: "/route-planner", label: "Planificar la salida" },
+    secondaryCtas: [
+      { to: "/blog/que-llevar-ruta-larga-bici", label: "Qué llevar en una ruta larga" },
+    ],
+    affiliateTopics: ["frio"],
+    blocks: [
+      { type: "h2", text: "La idea de fondo: capas que regulan" },
+      {
+        type: "p",
+        text: "Según la [guía de We Love Cycling para el frío en bicicleta](https://www.welovecycling.com/es/2023/12/14/frio-bicicleta/), lo importante es elegir capas que te mantengan caliente y te dejen regular la temperatura: que evacuen el sudor y conserven el calor aunque se mojen. Sudar algo es inevitable, así que la clave no es evitarlo sino que la ropa lo gestione. La lana merino se cita como opción porque abriga mojada y se seca rápido, aunque no es la única válida. Esto es una guía general, no consejo médico: si notas entumecimiento o molestias fuertes por el frío, para y abrígate.",
+      },
+      { type: "h2", text: "Qué proteger primero" },
+      {
+        type: "p",
+        text: "**Manos y pies** son lo que antes se enfría. Los guantes y calcetines no deben apretar, porque la presión también enfría; si tus zapatillas van justas, piensa antes en cubrezapatillas que en calcetines más gruesos. **Orejas y cuello** se tapan con poco material (gorro fino bajo el casco, braga o protector de cuello). En días muy fríos hay quien usa calentadores desechables para manos o pies, una opción puntual, no imprescindible.",
+      },
+      { type: "h2", text: "Cómo montar las capas" },
+      {
+        type: "p",
+        text: "Una **capa base** pegada al cuerpo que evacue el sudor, una **capa intermedia** que abrigue y una **capa exterior** que corte el viento o la lluvia. Una prenda exterior cortavientos abriga rápido, así que conviene que la capa de debajo no sea demasiado gruesa. Las cremalleras largas o bidireccionales ayudan a ventilar en las subidas. Y que la ropa no limite el pedaleo ni roce con la cadena. Si tu salida incluye un puerto, puedes ver cómo preparar una subida en la guía del [puerto de Navacerrada en bici](/blog/puerto-navacerrada-bici).",
+      },
+      { type: "h2", text: "Material que suele merecer la pena" },
+      {
+        type: "p",
+        text: "Este listado está ordenado por utilidad práctica y no por comisión. Los enlaces llevan a búsquedas en Amazon por tipo de producto: compara etiquetas y tallas antes de decidir.",
+      },
+      {
+        type: "ranking",
+        items: [
+          { name: "Capa base térmica", why: "Es la que está en contacto con la piel y decide si el sudor se queda contigo o sale. Mira que sea transpirable y que no apriete.", query: "camiseta termica ciclismo manga larga", icon: "thermal" },
+          { name: "Guantes de invierno", why: "Las manos se enfrían antes que nada. Que no aprieten, que permitan manejar frenos y cambios y que aíslen del viento.", query: "guantes ciclismo invierno", icon: "gloves" },
+          { name: "Cubrezapatillas o calcetines térmicos", why: "Protegen los pies del viento y la humedad. Comprueba que encajan con tus zapatillas y tus calas.", query: "cubrezapatillas ciclismo invierno", icon: "thermal" },
+          { name: "Cortavientos o chaqueta ligera", why: "La capa exterior que corta el viento. Mejor con cremallera larga para regular y que no limite el pedaleo.", query: "chaqueta cortavientos ciclismo", icon: "jacket" },
+          { name: "Braga o protector de cuello y gorro fino", why: "Tapan cuello y orejas con poco volumen y caben bajo el casco.", query: "braga cuello gorro ciclismo invierno", icon: "thermal" },
+          { name: "Luces delantera y trasera", why: "Con lluvia o poca luz conviene ir visible; la guía recomienda luces en esos casos.", query: "luces bicicleta recargables delantera trasera", icon: "light" },
+        ],
+      },
+      { type: "h2", text: "Cómo probar sin pasar frío" },
+      {
+        type: "p",
+        text: "Prueba la ropa en una salida corta y cerca de casa. Las capas sirven justo para eso: lleva algo que puedas quitarte o ponerte y ajusta según lo que notes. Si además vas a salir con poca luz, el resto del equipo básico está en [qué llevar en una ruta larga](/blog/que-llevar-ruta-larga-bici) y en [accesorios imprescindibles](/blog/accesorios-bicicleta-imprescindibles).",
+      },
+      { type: "h2", text: "Y antes de salir" },
+      {
+        type: "p",
+        text: "Prepara la ruta con el [planificador](/crear-ruta-bicicleta), revisa el viento con la guía de [viento en la ruta](/blog/viento-en-la-ruta) y elige un tramo con posibilidad de atajar si el tiempo empeora.",
+      },
+    ],
+    relatedPaths: [
+      { to: "/blog/que-llevar-ruta-larga-bici", label: "Qué llevar en una ruta larga" },
+      { to: "/blog/viento-en-la-ruta", label: "Viento en la ruta" },
+      { to: "/crear-ruta-bicicleta", label: "Crear ruta" },
+    ],
+  },
 ]

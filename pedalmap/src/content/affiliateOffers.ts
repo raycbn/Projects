@@ -153,6 +153,15 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     enabled: true,
   },
   {
+    id: "aff-amazon-frio",
+    provider: "amazon",
+    network: "amazon",
+    label: "Ropa de ciclismo de invierno en Amazon",
+    topics: ["frio"],
+    url: "https://www.amazon.es/s?k=ropa+ciclismo+invierno&tag=pedalmap-21",
+    enabled: true,
+  },
+  {
     id: "aff-amazon-geles",
     provider: "amazon",
     network: "amazon",
