@@ -154,6 +154,46 @@
    "tiktok_title": "Cambiar de marcha es para mayores de 45",
    "youtube_title": "Por qué el Tour prohibió cambiar de marcha hasta 1937 | Historias del ciclismo",
    "youtube_description": "«Sigo creyendo que el cambio es solo para mayores de 45 años», escribió Henri Desgrange, creador del Tour de Francia. Sus estrellas no pudieron usar el cambio hasta 1937: la rueda trasera llevaba un piñón a cada lado y había que sacarla y girarla. En agosto de 1902, en una prueba del Touring Club de Francia, Marthe Hesse fue una de las cuatro personas que subieron el Tourmalet sin bajarse de la bici, con tres marchas.\n30 puertos de España con su perfil: https://pedalmap.es/puertos\nFuentes: Clifford Graves, Pikara Magazine, velopapet, ebykr, René Herse, BikeRadar y Labicycle.\n#ciclismo #historiadelciclismo #tourdefrancia"
+  },
+  {
+   "fecha": "2027-01-05",
+   "hora": "21:00",
+   "tipo": "reel",
+   "slug": "coll-de-rates",
+   "estado": "listo_para_programar",
+   "audiencia": "espana",
+   "cuenta_youtube": "@pedalmap",
+   "formato": "puerto_express",
+   "titulo": "El puerto donde se pican los profesionales (y ni siquiera es duro)",
+   "titulo_youtube": "Coll de Rates: el puerto donde se pican los profesionales | Puerto exprés",
+   "ia": true,
+   "redes": [
+    "instagram",
+    "tiktok",
+    "youtube"
+   ],
+   "video_url": "https://pedalmap.es/social/2027-01-05/coll-de-rates.mp4",
+   "cover_url": "https://pedalmap.es/social/2027-01-05/coll-de-rates-portada.jpg",
+   "ruta_mp4": "pedalmap/public/social/2027-01-05/coll-de-rates.mp4",
+   "ruta_portada": "pedalmap/public/social/2027-01-05/coll-de-rates-portada.jpg",
+   "duracion_s": 33.2,
+   "portada_ms": 900,
+   "auditoria": "content/auditorias/2027-01-05_coll-de-rates.md",
+   "nota_autoauditoria": 8.2,
+   "nota": "Pieza 3D con voz (motor3d, Sadaltager) producida por v4 el 2-ene. El MP4 ya lleva voz y música: no añadir música automática. Mismo puerto que la ruta de Telegram del viernes 8.",
+   "fuentes": [
+    "pedalmap.es",
+    "Cyclingnews",
+    "Brújula Bike",
+    "WielerFlits",
+    "Climbfinder",
+    "OpenStreetMap"
+   ],
+   "instagram": "Los profesionales se pican en este puerto… y ni siquiera es duro 😅\nColl de Rates, Alicante: 6,5 km que no llegan al 6 % de media. Pogačar lo subió en diciembre en 11:53. A 15 km/h, tú tardas 26 minutos, pero arriba hay restaurante.\nMándaselo al de tu grupeta que vive pendiente del Strava.\n¿A qué subes? A, a por tiempo / B, a por el almuerzo\nCada viernes, una ruta con su GPX en nuestro Telegram: enlace en la bio\n#ciclismo #ciclismoderuta #puertosdemontaña #alicante #grupeta",
+   "tiktok": "Pogačar sube Coll de Rates en 11:53. Tú, a 15 por hora, en 26 minutos y con almuerzo arriba 🥪 ¿A, a por tiempo, o B, a por el almuerzo? Cada viernes, una ruta con su GPX en nuestro Telegram: enlace en la bio #ciclismo #puertos #ciclismoderuta #alicante",
+   "tiktok_title": "El puerto donde se pican los profesionales",
+   "youtube_title": "Coll de Rates: el puerto donde se pican los profesionales | Puerto exprés",
+   "youtube_description": "Coll de Rates (Alicante), desde Parcent: unos 6,5 km, 380 m de desnivel y 5,8 % de media hasta los 626 m. Muchos equipos pasan el invierno en Calpe y este puerto les pilla a mano: en diciembre de 2026 Pogačar lo subió en 11:53. A 15 km/h se tardan 26 minutos. ¿Subes a por tiempo o a por el almuerzo?\nPerfil kilómetro a kilómetro: https://pedalmap.es/puertos/coll-de-rates\nCada viernes, una ruta con su GPX: https://pedalmap.es/telegram\nFuentes: pedalmap.es, Cyclingnews, Brújula Bike, WielerFlits, Climbfinder y OpenStreetMap.\n#ciclismo #puertos #collderates"
   }
  ],
  "variacion": {

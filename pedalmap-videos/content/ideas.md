@@ -68,3 +68,4 @@
   (climbfinder 12,5; dangerousroads 11,6; PJAMM ~12), pista de hormigón cerrada a coches (dangerousroads, PJAMM), rampa del 23 %
   a ~500 m de la cima (dangerousroads 23; reseña climbfinder 22,8), cima 2.258 m (climbfinder, PJAMM), metas de La Vuelta
   2010 Mosquera (Cycling Weekly), 2012 Menchov (Cyclingnews), 2025 Vingegaard (lavuelta.es, ESPN); PJAMM cita las tres.
+- ✅ coll-de-rates (5-ene-2027, pieza 3D con voz): «El puerto donde se pican los profesionales». Fuentes en content/auditorias/2027-01-05_coll-de-rates.md.
